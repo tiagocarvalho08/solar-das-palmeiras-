@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { Task, CreateTaskDto, UpdateTaskDto } from './task.model';
-import { v4 as uuidv4 } from 'uuid';
+import { CreateTaskDto, UpdateTaskDto } from './task.model';
+import { Task } from './task.model';
+import { randomUUID } from 'crypto';
 
 @Injectable()
 export class TasksService {
@@ -13,16 +14,15 @@ export class TasksService {
     findOne(id: string): Task {
         const task = this.tasks.find(task => task.id === id);
         if (!task) {
-            throw new NotFoundException(`Task with ID "${id}" not found`);
+            throw new NotFoundException(`Task with ID ${id} not found`);
         }
         return task;
     }
 
     create(createTaskDto: CreateTaskDto): Task {
         const task: Task = {
-            id: uuidv4(),
-            title: createTaskDto.title,
-            description: createTaskDto.description,
+            id: randomUUID(),
+            ...createTaskDto,
             status: 'OPEN',
         };
         this.tasks.push(task);

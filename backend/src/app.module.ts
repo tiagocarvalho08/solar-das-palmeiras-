@@ -1,12 +1,29 @@
+
 import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { TasksModule } from './modules/tasks/tasks.module';
 import { CustomizationModule } from './modules/customization/customization.module';
+import { Settings } from './modules/customization/settings.entity';
 
 @Module({
-  imports: [TasksModule, CustomizationModule],
+  imports: [
+    TypeOrmModule.forRoot({
+      type: 'postgres',
+      host: process.env.DB_HOST || 'localhost',
+      port: 5432,
+      username: process.env.DB_USER || 'admin',
+      password: process.env.DB_PASSWORD || 'password',
+      database: process.env.DB_NAME || 'platform_db',
+      entities: [Settings],
+      synchronize: true, // Auto-create tables (dev only)
+    }),
+    TasksModule,
+    CustomizationModule
+  ],
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule {}
+export class AppModule { }
+
