@@ -8,6 +8,7 @@ export interface Task {
 export interface CreateTaskDto {
     title: string;
     description: string;
+    status?: 'OPEN' | 'IN_PROGRESS' | 'DONE';
 }
 
 export interface UpdateTaskDto {
@@ -22,6 +23,12 @@ export const tasksApi = {
     findAll: async (): Promise<Task[]> => {
         const response = await fetch(API_URL);
         if (!response.ok) throw new Error('Failed to fetch tasks');
+        return response.json();
+    },
+
+    findOne: async (id: string): Promise<Task> => {
+        const response = await fetch(`${API_URL}/${id}`);
+        if (!response.ok) throw new Error('Failed to fetch task');
         return response.json();
     },
 

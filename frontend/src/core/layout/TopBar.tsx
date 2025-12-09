@@ -1,11 +1,15 @@
+
 import React from 'react';
 import { Menu, Search, Bell, User } from 'lucide-react';
+import { useTheme } from '../theme/ThemeContext';
 
 interface TopBarProps {
     onMenuClick: () => void;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({ onMenuClick }) => {
+    const { settings } = useTheme();
+
     return (
         <header className="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-4 sticky top-0 z-10">
             <div className="flex items-center gap-4">
@@ -16,10 +20,17 @@ export const TopBar: React.FC<TopBarProps> = ({ onMenuClick }) => {
                     <Menu size={20} />
                 </button>
                 <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold">
-                        P
-                    </div>
-                    <span className="font-semibold text-gray-800 text-lg hidden sm:block">Platform</span>
+                    {settings.logoUrl ? (
+                        <img src={settings.logoUrl} alt="Logo" className="h-8 w-auto" />
+                    ) : (
+                        <div
+                            className="w-8 h-8 rounded-lg flex items-center justify-center text-white font-bold"
+                            style={{ backgroundColor: settings.primaryColor }}
+                        >
+                            {settings.title.charAt(0)}
+                        </div>
+                    )}
+                    <span className="font-semibold text-gray-800 text-lg hidden sm:block">{settings.title}</span>
                 </div>
             </div>
 

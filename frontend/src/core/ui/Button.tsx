@@ -1,0 +1,50 @@
+import React from 'react';
+
+import { twMerge } from 'tailwind-merge';
+
+interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+    variant?: 'primary' | 'secondary' | 'danger' | 'ghost';
+    size?: 'sm' | 'md' | 'lg';
+    icon?: React.ReactNode;
+}
+
+export const Button: React.FC<ButtonProps> = ({
+    className,
+    variant = 'primary',
+    size = 'md',
+    icon,
+    children,
+    style,
+    ...props
+}) => {
+    const baseStyles = "inline-flex items-center justify-center rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-1 disabled:opacity-50 disabled:pointer-events-none";
+
+    const variants = {
+        primary: "text-white shadow-sm hover:opacity-90 active:scale-95", // Color handled by style prop or default
+        secondary: "bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 focus:ring-gray-200",
+        danger: "bg-red-600 text-white hover:bg-red-700 focus:ring-red-500",
+        ghost: "text-gray-600 hover:bg-gray-100 hover:text-gray-900",
+    };
+
+    const sizes = {
+        sm: "px-3 py-1.5 text-sm gap-1.5",
+        md: "px-4 py-2 text-sm gap-2",
+        lg: "px-6 py-3 text-base gap-2.5",
+    };
+
+    // If primary, we use a CSS variable for background color to support dynamic theming
+    const dynamicStyle = variant === 'primary'
+        ? { backgroundColor: 'var(--primary-color, #2563eb)', ...style }
+        : style;
+
+    return (
+        <button
+            className={twMerge(baseStyles, variants[variant], sizes[size], className)}
+            style={dynamicStyle}
+            {...props}
+        >
+            {icon && <span className="flex-shrink-0">{icon}</span>}
+            {children}
+        </button>
+    );
+};
