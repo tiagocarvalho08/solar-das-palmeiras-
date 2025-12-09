@@ -7,12 +7,12 @@ export class CustomizationController {
     constructor(private readonly customizationService: CustomizationService) { }
 
     @Get()
-    getSettings(): SystemSettings {
+    async getSettings(): Promise<SystemSettings> {
         return this.customizationService.getSettings();
     }
 
     @Put()
-    updateSettings(@Body() updateSettingsDto: UpdateSettingsDto): SystemSettings {
+    async updateSettings(@Body() updateSettingsDto: UpdateSettingsDto): Promise<SystemSettings> {
         return this.customizationService.updateSettings(updateSettingsDto);
     }
 }
