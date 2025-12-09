@@ -1,42 +1,43 @@
+
 import React, { useEffect, useState } from 'react';
+import { ArrowLeft, Save } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { tasksApi } from '../api/tasksApi';
-import type { CreateTaskDto, UpdateTaskDto } from '../api/tasksApi';
-import { ArrowLeft } from 'lucide-react';
+import type { CreateTaskDto } from '../api/tasksApi';
+
+import { Button, Input, Select } from '../../../core/ui';
 
 export const TaskForm: React.FC = () => {
-    const { id } = useParams();
     const navigate = useNavigate();
-    const isEditing = !!id;
+    const { id } = useParams<{ id: string }>();
+    const isEdit = !!id;
 
-    const [formData, setFormData] = useState<CreateTaskDto & { status?: 'OPEN' | 'IN_PROGRESS' | 'DONE' }>({
+    const [formData, setFormData] = useState<CreateTaskDto>({
         title: '',
         description: '',
-        status: 'OPEN'
+        status: 'OPEN',
     });
     const [loading, setLoading] = useState(false);
 
     useEffect(() => {
-        if (isEditing) {
-            loadTask();
+        if (isEdit && id) {
+            loadTask(id);
         }
-    }, [id]);
+    }, [id, isEdit]);
 
-    const loadTask = async () => {
-        if (!id) return;
+    const loadTask = async (taskId: string) => {
         try {
             setLoading(true);
-            const task = await tasksApi.findAll(); // In real app use findOne
-            const found = task.find(t => t.id === id);
-            if (found) {
-                setFormData({
-                    title: found.title,
-                    description: found.description,
-                    status: found.status
-                });
-            }
+            const task = await tasksApi.findOne(taskId);
+            setFormData({
+                title: task.title,
+                description: task.description,
+                status: task.status,
+            });
         } catch (error) {
-            console.error(error);
+            console.error('Failed to load task', error);
+            alert('Failed to load task details');
+            navigate('/tasks');
         } finally {
             setLoading(false);
         }
@@ -46,88 +47,91 @@ export const TaskForm: React.FC = () => {
         e.preventDefault();
         try {
             setLoading(true);
-            if (isEditing && id) {
-                await tasksApi.update(id, formData as UpdateTaskDto);
+            if (isEdit && id) {
+                await tasksApi.update(id, formData);
             } else {
                 await tasksApi.create(formData);
             }
             navigate('/tasks');
         } catch (error) {
-            console.error(error);
-            alert('Error saving task');
+            console.error('Failed to save task', error);
+            alert('Failed to save task');
         } finally {
             setLoading(false);
         }
     };
 
-    if (loading && isEditing && !formData.title) return <div>Loading...</div>;
+    const statusOptions = [
+        { value: 'OPEN', label: 'Open' },
+        { value: 'IN_PROGRESS', label: 'In Progress' },
+        { value: 'DONE', label: 'Done' },
+    ];
+
+    if (loading && isEdit) {
+        return <div>Loading...</div>;
+    }
 
     return (
         <div className="max-w-2xl mx-auto space-y-6">
-            <button
-                onClick={() => navigate('/tasks')}
-                className="flex items-center gap-2 text-gray-500 hover:text-gray-900 transition-colors"
-            >
-                <ArrowLeft size={20} />
-                <span>Back to Tasks</span>
-            </button>
-
-            <div className="bg-white p-8 rounded-xl shadow-sm border border-gray-100">
-                <h1 className="text-2xl font-bold text-gray-800 mb-6">
-                    {isEditing ? 'Edit Task' : 'New Task'}
+            <div className="flex items-center gap-4">
+                <Button
+                    variant="ghost"
+                    onClick={() => navigate('/tasks')}
+                    className="p-2 -ml-2 text-gray-600"
+                    style={{ width: 'auto', padding: '0.5rem' }}
+                >
+                    <ArrowLeft size={24} />
+                </Button>
+                <h1 className="text-2xl font-bold text-gray-800">
+                    {isEdit ? 'Edit Task' : 'New Task'}
                 </h1>
+            </div>
 
+            <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
                 <form onSubmit={handleSubmit} className="space-y-6">
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Title</label>
-                        <input
-                            type="text"
-                            required
-                            value={formData.title}
-                            onChange={e => setFormData({ ...formData, title: e.target.value })}
-                            className="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
-                            placeholder="Enter task title"
-                        />
-                    </div>
+                    <Input
+                        label="Title"
+                        required
+                        value={formData.title}
+                        onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                        placeholder="Review monthly report"
+                    />
 
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
-                        <textarea
-                            required
-                            rows={4}
-                            value={formData.description}
-                            onChange={e => setFormData({ ...formData, description: e.target.value })}
-                            className="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all resize-none"
-                            placeholder="Enter task description"
-                        />
-                    </div>
+                    <Input
+                        label="Description"
+                        required
+                        value={formData.description}
+                        onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                        placeholder="Check all metrics and KPIs..."
+                    // Note: Input component is strictly input, might want TextArea later, but for now input is fine or we can extend Input to support "as='textarea'"
+                    />
 
-                    {isEditing && (
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">Status</label>
-                            <select
-                                value={formData.status}
-                                onChange={e => setFormData({ ...formData, status: e.target.value as 'OPEN' | 'IN_PROGRESS' | 'DONE' })}
-                                className="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
-                            >
-                                <option value="OPEN">Open</option>
-                                <option value="IN_PROGRESS">In Progress</option>
-                                <option value="DONE">Done</option>
-                            </select>
-                        </div>
-                    )}
+                    <Select
+                        label="Status"
+                        value={formData.status}
+                        onChange={(e) => setFormData({ ...formData, status: e.target.value as 'OPEN' | 'IN_PROGRESS' | 'DONE' })}
+                        options={statusOptions}
+                    />
 
-                    <div className="flex justify-end pt-4">
-                        <button
+                    <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-100">
+                        <Button
+                            type="button"
+                            variant="secondary"
+                            onClick={() => navigate('/tasks')}
+                        >
+                            Cancel
+                        </Button>
+                        <Button
                             type="submit"
                             disabled={loading}
-                            className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+                            icon={<Save size={18} />}
                         >
                             {loading ? 'Saving...' : 'Save Task'}
-                        </button>
+                        </Button>
                     </div>
                 </form>
             </div>
         </div>
     );
 };
+

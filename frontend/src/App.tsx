@@ -2,18 +2,23 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { MainLayout } from './core/layout/MainLayout';
 import { Dashboard } from './modules/dashboard/ui/Dashboard';
 import { TasksModule } from './modules/tasks/ui/TasksModule';
+import { ThemeProvider } from './core/theme/ThemeContext';
+import { CustomizationModule } from './modules/customization/ui/CustomizationModule';
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<MainLayout />}>
-          <Route index element={<Dashboard />} />
-          <Route path="tasks/*" element={<TasksModule />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+    <ThemeProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<MainLayout />}>
+            <Route index element={<Dashboard />} />
+            <Route path="tasks/*" element={<TasksModule />} />
+            <Route path="settings/*" element={<CustomizationModule />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </ThemeProvider>
   );
 }
 
