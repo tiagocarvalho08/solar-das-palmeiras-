@@ -6,6 +6,7 @@ import { AppService } from './app.service';
 import { TasksModule } from './modules/tasks/tasks.module';
 import { CustomizationModule } from './modules/customization/customization.module';
 import { Settings } from './modules/customization/settings.entity';
+import { DbEditorModule } from './modules/dbeditor/dbeditor.module';
 
 @Module({
   imports: [
@@ -20,7 +21,8 @@ import { Settings } from './modules/customization/settings.entity';
       synchronize: true, // Auto-create tables (dev only)
     }),
     TasksModule,
-    CustomizationModule
+    CustomizationModule,
+    DbEditorModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -21,6 +21,7 @@ export class CustomizationService implements OnModuleInit {
             { label: 'Tasks', path: '/tasks', icon: 'CheckSquare' },
             { label: 'Customers', path: '/customers', icon: 'Users' },
             { label: 'Settings', path: '/settings', icon: 'Settings' },
+            { label: 'DB Editor', path: '/db-editor', icon: 'Database' },
         ],
     };
 
