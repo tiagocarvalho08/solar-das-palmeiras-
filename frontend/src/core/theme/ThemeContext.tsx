@@ -80,6 +80,26 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       .bg-primary { background-color: var(--primary-color) !important; }
       .text-primary { color: var(--primary-color) !important; }
       .border-primary { border-color: var(--primary-color) !important; }
+
+      /* Custom Scrollbar */
+      ::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--input-bg-color);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--primary-color);
+        border-radius: 5px;
+        border: 2px solid var(--input-bg-color); /* Padding effect */
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        opacity: 0.8;
+      }
+      ::-webkit-scrollbar-corner {
+        background: var(--input-bg-color);
+      }
     `;
     };
 
