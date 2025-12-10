@@ -84,6 +84,7 @@ export const RecordList: React.FC = () => {
     tableColumns.push({
         header: 'Actions',
         className: 'text-right',
+        stickyRight: true,
         cell: (record) => {
             const isEditing = record.id === editingId;
             return isEditing ? (

@@ -37,6 +37,7 @@ export const TableList: React.FC = () => {
         {
             header: 'Action',
             className: 'text-right',
+            stickyRight: true,
             cell: (table) => (
                 <button
                     onClick={() => navigate(`/db-editor/${table.tableName}`)}
