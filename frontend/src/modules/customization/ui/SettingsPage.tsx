@@ -21,6 +21,8 @@ export const SettingsPage: React.FC = () => {
         titleFontSize: settings.titleFontSize || '1.5rem',
         subtitleFontFamily: settings.subtitleFontFamily || 'Inter',
         subtitleFontSize: settings.subtitleFontSize || '1rem',
+        generalFontFamily: settings.generalFontFamily || 'Inter',
+        generalFontSize: settings.generalFontSize || '0.875rem',
     });
 
     const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
@@ -38,6 +40,8 @@ export const SettingsPage: React.FC = () => {
             titleFontSize: settings.titleFontSize || '1.5rem',
             subtitleFontFamily: settings.subtitleFontFamily || 'Inter',
             subtitleFontSize: settings.subtitleFontSize || '1rem',
+            generalFontFamily: settings.generalFontFamily || 'Inter',
+            generalFontSize: settings.generalFontSize || '0.875rem',
         });
         if (settings.menuItems) {
             setMenuItems(settings.menuItems);
@@ -156,7 +160,7 @@ export const SettingsPage: React.FC = () => {
         </div>
     );
 
-    const fontOptions = [
+    const FONT_OPTIONS = [
         { value: 'Inter', label: 'Inter' },
         { value: 'Roboto', label: 'Roboto' },
         { value: 'Open Sans', label: 'Open Sans' },
@@ -198,32 +202,44 @@ export const SettingsPage: React.FC = () => {
 
                 {/* Typography */}
                 <Section title="Typography">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                        <h3 className="col-span-full font-medium text-gray-900 border-b border-gray-100 pb-2">Headings (Titles)</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <Select
-                            label="Font Family"
-                            options={fontOptions}
+                            label="General Font Family"
+                            options={FONT_OPTIONS}
+                            value={formData.generalFontFamily}
+                            onChange={e => setFormData({ ...formData, generalFontFamily: e.target.value })}
+                        />
+                        <Input
+                            label="General Font Size"
+                            value={formData.generalFontSize}
+                            onChange={e => setFormData({ ...formData, generalFontSize: e.target.value })}
+                            placeholder="e.g. 0.875rem or 14px"
+                        />
+
+                        <Select
+                            label="Title Font Family"
+                            options={FONT_OPTIONS}
                             value={formData.titleFontFamily}
                             onChange={e => setFormData({ ...formData, titleFontFamily: e.target.value })}
                         />
                         <Input
-                            label="Font Size"
+                            label="Title Font Size"
                             value={formData.titleFontSize}
                             onChange={e => setFormData({ ...formData, titleFontSize: e.target.value })}
+                            placeholder="e.g. 1.5rem"
                         />
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                        <h3 className="col-span-full font-medium text-gray-900 border-b border-gray-100 pb-2">Subtitles</h3>
+
                         <Select
-                            label="Font Family"
-                            options={fontOptions}
+                            label="Subtitle Font Family"
+                            options={FONT_OPTIONS}
                             value={formData.subtitleFontFamily}
                             onChange={e => setFormData({ ...formData, subtitleFontFamily: e.target.value })}
                         />
                         <Input
-                            label="Font Size"
+                            label="Subtitle Font Size"
                             value={formData.subtitleFontSize}
                             onChange={e => setFormData({ ...formData, subtitleFontSize: e.target.value })}
+                            placeholder="e.g. 1rem"
                         />
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

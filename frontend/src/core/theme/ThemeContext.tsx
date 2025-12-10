@@ -17,6 +17,8 @@ export interface SystemSettings {
     titleFontSize?: string;
     subtitleFontFamily?: string;
     subtitleFontSize?: string;
+    generalFontFamily?: string;
+    generalFontSize?: string;
     mainTextColor?: string;
     secondaryTextColor?: string;
     logoUrl?: string; // Optional
@@ -38,6 +40,8 @@ const defaultSettings: SystemSettings = {
     titleFontSize: '1.5rem',
     subtitleFontFamily: 'Inter',
     subtitleFontSize: '1rem',
+    generalFontFamily: 'Inter',
+    generalFontSize: '0.875rem',
     mainTextColor: '#111827',
     secondaryTextColor: '#6b7280',
     menuItems: [
@@ -94,6 +98,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         // Load fonts if they are not generic system fonts
         if (settings.titleFontFamily) loadGoogleFont(settings.titleFontFamily);
         if (settings.subtitleFontFamily) loadGoogleFont(settings.subtitleFontFamily);
+        if (settings.generalFontFamily) loadGoogleFont(settings.generalFontFamily);
 
         const styleId = 'dynamic-theme';
         let styleTag = document.getElementById(styleId);
@@ -119,47 +124,55 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         --size-title: ${settings.titleFontSize || '1.5rem'};
         --font-subtitle: ${quoteFont(settings.subtitleFontFamily || 'Inter')}, sans-serif;
         --size-subtitle: ${settings.subtitleFontSize || '1rem'};
+        --font-general: ${quoteFont(settings.generalFontFamily || 'Inter')}, sans-serif;
+        --size-general: ${settings.generalFontSize || '0.875rem'};
         --text-main: ${settings.mainTextColor || '#111827'};
         --text-secondary: ${settings.secondaryTextColor || '#6b7280'};
       }
-      .bg - primary { background - color: var(--primary - color)!important; }
-      .text - primary { color: var(--primary - color)!important; }
-      .border - primary { border - color: var(--primary - color)!important; }
+      .bg-primary { background-color: var(--primary-color) !important; }
+      .text-primary { color: var(--primary-color) !important; }
+      .border-primary { border-color: var(--primary-color) !important; }
 
       /* Custom Scrollbar */
-      :: -webkit - scrollbar {
-    width: 10px;
-    height: 10px;
-}
-      :: -webkit - scrollbar - track {
-    background: var(--input - bg - color);
-}
-      :: -webkit - scrollbar - thumb {
-    background: var(--primary - color);
-    border - radius: 5px;
-    border: 2px solid var(--input - bg - color);
-}
-      :: -webkit - scrollbar - thumb:hover {
-    opacity: 0.8;
-}
-      :: -webkit - scrollbar - corner {
-    background: var(--input - bg - color);
-}
-
-h1, .page - title {
-    font - family: var(--font - title);
-    font - size: var(--size - title);
-    color: var(--text - main);
-}
-h2, h3, h4, h5, h6, .page - subtitle {
-    font - family: var(--font - subtitle);
-    font - size: var(--size - subtitle);
-    color: var(--text - secondary);
-}
+      ::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--input-bg-color);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--primary-color);
+        border-radius: 5px;
+        border: 2px solid var(--input-bg-color);
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        opacity: 0.8;
+      }
+      ::-webkit-scrollbar-corner {
+        background: var(--input-bg-color);
+      }
+      
+      h1, .page-title {
+        font-family: var(--font-title);
+        font-size: var(--size-title);
+        color: var(--text-main);
+      }
+      h2, h3, h4, h5, h6, .page-subtitle {
+        font-family: var(--font-subtitle);
+        font-size: var(--size-subtitle);
+        color: var(--text-secondary);
+      }
+      /* Apply General Font to everything else */
+      body, p, span, div, input, button, select, textarea, label, a, li, td, th {
+        font-family: var(--font-general);
+        color: var(--text-main);
+      }
+      /* But respect specific overrides if needed, though cascading handles most */
       body {
-    color: var(--text - main);
-}
-`;
+         font-size: var(--size-general);
+      }
+    `;
     };
 
     const updateSettings = async (newSettings: Partial<SystemSettings>) => {
