@@ -1,5 +1,5 @@
-import { Entity, Column, PrimaryGeneratedColumn } from 'typeorm';
-import { MenuItem } from './settings.model';
+import { Entity, Column, PrimaryGeneratedColumn, OneToMany } from 'typeorm';
+import { MenuItem } from './menu-item.entity';
 
 @Entity()
 export class Settings {
@@ -18,6 +18,6 @@ export class Settings {
     @Column({ nullable: true })
     logoUrl: string;
 
-    @Column('jsonb', { default: [] })
+    @OneToMany(() => MenuItem, (menuItem) => menuItem.settings, { cascade: true, eager: true, orphanedRowAction: 'delete' })
     menuItems: MenuItem[];
 }

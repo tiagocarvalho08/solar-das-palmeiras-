@@ -6,6 +6,7 @@ import { AppService } from './app.service';
 import { TasksModule } from './modules/tasks/tasks.module';
 import { CustomizationModule } from './modules/customization/customization.module';
 import { Settings } from './modules/customization/settings.entity';
+import { MenuItem } from './modules/customization/menu-item.entity';
 import { DbEditorModule } from './modules/dbeditor/dbeditor.module';
 
 @Module({
@@ -17,7 +18,7 @@ import { DbEditorModule } from './modules/dbeditor/dbeditor.module';
       username: process.env.DB_USER || 'admin',
       password: process.env.DB_PASSWORD || 'password',
       database: process.env.DB_NAME || 'platform_db',
-      entities: [Settings],
+      entities: [Settings, MenuItem],
       synchronize: true, // Auto-create tables (dev only)
     }),
     TasksModule,
