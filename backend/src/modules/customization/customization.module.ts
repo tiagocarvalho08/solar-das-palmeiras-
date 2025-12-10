@@ -6,8 +6,10 @@ import { Settings } from './settings.entity';
 
 import { MenuItem } from './menu-item.entity';
 
+import { AuditModule } from '../audit/audit.module';
+
 @Module({
-  imports: [TypeOrmModule.forFeature([Settings, MenuItem])],
+  imports: [TypeOrmModule.forFeature([Settings, MenuItem]), AuditModule],
   controllers: [CustomizationController],
   providers: [CustomizationService],
   exports: [CustomizationService], // Export service if used elsewhere

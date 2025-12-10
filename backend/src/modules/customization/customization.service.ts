@@ -4,12 +4,14 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Settings } from './settings.entity';
 import { SystemSettings, UpdateSettingsDto } from './settings.model';
+import { AuditService } from '../audit/audit.service';
 
 @Injectable()
 export class CustomizationService implements OnModuleInit {
     constructor(
         @InjectRepository(Settings)
         private settingsRepository: Repository<Settings>,
+        private auditService: AuditService
     ) { }
 
     private readonly defaultSettings: Partial<Settings> = {
@@ -31,11 +33,27 @@ export class CustomizationService implements OnModuleInit {
         if (count === 0) {
             await this.settingsRepository.save(this.defaultSettings);
         } else {
-            // Basic migration check: if items are empty (due to schema change from jsonb to relation), seed them
+            // Seed missing menu items (SIMPLE MIGRATION)
             const settings = await this.settingsRepository.findOne({ where: {}, relations: ['menuItems'] });
-            if (settings && settings.menuItems && settings.menuItems.length === 0) {
-                settings.menuItems = this.defaultSettings.menuItems as any;
-                await this.settingsRepository.save(settings);
+            if (settings) {
+                // Check if Audit exists
+                const hasAudit = settings.menuItems?.some(item => item.path === '/audit');
+                if (!hasAudit) {
+                    // Update settings by adding Audit item
+                    // Note: We need to ensure we don't duplicate logic unnecessarily, but for this dev phase it's fine.
+                    // Ideally we should use a proper migration script.
+                    // We modify the defaultSettings.menuItems to include what we want, then append.
+                    const auditItem = { label: 'Audit', path: '/audit', icon: 'ClipboardList', order: 5 };
+
+                    if (!settings.menuItems) settings.menuItems = [];
+
+                    // We need to cast to any or use MenuItem entity construction if strictly typed.
+                    // Since we treat it as generic object in defaultSettings, we try to push it.
+                    // BUT menuItems is a relation. Pushing to it and saving parent works with cascade.
+                    (settings.menuItems as any[]).push(auditItem);
+
+                    await this.settingsRepository.save(settings);
+                }
             }
         }
     }
@@ -59,9 +77,12 @@ export class CustomizationService implements OnModuleInit {
     async updateSettings(newSettings: UpdateSettingsDto): Promise<SystemSettings> {
         const existing = await this.settingsRepository.find({ relations: ['menuItems'] });
         let settingsToUpdate: Settings;
+        let oldSettings: any = null;
 
         if (existing.length > 0) {
             settingsToUpdate = existing[0];
+            // Clone for audit comparison
+            oldSettings = JSON.parse(JSON.stringify(settingsToUpdate));
         } else {
             settingsToUpdate = this.settingsRepository.create(this.defaultSettings);
         }
@@ -84,15 +105,28 @@ export class CustomizationService implements OnModuleInit {
         if (newSettings.secondaryTextColor) settingsToUpdate.secondaryTextColor = newSettings.secondaryTextColor;
 
         // Handle menu items
-        // Since we have cascade: true, we can assign the array. 
-        // Ideally we should reconcile IDs but for simplicity we'll replace the list logic if provided.
-        // TypeORM cascade with OneToMany can be tricky with replace vs update. 
-        // A simple approach for this settings singleton is to trust the input.
         if (newSettings.menuItems) {
             settingsToUpdate.menuItems = newSettings.menuItems as any;
         }
 
-        return this.settingsRepository.save(settingsToUpdate) as unknown as SystemSettings;
+        const saved = await this.settingsRepository.save(settingsToUpdate);
+
+        // Manual Audit
+        if (oldSettings) {
+            // Re-fetch to get complete new state (including IDs if new items were added)
+            // Or just use 'saved'. 'saved' has the new structure.
+            // We need to be careful about comparison.
+            await this.auditService.logDataChange(
+                'settings',
+                saved.id,
+                'UPDATE',
+                oldSettings,
+                saved,
+                { id: 'system' }
+            );
+        }
+
+        return saved as unknown as SystemSettings;
     }
 }
 

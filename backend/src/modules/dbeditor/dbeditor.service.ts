@@ -1,11 +1,21 @@
 import { Injectable, Logger, BadRequestException } from '@nestjs/common';
 import { DataSource } from 'typeorm';
+import { AuditService } from '../audit/audit.service';
 
 @Injectable()
 export class DbEditorService {
     private readonly logger = new Logger(DbEditorService.name);
 
-    constructor(private readonly dataSource: DataSource) { }
+    constructor(
+        private readonly dataSource: DataSource,
+        private readonly auditService: AuditService
+    ) { }
+
+    // ... (getTables and getTableRecords remain unchanged, skipping for brevity in replacement if possible, but tool requires contiguous block. I will target constructor and updateRecord separately or just updateRecord if I can insert constructor param)
+
+    // Actually, I need to update constructor first.
+    // Let's do partial updates. First constructor.
+
 
     async getTables() {
         // Query to get table names, row count (estimate), and size
@@ -102,6 +112,11 @@ export class DbEditorService {
             const pkResult = await this.dataSource.query(pkQuery);
             const pk = pkResult.length > 0 ? pkResult[0].attname : 'id';
 
+            // Fetch Old Record for Audit
+            const oldRecordQuery = `SELECT * FROM "${tableName}" WHERE "${pk}" = $1`;
+            const oldRecordResult = await this.dataSource.query(oldRecordQuery, [id]);
+            const oldRecord = oldRecordResult.length > 0 ? oldRecordResult[0] : null;
+
             // Construct Update Query
             const sets: string[] = [];
             const values: any[] = [];
@@ -126,7 +141,21 @@ export class DbEditorService {
                 throw new BadRequestException('Record not found or not updated');
             }
 
-            return result[0];
+            const newRecord = result[0];
+
+            // Log Audit
+            if (oldRecord) {
+                await this.auditService.logDataChange(
+                    tableName,
+                    id,
+                    'UPDATE',
+                    oldRecord,
+                    newRecord,
+                    { id: 'system' } // TODO: Pass user from controller
+                );
+            }
+
+            return newRecord;
 
         } catch (error) {
             this.logger.error(`Error updating record ${id} in ${tableName}`, error);
