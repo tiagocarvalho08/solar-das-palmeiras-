@@ -17,11 +17,11 @@ export class CustomizationService implements OnModuleInit {
         primaryColor: '#2563eb', // blue-600
         inputBackgroundColor: '#ffffff',
         menuItems: [
-            { label: 'Dashboard', path: '/', icon: 'LayoutDashboard' },
-            { label: 'Tasks', path: '/tasks', icon: 'CheckSquare' },
-            { label: 'Customers', path: '/customers', icon: 'Users' },
-            { label: 'Settings', path: '/settings', icon: 'Settings' },
-            { label: 'DB Editor', path: '/db-editor', icon: 'Database' },
+            { label: 'Dashboard', path: '/', icon: 'LayoutDashboard', order: 0 } as any,
+            { label: 'Tasks', path: '/tasks', icon: 'CheckSquare', order: 1 } as any,
+            { label: 'Customers', path: '/customers', icon: 'Users', order: 2 } as any,
+            { label: 'Settings', path: '/settings', icon: 'Settings', order: 3 } as any,
+            { label: 'DB Editor', path: '/db-editor', icon: 'Database', order: 4 } as any,
         ],
     };
 
@@ -30,20 +30,34 @@ export class CustomizationService implements OnModuleInit {
         const count = await this.settingsRepository.count();
         if (count === 0) {
             await this.settingsRepository.save(this.defaultSettings);
+        } else {
+            // Basic migration check: if items are empty (due to schema change from jsonb to relation), seed them
+            const settings = await this.settingsRepository.findOne({ where: {}, relations: ['menuItems'] });
+            if (settings && settings.menuItems && settings.menuItems.length === 0) {
+                settings.menuItems = this.defaultSettings.menuItems as any;
+                await this.settingsRepository.save(settings);
+            }
         }
     }
 
     async getSettings(): Promise<SystemSettings> {
-        const settings = await this.settingsRepository.find();
+        const settings = await this.settingsRepository.find({
+            relations: ['menuItems'],
+            order: {
+                menuItems: {
+                    order: 'ASC'
+                }
+            }
+        });
+
         if (settings.length > 0) {
-            // Map entity to model if needed, but structure is similar
-            return settings[0];
+            return settings[0] as unknown as SystemSettings;
         }
         return this.defaultSettings as SystemSettings;
     }
 
     async updateSettings(newSettings: UpdateSettingsDto): Promise<SystemSettings> {
-        const existing = await this.settingsRepository.find();
+        const existing = await this.settingsRepository.find({ relations: ['menuItems'] });
         let settingsToUpdate: Settings;
 
         if (existing.length > 0) {
@@ -52,8 +66,22 @@ export class CustomizationService implements OnModuleInit {
             settingsToUpdate = this.settingsRepository.create(this.defaultSettings);
         }
 
-        Object.assign(settingsToUpdate, newSettings);
-        return this.settingsRepository.save(settingsToUpdate);
+        // Handle simple fields
+        if (newSettings.title) settingsToUpdate.title = newSettings.title;
+        if (newSettings.primaryColor) settingsToUpdate.primaryColor = newSettings.primaryColor;
+        if (newSettings.inputBackgroundColor) settingsToUpdate.inputBackgroundColor = newSettings.inputBackgroundColor;
+        if (newSettings.logoUrl) settingsToUpdate.logoUrl = newSettings.logoUrl;
+
+        // Handle menu items
+        // Since we have cascade: true, we can assign the array. 
+        // Ideally we should reconcile IDs but for simplicity we'll replace the list logic if provided.
+        // TypeORM cascade with OneToMany can be tricky with replace vs update. 
+        // A simple approach for this settings singleton is to trust the input.
+        if (newSettings.menuItems) {
+            settingsToUpdate.menuItems = newSettings.menuItems as any;
+        }
+
+        return this.settingsRepository.save(settingsToUpdate) as unknown as SystemSettings;
     }
 }
 

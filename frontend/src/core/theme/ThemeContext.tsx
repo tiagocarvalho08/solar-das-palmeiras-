@@ -1,9 +1,11 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 
 export interface MenuItem {
+    id?: string;
     label: string;
     path: string;
     icon: string;
+    order?: number;
 }
 
 export interface SystemSettings {

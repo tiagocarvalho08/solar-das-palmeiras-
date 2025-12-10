@@ -1,7 +1,9 @@
 export class MenuItem {
+    id?: string;
     label: string;
     path: string;
-    icon: string; // Storing icon name as string (e.g., 'LayoutDashboard')
+    icon: string;
+    order?: number;
 }
 
 export class SystemSettings {
