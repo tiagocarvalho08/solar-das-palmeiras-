@@ -12,6 +12,13 @@ export interface SystemSettings {
     title: string;
     primaryColor: string;
     inputBackgroundColor?: string;
+    tertiaryColor?: string;
+    titleFontFamily?: string;
+    titleFontSize?: string;
+    subtitleFontFamily?: string;
+    subtitleFontSize?: string;
+    mainTextColor?: string;
+    secondaryTextColor?: string;
     logoUrl?: string; // Optional
     menuItems: MenuItem[];
 }
@@ -26,6 +33,13 @@ const defaultSettings: SystemSettings = {
     title: 'Platform',
     primaryColor: '#2563eb', // blue-600
     inputBackgroundColor: '#ffffff',
+    tertiaryColor: '#10b981',
+    titleFontFamily: 'Inter',
+    titleFontSize: '1.5rem',
+    subtitleFontFamily: 'Inter',
+    subtitleFontSize: '1rem',
+    mainTextColor: '#111827',
+    secondaryTextColor: '#6b7280',
     menuItems: [
         { label: 'Dashboard', path: '/', icon: 'LayoutDashboard' },
         { label: 'Tasks', path: '/tasks', icon: 'CheckSquare' },
@@ -59,11 +73,28 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         }
     };
 
+    const loadGoogleFont = (fontFamily: string) => {
+        if (!fontFamily || ['serif', 'sans-serif', 'monospace', 'cursive', 'fantasy'].includes(fontFamily.toLowerCase())) {
+            return;
+        }
+
+        const linkId = `google-font-${fontFamily.replace(/\s+/g, '-').toLowerCase()}`;
+        if (!document.getElementById(linkId)) {
+            const link = document.createElement('link');
+            link.id = linkId;
+            link.rel = 'stylesheet';
+            link.href = `https://fonts.googleapis.com/css2?family=${fontFamily.replace(/\s+/g, '+')}:wght@400;500;600;700&display=swap`;
+            document.head.appendChild(link);
+        }
+    };
+
     const applyTheme = (settings: SystemSettings) => {
         document.title = settings.title;
-        // Set CSS variable for primary color if we were using it in CSS
-        // For Tailwind, we might need a different approach or dynamic style tag
-        // Here is a simple dynamic style injection for primary color override classes
+
+        // Load fonts if they are not generic system fonts
+        if (settings.titleFontFamily) loadGoogleFont(settings.titleFontFamily);
+        if (settings.subtitleFontFamily) loadGoogleFont(settings.subtitleFontFamily);
+
         const styleId = 'dynamic-theme';
         let styleTag = document.getElementById(styleId);
         if (!styleTag) {
@@ -72,37 +103,63 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             document.head.appendChild(styleTag);
         }
 
-        // Simple way to override tailwind colors dynamically
-        // In a real app we might use CSS variables with Tailwind
+        const quoteFont = (fontFamily: string) => {
+            const generics = ['serif', 'sans-serif', 'monospace', 'cursive', 'fantasy'];
+            if (!fontFamily) return 'sans-serif';
+            if (generics.includes(fontFamily.toLowerCase())) return fontFamily;
+            return `'${fontFamily}'`;
+        };
+
         styleTag.innerHTML = `
       :root {
         --primary-color: ${settings.primaryColor};
         --input-bg-color: ${settings.inputBackgroundColor || '#ffffff'};
+        --tertiary-color: ${settings.tertiaryColor || '#10b981'};
+        --font-title: ${quoteFont(settings.titleFontFamily || 'Inter')}, sans-serif;
+        --size-title: ${settings.titleFontSize || '1.5rem'};
+        --font-subtitle: ${quoteFont(settings.subtitleFontFamily || 'Inter')}, sans-serif;
+        --size-subtitle: ${settings.subtitleFontSize || '1rem'};
+        --text-main: ${settings.mainTextColor || '#111827'};
+        --text-secondary: ${settings.secondaryTextColor || '#6b7280'};
       }
-      .bg-primary { background-color: var(--primary-color) !important; }
-      .text-primary { color: var(--primary-color) !important; }
-      .border-primary { border-color: var(--primary-color) !important; }
+      .bg - primary { background - color: var(--primary - color)!important; }
+      .text - primary { color: var(--primary - color)!important; }
+      .border - primary { border - color: var(--primary - color)!important; }
 
       /* Custom Scrollbar */
-      ::-webkit-scrollbar {
-        width: 10px;
-        height: 10px;
-      }
-      ::-webkit-scrollbar-track {
-        background: var(--input-bg-color);
-      }
-      ::-webkit-scrollbar-thumb {
-        background: var(--primary-color);
-        border-radius: 5px;
-        border: 2px solid var(--input-bg-color); /* Padding effect */
-      }
-      ::-webkit-scrollbar-thumb:hover {
-        opacity: 0.8;
-      }
-      ::-webkit-scrollbar-corner {
-        background: var(--input-bg-color);
-      }
-    `;
+      :: -webkit - scrollbar {
+    width: 10px;
+    height: 10px;
+}
+      :: -webkit - scrollbar - track {
+    background: var(--input - bg - color);
+}
+      :: -webkit - scrollbar - thumb {
+    background: var(--primary - color);
+    border - radius: 5px;
+    border: 2px solid var(--input - bg - color);
+}
+      :: -webkit - scrollbar - thumb:hover {
+    opacity: 0.8;
+}
+      :: -webkit - scrollbar - corner {
+    background: var(--input - bg - color);
+}
+
+h1, .page - title {
+    font - family: var(--font - title);
+    font - size: var(--size - title);
+    color: var(--text - main);
+}
+h2, h3, h4, h5, h6, .page - subtitle {
+    font - family: var(--font - subtitle);
+    font - size: var(--size - subtitle);
+    color: var(--text - secondary);
+}
+      body {
+    color: var(--text - main);
+}
+`;
     };
 
     const updateSettings = async (newSettings: Partial<SystemSettings>) => {

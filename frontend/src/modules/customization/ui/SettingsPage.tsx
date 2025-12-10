@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTheme } from '../../../core/theme/ThemeContext';
-import { Button, Input, Section, IconSelector } from '../../../core/ui';
+import { Button, Input, Section, IconSelector, PageHeader, Select } from '../../../core/ui';
 import { DataTable } from '../../../core/ui/DataTable';
 import type { ColumnDef } from '../../../core/ui/DataTable';
 import { Plus, Trash2 } from 'lucide-react';
@@ -11,20 +11,33 @@ export const SettingsPage: React.FC = () => {
 
     const [formData, setFormData] = useState({
         title: settings.title,
-        primaryColor: settings.primaryColor,
-        inputBackgroundColor: settings.inputBackgroundColor || '#ffffff',
         logoUrl: settings.logoUrl || '',
+        primaryColor: settings.primaryColor,
+        tertiaryColor: settings.tertiaryColor || '#10b981',
+        inputBackgroundColor: settings.inputBackgroundColor || '#ffffff',
+        mainTextColor: settings.mainTextColor || '#111827',
+        secondaryTextColor: settings.secondaryTextColor || '#6b7280',
+        titleFontFamily: settings.titleFontFamily || 'Inter',
+        titleFontSize: settings.titleFontSize || '1.5rem',
+        subtitleFontFamily: settings.subtitleFontFamily || 'Inter',
+        subtitleFontSize: settings.subtitleFontSize || '1rem',
     });
 
     const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
 
     useEffect(() => {
-        // Sync state when settings load
         setFormData({
             title: settings.title,
-            primaryColor: settings.primaryColor,
-            inputBackgroundColor: settings.inputBackgroundColor || '#ffffff',
             logoUrl: settings.logoUrl || '',
+            primaryColor: settings.primaryColor,
+            tertiaryColor: settings.tertiaryColor || '#10b981',
+            inputBackgroundColor: settings.inputBackgroundColor || '#ffffff',
+            mainTextColor: settings.mainTextColor || '#111827',
+            secondaryTextColor: settings.secondaryTextColor || '#6b7280',
+            titleFontFamily: settings.titleFontFamily || 'Inter',
+            titleFontSize: settings.titleFontSize || '1.5rem',
+            subtitleFontFamily: settings.subtitleFontFamily || 'Inter',
+            subtitleFontSize: settings.subtitleFontSize || '1rem',
         });
         if (settings.menuItems) {
             setMenuItems(settings.menuItems);
@@ -124,62 +137,99 @@ export const SettingsPage: React.FC = () => {
         }
     ];
 
+    const ColorInput = ({ label, value, onChange }: { label: string, value: string, onChange: (val: string) => void }) => (
+        <div>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{label}</label>
+            <div className="flex gap-2">
+                <input
+                    type="color"
+                    value={value}
+                    onChange={e => onChange(e.target.value)}
+                    className="h-10 w-12 p-1 border border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer bg-white dark:bg-gray-700"
+                />
+                <Input
+                    className="uppercase"
+                    value={value}
+                    onChange={e => onChange(e.target.value)}
+                />
+            </div>
+        </div>
+    );
+
+    const fontOptions = [
+        { value: 'Inter', label: 'Inter' },
+        { value: 'Roboto', label: 'Roboto' },
+        { value: 'Open Sans', label: 'Open Sans' },
+        { value: 'serif', label: 'Serif' },
+        { value: 'monospace', label: 'Monospace' },
+    ];
+
     return (
         <div className="max-w-4xl mx-auto space-y-6 p-6">
-            <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100">Platform Customization</h1>
+            <PageHeader title="Platform Customization" subtitle="Manage branding, colors, and typography" />
 
             <form onSubmit={handleSave} className="space-y-6">
-                {/* General Settings */}
-                <Section title="General">
+
+                {/* Branding */}
+                <Section title="Brand Identity">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <Input
                             label="Platform Title"
                             value={formData.title}
                             onChange={e => setFormData({ ...formData, title: e.target.value })}
                         />
+                        <Input
+                            label="Logo URL"
+                            value={formData.logoUrl}
+                            onChange={e => setFormData({ ...formData, logoUrl: e.target.value })}
+                            placeholder="https://example.com/logo.png"
+                        />
+                    </div>
+                </Section>
 
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Primary Color</label>
-                            <div className="flex gap-2">
-                                <input
-                                    type="color"
-                                    value={formData.primaryColor}
-                                    onChange={e => setFormData({ ...formData, primaryColor: e.target.value })}
-                                    className="h-10 w-12 p-1 border border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer bg-white dark:bg-gray-700"
-                                />
-                                <Input
-                                    className="uppercase"
-                                    value={formData.primaryColor}
-                                    onChange={e => setFormData({ ...formData, primaryColor: e.target.value })}
-                                />
-                            </div>
-                        </div>
+                {/* Colors */}
+                <Section title="Colors">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <ColorInput label="Primary Color" value={formData.primaryColor} onChange={v => setFormData({ ...formData, primaryColor: v })} />
+                        <ColorInput label="Tertiary Color" value={formData.tertiaryColor} onChange={v => setFormData({ ...formData, tertiaryColor: v })} />
+                        <ColorInput label="Input Background" value={formData.inputBackgroundColor} onChange={v => setFormData({ ...formData, inputBackgroundColor: v })} />
+                    </div>
+                </Section>
 
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Input Background Color</label>
-                            <div className="flex gap-2">
-                                <input
-                                    type="color"
-                                    value={formData.inputBackgroundColor}
-                                    onChange={e => setFormData({ ...formData, inputBackgroundColor: e.target.value })}
-                                    className="h-10 w-12 p-1 border border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer bg-white dark:bg-gray-700"
-                                />
-                                <Input
-                                    className="uppercase"
-                                    value={formData.inputBackgroundColor}
-                                    onChange={e => setFormData({ ...formData, inputBackgroundColor: e.target.value })}
-                                />
-                            </div>
-                        </div>
-
-                        <div className="md:col-span-2">
-                            <Input
-                                label="Logo URL"
-                                value={formData.logoUrl}
-                                onChange={e => setFormData({ ...formData, logoUrl: e.target.value })}
-                                placeholder="https://example.com/logo.png"
-                            />
-                        </div>
+                {/* Typography */}
+                <Section title="Typography">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <h3 className="col-span-full font-medium text-gray-900 border-b border-gray-100 pb-2">Headings (Titles)</h3>
+                        <Select
+                            label="Font Family"
+                            options={fontOptions}
+                            value={formData.titleFontFamily}
+                            onChange={e => setFormData({ ...formData, titleFontFamily: e.target.value })}
+                        />
+                        <Input
+                            label="Font Size"
+                            value={formData.titleFontSize}
+                            onChange={e => setFormData({ ...formData, titleFontSize: e.target.value })}
+                        />
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <h3 className="col-span-full font-medium text-gray-900 border-b border-gray-100 pb-2">Subtitles</h3>
+                        <Select
+                            label="Font Family"
+                            options={fontOptions}
+                            value={formData.subtitleFontFamily}
+                            onChange={e => setFormData({ ...formData, subtitleFontFamily: e.target.value })}
+                        />
+                        <Input
+                            label="Font Size"
+                            value={formData.subtitleFontSize}
+                            onChange={e => setFormData({ ...formData, subtitleFontSize: e.target.value })}
+                        />
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <h3 className="col-span-full font-medium text-gray-900 border-b border-gray-100 pb-2">Text Colors</h3>
+                        <ColorInput label="Main Text" value={formData.mainTextColor} onChange={v => setFormData({ ...formData, mainTextColor: v })} />
+                        <ColorInput label="Secondary Text" value={formData.secondaryTextColor} onChange={v => setFormData({ ...formData, secondaryTextColor: v })} />
                     </div>
                 </Section>
 

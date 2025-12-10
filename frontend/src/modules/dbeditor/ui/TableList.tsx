@@ -3,6 +3,7 @@ import { dbEditorApi } from '../api/dbEditorApi';
 import type { TableMetadata } from '../api/dbEditorApi';
 import { useNavigate } from 'react-router-dom';
 import { DataTable } from '../../../core/ui/DataTable';
+import { PageHeader } from '../../../core/ui/PageHeader';
 import type { ColumnDef } from '../../../core/ui/DataTable';
 
 export const TableList: React.FC = () => {
@@ -49,17 +50,21 @@ export const TableList: React.FC = () => {
 
     return (
         <div className="p-6">
-            <div className="flex justify-between items-center mb-6">
-                <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100">Database Tables</h1>
-                <input
-                    type="text"
-                    placeholder="Search tables..."
-                    className="px-4 py-2 border rounded-lg dark:border-gray-600 focus:outline-none focus:border-primary"
-                    style={{ backgroundColor: 'var(--input-bg-color)' }}
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                />
-            </div>
+            <PageHeader
+                title="Database Tables"
+                action={
+                    <div className="w-64">
+                        <input
+                            type="text"
+                            placeholder="Search tables..."
+                            className="w-full px-4 py-2 border rounded-lg dark:border-gray-600 focus:outline-none focus:border-primary"
+                            style={{ backgroundColor: 'var(--input-bg-color)' }}
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                        />
+                    </div>
+                }
+            />
 
             <DataTable
                 data={filteredTables}

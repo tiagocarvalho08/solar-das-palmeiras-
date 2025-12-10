@@ -1,0 +1,29 @@
+import React from 'react';
+
+interface PageHeaderProps {
+    title: string;
+    subtitle?: string;
+    action?: React.ReactNode;
+}
+
+export const PageHeader: React.FC<PageHeaderProps> = ({ title, subtitle, action }) => {
+    return (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+            <div>
+                <h1 className="font-bold text-gray-900 leading-tight page-title" style={{ fontFamily: 'var(--font-title)', fontSize: 'var(--size-title)', color: 'var(--text-main)' }}>
+                    {title}
+                </h1>
+                {subtitle && (
+                    <p className="mt-1 text-gray-500 page-subtitle" style={{ fontFamily: 'var(--font-subtitle)', fontSize: 'var(--size-subtitle)', color: 'var(--text-secondary)' }}>
+                        {subtitle}
+                    </p>
+                )}
+            </div>
+            {action && (
+                <div className="flex-shrink-0">
+                    {action}
+                </div>
+            )}
+        </div>
+    );
+};

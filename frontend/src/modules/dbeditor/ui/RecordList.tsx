@@ -4,6 +4,7 @@ import { dbEditorApi } from '../api/dbEditorApi';
 import type { TableRecord } from '../api/dbEditorApi';
 import { Button } from '../../../core/ui/Button';
 import { DataTable } from '../../../core/ui/DataTable';
+import { PageHeader } from '../../../core/ui/PageHeader';
 import type { ColumnDef } from '../../../core/ui/DataTable';
 
 export const RecordList: React.FC = () => {
@@ -98,10 +99,12 @@ export const RecordList: React.FC = () => {
 
     return (
         <div className="p-6">
-            <div className="flex items-center mb-6 gap-4">
-                <Button variant="secondary" onClick={() => navigate('/db-editor')}>Back</Button>
-                <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100">Table: {tableName}</h1>
-            </div>
+            <PageHeader
+                title={`Table: ${tableName}`}
+                action={
+                    <Button variant="secondary" onClick={() => navigate('/db-editor')}>Back</Button>
+                }
+            />
 
             <DataTable
                 data={data}

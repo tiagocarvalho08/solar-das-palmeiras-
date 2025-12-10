@@ -72,6 +72,15 @@ export class CustomizationService implements OnModuleInit {
         if (newSettings.inputBackgroundColor) settingsToUpdate.inputBackgroundColor = newSettings.inputBackgroundColor;
         if (newSettings.logoUrl) settingsToUpdate.logoUrl = newSettings.logoUrl;
 
+        // Advanced Customization
+        if (newSettings.tertiaryColor) settingsToUpdate.tertiaryColor = newSettings.tertiaryColor;
+        if (newSettings.titleFontFamily) settingsToUpdate.titleFontFamily = newSettings.titleFontFamily;
+        if (newSettings.titleFontSize) settingsToUpdate.titleFontSize = newSettings.titleFontSize;
+        if (newSettings.subtitleFontFamily) settingsToUpdate.subtitleFontFamily = newSettings.subtitleFontFamily;
+        if (newSettings.subtitleFontSize) settingsToUpdate.subtitleFontSize = newSettings.subtitleFontSize;
+        if (newSettings.mainTextColor) settingsToUpdate.mainTextColor = newSettings.mainTextColor;
+        if (newSettings.secondaryTextColor) settingsToUpdate.secondaryTextColor = newSettings.secondaryTextColor;
+
         // Handle menu items
         // Since we have cascade: true, we can assign the array. 
         // Ideally we should reconcile IDs but for simplicity we'll replace the list logic if provided.

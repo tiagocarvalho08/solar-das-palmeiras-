@@ -15,6 +15,27 @@ export class Settings {
     @Column({ default: '#ffffff', nullable: true })
     inputBackgroundColor: string;
 
+    @Column({ default: '#10b981', nullable: true }) // emerald-500
+    tertiaryColor: string;
+
+    @Column({ default: 'Inter', nullable: true })
+    titleFontFamily: string;
+
+    @Column({ default: '1.5rem', nullable: true })
+    titleFontSize: string;
+
+    @Column({ default: 'Inter', nullable: true })
+    subtitleFontFamily: string;
+
+    @Column({ default: '1rem', nullable: true })
+    subtitleFontSize: string;
+
+    @Column({ default: '#111827', nullable: true }) // gray-900
+    mainTextColor: string;
+
+    @Column({ default: '#6b7280', nullable: true }) // gray-500
+    secondaryTextColor: string;
+
     @Column({ nullable: true })
     logoUrl: string;
 

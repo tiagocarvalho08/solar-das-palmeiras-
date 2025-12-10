@@ -9,7 +9,14 @@ export class MenuItem {
 export class SystemSettings {
     title: string;
     primaryColor: string;
-    inputBackgroundColor?: string; // New field
+    inputBackgroundColor?: string;
+    tertiaryColor?: string;
+    titleFontFamily?: string;
+    titleFontSize?: string;
+    subtitleFontFamily?: string;
+    subtitleFontSize?: string;
+    mainTextColor?: string;
+    secondaryTextColor?: string;
     logoUrl?: string; // Optional
     menuItems: MenuItem[];
 }
@@ -17,7 +24,14 @@ export class SystemSettings {
 export class UpdateSettingsDto {
     title?: string;
     primaryColor?: string;
-    inputBackgroundColor?: string; // New field
+    inputBackgroundColor?: string;
+    tertiaryColor?: string;
+    titleFontFamily?: string;
+    titleFontSize?: string;
+    subtitleFontFamily?: string;
+    subtitleFontSize?: string;
+    mainTextColor?: string;
+    secondaryTextColor?: string;
     logoUrl?: string;
     menuItems?: MenuItem[];
 }
