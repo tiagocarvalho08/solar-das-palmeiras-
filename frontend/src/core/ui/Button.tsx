@@ -17,13 +17,13 @@ export const Button: React.FC<ButtonProps> = ({
     style,
     ...props
 }) => {
-    const baseStyles = "inline-flex items-center justify-center rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-1 disabled:opacity-50 disabled:pointer-events-none";
+    const baseStyles = "inline-flex items-center justify-center rounded-lg font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-1 disabled:opacity-50 disabled:pointer-events-none hover:-translate-y-0.5 hover:shadow-md";
 
     const variants = {
-        primary: "text-white shadow-sm hover:opacity-90 active:scale-95", // Color handled by style prop or default
+        primary: "text-white shadow-sm hover:opacity-95 active:scale-95", // Color handled by style prop or default
         secondary: "bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 focus:ring-gray-200",
         danger: "bg-red-600 text-white hover:bg-red-700 focus:ring-red-500",
-        ghost: "text-gray-600 hover:bg-gray-100 hover:text-gray-900",
+        ghost: "text-gray-600 hover:bg-gray-100 hover:text-gray-900 shadow-none hover:shadow-sm",
     };
 
     const sizes = {
@@ -43,7 +43,7 @@ export const Button: React.FC<ButtonProps> = ({
             style={dynamicStyle}
             {...props}
         >
-            {icon && <span className="flex-shrink-0">{icon}</span>}
+            {icon && <span className="flex-shrink-0 text-current">{icon}</span>}
             {children}
         </button>
     );
