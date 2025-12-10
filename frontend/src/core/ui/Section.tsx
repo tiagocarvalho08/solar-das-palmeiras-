@@ -9,7 +9,10 @@ interface SectionProps {
 
 export const Section: React.FC<SectionProps> = ({ title, children, action, className = '' }) => {
     return (
-        <div className={`rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 ${className}`}>
+        <div
+            className={`rounded-xl shadow-sm border transition-all duration-300 hover:shadow-md hover:-translate-y-0.5 ${className}`}
+            style={{ borderColor: 'var(--tertiary-color, #e5e7eb)' }}
+        >
             <div
                 className="px-6 py-3 flex items-center justify-between rounded-t-xl"
                 style={{ backgroundColor: 'var(--primary-color)' }}
