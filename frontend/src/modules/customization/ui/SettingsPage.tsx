@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTheme } from '../../../core/theme/ThemeContext';
-import { Button, Input } from '../../../core/ui';
+import { Button, Input, Section } from '../../../core/ui';
 import { DataTable } from '../../../core/ui/DataTable';
 import type { ColumnDef } from '../../../core/ui/DataTable';
 import { Plus, Trash2 } from 'lucide-react';
@@ -130,9 +130,7 @@ export const SettingsPage: React.FC = () => {
 
             <form onSubmit={handleSave} className="space-y-6">
                 {/* General Settings */}
-                <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 space-y-4">
-                    <h2 className="text-lg font-semibold text-gray-800 dark:text-gray-100 border-b dark:border-gray-700 pb-2">General</h2>
-
+                <Section title="General">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <Input
                             label="Platform Title"
@@ -183,22 +181,24 @@ export const SettingsPage: React.FC = () => {
                             />
                         </div>
                     </div>
-                </div>
+                </Section>
 
                 {/* Menu Tables */}
-                <div className="space-y-2">
-                    <div className="flex justify-between items-center">
-                        <h2 className="text-lg font-semibold text-gray-800 dark:text-gray-100">Menu Items</h2>
-                        <Button type="button" onClick={addMenuItem} icon={<Plus size={16} />}>Add Item</Button>
-                    </div>
-
+                <Section
+                    title="Menu Items"
+                    action={
+                        <Button type="button" onClick={addMenuItem} icon={<Plus size={16} />} variant="secondary" className="bg-white/20 text-white hover:bg-white/30 border-none">
+                            Add Item
+                        </Button>
+                    }
+                >
                     <DataTable
                         data={menuItems}
                         columns={columns}
                         keyExtractor={(item, idx) => item.id || idx}
                         emptyMessage="No menu items configured."
                     />
-                </div>
+                </Section>
 
                 <div className="flex justify-end pt-4">
                     <Button type="submit">
