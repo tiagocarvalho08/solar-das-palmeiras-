@@ -5,8 +5,10 @@ import { useNavigate } from 'react-router-dom';
 import { DataTable } from '../../../core/ui/DataTable';
 import { PageHeader } from '../../../core/ui/PageHeader';
 import type { ColumnDef } from '../../../core/ui/DataTable';
+import { useTranslation } from 'react-i18next';
 
 export const TableList: React.FC = () => {
+    const { t } = useTranslation(['dbeditor', 'common']);
     const [tables, setTables] = useState<TableMetadata[]>([]);
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState('');
@@ -30,12 +32,12 @@ export const TableList: React.FC = () => {
     const filteredTables = tables.filter(t => t.tableName.toLowerCase().includes(search.toLowerCase()));
 
     const columns: ColumnDef<TableMetadata>[] = [
-        { header: 'Table Name', accessorKey: 'tableName', className: 'font-medium' },
-        { header: 'Records', accessorKey: 'rowCount', className: 'text-gray-500 dark:text-gray-400' },
-        { header: 'Size', accessorKey: 'size', className: 'text-gray-500 dark:text-gray-400' },
-        { header: 'Columns', accessorKey: 'columnCount', className: 'text-gray-500 dark:text-gray-400' },
+        { header: t('dbeditor:tableName'), accessorKey: 'tableName', className: 'font-medium' },
+        { header: t('dbeditor:records'), accessorKey: 'rowCount', className: 'text-gray-500 dark:text-gray-400' },
+        { header: t('dbeditor:size'), accessorKey: 'size', className: 'text-gray-500 dark:text-gray-400' },
+        { header: t('dbeditor:columns'), accessorKey: 'columnCount', className: 'text-gray-500 dark:text-gray-400' },
         {
-            header: 'Action',
+            header: t('common:action'),
             className: 'text-right',
             stickyRight: true,
             cell: (table) => (
@@ -43,7 +45,7 @@ export const TableList: React.FC = () => {
                     onClick={() => navigate(`/db-editor/${table.tableName}`)}
                     className="text-primary hover:opacity-80 font-medium transition-colors"
                 >
-                    View Data
+                    {t('dbeditor:viewData')}
                 </button>
             )
         }
@@ -52,12 +54,12 @@ export const TableList: React.FC = () => {
     return (
         <div className="p-6">
             <PageHeader
-                title="Database Tables"
+                title={t('dbeditor:databaseTables')}
                 action={
                     <div className="w-64">
                         <input
                             type="text"
-                            placeholder="Search tables..."
+                            placeholder={t('dbeditor:searchTables')}
                             className="w-full px-4 py-2 border rounded-lg dark:border-gray-600 focus:outline-none focus:border-primary"
                             style={{ backgroundColor: 'var(--input-bg-color)' }}
                             value={search}

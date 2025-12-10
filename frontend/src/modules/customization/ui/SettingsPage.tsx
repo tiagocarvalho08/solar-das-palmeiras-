@@ -5,8 +5,10 @@ import { DataTable } from '../../../core/ui/DataTable';
 import type { ColumnDef } from '../../../core/ui/DataTable';
 import { Plus, Trash2 } from 'lucide-react';
 import type { MenuItem } from '../../../core/theme/ThemeContext';
+import { useTranslation } from 'react-i18next';
 
 export const SettingsPage: React.FC = () => {
+    const { t } = useTranslation(['common', 'customization']);
     const { settings, updateSettings } = useTheme();
 
     const [formData, setFormData] = useState({
@@ -73,7 +75,7 @@ export const SettingsPage: React.FC = () => {
 
     const columns: ColumnDef<MenuItem>[] = [
         {
-            header: 'Label',
+            header: t('customization:label'),
             cell: (item) => {
                 const idx = menuItems.indexOf(item);
                 return (
@@ -85,7 +87,7 @@ export const SettingsPage: React.FC = () => {
             }
         },
         {
-            header: 'Path',
+            header: t('customization:path'),
             cell: (item) => {
                 const idx = menuItems.indexOf(item);
                 return (
@@ -97,7 +99,7 @@ export const SettingsPage: React.FC = () => {
             }
         },
         {
-            header: 'Icon',
+            header: t('customization:icon'),
             cell: (item) => {
                 const idx = menuItems.indexOf(item);
                 return (
@@ -109,7 +111,7 @@ export const SettingsPage: React.FC = () => {
             }
         },
         {
-            header: 'Order',
+            header: t('customization:order'),
             cell: (item) => {
                 const idx = menuItems.indexOf(item);
                 return (
@@ -123,7 +125,7 @@ export const SettingsPage: React.FC = () => {
             }
         },
         {
-            header: 'Action',
+            header: t('customization:action'),
             className: 'text-right',
             cell: (item) => {
                 const idx = menuItems.indexOf(item);
@@ -132,7 +134,7 @@ export const SettingsPage: React.FC = () => {
                         type="button"
                         className="text-red-500 hover:text-red-700 transition-colors"
                         onClick={() => removeMenuItem(idx)}
-                        title="Remove Item"
+                        title={t('common:remove')}
                     >
                         <Trash2 size={18} />
                     </button>
@@ -151,20 +153,20 @@ export const SettingsPage: React.FC = () => {
 
     return (
         <div className="max-w-4xl mx-auto space-y-6 p-6">
-            <PageHeader title="Platform Customization" subtitle="Manage branding, colors, and typography" />
+            <PageHeader title={t('customization:pageTitle')} subtitle={t('customization:pageSubtitle')} />
 
             <form onSubmit={handleSave} className="space-y-6">
 
                 {/* Branding */}
-                <Section title="Brand Identity">
+                <Section title={t('common:brandIdentity')}>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <Input
-                            label="Platform Title"
+                            label={t('common:platformTitle')}
                             value={formData.title}
                             onChange={e => setFormData({ ...formData, title: e.target.value })}
                         />
                         <Input
-                            label="Logo URL"
+                            label={t('common:logoUrl')}
                             value={formData.logoUrl}
                             onChange={e => setFormData({ ...formData, logoUrl: e.target.value })}
                             placeholder="https://example.com/logo.png"
@@ -173,69 +175,69 @@ export const SettingsPage: React.FC = () => {
                 </Section>
 
                 {/* Colors */}
-                <Section title="Colors">
+                <Section title={t('common:colors')}>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <ColorPicker label="Primary Color" value={formData.primaryColor} onChange={v => setFormData({ ...formData, primaryColor: v })} />
-                        <ColorPicker label="Tertiary Color" value={formData.tertiaryColor} onChange={v => setFormData({ ...formData, tertiaryColor: v })} />
-                        <ColorPicker label="Input Background" value={formData.inputBackgroundColor} onChange={v => setFormData({ ...formData, inputBackgroundColor: v })} />
+                        <ColorPicker label={t('common:primaryColor')} value={formData.primaryColor} onChange={v => setFormData({ ...formData, primaryColor: v })} />
+                        <ColorPicker label={t('common:tertiaryColor')} value={formData.tertiaryColor} onChange={v => setFormData({ ...formData, tertiaryColor: v })} />
+                        <ColorPicker label={t('common:inputBackground')} value={formData.inputBackgroundColor} onChange={v => setFormData({ ...formData, inputBackgroundColor: v })} />
                     </div>
                 </Section>
 
                 {/* Typography */}
-                <Section title="Typography">
+                <Section title={t('common:typography')}>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <Select
-                            label="General Font Family"
+                            label={t('common:generalFont')}
                             options={FONT_OPTIONS}
                             value={formData.generalFontFamily}
                             onChange={e => setFormData({ ...formData, generalFontFamily: e.target.value })}
                         />
                         <Input
-                            label="General Font Size"
+                            label="General Size" // TODO: Add to common
                             value={formData.generalFontSize}
                             onChange={e => setFormData({ ...formData, generalFontSize: e.target.value })}
                             placeholder="e.g. 0.875rem or 14px"
                         />
 
                         <Select
-                            label="Title Font Family"
+                            label={t('common:titleFont')}
                             options={FONT_OPTIONS}
                             value={formData.titleFontFamily}
                             onChange={e => setFormData({ ...formData, titleFontFamily: e.target.value })}
                         />
                         <Input
-                            label="Title Font Size"
+                            label="Title Size" // TODO: Add to common
                             value={formData.titleFontSize}
                             onChange={e => setFormData({ ...formData, titleFontSize: e.target.value })}
                             placeholder="e.g. 1.5rem"
                         />
 
                         <Select
-                            label="Subtitle Font Family"
+                            label={t('common:subtitleFont')}
                             options={FONT_OPTIONS}
                             value={formData.subtitleFontFamily}
                             onChange={e => setFormData({ ...formData, subtitleFontFamily: e.target.value })}
                         />
                         <Input
-                            label="Subtitle Font Size"
+                            label="Subtitle Size" // TODO: Add to common
                             value={formData.subtitleFontSize}
                             onChange={e => setFormData({ ...formData, subtitleFontSize: e.target.value })}
                             placeholder="e.g. 1rem"
                         />
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <h3 className="col-span-full font-medium text-gray-900 border-b border-gray-100 pb-2">Text Colors</h3>
-                        <ColorPicker label="Main Text" value={formData.mainTextColor} onChange={v => setFormData({ ...formData, mainTextColor: v })} />
-                        <ColorPicker label="Secondary Text" value={formData.secondaryTextColor} onChange={v => setFormData({ ...formData, secondaryTextColor: v })} />
+                        <h3 className="col-span-full font-medium text-gray-900 border-b border-gray-100 pb-2">{t('common:textColors')}</h3>
+                        <ColorPicker label={t('common:mainText')} value={formData.mainTextColor} onChange={v => setFormData({ ...formData, mainTextColor: v })} />
+                        <ColorPicker label={t('common:secondaryText')} value={formData.secondaryTextColor} onChange={v => setFormData({ ...formData, secondaryTextColor: v })} />
                     </div>
                 </Section>
 
                 {/* Menu Tables */}
                 <Section
-                    title="Menu Items"
+                    title={t('customization:menuItems')}
                     action={
                         <Button type="button" onClick={addMenuItem} icon={<Plus size={16} />} variant="secondary" className="bg-white/20 text-white hover:bg-white/30 border-none">
-                            Add Item
+                            {t('customization:addMenuItem')}
                         </Button>
                     }
                 >
@@ -243,13 +245,13 @@ export const SettingsPage: React.FC = () => {
                         data={menuItems}
                         columns={columns}
                         keyExtractor={(item, idx) => item.id || idx}
-                        emptyMessage="No menu items configured."
+                        emptyMessage="No menu items defined"
                     />
                 </Section>
 
                 <div className="flex justify-end pt-4">
                     <Button type="submit">
-                        Save Changes
+                        {t('common:save')}
                     </Button>
                 </div>
             </form>
