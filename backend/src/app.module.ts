@@ -11,6 +11,9 @@ import { DbEditorModule } from './modules/dbeditor/dbeditor.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { AuditEntry } from './modules/audit/audit-entry.entity';
 import { AuditEntryField } from './modules/audit/audit-entry-field.entity';
+import { AddressModule } from './modules/address/address.module';
+import { AddressMaster } from './modules/address/address-master.entity';
+import { Address } from './modules/address/address.entity';
 
 @Module({
   imports: [
@@ -21,13 +24,14 @@ import { AuditEntryField } from './modules/audit/audit-entry-field.entity';
       username: process.env.DB_USER || 'admin',
       password: process.env.DB_PASSWORD || 'password',
       database: process.env.DB_NAME || 'platform_db',
-      entities: [Settings, MenuItem, AuditEntry, AuditEntryField],
+      entities: [Settings, MenuItem, AuditEntry, AuditEntryField, AddressMaster, Address],
       synchronize: true, // Auto-create tables (dev only)
     }),
     TasksModule,
     CustomizationModule,
     DbEditorModule,
     AuditModule,
+    AddressModule,
   ],
   controllers: [AppController],
   providers: [AppService],

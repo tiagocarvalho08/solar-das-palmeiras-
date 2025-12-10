@@ -6,6 +6,7 @@ import { ThemeProvider } from './core/theme/ThemeContext';
 import { CustomizationModule } from './modules/customization/ui/CustomizationModule';
 import { DbEditorModule } from './modules/dbeditor/DbEditorModule';
 import { AuditList } from './modules/audit/AuditList';
+import { AddressMasterPage } from './modules/address/AddressMasterPage';
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
             <Route path="settings/*" element={<CustomizationModule />} />
             <Route path="db-editor/*" element={<DbEditorModule />} />
             <Route path="audit" element={<AuditList />} />
+            <Route path="address-master" element={<AddressMasterPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>
