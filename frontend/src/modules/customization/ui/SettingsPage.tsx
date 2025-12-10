@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTheme } from '../../../core/theme/ThemeContext';
-import { Button, Input, Section } from '../../../core/ui';
+import { Button, Input, Section, IconSelector } from '../../../core/ui';
 import { DataTable } from '../../../core/ui/DataTable';
 import type { ColumnDef } from '../../../core/ui/DataTable';
 import { Plus, Trash2 } from 'lucide-react';
@@ -84,9 +84,9 @@ export const SettingsPage: React.FC = () => {
             cell: (item) => {
                 const idx = menuItems.indexOf(item);
                 return (
-                    <Input
+                    <IconSelector
                         value={item.icon}
-                        onChange={e => updateMenuItem(idx, 'icon', e.target.value)}
+                        onChange={val => updateMenuItem(idx, 'icon', val)}
                     />
                 );
             }

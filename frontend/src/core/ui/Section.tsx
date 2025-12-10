@@ -9,9 +9,9 @@ interface SectionProps {
 
 export const Section: React.FC<SectionProps> = ({ title, children, action, className = '' }) => {
     return (
-        <div className={`rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden ${className}`}>
+        <div className={`rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 ${className}`}>
             <div
-                className="px-6 py-3 flex items-center justify-between"
+                className="px-6 py-3 flex items-center justify-between rounded-t-xl"
                 style={{ backgroundColor: 'var(--primary-color)' }}
             >
                 <h2 className="text-lg font-semibold text-white">
@@ -20,7 +20,7 @@ export const Section: React.FC<SectionProps> = ({ title, children, action, class
                 {action && <div>{action}</div>}
             </div>
             <div
-                className="p-6"
+                className="p-6 rounded-b-xl"
                 style={{ backgroundColor: 'var(--input-bg-color, #ffffff)' }}
             >
                 {children}
