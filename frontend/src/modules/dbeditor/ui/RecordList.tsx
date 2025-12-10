@@ -6,12 +6,15 @@ import { Button } from '../../../core/ui/Button';
 import { DataTable } from '../../../core/ui/DataTable';
 import { PageHeader } from '../../../core/ui/PageHeader';
 import type { ColumnDef } from '../../../core/ui/DataTable';
+import { useTranslation } from 'react-i18next';
 
 export const RecordList: React.FC = () => {
+    const { t } = useTranslation(['dbeditor', 'common']);
     const { tableName } = useParams<{ tableName: string }>();
     const navigate = useNavigate();
     const [data, setData] = useState<TableRecord[]>([]);
     const [total, setTotal] = useState(0);
+    // ... existing state ...
     const [columns, setColumns] = useState<{ column_name: string; data_type: string }[]>([]);
     const [loading, setLoading] = useState(true);
     const [page, setPage] = useState(1);
@@ -82,18 +85,18 @@ export const RecordList: React.FC = () => {
 
     // Add Actions column
     tableColumns.push({
-        header: 'Actions',
+        header: t('common:actions'),
         className: 'text-right',
         stickyRight: true,
         cell: (record) => {
             const isEditing = record.id === editingId;
             return isEditing ? (
                 <div className="flex gap-2 justify-end">
-                    <button onClick={handleSave} className="text-primary hover:opacity-80 font-medium">Save</button>
-                    <button onClick={() => setEditingId(null)} className="text-gray-600 hover:text-gray-900 font-medium">Cancel</button>
+                    <button onClick={handleSave} className="text-primary hover:opacity-80 font-medium">{t('common:save')}</button>
+                    <button onClick={() => setEditingId(null)} className="text-gray-600 hover:text-gray-900 font-medium">{t('common:cancel')}</button>
                 </div>
             ) : (
-                <button onClick={() => handleEdit(record)} className="text-primary hover:opacity-80 font-medium">Edit</button>
+                <button onClick={() => handleEdit(record)} className="text-primary hover:opacity-80 font-medium">{t('common:edit')}</button>
             );
         }
     });
@@ -101,9 +104,9 @@ export const RecordList: React.FC = () => {
     return (
         <div className="p-6">
             <PageHeader
-                title={`Table: ${tableName}`}
+                title={`${t('dbeditor:table')}: ${tableName}`}
                 action={
-                    <Button variant="secondary" onClick={() => navigate('/db-editor')}>Back</Button>
+                    <Button variant="secondary" onClick={() => navigate('/db-editor')}>{t('common:back')}</Button>
                 }
             />
 
@@ -112,7 +115,7 @@ export const RecordList: React.FC = () => {
                 columns={tableColumns}
                 keyExtractor={(record, idx) => record.id || idx}
                 loading={loading}
-                emptyMessage="No records found"
+                emptyMessage={t('dbeditor:noRecordsFound')}
                 pagination={{
                     page,
                     total,

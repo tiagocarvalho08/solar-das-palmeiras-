@@ -1,0 +1,35 @@
+import i18n from 'i18next';
+import { initReactI18next } from 'react-i18next';
+import LanguageDetector from 'i18next-browser-languagedetector';
+
+import { commonEn, commonPt } from './locales/common';
+import { customizationEn, customizationPt } from '../../modules/customization/i18n/locales';
+import { dbEditorEn, dbEditorPt } from '../../modules/dbeditor/i18n/locales';
+
+// Module translations will be added here
+export const resources = {
+    en: {
+        common: commonEn,
+        customization: customizationEn,
+        dbeditor: dbEditorEn,
+    },
+    pt: {
+        common: commonPt,
+        customization: customizationPt,
+        dbeditor: dbEditorPt,
+    },
+} as const;
+
+i18n
+    .use(LanguageDetector)
+    .use(initReactI18next)
+    .init({
+        resources,
+        defaultNS: 'common',
+        fallbackLng: 'en',
+        interpolation: {
+            escapeValue: false, // react already safes from xss
+        },
+    });
+
+export default i18n;
