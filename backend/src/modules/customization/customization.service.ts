@@ -63,6 +63,15 @@ export class CustomizationService implements OnModuleInit {
                     (settings.menuItems as any[]).push(addressItem);
                     await this.settingsRepository.save(settings);
                 }
+
+                // Check if Cost Center exists
+                const hasCostCenter = settings.menuItems?.some(item => item.path === '/cost-centers');
+                if (!hasCostCenter) {
+                    const ccItem = { label: 'Cost Centers', path: '/cost-centers', icon: 'DollarSign', order: 7 };
+                    if (!settings.menuItems) settings.menuItems = [];
+                    (settings.menuItems as any[]).push(ccItem);
+                    await this.settingsRepository.save(settings);
+                }
             }
         }
     }
