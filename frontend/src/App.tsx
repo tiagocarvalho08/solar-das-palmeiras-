@@ -5,6 +5,7 @@ import { TasksModule } from './modules/tasks/ui/TasksModule';
 import { ThemeProvider } from './core/theme/ThemeContext';
 import { CustomizationModule } from './modules/customization/ui/CustomizationModule';
 import { DbEditorModule } from './modules/dbeditor/DbEditorModule';
+import { AuditList } from './modules/audit/AuditList';
 
 function App() {
   return (
@@ -16,6 +17,7 @@ function App() {
             <Route path="tasks/*" element={<TasksModule />} />
             <Route path="settings/*" element={<CustomizationModule />} />
             <Route path="db-editor/*" element={<DbEditorModule />} />
+            <Route path="audit" element={<AuditList />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>
