@@ -1,0 +1,30 @@
+import React from 'react';
+
+interface SectionProps {
+    title: string;
+    children: React.ReactNode;
+    action?: React.ReactNode;
+    className?: string;
+}
+
+export const Section: React.FC<SectionProps> = ({ title, children, action, className = '' }) => {
+    return (
+        <div className={`rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden ${className}`}>
+            <div
+                className="px-6 py-3 flex items-center justify-between"
+                style={{ backgroundColor: 'var(--primary-color)' }}
+            >
+                <h2 className="text-lg font-semibold text-white">
+                    {title}
+                </h2>
+                {action && <div>{action}</div>}
+            </div>
+            <div
+                className="p-6"
+                style={{ backgroundColor: 'var(--input-bg-color, #ffffff)' }}
+            >
+                {children}
+            </div>
+        </div>
+    );
+};
