@@ -78,6 +78,8 @@ export class CustomizationService implements OnModuleInit {
         if (newSettings.titleFontSize) settingsToUpdate.titleFontSize = newSettings.titleFontSize;
         if (newSettings.subtitleFontFamily) settingsToUpdate.subtitleFontFamily = newSettings.subtitleFontFamily;
         if (newSettings.subtitleFontSize) settingsToUpdate.subtitleFontSize = newSettings.subtitleFontSize;
+        if (newSettings.generalFontFamily) settingsToUpdate.generalFontFamily = newSettings.generalFontFamily;
+        if (newSettings.generalFontSize) settingsToUpdate.generalFontSize = newSettings.generalFontSize;
         if (newSettings.mainTextColor) settingsToUpdate.mainTextColor = newSettings.mainTextColor;
         if (newSettings.secondaryTextColor) settingsToUpdate.secondaryTextColor = newSettings.secondaryTextColor;
 

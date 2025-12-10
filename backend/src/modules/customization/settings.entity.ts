@@ -18,19 +18,25 @@ export class Settings {
     @Column({ default: '#10b981', nullable: true }) // emerald-500
     tertiaryColor: string;
 
-    @Column({ default: 'Inter', nullable: true })
+    @Column({ default: 'Inter' })
     titleFontFamily: string;
 
-    @Column({ default: '1.5rem', nullable: true })
+    @Column({ default: '1.5rem' })
     titleFontSize: string;
 
-    @Column({ default: 'Inter', nullable: true })
+    @Column({ default: 'Inter' })
     subtitleFontFamily: string;
 
-    @Column({ default: '1rem', nullable: true })
+    @Column({ default: '1rem' })
     subtitleFontSize: string;
 
-    @Column({ default: '#111827', nullable: true }) // gray-900
+    @Column({ default: 'Inter' })
+    generalFontFamily: string;
+
+    @Column({ default: '1rem' })
+    generalFontSize: string;
+
+    @Column({ default: '#111827' }) // gray-900
     mainTextColor: string;
 
     @Column({ default: '#6b7280', nullable: true }) // gray-500

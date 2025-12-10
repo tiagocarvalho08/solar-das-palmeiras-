@@ -15,6 +15,8 @@ export class SystemSettings {
     titleFontSize?: string;
     subtitleFontFamily?: string;
     subtitleFontSize?: string;
+    generalFontFamily?: string; // New field
+    generalFontSize?: string;   // New field
     mainTextColor?: string;
     secondaryTextColor?: string;
     logoUrl?: string; // Optional
@@ -30,6 +32,8 @@ export class UpdateSettingsDto {
     titleFontSize?: string;
     subtitleFontFamily?: string;
     subtitleFontSize?: string;
+    generalFontFamily?: string; // New field
+    generalFontSize?: string;   // New field
     mainTextColor?: string;
     secondaryTextColor?: string;
     logoUrl?: string;
