@@ -6,6 +6,7 @@ import { commonEn, commonPt } from './locales/common';
 import { customizationEn, customizationPt } from '../../modules/customization/i18n/locales';
 import { dbEditorEn, dbEditorPt } from '../../modules/dbeditor/i18n/locales';
 import { auditEn, auditPt } from '../../modules/audit/i18n/locales';
+import { addressEn, addressPt } from '../../modules/address/i18n/locales';
 
 // Module translations will be added here
 export const resources = {
@@ -14,12 +15,14 @@ export const resources = {
         customization: customizationEn,
         dbeditor: dbEditorEn,
         audit: auditEn,
+        address: addressEn,
     },
     pt: {
         common: commonPt,
         customization: customizationPt,
         dbeditor: dbEditorPt,
         audit: auditPt,
+        address: addressPt,
     },
 } as const;
 

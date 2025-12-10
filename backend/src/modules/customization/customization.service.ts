@@ -54,6 +54,15 @@ export class CustomizationService implements OnModuleInit {
 
                     await this.settingsRepository.save(settings);
                 }
+
+                // Check if Address Master exists
+                const hasAddressMaster = settings.menuItems?.some(item => item.path === '/address-master');
+                if (!hasAddressMaster) {
+                    const addressItem = { label: 'Correios DB', path: '/address-master', icon: 'MapPin', order: 6 };
+                    if (!settings.menuItems) settings.menuItems = [];
+                    (settings.menuItems as any[]).push(addressItem);
+                    await this.settingsRepository.save(settings);
+                }
             }
         }
     }
