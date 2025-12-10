@@ -5,5 +5,6 @@ import { Section } from './Section';
 import { IconSelector } from './IconSelector';
 import { PageHeader } from './PageHeader';
 import { Card } from './Card';
+import { ColorPicker } from './ColorPicker';
 
-export { Button, Input, Select, Section, IconSelector, PageHeader, Card };
+export { Button, Input, Select, Section, IconSelector, PageHeader, Card, ColorPicker };

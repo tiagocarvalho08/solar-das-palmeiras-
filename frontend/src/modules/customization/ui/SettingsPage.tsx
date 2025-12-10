@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTheme } from '../../../core/theme/ThemeContext';
-import { Button, Input, Section, IconSelector, PageHeader, Select } from '../../../core/ui';
+import { Button, Input, Section, IconSelector, PageHeader, Select, ColorPicker } from '../../../core/ui';
 import { DataTable } from '../../../core/ui/DataTable';
 import type { ColumnDef } from '../../../core/ui/DataTable';
 import { Plus, Trash2 } from 'lucide-react';
@@ -141,25 +141,6 @@ export const SettingsPage: React.FC = () => {
         }
     ];
 
-    const ColorInput = ({ label, value, onChange }: { label: string, value: string, onChange: (val: string) => void }) => (
-        <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{label}</label>
-            <div className="flex gap-2">
-                <input
-                    type="color"
-                    value={value}
-                    onChange={e => onChange(e.target.value)}
-                    className="h-10 w-12 p-1 border border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer bg-white dark:bg-gray-700"
-                />
-                <Input
-                    className="uppercase"
-                    value={value}
-                    onChange={e => onChange(e.target.value)}
-                />
-            </div>
-        </div>
-    );
-
     const FONT_OPTIONS = [
         { value: 'Inter', label: 'Inter' },
         { value: 'Roboto', label: 'Roboto' },
@@ -194,9 +175,9 @@ export const SettingsPage: React.FC = () => {
                 {/* Colors */}
                 <Section title="Colors">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <ColorInput label="Primary Color" value={formData.primaryColor} onChange={v => setFormData({ ...formData, primaryColor: v })} />
-                        <ColorInput label="Tertiary Color" value={formData.tertiaryColor} onChange={v => setFormData({ ...formData, tertiaryColor: v })} />
-                        <ColorInput label="Input Background" value={formData.inputBackgroundColor} onChange={v => setFormData({ ...formData, inputBackgroundColor: v })} />
+                        <ColorPicker label="Primary Color" value={formData.primaryColor} onChange={v => setFormData({ ...formData, primaryColor: v })} />
+                        <ColorPicker label="Tertiary Color" value={formData.tertiaryColor} onChange={v => setFormData({ ...formData, tertiaryColor: v })} />
+                        <ColorPicker label="Input Background" value={formData.inputBackgroundColor} onChange={v => setFormData({ ...formData, inputBackgroundColor: v })} />
                     </div>
                 </Section>
 
@@ -244,8 +225,8 @@ export const SettingsPage: React.FC = () => {
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <h3 className="col-span-full font-medium text-gray-900 border-b border-gray-100 pb-2">Text Colors</h3>
-                        <ColorInput label="Main Text" value={formData.mainTextColor} onChange={v => setFormData({ ...formData, mainTextColor: v })} />
-                        <ColorInput label="Secondary Text" value={formData.secondaryTextColor} onChange={v => setFormData({ ...formData, secondaryTextColor: v })} />
+                        <ColorPicker label="Main Text" value={formData.mainTextColor} onChange={v => setFormData({ ...formData, mainTextColor: v })} />
+                        <ColorPicker label="Secondary Text" value={formData.secondaryTextColor} onChange={v => setFormData({ ...formData, secondaryTextColor: v })} />
                     </div>
                 </Section>
 
