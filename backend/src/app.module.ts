@@ -14,6 +14,8 @@ import { AuditEntryField } from './modules/audit/audit-entry-field.entity';
 import { AddressModule } from './modules/address/address.module';
 import { AddressMaster } from './modules/address/address-master.entity';
 import { Address } from './modules/address/address.entity';
+import { CostCenterModule } from './modules/cost-center/cost-center.module';
+import { CostCenter } from './modules/cost-center/cost-center.entity';
 
 @Module({
   imports: [
@@ -24,7 +26,7 @@ import { Address } from './modules/address/address.entity';
       username: process.env.DB_USER || 'admin',
       password: process.env.DB_PASSWORD || 'password',
       database: process.env.DB_NAME || 'platform_db',
-      entities: [Settings, MenuItem, AuditEntry, AuditEntryField, AddressMaster, Address],
+      entities: [Settings, MenuItem, AuditEntry, AuditEntryField, AddressMaster, Address, CostCenter],
       synchronize: true, // Auto-create tables (dev only)
     }),
     TasksModule,
@@ -32,9 +34,9 @@ import { Address } from './modules/address/address.entity';
     DbEditorModule,
     AuditModule,
     AddressModule,
+    CostCenterModule,
   ],
   controllers: [AppController],
   providers: [AppService],
 })
 export class AppModule { }
-

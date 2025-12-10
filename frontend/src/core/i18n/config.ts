@@ -8,6 +8,8 @@ import { dbEditorEn, dbEditorPt } from '../../modules/dbeditor/i18n/locales';
 import { auditEn, auditPt } from '../../modules/audit/i18n/locales';
 import { addressEn, addressPt } from '../../modules/address/i18n/locales';
 
+import { costCenterEn, costCenterPt } from '../../modules/cost-center/i18n/locales';
+
 // Module translations will be added here
 export const resources = {
     en: {
@@ -16,6 +18,7 @@ export const resources = {
         dbeditor: dbEditorEn,
         audit: auditEn,
         address: addressEn,
+        costCenter: costCenterEn,
     },
     pt: {
         common: commonPt,
@@ -23,6 +26,7 @@ export const resources = {
         dbeditor: dbEditorPt,
         audit: auditPt,
         address: addressPt,
+        costCenter: costCenterPt,
     },
 } as const;
 
