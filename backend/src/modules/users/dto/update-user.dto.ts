@@ -5,5 +5,5 @@ import { IsOptional, IsString } from 'class-validator';
 export class UpdateUserDto extends PartialType(CreateUserDto) {
     @IsOptional()
     @IsString()
-    password?: never; // Password cannot be updated here
+    password?: string;
 }

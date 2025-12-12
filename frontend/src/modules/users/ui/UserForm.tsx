@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import { PageHeader } from '../../../core/ui/PageHeader';
 import { DatePicker } from '../../../core/ui/DatePicker';
+import { Tabs } from '../../../core/ui/Tabs';
 import { Button } from '../../../core/ui/Button';
 import { useToast } from '../../../core/ui/toast';
 import { usersApi, UserStatus } from '../api/usersApi';
@@ -22,6 +23,7 @@ export const UserForm: React.FC = () => {
     const [activeTab, setActiveTab] = useState('personal');
     const [loading, setLoading] = useState(false);
     const [units, setUnits] = useState<any[]>([]);
+    const [isChangingPassword, setIsChangingPassword] = useState(false);
 
     const [formData, setFormData] = useState({
         // Personal
@@ -80,6 +82,7 @@ export const UserForm: React.FC = () => {
             const user = await usersApi.getById(userId);
             const formattedDob = user.dateOfBirth ? new Date(user.dateOfBirth).toISOString().split('T')[0] : '';
             setFormData(prev => ({ ...prev, ...user, dateOfBirth: formattedDob, password: '', confirmPassword: '' }));
+            setIsChangingPassword(false);
         } catch (err) {
             addToast({ type: 'error', message: 'Error loading user' });
             navigate('/admin/users');
@@ -111,6 +114,11 @@ export const UserForm: React.FC = () => {
             return;
         }
 
+        if (isEdit && isChangingPassword && !formData.password) {
+            addToast({ type: 'error', message: t('messages.passwordRequired') || 'Password is required' });
+            return;
+        }
+
         setLoading(true);
         try {
             const payload = {
@@ -119,9 +127,15 @@ export const UserForm: React.FC = () => {
             };
 
             if (isEdit && id) {
-                // Remove password from update if empty
+                // Remove password from update if empty or not changing
                 const { password, confirmPassword, ...updateData } = payload;
-                await usersApi.update(id, updateData);
+                const finalPayload: any = { ...updateData };
+
+                if (isChangingPassword && password) {
+                    finalPayload.password = password;
+                }
+
+                await usersApi.update(id, finalPayload);
                 addToast({ type: 'success', message: t('messages.successUpdate') });
             } else {
                 await usersApi.create(payload);
@@ -163,20 +177,11 @@ export const UserForm: React.FC = () => {
                 }
             />
 
-            <div className="flex space-x-1 border-b border-gray-200">
-                {tabs.map(tab => (
-                    <button
-                        key={tab.id}
-                        onClick={() => setActiveTab(tab.id)}
-                        className={`px-4 py-2 font-medium text-sm transition-colors relative top-[1px] border-b-2 z-10
-                            ${activeTab === tab.id
-                                ? 'border-primary-600 text-primary-600'
-                                : 'border-transparent text-gray-500 hover:text-gray-700'}`}
-                    >
-                        {tab.label}
-                    </button>
-                ))}
-            </div>
+            <Tabs
+                tabs={tabs}
+                activeTab={activeTab}
+                onChange={setActiveTab}
+            />
 
             <div className="bg-white p-6 rounded-lg border border-gray-200 shadow-sm min-h-[400px]">
                 {/* Personal Tab */}
@@ -228,7 +233,7 @@ export const UserForm: React.FC = () => {
                             <input name="username" value={formData.username} onChange={handleChange} className={inputClass} disabled={isEdit} />
                         </div>
 
-                        {!isEdit && (
+                        {!isEdit ? (
                             <div className="grid grid-cols-2 gap-6">
                                 <div>
                                     <label className={labelClass}>{t('fields.password')} *</label>
@@ -238,6 +243,36 @@ export const UserForm: React.FC = () => {
                                     <label className={labelClass}>{t('fields.confirmPassword')} *</label>
                                     <input type="password" name="confirmPassword" value={formData.confirmPassword} onChange={handleChange} className={inputClass} />
                                 </div>
+                            </div>
+                        ) : (
+                            <div>
+                                {!isChangingPassword ? (
+                                    <Button variant="secondary" onClick={() => setIsChangingPassword(true)}>
+                                        {t('labels.changePassword')}
+                                    </Button>
+                                ) : (
+                                    <div className="space-y-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
+                                        <div className="flex justify-between items-center">
+                                            <h3 className="font-medium text-gray-900">{t('labels.changePassword')}</h3>
+                                            <Button variant="ghost" size="sm" onClick={() => {
+                                                setIsChangingPassword(false);
+                                                setFormData(prev => ({ ...prev, password: '', confirmPassword: '' }));
+                                            }}>
+                                                {t('actions.cancel')}
+                                            </Button>
+                                        </div>
+                                        <div className="grid grid-cols-2 gap-6">
+                                            <div>
+                                                <label className={labelClass}>{t('fields.password')} *</label>
+                                                <input type="password" name="password" value={formData.password} onChange={handleChange} className={inputClass} />
+                                            </div>
+                                            <div>
+                                                <label className={labelClass}>{t('fields.confirmPassword')} *</label>
+                                                <input type="password" name="confirmPassword" value={formData.confirmPassword} onChange={handleChange} className={inputClass} />
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
                             </div>
                         )}
 
