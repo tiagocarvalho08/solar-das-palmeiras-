@@ -174,7 +174,7 @@ export const OrganizationalUnitForm: React.FC<OrganizationalUnitFormProps> = ({
             size="lg"
             footer={footer}
         >
-            <div className="space-y-4 max-h-[70vh] overflow-y-auto p-1">
+            <div className="space-y-4 p-1">
                 {/* ... fields ... */}
                 {error && <div className="p-3 bg-red-50 text-red-600 rounded text-sm">{error}</div>}
 
