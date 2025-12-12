@@ -11,6 +11,6 @@ import { AuditSubscriber } from './audit.subscriber';
     imports: [TypeOrmModule.forFeature([AuditEntry, AuditEntryField])],
     providers: [AuditService, AuditSubscriber],
     controllers: [AuditController],
-    exports: [AuditService],
+    exports: [AuditService, AuditSubscriber],
 })
 export class AuditModule { }

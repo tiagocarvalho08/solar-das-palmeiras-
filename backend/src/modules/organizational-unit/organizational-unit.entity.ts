@@ -2,10 +2,11 @@ import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, OneToMany, JoinColum
 import { Address } from '../address/address.entity';
 import { CostCenter } from '../cost-center/cost-center.entity';
 
+import { BaseEntity } from '../../shared/base.entity';
+
 @Entity('organizational_units')
-export class OrganizationalUnit {
-    @PrimaryGeneratedColumn('uuid')
-    id: string;
+export class OrganizationalUnit extends BaseEntity {
+
 
     @Column({ length: 20, unique: true })
     @Index()
@@ -53,9 +54,4 @@ export class OrganizationalUnit {
     @OneToMany(() => OrganizationalUnit, (ou) => ou.parent)
     children: OrganizationalUnit[];
 
-    @CreateDateColumn({ name: 'created_at' })
-    createdAt: Date;
-
-    @UpdateDateColumn({ name: 'updated_at' })
-    updatedAt: Date;
 }

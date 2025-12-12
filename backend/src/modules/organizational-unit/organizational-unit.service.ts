@@ -96,7 +96,7 @@ export class OrganizationalUnitService {
                 .map(item => ({
                     ...item,
                     children: buildTree(items, item.id)
-                }));
+                } as OrganizationalUnit));
         };
 
         const tree = buildTree(allItems, null);

@@ -1,9 +1,10 @@
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
 
+import { BaseEntity } from '../../shared/base.entity';
+
 @Entity('cost_centers')
-export class CostCenter {
-    @PrimaryGeneratedColumn('uuid')
-    id: string;
+export class CostCenter extends BaseEntity {
+
 
     @Index({ unique: true })
     @Column({ length: 20 })
@@ -19,9 +20,4 @@ export class CostCenter {
     @Column({ name: 'is_active', default: true })
     isActive: boolean;
 
-    @CreateDateColumn({ name: 'created_at' })
-    createdAt: Date;
-
-    @UpdateDateColumn({ name: 'updated_at' })
-    updatedAt: Date;
 }

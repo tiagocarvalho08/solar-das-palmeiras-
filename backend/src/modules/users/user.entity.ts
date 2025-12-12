@@ -7,10 +7,11 @@ export enum UserStatus {
     INVITED = 'INVITED',
 }
 
+import { BaseEntity } from '../../shared/base.entity';
+
 @Entity('users')
-export class User {
-    @PrimaryGeneratedColumn('uuid')
-    id: string;
+export class User extends BaseEntity {
+
 
     // --- Personal Data ---
     @Column({ name: 'full_name' })
@@ -95,9 +96,6 @@ export class User {
     headline?: string;
 
     // --- Timestamps ---
-    @CreateDateColumn({ name: 'created_at' })
-    createdAt: Date;
-
-    @UpdateDateColumn({ name: 'updated_at' })
-    updatedAt: Date;
+    // --- Timestamps ---
+    // Inherited from BaseEntity
 }

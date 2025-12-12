@@ -21,10 +21,15 @@ import { OrganizationalUnitModule } from './modules/organizational-unit/organiza
 import { OrganizationalUnit } from './modules/organizational-unit/organizational-unit.entity';
 import { UsersModule } from './modules/users/users.module';
 import { User } from './modules/users/user.entity';
+import { ClsModule } from 'nestjs-cls';
 import { UserSocialLink } from './modules/users/user-social-link.entity';
 
 @Module({
   imports: [
+    ClsModule.forRoot({
+      global: true,
+      middleware: { mount: true },
+    }),
     TypeOrmModule.forRoot({
       type: 'postgres',
       host: process.env.DB_HOST || 'localhost',
