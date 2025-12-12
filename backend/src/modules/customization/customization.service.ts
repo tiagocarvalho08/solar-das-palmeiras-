@@ -72,6 +72,15 @@ export class CustomizationService implements OnModuleInit {
                     (settings.menuItems as any[]).push(ccItem);
                     await this.settingsRepository.save(settings);
                 }
+
+                // Check if Organizational Unit exists
+                const hasOrgUnit = settings.menuItems?.some(item => item.path === '/organizational-units');
+                if (!hasOrgUnit) {
+                    const ouItem = { label: 'Org. Units', path: '/organizational-units', icon: 'Network', order: 8 };
+                    if (!settings.menuItems) settings.menuItems = [];
+                    (settings.menuItems as any[]).push(ouItem);
+                    await this.settingsRepository.save(settings);
+                }
             }
         }
     }

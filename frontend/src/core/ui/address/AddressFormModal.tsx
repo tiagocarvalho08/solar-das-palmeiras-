@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal } from '../Modal';
+import { Input } from '../Input';
+import { Button } from '../Button';
 import { AddressMasterApi } from '../../../modules/address/api/address-master.api';
 import { AddressApi } from '../../../modules/address/api/address.api';
 import type { AddressMaster } from '../../../modules/address/types';
@@ -97,24 +99,23 @@ export const AddressFormModal: React.FC<AddressFormModalProps> = ({ isOpen, onCl
                 {/* Search CEP */}
                 <div className="flex gap-2 items-end">
                     <div className="flex-1">
-                        <label className="block text-sm font-medium mb-1">{t('fields.cep')}</label>
-                        <input
-                            type="text"
-                            className="w-full p-2 border rounded"
+                        <Input
+                            label={t('fields.cep')}
                             value={cep}
                             onChange={(e) => setCep(e.target.value)}
                             placeholder={t('placeholders.mask')}
                             maxLength={9}
                         />
                     </div>
-                    <button
+                    <Button
                         onClick={handleSearchCep}
-                        className="px-4 py-2 rounded text-white mb-[1px]"
-                        style={{ backgroundColor: 'var(--tertiary-color)' }}
+                        variant="secondary"
+                        className="mb-[1px]"
+                        style={{ height: '42px' }}
                         disabled={loading}
                     >
                         {t('actions.searchCep')}
-                    </button>
+                    </Button>
                 </div>
 
                 {error && <p className="text-red-500 text-sm">{error}</p>}
@@ -140,30 +141,24 @@ export const AddressFormModal: React.FC<AddressFormModalProps> = ({ isOpen, onCl
                 {/* Editable Fields */}
                 <div className="grid grid-cols-2 gap-4">
                     <div>
-                        <label className="block text-sm font-medium mb-1">{t('fields.numero')} *</label>
-                        <input
-                            type="text"
-                            className="w-full p-2 border rounded"
+                        <Input
+                            label={`${t('fields.numero')} *`}
                             value={numero}
                             onChange={(e) => setNumero(e.target.value)}
                             disabled={!master}
                         />
                     </div>
                     <div>
-                        <label className="block text-sm font-medium mb-1">{t('fields.complemento')}</label>
-                        <input
-                            type="text"
-                            className="w-full p-2 border rounded"
+                        <Input
+                            label={t('fields.complemento')}
                             value={complemento}
                             onChange={(e) => setComplemento(e.target.value)}
                             disabled={!master}
                         />
                     </div>
                     <div className="col-span-2">
-                        <label className="block text-sm font-medium mb-1">{t('fields.apelido')}</label>
-                        <input
-                            type="text"
-                            className="w-full p-2 border rounded"
+                        <Input
+                            label={t('fields.apelido')}
                             value={apelido}
                             onChange={(e) => setApelido(e.target.value)}
                             disabled={!master}

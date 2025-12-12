@@ -11,6 +11,7 @@ interface AddressSelectorSectionProps {
     onChange: (value: string | string[] | null) => void;
     allowCreate?: boolean;
     titleKey?: string;
+    title?: string;
     descriptionKey?: string;
 }
 
@@ -20,6 +21,7 @@ export const AddressSelectorSection: React.FC<AddressSelectorSectionProps> = ({
     onChange,
     allowCreate = true,
     titleKey = 'address.title',
+    title,
     descriptionKey
 }) => {
     const { t } = useTranslation('address');
@@ -84,7 +86,7 @@ export const AddressSelectorSection: React.FC<AddressSelectorSectionProps> = ({
 
     return (
         <Section
-            title={t(titleKey)}
+            title={title || t(titleKey)}
             action={
                 allowCreate ? (
                     <button
@@ -109,10 +111,10 @@ export const AddressSelectorSection: React.FC<AddressSelectorSectionProps> = ({
                         <div className="text-gray-500 text-sm italic p-4 text-center">Loading addresses...</div>
                     ) : selectedAddresses.length > 0 ? (
                         selectedAddresses.map(addr => (
-                            <div key={addr.id} className="flex justify-between items-center p-3 border rounded bg-white hover:bg-gray-50 dark:bg-gray-800 dark:border-gray-700">
+                            <div key={addr.id} className="flex justify-between items-center p-3 border rounded bg-white relative group">
                                 <div>
                                     {addr.apelido && <div className="font-semibold text-sm">{addr.apelido}</div>}
-                                    <div className="text-sm text-gray-700 dark:text-gray-300">
+                                    <div className="text-sm text-gray-700">
                                         {formatAddress(addr)}
                                     </div>
                                     <div className="text-xs text-gray-500">CEP: {addr.master?.cep}</div>

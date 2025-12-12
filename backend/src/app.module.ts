@@ -17,6 +17,9 @@ import { Address } from './modules/address/address.entity';
 import { CostCenterModule } from './modules/cost-center/cost-center.module';
 import { CostCenter } from './modules/cost-center/cost-center.entity';
 
+import { OrganizationalUnitModule } from './modules/organizational-unit/organizational-unit.module';
+import { OrganizationalUnit } from './modules/organizational-unit/organizational-unit.entity';
+
 @Module({
   imports: [
     TypeOrmModule.forRoot({
@@ -26,7 +29,16 @@ import { CostCenter } from './modules/cost-center/cost-center.entity';
       username: process.env.DB_USER || 'admin',
       password: process.env.DB_PASSWORD || 'password',
       database: process.env.DB_NAME || 'platform_db',
-      entities: [Settings, MenuItem, AuditEntry, AuditEntryField, AddressMaster, Address, CostCenter],
+      entities: [
+        Settings,
+        MenuItem,
+        AuditEntry,
+        AuditEntryField,
+        AddressMaster,
+        Address,
+        CostCenter,
+        OrganizationalUnit
+      ],
       synchronize: true, // Auto-create tables (dev only)
     }),
     TasksModule,
@@ -35,6 +47,7 @@ import { CostCenter } from './modules/cost-center/cost-center.entity';
     AuditModule,
     AddressModule,
     CostCenterModule,
+    OrganizationalUnitModule,
   ],
   controllers: [AppController],
   providers: [AppService],

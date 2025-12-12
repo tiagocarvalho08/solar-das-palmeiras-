@@ -7,8 +7,8 @@ import { customizationEn, customizationPt } from '../../modules/customization/i1
 import { dbEditorEn, dbEditorPt } from '../../modules/dbeditor/i18n/locales';
 import { auditEn, auditPt } from '../../modules/audit/i18n/locales';
 import { addressEn, addressPt } from '../../modules/address/i18n/locales';
-
 import { costCenterEn, costCenterPt } from '../../modules/cost-center/i18n/locales';
+import { organizationalUnitEn, organizationalUnitPt } from '../../modules/organizational-unit/i18n/locales';
 
 // Module translations will be added here
 export const resources = {
@@ -19,6 +19,7 @@ export const resources = {
         audit: auditEn,
         address: addressEn,
         costCenter: costCenterEn,
+        organizationalUnit: organizationalUnitEn,
     },
     pt: {
         common: commonPt,
@@ -27,6 +28,7 @@ export const resources = {
         audit: auditPt,
         address: addressPt,
         costCenter: costCenterPt,
+        organizationalUnit: organizationalUnitPt,
     },
 } as const;
 

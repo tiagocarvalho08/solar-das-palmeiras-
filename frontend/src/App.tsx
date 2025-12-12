@@ -8,6 +8,7 @@ import { DbEditorModule } from './modules/dbeditor/DbEditorModule';
 import { AuditList } from './modules/audit/AuditList';
 import { AddressMasterPage } from './modules/address/AddressMasterPage';
 import { CostCenterList } from './modules/cost-center/CostCenterList';
+import { OrganizationalUnitList } from './modules/organizational-unit/OrganizationalUnitList';
 
 function App() {
   return (
@@ -22,6 +23,7 @@ function App() {
             <Route path="audit" element={<AuditList />} />
             <Route path="address-master" element={<AddressMasterPage />} />
             <Route path="cost-centers" element={<CostCenterList />} />
+            <Route path="organizational-units" element={<OrganizationalUnitList />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>
