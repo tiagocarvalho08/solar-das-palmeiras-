@@ -10,6 +10,7 @@ import { addressEn, addressPt } from '../../modules/address/i18n/locales';
 import { costCenterEn, costCenterPt } from '../../modules/cost-center/i18n/locales';
 import { organizationalUnitEn, organizationalUnitPt } from '../../modules/organizational-unit/i18n/locales';
 import { dashboardEn, dashboardPt } from '../../modules/dashboard/i18n/locales';
+import { usersEn, usersPt } from '../../modules/users/i18n/locales';
 
 // Module translations will be added here
 export const resources = {
@@ -22,6 +23,7 @@ export const resources = {
         costCenter: costCenterEn,
         organizationalUnit: organizationalUnitEn,
         dashboard: dashboardEn,
+        users: usersEn,
     },
     pt: {
         common: commonPt,
@@ -32,6 +34,7 @@ export const resources = {
         costCenter: costCenterPt,
         organizationalUnit: organizationalUnitPt,
         dashboard: dashboardPt,
+        users: usersPt,
     },
 } as const;
 

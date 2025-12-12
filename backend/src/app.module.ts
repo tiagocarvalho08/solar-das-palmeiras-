@@ -19,6 +19,9 @@ import { CostCenter } from './modules/cost-center/cost-center.entity';
 
 import { OrganizationalUnitModule } from './modules/organizational-unit/organizational-unit.module';
 import { OrganizationalUnit } from './modules/organizational-unit/organizational-unit.entity';
+import { UsersModule } from './modules/users/users.module';
+import { User } from './modules/users/user.entity';
+import { UserSocialLink } from './modules/users/user-social-link.entity';
 
 @Module({
   imports: [
@@ -37,7 +40,9 @@ import { OrganizationalUnit } from './modules/organizational-unit/organizational
         AddressMaster,
         Address,
         CostCenter,
-        OrganizationalUnit
+        OrganizationalUnit,
+        User,
+        UserSocialLink
       ],
       synchronize: true, // Auto-create tables (dev only)
     }),
@@ -48,6 +53,7 @@ import { OrganizationalUnit } from './modules/organizational-unit/organizational
     AddressModule,
     CostCenterModule,
     OrganizationalUnitModule,
+    UsersModule,
   ],
   controllers: [AppController],
   providers: [AppService],
