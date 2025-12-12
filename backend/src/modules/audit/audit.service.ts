@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { AuditEntry, AuditEntryType } from './audit-entry.entity';
+import { AuditSubscriber } from './audit.subscriber';
 
 export interface AuditEventData {
     operation: string;
@@ -21,6 +22,7 @@ export class AuditService {
     constructor(
         @InjectRepository(AuditEntry)
         private auditEntryRepository: Repository<AuditEntry>,
+        private readonly subscriber: AuditSubscriber, // Force instantiation
     ) { }
 
     /**

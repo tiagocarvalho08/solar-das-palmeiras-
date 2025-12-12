@@ -9,15 +9,16 @@ import {
 } from 'typeorm';
 import { AuditEntry, AuditEntryType } from './audit-entry.entity';
 import { AuditEntryField } from './audit-entry-field.entity';
+import { ClsService } from 'nestjs-cls';
 
 @EventSubscriber()
 export class AuditSubscriber implements EntitySubscriberInterface {
-    constructor(dataSource: DataSource) {
-        dataSource.subscribers.push(this);
-    }
 
-    listenTo() {
-        return 'everything';
+    constructor(
+        dataSource: DataSource,
+        private readonly cls: ClsService,
+    ) {
+        dataSource.subscribers.push(this);
     }
 
     async afterInsert(event: InsertEvent<any>) {
@@ -50,12 +51,7 @@ export class AuditSubscriber implements EntitySubscriberInterface {
     }
 
     async afterUpdate(event: UpdateEvent<any>) {
-        console.log('AuditSubscriber: afterUpdate', event.metadata.targetName);
         if (this.shouldIgnore(event.metadata.targetName)) return;
-
-        // Debug info
-        console.log('AuditSubscriber: databaseEntity exists?', !!event.databaseEntity);
-        console.log('AuditSubscriber: updatedColumns length', event.updatedColumns.length);
 
         if (!event.databaseEntity) return;
 
@@ -146,7 +142,9 @@ export class AuditSubscriber implements EntitySubscriberInterface {
             }
         }
 
-        entry.user_id = 'system';
+        const user = this.cls.get('user');
+        console.log(`[AuditDebug] User context:`, user);
+        entry.user_id = user?.id || 'system';
 
         return entry;
     }
