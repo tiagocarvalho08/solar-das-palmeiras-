@@ -37,7 +37,7 @@ export const CostCenterForm: React.FC<CostCenterFormProps> = ({ isOpen, onClose,
                 })
                 .catch(err => {
                     console.error(err);
-                    setError('Failed to load data');
+                    setError(t('messages.loadError'));
                 })
                 .finally(() => setLoading(false));
         } else if (isOpen) {
@@ -52,7 +52,7 @@ export const CostCenterForm: React.FC<CostCenterFormProps> = ({ isOpen, onClose,
 
     const handleSave = async () => {
         if (!code || !name) {
-            setError('Code and Name are required');
+            setError(t('validation.required'));
             return;
         }
 
@@ -72,7 +72,7 @@ export const CostCenterForm: React.FC<CostCenterFormProps> = ({ isOpen, onClose,
             onSuccess();
             onClose();
         } catch (err: any) {
-            setError(err.message || 'Failed to save');
+            setError(err.message || t('messages.saveError'));
         } finally {
             setLoading(false);
         }

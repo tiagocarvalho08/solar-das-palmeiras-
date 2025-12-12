@@ -33,11 +33,26 @@ export const organizationalUnitEn = {
         },
         addressSection: 'Address',
     },
+    actions: {
+        new: 'New Unit',
+        edit: 'Edit',
+        save: 'Save',
+        cancel: 'Cancel',
+        delete: 'Delete',
+        confirm: 'Confirm',
+    },
     messages: {
         created: 'Organizational Unit created successfully',
         updated: 'Organizational Unit updated successfully',
         deleted: 'Organizational Unit deleted successfully',
         confirmDelete: 'Are you sure you want to delete this unit? This is irreversible if it has no children.',
+        loadError: 'Failed to load organizational unit',
+        optionsError: 'Failed to load options',
+        operationFailed: 'Operation failed',
+        successDelete: 'Unit deleted successfully',
+    },
+    validation: {
+        required: 'Please fill all required fields',
     }
 };
 
@@ -76,10 +91,25 @@ export const organizationalUnitPt = {
         },
         addressSection: 'Endereço',
     },
+    actions: {
+        new: 'Nova Unidade',
+        edit: 'Editar',
+        save: 'Salvar',
+        cancel: 'Cancelar',
+        delete: 'Excluir',
+        confirm: 'Confirmar',
+    },
     messages: {
         created: 'Unidade criada com sucesso',
         updated: 'Unidade atualizada com sucesso',
         deleted: 'Unidade excluída com sucesso',
         confirmDelete: 'Tem certeza que deseja excluir esta unidade? Esta ação é irreversível.',
+        loadError: 'Falha ao carregar unidade organizacional',
+        optionsError: 'Falha ao carregar opções',
+        operationFailed: 'Falha na operação',
+        successDelete: 'Unidade excluída com sucesso',
+    },
+    validation: {
+        required: 'Por favor, preencha todos os campos obrigatórios',
     }
 };

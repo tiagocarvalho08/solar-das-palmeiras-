@@ -38,6 +38,13 @@ export const costCenterEn = {
     messages: {
         saveSuccess: 'Cost center saved successfully',
         statusSuccess: 'Status updated successfully',
+        saveError: 'Failed to save cost center',
+        loadError: 'Failed to load data',
+        confirmChangeTitle: 'Change Status?',
+        confirmChangeMessage: 'Are you sure you want to change the status of this cost center?',
+    },
+    validation: {
+        required: 'Code and Name are required',
     }
 };
 
@@ -81,5 +88,12 @@ export const costCenterPt = {
     messages: {
         saveSuccess: 'Centro de custo salvo com sucesso',
         statusSuccess: 'Status atualizado com sucesso',
+        saveError: 'Falha ao salvar centro de custo',
+        loadError: 'Falha ao carregar dados',
+        confirmChangeTitle: 'Alterar Status?',
+        confirmChangeMessage: 'Tem certeza que deseja alterar o status deste centro de custo?',
+    },
+    validation: {
+        required: 'Código e Nome são obrigatórios',
     }
 };
