@@ -78,7 +78,13 @@ export class UsersService {
             if (existing) throw new ConflictException('Username already exists');
         }
 
-        Object.assign(user, updateUserDto);
+        const { password, ...updateData } = updateUserDto;
+
+        if (password) {
+            user.passwordHash = this.hashPassword(password);
+        }
+
+        Object.assign(user, updateData);
         return this.usersRepository.save(user);
     }
 
