@@ -1,0 +1,406 @@
+import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useNavigate, useParams } from 'react-router-dom';
+import { PageHeader } from '../../../core/ui/PageHeader';
+import { DatePicker } from '../../../core/ui/DatePicker';
+import { Button } from '../../../core/ui/Button';
+import { useToast } from '../../../core/ui/toast';
+import { usersApi, UserStatus } from '../api/usersApi';
+import { OrganizationalUnitApi } from '../../organizational-unit/api/organizational-unit.api';
+import { Plus } from 'lucide-react';
+import { useMask } from '@react-input/mask';
+
+export const UserForm: React.FC = () => {
+    const { t } = useTranslation('users');
+    const navigate = useNavigate();
+    const { id } = useParams<{ id: string }>();
+    const { addToast } = useToast();
+    const isEdit = !!id;
+    const phoneMaskRef = useMask({ mask: '(__) _____-____', replacement: { _: /\d/ } });
+    const secondaryPhoneMaskRef = useMask({ mask: '(__) _____-____', replacement: { _: /\d/ } });
+
+    const [activeTab, setActiveTab] = useState('personal');
+    const [loading, setLoading] = useState(false);
+    const [units, setUnits] = useState<any[]>([]);
+
+    const [formData, setFormData] = useState({
+        // Personal
+        fullName: '',
+        preferredName: '',
+        personalEmail: '',
+        primaryPhone: '',
+        corporateEmail: '',
+        secondaryPhone: '',
+        documentId: '',
+        dateOfBirth: '',
+        locale: 'pt-BR',
+        timezone: 'UTC-3',
+        // Security
+        username: '',
+        password: '',
+        confirmPassword: '',
+        forcePasswordReset: false,
+        // Privacy
+        allowProfileVisibility: true,
+        allowEmailNotifications: true,
+        allowMarketingEmails: false,
+        // Org
+        organizationalUnitId: '',
+        employeeCode: '',
+        jobTitle: '',
+        status: UserStatus.ACTIVE,
+        // Social
+        // Social
+        socialLinks: [] as { id?: string; network: string; url: string }[],
+        // Bio
+        headline: '',
+        bio: '',
+    });
+
+    useEffect(() => {
+        loadUnits();
+        if (isEdit && id) {
+            loadUser(id);
+        }
+    }, [id]);
+
+    const loadUnits = async () => {
+        try {
+            const res = await OrganizationalUnitApi.findAll(1, 100);
+            // TODO: Filter only active units based on date in frontend or request backend
+            setUnits(res.items);
+        } catch (err) {
+            console.error(err);
+        }
+    };
+
+    const loadUser = async (userId: string) => {
+        setLoading(true);
+        try {
+            const user = await usersApi.getById(userId);
+            const formattedDob = user.dateOfBirth ? new Date(user.dateOfBirth).toISOString().split('T')[0] : '';
+            setFormData(prev => ({ ...prev, ...user, dateOfBirth: formattedDob, password: '', confirmPassword: '' }));
+        } catch (err) {
+            addToast({ type: 'error', message: 'Error loading user' });
+            navigate('/admin/users');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+        const { name, value, type } = e.target;
+        const val = type === 'checkbox' ? (e.target as HTMLInputElement).checked : value;
+        setFormData(prev => ({ ...prev, [name]: val }));
+    };
+
+    const handleSubmit = async () => {
+        // Basic validation
+        if (!formData.fullName || !formData.personalEmail || !formData.username || !formData.organizationalUnitId) {
+            addToast({ type: 'error', message: 'Please fill required fields' });
+            return;
+        }
+
+        if (!isEdit && !formData.password) {
+            addToast({ type: 'error', message: 'Password is required' });
+            return;
+        }
+
+        if (formData.password && formData.password !== formData.confirmPassword) {
+            addToast({ type: 'error', message: t('messages.passwordMismatch') });
+            return;
+        }
+
+        setLoading(true);
+        try {
+            const payload = {
+                ...formData,
+                dateOfBirth: formData.dateOfBirth || null,
+            };
+
+            if (isEdit && id) {
+                // Remove password from update if empty
+                const { password, confirmPassword, ...updateData } = payload;
+                await usersApi.update(id, updateData);
+                addToast({ type: 'success', message: t('messages.successUpdate') });
+            } else {
+                await usersApi.create(payload);
+                addToast({ type: 'success', message: t('messages.successCreate') });
+            }
+            navigate('/admin/users');
+        } catch (err: any) {
+            console.error(err);
+            addToast({ type: 'error', message: err.response?.data?.message || 'Error saving user' });
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const tabs = [
+        { id: 'personal', label: t('tabs.personal') },
+        { id: 'security', label: t('tabs.security') },
+        { id: 'organizational', label: t('tabs.organizational') },
+        { id: 'social', label: t('tabs.social') },
+        { id: 'bio', label: t('tabs.bio') },
+    ];
+
+    const inputClass = "w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-primary-500 focus:outline-none bg-white";
+    const labelClass = "block text-sm font-medium text-gray-700 mb-1";
+
+    return (
+        <div className="p-6 space-y-6">
+            <PageHeader
+                title={isEdit ? t('edit') : t('new')}
+                action={
+                    <div className="flex gap-2">
+                        <Button variant="ghost" onClick={() => navigate('/admin/users')} disabled={loading}>
+                            {t('actions.cancel')}
+                        </Button>
+                        <Button onClick={handleSubmit} disabled={loading}>
+                            {t('actions.save')}
+                        </Button>
+                    </div>
+                }
+            />
+
+            <div className="flex space-x-1 border-b border-gray-200">
+                {tabs.map(tab => (
+                    <button
+                        key={tab.id}
+                        onClick={() => setActiveTab(tab.id)}
+                        className={`px-4 py-2 font-medium text-sm transition-colors relative top-[1px] border-b-2 z-10
+                            ${activeTab === tab.id
+                                ? 'border-primary-600 text-primary-600'
+                                : 'border-transparent text-gray-500 hover:text-gray-700'}`}
+                    >
+                        {tab.label}
+                    </button>
+                ))}
+            </div>
+
+            <div className="bg-white p-6 rounded-lg border border-gray-200 shadow-sm min-h-[400px]">
+                {/* Personal Tab */}
+                {activeTab === 'personal' && (
+                    <div className="grid grid-cols-2 gap-6">
+                        <div>
+                            <label className={labelClass}>{t('fields.fullName')} *</label>
+                            <input name="fullName" value={formData.fullName} onChange={handleChange} className={inputClass} />
+                        </div>
+                        <div>
+                            <label className={labelClass}>{t('fields.preferredName')} *</label>
+                            <input name="preferredName" value={formData.preferredName} onChange={handleChange} className={inputClass} />
+                        </div>
+                        <div>
+                            <label className={labelClass}>{t('fields.personalEmail')} *</label>
+                            <input type="email" name="personalEmail" value={formData.personalEmail} onChange={handleChange} className={inputClass} />
+                        </div>
+                        <div>
+                            <label className={labelClass}>{t('fields.primaryPhone')} *</label>
+                            <input ref={phoneMaskRef} name="primaryPhone" value={formData.primaryPhone} onChange={handleChange} className={inputClass} />
+                        </div>
+                        <div>
+                            <label className={labelClass}>{t('fields.corporateEmail')}</label>
+                            <input type="email" name="corporateEmail" value={formData.corporateEmail} onChange={handleChange} className={inputClass} />
+                        </div>
+                        <div>
+                            <label className={labelClass}>{t('fields.secondaryPhone')}</label>
+                            <input ref={secondaryPhoneMaskRef} name="secondaryPhone" value={formData.secondaryPhone} onChange={handleChange} className={inputClass} />
+                        </div>
+                        <div>
+                            <label className={labelClass}>{t('fields.documentId')}</label>
+                            <input name="documentId" value={formData.documentId} onChange={handleChange} className={inputClass} />
+                        </div>
+                        <div>
+                            <DatePicker
+                                label={`${t('fields.dateOfBirth')}`}
+                                value={formData.dateOfBirth}
+                                onChange={(date) => setFormData(prev => ({ ...prev, dateOfBirth: date }))}
+                            />
+                        </div>
+                    </div>
+                )}
+
+                {/* Security Tab */}
+                {activeTab === 'security' && (
+                    <div className="space-y-6 max-w-2xl">
+                        <div>
+                            <label className={labelClass}>{t('fields.username')} *</label>
+                            <input name="username" value={formData.username} onChange={handleChange} className={inputClass} disabled={isEdit} />
+                        </div>
+
+                        {!isEdit && (
+                            <div className="grid grid-cols-2 gap-6">
+                                <div>
+                                    <label className={labelClass}>{t('fields.password')} *</label>
+                                    <input type="password" name="password" value={formData.password} onChange={handleChange} className={inputClass} />
+                                </div>
+                                <div>
+                                    <label className={labelClass}>{t('fields.confirmPassword')} *</label>
+                                    <input type="password" name="confirmPassword" value={formData.confirmPassword} onChange={handleChange} className={inputClass} />
+                                </div>
+                            </div>
+                        )}
+
+                        <div className="space-y-4 pt-4 border-t border-gray-100">
+                            <label className="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" name="forcePasswordReset" checked={formData.forcePasswordReset} onChange={handleChange} className="w-4 h-4 text-primary-600 rounded" />
+                                <span className="text-sm text-gray-700">{t('labels.forcePasswordReset')}</span>
+                            </label>
+                            <label className="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" name="allowProfileVisibility" checked={formData.allowProfileVisibility} onChange={handleChange} className="w-4 h-4 text-primary-600 rounded" />
+                                <span className="text-sm text-gray-700">{t('labels.allowProfileVisibility')}</span>
+                            </label>
+                            <label className="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" name="allowEmailNotifications" checked={formData.allowEmailNotifications} onChange={handleChange} className="w-4 h-4 text-primary-600 rounded" />
+                                <span className="text-sm text-gray-700">{t('labels.allowEmailNotifications')}</span>
+                            </label>
+                        </div>
+                    </div>
+                )}
+
+                {/* Organizational Tab */}
+                {activeTab === 'organizational' && (
+                    <div className="grid grid-cols-2 gap-6">
+                        <div>
+                            <label className={labelClass}>{t('fields.organizationalUnit')} *</label>
+                            <select name="organizationalUnitId" value={formData.organizationalUnitId} onChange={handleChange} className={inputClass}>
+                                <option value="">Select Unit...</option>
+                                {units.map(u => (
+                                    <option key={u.id} value={u.id}>{u.name}</option>
+                                ))}
+                            </select>
+                        </div>
+                        <div>
+                            <label className={labelClass}>{t('fields.status')} *</label>
+                            <select name="status" value={formData.status} onChange={handleChange} className={inputClass}>
+                                <option value={UserStatus.ACTIVE}>{t('status.active')}</option>
+                                <option value={UserStatus.INACTIVE}>{t('status.inactive')}</option>
+                                <option value={UserStatus.INVITED}>{t('status.invited')}</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label className={labelClass}>{t('fields.jobTitle')}</label>
+                            <input name="jobTitle" value={formData.jobTitle} onChange={handleChange} className={inputClass} />
+                        </div>
+                        <div>
+                            <label className={labelClass}>{t('fields.employeeCode')}</label>
+                            <input name="employeeCode" value={formData.employeeCode} onChange={handleChange} className={inputClass} />
+                        </div>
+                    </div>
+                )}
+
+                {/* Social Tab */}
+                {activeTab === 'social' && (
+                    <div className="space-y-4">
+                        {formData.socialLinks.map((link, index) => (
+                            <div key={index} className="flex gap-4 items-end bg-gray-50 p-4 rounded-lg border border-gray-100">
+                                <div className="flex-1">
+                                    <label className={labelClass}>{t('fields.socialNetwork')}</label>
+                                    {((link.network && !['LinkedIn', 'Instagram', 'Facebook', 'Twitter', 'GitHub', 'Youtube', 'TikTok', 'Website'].includes(link.network)) || (link as any).isCustomMode) ? (
+                                        <div className="flex gap-2">
+                                            <input
+                                                placeholder={t('form.placeholders.socialNetworkName')}
+                                                value={link.network}
+                                                onChange={(e) => {
+                                                    const newLinks = [...formData.socialLinks];
+                                                    newLinks[index].network = e.target.value;
+                                                    setFormData(prev => ({ ...prev, socialLinks: newLinks }));
+                                                }}
+                                                className={inputClass}
+                                                autoFocus
+                                            />
+                                            <Button
+                                                variant="ghost"
+                                                onClick={() => {
+                                                    const newLinks = [...formData.socialLinks];
+                                                    newLinks[index].network = '';
+                                                    (newLinks[index] as any).isCustomMode = false;
+                                                    setFormData(prev => ({ ...prev, socialLinks: newLinks }));
+                                                }}
+                                                title={t('actions.backToList')}
+                                            >
+                                                x
+                                            </Button>
+                                        </div>
+                                    ) : (
+                                        <select
+                                            value={link.network}
+                                            onChange={(e) => {
+                                                const val = e.target.value;
+                                                const newLinks = [...formData.socialLinks];
+                                                if (val === '__custom__') {
+                                                    newLinks[index].network = '';
+                                                    (newLinks[index] as any).isCustomMode = true;
+                                                } else {
+                                                    newLinks[index].network = val;
+                                                    (newLinks[index] as any).isCustomMode = false;
+                                                }
+                                                setFormData(prev => ({ ...prev, socialLinks: newLinks }));
+                                            }}
+                                            className={inputClass}
+                                        >
+                                            <option value="">{t('form.placeholders.selectNetwork')}</option>
+                                            {['LinkedIn', 'Instagram', 'Facebook', 'Twitter', 'GitHub', 'Youtube', 'TikTok', 'Website'].map(opt => (
+                                                <option key={opt} value={opt}>{opt}</option>
+                                            ))}
+                                            <option value="__custom__">{t('options.other')}</option>
+                                        </select>
+                                    )}
+                                </div>
+                                <div className="flex-[2]">
+                                    <label className={labelClass}>{t('fields.url')}</label>
+                                    <input
+                                        placeholder="https://..."
+                                        value={link.url}
+                                        onChange={(e) => {
+                                            const newLinks = [...formData.socialLinks];
+                                            newLinks[index].url = e.target.value;
+                                            setFormData(prev => ({ ...prev, socialLinks: newLinks }));
+                                        }}
+                                        className={inputClass}
+                                    />
+                                </div>
+                                <Button
+                                    variant="ghost"
+                                    className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                                    onClick={() => {
+                                        const newLinks = formData.socialLinks.filter((_, i) => i !== index);
+                                        setFormData(prev => ({ ...prev, socialLinks: newLinks }));
+                                    }}
+                                >
+                                    Remove
+                                </Button>
+                            </div>
+                        ))}
+                        <Button
+                            variant="secondary"
+                            onClick={() => {
+                                setFormData(prev => ({
+                                    ...prev,
+                                    socialLinks: [...prev.socialLinks, { network: '', url: '' }]
+                                }));
+                            }}
+                            icon={<Plus className="w-4 h-4" />}
+                        >
+                            Add Social Network
+                        </Button>
+                    </div>
+                )}
+
+                {/* Bio Tab */}
+                {activeTab === 'bio' && (
+                    <div className="space-y-6">
+                        <div>
+                            <label className={labelClass}>{t('fields.headline')}</label>
+                            <input name="headline" value={formData.headline} onChange={handleChange} className={inputClass} placeholder="e.g. Sales Manager" />
+                        </div>
+                        <div>
+                            <label className={labelClass}>{t('fields.bio')}</label>
+                            <textarea name="bio" value={formData.bio} onChange={handleChange} className={`${inputClass} h-32`} />
+                        </div>
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+};

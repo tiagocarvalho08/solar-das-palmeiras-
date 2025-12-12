@@ -10,6 +10,8 @@ import { AuditList } from './modules/audit/AuditList';
 import { AddressMasterPage } from './modules/address/AddressMasterPage';
 import { CostCenterList } from './modules/cost-center/CostCenterList';
 import { OrganizationalUnitList } from './modules/organizational-unit/OrganizationalUnitList';
+import { UserList } from './modules/users/ui/UserList';
+import { UserForm } from './modules/users/ui/UserForm';
 
 function App() {
   return (
@@ -26,6 +28,10 @@ function App() {
               <Route path="address-master" element={<AddressMasterPage />} />
               <Route path="cost-centers" element={<CostCenterList />} />
               <Route path="organizational-units" element={<OrganizationalUnitList />} />
+
+              <Route path="/admin/users" element={<UserList />} />
+              <Route path="/admin/users/new" element={<UserForm />} />
+              <Route path="/admin/users/:id" element={<UserForm />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
           </Routes>
