@@ -1,0 +1,47 @@
+import React from 'react';
+import { Modal } from './Modal';
+import { Button } from './Button';
+
+interface ConfirmDialogProps {
+    isOpen: boolean;
+    title: string;
+    description: string;
+    confirmLabel?: string;
+    cancelLabel?: string;
+    variant?: 'danger' | 'primary';
+    onConfirm: () => void;
+    onCancel: () => void;
+}
+
+export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
+    isOpen,
+    title,
+    description,
+    confirmLabel = 'Confirm',
+    cancelLabel = 'Cancel',
+    variant = 'primary',
+    onConfirm,
+    onCancel
+}) => {
+    return (
+        <Modal isOpen={isOpen} onClose={onCancel} title={title} size="sm">
+            <div className="space-y-6">
+                <p className="text-gray-600">{description}</p>
+                <div className="flex justify-end gap-3">
+                    <Button variant="ghost" onClick={onCancel}>
+                        {cancelLabel}
+                    </Button>
+                    <Button
+                        variant={variant === 'danger' ? 'danger' : 'primary'}
+                        onClick={() => {
+                            onConfirm();
+                            onCancel();
+                        }}
+                    >
+                        {confirmLabel}
+                    </Button>
+                </div>
+            </div>
+        </Modal>
+    );
+};

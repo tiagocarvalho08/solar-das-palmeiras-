@@ -9,9 +9,14 @@ import { Select } from '../../core/ui/Select';
 import { CostCenterApi } from './api/cost-center.api';
 import type { CostCenter } from './types';
 import { CostCenterForm } from './CostCenterForm';
+import { Badge } from '../../core/ui/Badge';
+import { Button } from '../../core/ui/Button';
+import { ConfirmDialog } from '../../core/ui/ConfirmDialog';
+import { useToast } from '../../core/ui/toast';
 
 export const CostCenterList: React.FC = () => {
     const { t } = useTranslation('costCenter');
+    const { success, error } = useToast();
     const [items, setItems] = useState<CostCenter[]>([]);
     const [loading, setLoading] = useState(false);
     const [page, setPage] = useState(1);
@@ -26,6 +31,19 @@ export const CostCenterList: React.FC = () => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedId, setSelectedId] = useState<string | null>(null);
 
+    // Confirm Dialog
+    const [confirmConfig, setConfirmConfig] = useState<{
+        isOpen: boolean;
+        title: string;
+        description: string;
+        action: () => void;
+    }>({
+        isOpen: false,
+        title: '',
+        description: '',
+        action: () => { },
+    });
+
     const fetchData = async () => {
         setLoading(true);
         try {
@@ -34,6 +52,7 @@ export const CostCenterList: React.FC = () => {
             setTotal(res.meta.total);
         } catch (err) {
             console.error(err);
+            error('Failed to load cost centers');
         } finally {
             setLoading(false);
         }
@@ -53,14 +72,22 @@ export const CostCenterList: React.FC = () => {
         setIsModalOpen(true);
     };
 
-    const handleStatusToggle = async (id: string, currentStatus: boolean) => {
-        if (!confirm('Are you sure you want to change status?')) return;
-        try {
-            await CostCenterApi.setStatus(id, !currentStatus);
-            fetchData();
-        } catch (err) {
-            alert('Failed to update status');
-        }
+    const handleStatusToggle = (id: string, currentStatus: boolean) => {
+        setConfirmConfig({
+            isOpen: true,
+            title: t('messages.confirmChangeTitle'),
+            description: t('messages.confirmChangeMessage'),
+            action: async () => {
+                try {
+                    await CostCenterApi.setStatus(id, !currentStatus);
+                    fetchData();
+                    success(t('messages.statusSuccess'));
+                } catch (err) {
+                    console.error(err);
+                    error('Failed to update status');
+                }
+            }
+        });
     };
 
     const columns: ColumnDef<CostCenter>[] = [
@@ -82,9 +109,9 @@ export const CostCenterList: React.FC = () => {
             header: t('list.status'),
             accessorKey: 'isActive' as keyof CostCenter,
             cell: (row: CostCenter) => (
-                <span className={`px-2 py-1 rounded text-xs font-semibold ${row.isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                <Badge variant={row.isActive ? 'success' : 'error'} size="sm">
                     {row.isActive ? t('status.active') : t('status.inactive')}
-                </span>
+                </Badge>
             )
         },
         {
@@ -94,27 +121,23 @@ export const CostCenterList: React.FC = () => {
         },
         {
             header: t('list.actions'),
-            // id: 'actions', 
-            // Generic DataTable might not support 'id' if strictly typed to T keys without accessorKey. 
-            // We use accessorKey for 'id' to satisfy types if needed, or just leave it blank if DataTable supports it.
-            // Looking at DataTable def: accessorKey?: keyof T. If undefined, it falls through.
-            // But we need to match ColumnDef<T>.
-            // Let's use 'id' as accessorKey since it exists on CostCenter, though we don't display it directly.
             accessorKey: 'id' as keyof CostCenter,
             cell: (row: CostCenter) => (
                 <div className="flex gap-2">
-                    <button
+                    <Button
+                        variant="ghost"
+                        size="sm"
                         onClick={() => handleEdit(row.id)}
-                        className="text-blue-600 hover:underline text-sm"
                     >
                         {t('actions.edit')}
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                        variant="ghost"
+                        size="sm"
                         onClick={() => handleStatusToggle(row.id, row.isActive)}
-                        className="text-gray-600 hover:underline text-sm"
                     >
                         {row.isActive ? t('actions.inactivate') : t('actions.activate')}
-                    </button>
+                    </Button>
                 </div>
             )
         }
@@ -126,13 +149,12 @@ export const CostCenterList: React.FC = () => {
                 title={t('title')}
                 subtitle={t('subtitle')}
                 action={
-                    <button
+                    <Button
                         onClick={handleCreate}
-                        className="px-4 py-2 text-white rounded shadow transition-colors"
-                        style={{ backgroundColor: 'var(--primary-color)' }}
+                        variant="primary"
                     >
                         {t('actions.new')}
-                    </button>
+                    </Button>
                 }
             />
 
@@ -178,6 +200,14 @@ export const CostCenterList: React.FC = () => {
                 onClose={() => setIsModalOpen(false)}
                 onSuccess={() => { fetchData(); }}
                 costCenterId={selectedId}
+            />
+
+            <ConfirmDialog
+                isOpen={confirmConfig.isOpen}
+                title={confirmConfig.title}
+                description={confirmConfig.description}
+                onConfirm={confirmConfig.action}
+                onCancel={() => setConfirmConfig(prev => ({ ...prev, isOpen: false }))}
             />
         </div>
     );

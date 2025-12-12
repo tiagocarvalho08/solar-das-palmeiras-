@@ -8,9 +8,13 @@ import { Input } from '../../core/ui/Input';
 import { OrganizationalUnitApi } from './api/organizational-unit.api';
 import type { OrganizationalUnit } from './types';
 import { OrganizationalUnitForm } from './OrganizationalUnitForm';
+import { Button } from '../../core/ui/Button';
+import { ConfirmDialog } from '../../core/ui/ConfirmDialog';
+import { useToast } from '../../core/ui/toast';
 
 export const OrganizationalUnitList: React.FC = () => {
     const { t } = useTranslation('organizationalUnit');
+    const { success, error } = useToast();
     const [items, setItems] = useState<OrganizationalUnit[]>([]);
     const [loading, setLoading] = useState(false);
     const [page, setPage] = useState(1);
@@ -24,6 +28,21 @@ export const OrganizationalUnitList: React.FC = () => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedId, setSelectedId] = useState<string | null>(null);
 
+    // Confirm Dialog
+    const [confirmConfig, setConfirmConfig] = useState<{
+        isOpen: boolean;
+        title: string;
+        description: string;
+        variant: 'danger' | 'primary';
+        action: () => void;
+    }>({
+        isOpen: false,
+        title: '',
+        description: '',
+        variant: 'primary',
+        action: () => { },
+    });
+
     const fetchData = async () => {
         setLoading(true);
         try {
@@ -32,6 +51,7 @@ export const OrganizationalUnitList: React.FC = () => {
             setTotal(res.meta.total);
         } catch (err) {
             console.error(err);
+            error('Failed to load organizational units');
         } finally {
             setLoading(false);
         }
@@ -51,14 +71,23 @@ export const OrganizationalUnitList: React.FC = () => {
         setIsModalOpen(true);
     };
 
-    const handleDelete = async (id: string) => {
-        if (!confirm(t('messages.confirmDelete'))) return;
-        try {
-            await OrganizationalUnitApi.remove(id);
-            fetchData();
-        } catch (err) {
-            alert('Failed to delete');
-        }
+    const handleDelete = (id: string) => {
+        setConfirmConfig({
+            isOpen: true,
+            title: t('actions.delete'),
+            description: t('messages.confirmDelete'),
+            variant: 'danger',
+            action: async () => {
+                try {
+                    await OrganizationalUnitApi.remove(id);
+                    fetchData();
+                    success(t('messages.successDelete'));
+                } catch (err) {
+                    console.error(err);
+                    error('Failed to delete');
+                }
+            }
+        });
     };
 
     const columns: ColumnDef<OrganizationalUnit>[] = [
@@ -76,8 +105,7 @@ export const OrganizationalUnitList: React.FC = () => {
         },
         {
             header: t('list.costCenter'),
-            accessorKey: 'costCenterId' as keyof OrganizationalUnit, // Displaying ID or Object? Backend returns object. 
-            // We need custom cell for relation
+            accessorKey: 'costCenterId' as keyof OrganizationalUnit,
             cell: (row) => row.costCenter ? `${row.costCenter.code} - ${row.costCenter.name}` : '-'
         },
         {
@@ -99,18 +127,21 @@ export const OrganizationalUnitList: React.FC = () => {
             accessorKey: 'id' as keyof OrganizationalUnit,
             cell: (row) => (
                 <div className="flex gap-2">
-                    <button
+                    <Button
+                        variant="ghost"
+                        size="sm"
                         onClick={() => handleEdit(row.id)}
-                        className="text-blue-600 hover:underline text-sm"
                     >
-                        {t('actions.edit', { defaultValue: 'Edit' })}
-                    </button>
-                    <button
+                        {t('actions.edit')}
+                    </Button>
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-red-600 hover:text-red-700 hover:bg-red-50"
                         onClick={() => handleDelete(row.id)}
-                        className="text-red-600 hover:underline text-sm"
                     >
-                        {t('actions.delete', { defaultValue: 'Delete' })}
-                    </button>
+                        {t('actions.delete')}
+                    </Button>
                 </div>
             )
         }
@@ -122,13 +153,12 @@ export const OrganizationalUnitList: React.FC = () => {
                 title={t('title')}
                 subtitle={t('subtitle')}
                 action={
-                    <button
+                    <Button
                         onClick={handleCreate}
-                        className="px-4 py-2 text-white rounded shadow transition-colors"
-                        style={{ backgroundColor: 'var(--primary-color)' }}
+                        variant="primary"
                     >
                         {t('actions.new', { defaultValue: 'New Unit' })}
-                    </button>
+                    </Button>
                 }
             />
 
@@ -163,6 +193,17 @@ export const OrganizationalUnitList: React.FC = () => {
                 onClose={() => setIsModalOpen(false)}
                 onSuccess={() => { fetchData(); }}
                 orgUnitId={selectedId}
+            />
+
+            <ConfirmDialog
+                isOpen={confirmConfig.isOpen}
+                title={confirmConfig.title}
+                description={confirmConfig.description}
+                variant={confirmConfig.variant}
+                confirmLabel={t('actions.confirm')}
+                cancelLabel={t('actions.cancel')}
+                onConfirm={confirmConfig.action}
+                onCancel={() => setConfirmConfig(prev => ({ ...prev, isOpen: false }))}
             />
         </div>
     );

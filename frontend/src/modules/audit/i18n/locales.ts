@@ -35,5 +35,5 @@ export const auditPt = {
     fieldName: 'Nome do Campo',
     oldValue: 'Valor Antigo',
     newValue: 'Valor Novo',
-    noChanges: 'Nenhuma alteração de campo específica registrada.',
+    noChanges: 'Nenhuma alteração registrada.',
 };

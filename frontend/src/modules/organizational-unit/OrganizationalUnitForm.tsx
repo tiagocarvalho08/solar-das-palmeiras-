@@ -90,7 +90,7 @@ export const OrganizationalUnitForm: React.FC<OrganizationalUnitFormProps> = ({
             setCostCenterId(data.costCenterId);
             setParentId(data.parentId || '');
         } catch (err) {
-            setError('Failed to load organizational unit');
+            setError(t('messages.loadError'));
             onClose();
         } finally {
             setLoading(false);
@@ -112,7 +112,7 @@ export const OrganizationalUnitForm: React.FC<OrganizationalUnitFormProps> = ({
 
     const handleSubmit = async () => {
         if (!code || !name || !acronym || !startDate || addressIds.length === 0 || !costCenterId) {
-            setError(t('Please fill all required fields'));
+            setError(t('validation.required'));
             return;
         }
 
@@ -140,7 +140,7 @@ export const OrganizationalUnitForm: React.FC<OrganizationalUnitFormProps> = ({
             onSuccess();
             onClose();
         } catch (err: any) {
-            setError(err.message || 'Operation failed');
+            setError(err.message || t('messages.operationFailed'));
         } finally {
             setLoading(false);
         }
@@ -153,7 +153,7 @@ export const OrganizationalUnitForm: React.FC<OrganizationalUnitFormProps> = ({
                 className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded transition-colors"
                 disabled={loading}
             >
-                {t('actions.cancel', { defaultValue: 'Cancel' })}
+                {t('actions.cancel')}
             </button>
             <button
                 onClick={handleSubmit}
@@ -161,7 +161,7 @@ export const OrganizationalUnitForm: React.FC<OrganizationalUnitFormProps> = ({
                 style={{ backgroundColor: 'var(--primary-color)' }}
                 disabled={loading}
             >
-                {loading ? '...' : t('actions.save', { defaultValue: 'Save' })}
+                {loading ? '...' : t('actions.save')}
             </button>
         </div>
     );

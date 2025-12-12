@@ -4,6 +4,7 @@ import { Dashboard } from './modules/dashboard/ui/Dashboard';
 import { TasksModule } from './modules/tasks/ui/TasksModule';
 import { ThemeProvider } from './core/theme/ThemeContext';
 import { CustomizationModule } from './modules/customization/ui/CustomizationModule';
+import { ToastProvider } from './core/ui/toast/ToastProvider';
 import { DbEditorModule } from './modules/dbeditor/DbEditorModule';
 import { AuditList } from './modules/audit/AuditList';
 import { AddressMasterPage } from './modules/address/AddressMasterPage';
@@ -13,21 +14,23 @@ import { OrganizationalUnitList } from './modules/organizational-unit/Organizati
 function App() {
   return (
     <ThemeProvider>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<MainLayout />}>
-            <Route index element={<Dashboard />} />
-            <Route path="tasks/*" element={<TasksModule />} />
-            <Route path="settings/*" element={<CustomizationModule />} />
-            <Route path="db-editor/*" element={<DbEditorModule />} />
-            <Route path="audit" element={<AuditList />} />
-            <Route path="address-master" element={<AddressMasterPage />} />
-            <Route path="cost-centers" element={<CostCenterList />} />
-            <Route path="organizational-units" element={<OrganizationalUnitList />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
+      <ToastProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<MainLayout />}>
+              <Route index element={<Dashboard />} />
+              <Route path="tasks/*" element={<TasksModule />} />
+              <Route path="settings/*" element={<CustomizationModule />} />
+              <Route path="db-editor/*" element={<DbEditorModule />} />
+              <Route path="audit" element={<AuditList />} />
+              <Route path="address-master" element={<AddressMasterPage />} />
+              <Route path="cost-centers" element={<CostCenterList />} />
+              <Route path="organizational-units" element={<OrganizationalUnitList />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Route>
+          </Routes>
+        </BrowserRouter>
+      </ToastProvider>
     </ThemeProvider>
   );
 }

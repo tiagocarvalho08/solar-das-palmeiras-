@@ -9,6 +9,7 @@ import { auditEn, auditPt } from '../../modules/audit/i18n/locales';
 import { addressEn, addressPt } from '../../modules/address/i18n/locales';
 import { costCenterEn, costCenterPt } from '../../modules/cost-center/i18n/locales';
 import { organizationalUnitEn, organizationalUnitPt } from '../../modules/organizational-unit/i18n/locales';
+import { dashboardEn, dashboardPt } from '../../modules/dashboard/i18n/locales';
 
 // Module translations will be added here
 export const resources = {
@@ -20,6 +21,7 @@ export const resources = {
         address: addressEn,
         costCenter: costCenterEn,
         organizationalUnit: organizationalUnitEn,
+        dashboard: dashboardEn,
     },
     pt: {
         common: commonPt,
@@ -29,6 +31,7 @@ export const resources = {
         address: addressPt,
         costCenter: costCenterPt,
         organizationalUnit: organizationalUnitPt,
+        dashboard: dashboardPt,
     },
 } as const;
 
@@ -38,7 +41,8 @@ i18n
     .init({
         resources,
         defaultNS: 'common',
-        fallbackLng: 'en',
+        lng: 'pt',
+        fallbackLng: 'pt',
         interpolation: {
             escapeValue: false, // react already safes from xss
         },
