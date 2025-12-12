@@ -60,10 +60,14 @@ export const Modal: React.FC<ModalProps> = ({
     const modalContent = (
         <div
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm transition-opacity"
-            onClick={handleBackdropClick}
+            onClick={(e) => {
+                e.stopPropagation();
+                handleBackdropClick(e);
+            }}
         >
             <div
                 ref={modalRef}
+                onClick={(e) => e.stopPropagation()}
                 className={`bg-white rounded-xl shadow-2xl w-full flex flex-col max-h-[90vh] animate-in fade-in zoom-in-95 duration-200 ${sizeClasses[size]}`}
                 role="dialog"
                 aria-modal="true"
