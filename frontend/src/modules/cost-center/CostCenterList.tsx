@@ -13,6 +13,7 @@ import { Badge } from '../../core/ui/Badge';
 import { Button } from '../../core/ui/Button';
 import { ConfirmDialog } from '../../core/ui/ConfirmDialog';
 import { useToast } from '../../core/ui/toast';
+import { Pencil, Power, Ban } from 'lucide-react';
 
 export const CostCenterList: React.FC = () => {
     const { t } = useTranslation('costCenter');
@@ -128,15 +129,18 @@ export const CostCenterList: React.FC = () => {
                         variant="ghost"
                         size="sm"
                         onClick={() => handleEdit(row.id)}
+                        title={t('actions.edit')}
                     >
-                        {t('actions.edit')}
+                        <Pencil className="w-4 h-4" />
                     </Button>
                     <Button
                         variant="ghost"
                         size="sm"
                         onClick={() => handleStatusToggle(row.id, row.isActive)}
+                        title={row.isActive ? t('actions.inactivate') : t('actions.activate')}
+                        className={row.isActive ? "text-red-600 hover:text-red-700 hover:bg-red-50" : "text-green-600 hover:text-green-700 hover:bg-green-50"}
                     >
-                        {row.isActive ? t('actions.inactivate') : t('actions.activate')}
+                        {row.isActive ? <Ban className="w-4 h-4" /> : <Power className="w-4 h-4" />}
                     </Button>
                 </div>
             )

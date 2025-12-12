@@ -6,6 +6,8 @@ import { DataTable } from '../../../core/ui/DataTable';
 import { PageHeader } from '../../../core/ui/PageHeader';
 import type { ColumnDef } from '../../../core/ui/DataTable';
 import { useTranslation } from 'react-i18next';
+import { Button } from '../../../core/ui/Button';
+import { Eye } from 'lucide-react';
 
 export const TableList: React.FC = () => {
     const { t } = useTranslation(['dbeditor', 'common']);
@@ -41,12 +43,14 @@ export const TableList: React.FC = () => {
             className: 'text-right',
             stickyRight: true,
             cell: (table) => (
-                <button
+                <Button
+                    variant="ghost"
+                    size="sm"
                     onClick={() => navigate(`/db-editor/${table.tableName}`)}
-                    className="text-primary hover:opacity-80 font-medium transition-colors"
+                    title={t('dbeditor:viewData')}
                 >
-                    {t('dbeditor:viewData')}
-                </button>
+                    <Eye className="w-4 h-4" />
+                </Button>
             )
         }
     ];

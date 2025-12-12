@@ -5,6 +5,8 @@ import type { ColumnDef } from '../../core/ui/DataTable';
 import { PageHeader } from '../../core/ui/PageHeader';
 import { Section } from '../../core/ui/Section';
 import { AuditDetails } from './AuditDetails';
+import { Button } from '../../core/ui/Button';
+import { Eye } from 'lucide-react';
 
 interface AuditLog {
     id: string;
@@ -68,12 +70,14 @@ export const AuditList: React.FC = () => {
         {
             header: t('details'),
             cell: (row) => (
-                <button
+                <Button
+                    variant="ghost"
+                    size="sm"
                     onClick={() => setSelectedLogId(row.id)}
-                    className="text-blue-600 hover:underline"
+                    title={t('details')}
                 >
-                    {t('details')}
-                </button>
+                    <Eye className="w-4 h-4" />
+                </Button>
             ),
         },
     ];
