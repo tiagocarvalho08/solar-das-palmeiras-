@@ -1,5 +1,7 @@
 export const addressEn = {
     title: 'Addresses',
+    masterDataSubtitle: 'Manage postal codes database',
+    importCsv: 'Import Data (CSV)',
     addAddress: 'Add Address',
     editAddress: 'Edit Address',
     fields: {
@@ -32,7 +34,9 @@ export const addressEn = {
 
 export const addressPt = {
     title: 'Endereços',
+    masterDataSubtitle: 'Importar base de endereços mestre',
     addAddress: 'Adicionar Endereço',
+    importCsv: 'Importar Dados (CSV)',
     editAddress: 'Editar Endereço',
     fields: {
         cep: 'CEP',
