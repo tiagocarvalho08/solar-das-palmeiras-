@@ -11,6 +11,7 @@ import { OrganizationalUnitForm } from './OrganizationalUnitForm';
 import { Button } from '../../core/ui/Button';
 import { ConfirmDialog } from '../../core/ui/ConfirmDialog';
 import { useToast } from '../../core/ui/toast';
+import { Pencil, Trash2 } from 'lucide-react';
 
 export const OrganizationalUnitList: React.FC = () => {
     const { t } = useTranslation('organizationalUnit');
@@ -131,16 +132,18 @@ export const OrganizationalUnitList: React.FC = () => {
                         variant="ghost"
                         size="sm"
                         onClick={() => handleEdit(row.id)}
+                        title={t('actions.edit')}
                     >
-                        {t('actions.edit')}
+                        <Pencil className="w-4 h-4" />
                     </Button>
                     <Button
                         variant="ghost"
                         size="sm"
                         className="text-red-600 hover:text-red-700 hover:bg-red-50"
                         onClick={() => handleDelete(row.id)}
+                        title={t('actions.delete')}
                     >
-                        {t('actions.delete')}
+                        <Trash2 className="w-4 h-4" />
                     </Button>
                 </div>
             )

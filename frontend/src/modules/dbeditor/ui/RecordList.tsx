@@ -7,6 +7,7 @@ import { DataTable } from '../../../core/ui/DataTable';
 import { PageHeader } from '../../../core/ui/PageHeader';
 import type { ColumnDef } from '../../../core/ui/DataTable';
 import { useTranslation } from 'react-i18next';
+import { Pencil, Check, X } from 'lucide-react';
 
 export const RecordList: React.FC = () => {
     const { t } = useTranslation(['dbeditor', 'common']);
@@ -92,11 +93,34 @@ export const RecordList: React.FC = () => {
             const isEditing = record.id === editingId;
             return isEditing ? (
                 <div className="flex gap-2 justify-end">
-                    <button onClick={handleSave} className="text-primary hover:opacity-80 font-medium">{t('common:save')}</button>
-                    <button onClick={() => setEditingId(null)} className="text-gray-600 hover:text-gray-900 font-medium">{t('common:cancel')}</button>
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={handleSave}
+                        title={t('common:save')}
+                        className="text-green-600 hover:text-green-700 hover:bg-green-50"
+                    >
+                        <Check className="w-4 h-4" />
+                    </Button>
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setEditingId(null)}
+                        title={t('common:cancel')}
+                        className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                    >
+                        <X className="w-4 h-4" />
+                    </Button>
                 </div>
             ) : (
-                <button onClick={() => handleEdit(record)} className="text-primary hover:opacity-80 font-medium">{t('common:edit')}</button>
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleEdit(record)}
+                    title={t('common:edit')}
+                >
+                    <Pencil className="w-4 h-4" />
+                </Button>
             );
         }
     });
