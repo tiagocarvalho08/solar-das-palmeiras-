@@ -33,7 +33,7 @@ export interface User {
     managerUserId?: string;
     status: UserStatus;
 
-    socialLinks: { network: string; url: string }[];
+    socialLinks: { id?: string; network: string; url: string }[];
     bio?: string;
     headline?: string;
     createdAt?: string;

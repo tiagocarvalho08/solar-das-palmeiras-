@@ -46,10 +46,16 @@ export const usersEn = {
         allowEmailNotifications: 'Receive email notifications',
         allowMarketingEmails: 'Receive marketing emails',
         changePassword: 'Change Password',
+        socialNetworkName: 'Network Name',
+        selectNetwork: 'Select Network...',
+    },
+    options: {
+        other: 'Other (Type new)',
     },
     actions: {
         save: 'Save',
         cancel: 'Cancel',
+        backToList: 'Back to list',
     },
     status: {
         active: 'Active',
@@ -112,10 +118,16 @@ export const usersPt = {
         allowEmailNotifications: 'Receber notificações por e-mail',
         allowMarketingEmails: 'Receber e-mails de marketing',
         changePassword: 'Alterar Senha',
+        socialNetworkName: 'Nome da Rede',
+        selectNetwork: 'Selecione a Rede...',
+    },
+    options: {
+        other: 'Outro (Digitar)',
     },
     actions: {
         save: 'Salvar',
         cancel: 'Cancelar',
+        backToList: 'Voltar para lista',
     },
     status: {
         active: 'Ativo',

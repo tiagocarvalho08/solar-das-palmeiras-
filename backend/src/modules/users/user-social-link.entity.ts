@@ -15,7 +15,4 @@ export class UserSocialLink {
     @ManyToOne(() => User, (user) => user.socialLinks, { onDelete: 'CASCADE' })
     @JoinColumn({ name: 'userId' })
     user: User;
-
-    @Column()
-    userId: string;
 }

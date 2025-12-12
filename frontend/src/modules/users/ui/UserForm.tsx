@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import { PageHeader } from '../../../core/ui/PageHeader';
+import { DatePicker } from '../../../core/ui/DatePicker';
 import { Button } from '../../../core/ui/Button';
 import { useToast } from '../../../core/ui/toast';
 import { usersApi, UserStatus } from '../api/usersApi';
@@ -15,6 +16,8 @@ export const UserForm: React.FC = () => {
     const { id } = useParams<{ id: string }>();
     const { addToast } = useToast();
     const isEdit = !!id;
+    const phoneMaskRef = useMask({ mask: '(__) _____-____', replacement: { _: /\d/ } });
+    const secondaryPhoneMaskRef = useMask({ mask: '(__) _____-____', replacement: { _: /\d/ } });
 
     const [activeTab, setActiveTab] = useState('personal');
     const [loading, setLoading] = useState(false);
@@ -48,7 +51,7 @@ export const UserForm: React.FC = () => {
         status: UserStatus.ACTIVE,
         // Social
         // Social
-        socialLinks: [] as { network: string; url: string }[],
+        socialLinks: [] as { id?: string; network: string; url: string }[],
         // Bio
         headline: '',
         bio: '',
@@ -110,13 +113,18 @@ export const UserForm: React.FC = () => {
 
         setLoading(true);
         try {
+            const payload = {
+                ...formData,
+                dateOfBirth: formData.dateOfBirth || null,
+            };
+
             if (isEdit && id) {
                 // Remove password from update if empty
-                const { password, confirmPassword, ...updateData } = formData;
+                const { password, confirmPassword, ...updateData } = payload;
                 await usersApi.update(id, updateData);
                 addToast({ type: 'success', message: t('messages.successUpdate') });
             } else {
-                await usersApi.create(formData);
+                await usersApi.create(payload);
                 addToast({ type: 'success', message: t('messages.successCreate') });
             }
             navigate('/admin/users');
@@ -160,7 +168,7 @@ export const UserForm: React.FC = () => {
                     <button
                         key={tab.id}
                         onClick={() => setActiveTab(tab.id)}
-                        className={`px-4 py-2 font-medium text-sm transition-colors relative top-[1px] border-b-2
+                        className={`px-4 py-2 font-medium text-sm transition-colors relative top-[1px] border-b-2 z-10
                             ${activeTab === tab.id
                                 ? 'border-primary-600 text-primary-600'
                                 : 'border-transparent text-gray-500 hover:text-gray-700'}`}
@@ -188,7 +196,7 @@ export const UserForm: React.FC = () => {
                         </div>
                         <div>
                             <label className={labelClass}>{t('fields.primaryPhone')} *</label>
-                            <input ref={useMask({ mask: '(__) _____-____', replacement: { _: /\d/ } })} name="primaryPhone" value={formData.primaryPhone} onChange={handleChange} className={inputClass} />
+                            <input ref={phoneMaskRef} name="primaryPhone" value={formData.primaryPhone} onChange={handleChange} className={inputClass} />
                         </div>
                         <div>
                             <label className={labelClass}>{t('fields.corporateEmail')}</label>
@@ -196,15 +204,18 @@ export const UserForm: React.FC = () => {
                         </div>
                         <div>
                             <label className={labelClass}>{t('fields.secondaryPhone')}</label>
-                            <input ref={useMask({ mask: '(__) _____-____', replacement: { _: /\d/ } })} name="secondaryPhone" value={formData.secondaryPhone} onChange={handleChange} className={inputClass} />
+                            <input ref={secondaryPhoneMaskRef} name="secondaryPhone" value={formData.secondaryPhone} onChange={handleChange} className={inputClass} />
                         </div>
                         <div>
                             <label className={labelClass}>{t('fields.documentId')}</label>
                             <input name="documentId" value={formData.documentId} onChange={handleChange} className={inputClass} />
                         </div>
                         <div>
-                            <label className={labelClass}>{t('fields.dateOfBirth')}</label>
-                            <input type="date" name="dateOfBirth" value={formData.dateOfBirth} onChange={handleChange} className={inputClass} />
+                            <DatePicker
+                                label={`${t('fields.dateOfBirth')}`}
+                                value={formData.dateOfBirth}
+                                onChange={(date) => setFormData(prev => ({ ...prev, dateOfBirth: date }))}
+                            />
                         </div>
                     </div>
                 )}
@@ -285,16 +296,56 @@ export const UserForm: React.FC = () => {
                             <div key={index} className="flex gap-4 items-end bg-gray-50 p-4 rounded-lg border border-gray-100">
                                 <div className="flex-1">
                                     <label className={labelClass}>{t('fields.socialNetwork')}</label>
-                                    <input
-                                        placeholder="e.g. LinkedIn, Instagram"
-                                        value={link.network}
-                                        onChange={(e) => {
-                                            const newLinks = [...formData.socialLinks];
-                                            newLinks[index].network = e.target.value;
-                                            setFormData(prev => ({ ...prev, socialLinks: newLinks }));
-                                        }}
-                                        className={inputClass}
-                                    />
+                                    {((link.network && !['LinkedIn', 'Instagram', 'Facebook', 'Twitter', 'GitHub', 'Youtube', 'TikTok', 'Website'].includes(link.network)) || (link as any).isCustomMode) ? (
+                                        <div className="flex gap-2">
+                                            <input
+                                                placeholder={t('form.placeholders.socialNetworkName')}
+                                                value={link.network}
+                                                onChange={(e) => {
+                                                    const newLinks = [...formData.socialLinks];
+                                                    newLinks[index].network = e.target.value;
+                                                    setFormData(prev => ({ ...prev, socialLinks: newLinks }));
+                                                }}
+                                                className={inputClass}
+                                                autoFocus
+                                            />
+                                            <Button
+                                                variant="ghost"
+                                                onClick={() => {
+                                                    const newLinks = [...formData.socialLinks];
+                                                    newLinks[index].network = '';
+                                                    (newLinks[index] as any).isCustomMode = false;
+                                                    setFormData(prev => ({ ...prev, socialLinks: newLinks }));
+                                                }}
+                                                title={t('actions.backToList')}
+                                            >
+                                                x
+                                            </Button>
+                                        </div>
+                                    ) : (
+                                        <select
+                                            value={link.network}
+                                            onChange={(e) => {
+                                                const val = e.target.value;
+                                                const newLinks = [...formData.socialLinks];
+                                                if (val === '__custom__') {
+                                                    newLinks[index].network = '';
+                                                    (newLinks[index] as any).isCustomMode = true;
+                                                } else {
+                                                    newLinks[index].network = val;
+                                                    (newLinks[index] as any).isCustomMode = false;
+                                                }
+                                                setFormData(prev => ({ ...prev, socialLinks: newLinks }));
+                                            }}
+                                            className={inputClass}
+                                        >
+                                            <option value="">{t('form.placeholders.selectNetwork')}</option>
+                                            {['LinkedIn', 'Instagram', 'Facebook', 'Twitter', 'GitHub', 'Youtube', 'TikTok', 'Website'].map(opt => (
+                                                <option key={opt} value={opt}>{opt}</option>
+                                            ))}
+                                            <option value="__custom__">{t('options.other')}</option>
+                                        </select>
+                                    )}
                                 </div>
                                 <div className="flex-[2]">
                                     <label className={labelClass}>{t('fields.url')}</label>

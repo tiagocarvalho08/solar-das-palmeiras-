@@ -111,6 +111,10 @@ export class CreateUserDto {
 }
 
 export class CreateSocialLinkDto {
+    @IsUUID()
+    @IsOptional()
+    id?: string;
+
     @IsString()
     @IsNotEmpty()
     network: string;

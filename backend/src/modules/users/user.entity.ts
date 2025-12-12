@@ -84,7 +84,7 @@ export class User {
     status: UserStatus;
 
     // --- Social ---
-    @OneToMany(() => UserSocialLink, (socialLink) => socialLink.user, { cascade: true, eager: true })
+    @OneToMany(() => UserSocialLink, (socialLink) => socialLink.user, { cascade: true, eager: true, orphanRemoval: true } as any)
     socialLinks: UserSocialLink[];
 
     // --- Bio ---
