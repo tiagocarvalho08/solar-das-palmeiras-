@@ -1,6 +1,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { diffChars, type Change } from 'diff';
 
 interface AuditField {
     field_name: string;
@@ -54,6 +55,21 @@ export const AuditDetails: React.FC<AuditDetailsProps> = ({ auditId, onClose }) 
         </button>
     );
 
+    const sortKeys = (obj: any): any => {
+        if (obj === null || typeof obj !== 'object') {
+            return obj;
+        }
+        if (Array.isArray(obj)) {
+            return obj.map(sortKeys).sort((a, b) => {
+                return JSON.stringify(a).localeCompare(JSON.stringify(b));
+            });
+        }
+        return Object.keys(obj).sort().reduce((acc: any, key) => {
+            acc[key] = sortKeys(obj[key]);
+            return acc;
+        }, {});
+    };
+
     return (
         <Modal
             isOpen={!!auditId}
@@ -80,7 +96,7 @@ export const AuditDetails: React.FC<AuditDetailsProps> = ({ auditId, onClose }) 
                             <div>
                                 <h3 className="font-semibold mb-2">{t('eventDetails')}</h3>
                                 <pre className="bg-gray-100 dark:bg-gray-900 p-4 rounded text-xs overflow-auto">
-                                    {JSON.stringify(data.detail, null, 2)}
+                                    {JSON.stringify(sortKeys(data.detail), null, 2)}
                                 </pre>
                             </div>
                         )}
@@ -103,9 +119,39 @@ export const AuditDetails: React.FC<AuditDetailsProps> = ({ auditId, onClose }) 
                                         </thead>
                                         <tbody>
                                             {data.fields.map((field, idx) => {
-                                                const sOld = JSON.stringify(field.old_value);
-                                                const sNew = JSON.stringify(field.new_value);
+                                                const sOld = JSON.stringify(sortKeys(field.old_value), null, 2);
+                                                const sNew = JSON.stringify(sortKeys(field.new_value), null, 2);
                                                 const isChanged = sOld !== sNew;
+
+                                                let oldDiffElements: React.ReactNode[] = [];
+                                                let newDiffElements: React.ReactNode[] = [];
+
+                                                if (isChanged) {
+                                                    const diffs = diffChars(sOld, sNew);
+
+                                                    diffs.forEach((part: Change, i: number) => {
+                                                        // For Old Column: Show deleted (red) and common (content)
+                                                        if (part.removed) {
+                                                            oldDiffElements.push(
+                                                                <span key={i} style={{ backgroundColor: '#fee2e2', color: '#991b1b', fontWeight: 'bold' }}>{part.value}</span>
+                                                            );
+                                                        } else if (!part.added) {
+                                                            oldDiffElements.push(<span key={i}>{part.value}</span>);
+                                                        }
+
+                                                        // For New Column: Show added (green) and common (content)
+                                                        if (part.added) {
+                                                            newDiffElements.push(
+                                                                <span key={i} style={{ backgroundColor: '#dcfce7', color: '#166534', fontWeight: 'bold' }}>{part.value}</span>
+                                                            );
+                                                        } else if (!part.removed) {
+                                                            newDiffElements.push(<span key={i}>{part.value}</span>);
+                                                        }
+                                                    });
+                                                } else {
+                                                    oldDiffElements.push(<span key="no-change">{sOld}</span>);
+                                                    newDiffElements.push(<span key="no-change">{sNew}</span>);
+                                                }
 
                                                 return (
                                                     <tr key={idx} className="border-b dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800">
@@ -114,19 +160,13 @@ export const AuditDetails: React.FC<AuditDetailsProps> = ({ auditId, onClose }) 
                                                             {isChanged && <span className="ml-2 text-xs text-blue-500 font-bold">(Diff)</span>}
                                                         </td>
                                                         <td className="p-2 border dark:border-gray-600">
-                                                            <div
-                                                                style={isChanged ? { backgroundColor: '#fee2e2', color: '#991b1b', padding: '4px', borderRadius: '4px' } : {}}
-                                                                className={isChanged ? '' : 'text-gray-400 dark:text-gray-600'}
-                                                            >
-                                                                <pre className="whitespace-pre-wrap break-all">{JSON.stringify(field.old_value, null, 2)}</pre>
+                                                            <div className={isChanged ? '' : 'text-gray-400 dark:text-gray-600'}>
+                                                                <pre className="whitespace-pre-wrap break-all">{oldDiffElements}</pre>
                                                             </div>
                                                         </td>
                                                         <td className="p-2 border dark:border-gray-600">
-                                                            <div
-                                                                style={isChanged ? { backgroundColor: '#dcfce7', color: '#166534', padding: '4px', borderRadius: '4px' } : {}}
-                                                                className={isChanged ? '' : 'text-gray-400 dark:text-gray-600'}
-                                                            >
-                                                                <pre className="whitespace-pre-wrap break-all">{JSON.stringify(field.new_value, null, 2)}</pre>
+                                                            <div className={isChanged ? '' : 'text-gray-400 dark:text-gray-600'}>
+                                                                <pre className="whitespace-pre-wrap break-all">{newDiffElements}</pre>
                                                             </div>
                                                         </td>
                                                     </tr>
