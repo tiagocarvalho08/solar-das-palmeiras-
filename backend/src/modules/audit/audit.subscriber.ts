@@ -63,20 +63,36 @@ export class AuditSubscriber implements EntitySubscriberInterface {
 
         const fields: AuditEntryField[] = [];
 
-        for (const column of event.updatedColumns) {
+        // Iterate over ALL columns to create a full snapshot
+        for (const column of event.metadata.columns) {
             const key = column.propertyName;
             if (this.isIgnoredField(key)) continue;
 
+            // Old value is what was in the DB
             const oldValue = event.databaseEntity[key];
-            const newValue = event.entity ? event.entity[key] : undefined;
 
-            if (newValue !== undefined && oldValue !== newValue) {
-                const field = new AuditEntryField();
-                field.field_name = key;
-                field.old_value = oldValue;
-                field.new_value = newValue;
-                fields.push(field);
+            // New value: Check if it was part of the update payload (event.entity)
+            let newValue = oldValue;
+
+            // Robust check for property existence
+            if (event.entity && (event.entity as any)[key] !== undefined) {
+                newValue = (event.entity as any)[key];
             }
+
+            // DEBUG: Log specific field resolution for 'status' to diagnose issue
+            if (key === 'status') {
+                if (event.entity) {
+                    console.log(`[AuditDebug] Resolving status: exists=${(event.entity as any)[key] !== undefined}, val=${(event.entity as any)[key]}, old=${oldValue}, newResolved=${newValue}`);
+                } else {
+                    console.log(`[AuditDebug] Resolving status: event.entity is undefined. old=${oldValue}, newResolved=${newValue}`);
+                }
+            }
+
+            const field = new AuditEntryField();
+            field.field_name = key;
+            field.old_value = oldValue;
+            field.new_value = newValue;
+            fields.push(field);
         }
 
         if (fields.length > 0) {

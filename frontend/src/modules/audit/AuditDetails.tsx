@@ -96,23 +96,42 @@ export const AuditDetails: React.FC<AuditDetailsProps> = ({ auditId, onClose }) 
                                                 className="text-white"
                                                 style={{ backgroundColor: 'var(--primary-color)' }}
                                             >
-                                                <th className="p-2 border" style={{ borderColor: 'var(--tertiary-color)' }}>{t('fieldName')}</th>
+                                                <th className="p-2 border font-normal" style={{ borderColor: 'var(--tertiary-color)' }}>{t('fieldName')}</th>
                                                 <th className="p-2 border font-normal" style={{ borderColor: 'var(--tertiary-color)' }}>{t('oldValue')}</th>
                                                 <th className="p-2 border font-normal" style={{ borderColor: 'var(--tertiary-color)' }}>{t('newValue')}</th>
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            {data.fields.map((field, idx) => (
-                                                <tr key={idx} className="border-b dark:border-gray-700">
-                                                    <td className="p-2 border dark:border-gray-600 font-mono">{field.field_name}</td>
-                                                    <td className="p-2 border dark:border-gray-600 text-red-600 dark:text-red-400">
-                                                        <pre className="whitespace-pre-wrap">{JSON.stringify(field.old_value)}</pre>
-                                                    </td>
-                                                    <td className="p-2 border dark:border-gray-600 text-green-600 dark:text-green-400">
-                                                        <pre className="whitespace-pre-wrap">{JSON.stringify(field.new_value)}</pre>
-                                                    </td>
-                                                </tr>
-                                            ))}
+                                            {data.fields.map((field, idx) => {
+                                                const sOld = JSON.stringify(field.old_value);
+                                                const sNew = JSON.stringify(field.new_value);
+                                                const isChanged = sOld !== sNew;
+
+                                                return (
+                                                    <tr key={idx} className="border-b dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800">
+                                                        <td className="p-2 border dark:border-gray-600">
+                                                            {field.field_name}
+                                                            {isChanged && <span className="ml-2 text-xs text-blue-500 font-bold">(Diff)</span>}
+                                                        </td>
+                                                        <td className="p-2 border dark:border-gray-600">
+                                                            <div
+                                                                style={isChanged ? { backgroundColor: '#fee2e2', color: '#991b1b', padding: '4px', borderRadius: '4px' } : {}}
+                                                                className={isChanged ? '' : 'text-gray-400 dark:text-gray-600'}
+                                                            >
+                                                                <pre className="whitespace-pre-wrap break-all">{JSON.stringify(field.old_value, null, 2)}</pre>
+                                                            </div>
+                                                        </td>
+                                                        <td className="p-2 border dark:border-gray-600">
+                                                            <div
+                                                                style={isChanged ? { backgroundColor: '#dcfce7', color: '#166534', padding: '4px', borderRadius: '4px' } : {}}
+                                                                className={isChanged ? '' : 'text-gray-400 dark:text-gray-600'}
+                                                            >
+                                                                <pre className="whitespace-pre-wrap break-all">{JSON.stringify(field.new_value, null, 2)}</pre>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                );
+                                            })}
                                         </tbody>
                                     </table>
                                 ) : (
