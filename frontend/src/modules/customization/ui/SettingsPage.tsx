@@ -17,6 +17,7 @@ export const SettingsPage: React.FC = () => {
         primaryColor: settings.primaryColor,
         tertiaryColor: settings.tertiaryColor || '#10b981',
         inputBackgroundColor: settings.inputBackgroundColor || '#ffffff',
+        secondaryColor: settings.secondaryColor || '#ffffff',
         mainTextColor: settings.mainTextColor || '#111827',
         secondaryTextColor: settings.secondaryTextColor || '#6b7280',
         titleFontFamily: settings.titleFontFamily || 'Inter',
@@ -36,6 +37,7 @@ export const SettingsPage: React.FC = () => {
             primaryColor: settings.primaryColor,
             tertiaryColor: settings.tertiaryColor || '#10b981',
             inputBackgroundColor: settings.inputBackgroundColor || '#ffffff',
+            secondaryColor: settings.secondaryColor || '#ffffff',
             mainTextColor: settings.mainTextColor || '#111827',
             secondaryTextColor: settings.secondaryTextColor || '#6b7280',
             titleFontFamily: settings.titleFontFamily || 'Inter',
@@ -180,6 +182,7 @@ export const SettingsPage: React.FC = () => {
                         <ColorPicker label={t('common:primaryColor')} value={formData.primaryColor} onChange={v => setFormData({ ...formData, primaryColor: v })} />
                         <ColorPicker label={t('common:tertiaryColor')} value={formData.tertiaryColor} onChange={v => setFormData({ ...formData, tertiaryColor: v })} />
                         <ColorPicker label={t('common:inputBackground')} value={formData.inputBackgroundColor} onChange={v => setFormData({ ...formData, inputBackgroundColor: v })} />
+                        <ColorPicker label={t('common:secondaryColor', { defaultValue: 'Secondary Color' })} value={formData.secondaryColor} onChange={v => setFormData({ ...formData, secondaryColor: v })} />
                     </div>
                 </Section>
 

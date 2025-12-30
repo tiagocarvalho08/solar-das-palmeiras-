@@ -65,7 +65,7 @@ export const TableList: React.FC = () => {
                             type="text"
                             placeholder={t('dbeditor:searchTables')}
                             className="w-full px-4 py-2 border rounded-lg dark:border-gray-600 focus:outline-none focus:border-primary"
-                            style={{ backgroundColor: 'var(--input-bg-color)' }}
+                            style={{ backgroundColor: 'var(--secondary-color)' }}
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                         />

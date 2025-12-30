@@ -17,8 +17,11 @@ export const Card: React.FC<CardProps> = ({ children, className, padding = 'md' 
 
     return (
         <div
-            className={twMerge("bg-white rounded-xl shadow-sm border border-gray-100", paddingClass, className)}
-            style={{ color: 'var(--text-main)' }}
+            className={twMerge("rounded-xl shadow-md hover:shadow-lg transition-all duration-300 border border-gray-100", paddingClass, className)}
+            style={{
+                backgroundColor: 'var(--secondary-color, #ffffff)',
+                color: 'var(--text-main)'
+            }}
         >
             {children}
         </div>

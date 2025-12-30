@@ -11,6 +11,7 @@ export class SystemSettings {
     primaryColor: string;
     inputBackgroundColor?: string;
     tertiaryColor?: string;
+    secondaryColor?: string; // New field
     titleFontFamily?: string;
     titleFontSize?: string;
     subtitleFontFamily?: string;
@@ -28,6 +29,7 @@ export class UpdateSettingsDto {
     primaryColor?: string;
     inputBackgroundColor?: string;
     tertiaryColor?: string;
+    secondaryColor?: string; // New field
     titleFontFamily?: string;
     titleFontSize?: string;
     subtitleFontFamily?: string;

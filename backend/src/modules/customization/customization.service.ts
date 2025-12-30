@@ -122,6 +122,7 @@ export class CustomizationService implements OnModuleInit {
 
         // Advanced Customization
         if (newSettings.tertiaryColor) settingsToUpdate.tertiaryColor = newSettings.tertiaryColor;
+        if (newSettings.secondaryColor) settingsToUpdate.secondaryColor = newSettings.secondaryColor;
         if (newSettings.titleFontFamily) settingsToUpdate.titleFontFamily = newSettings.titleFontFamily;
         if (newSettings.titleFontSize) settingsToUpdate.titleFontSize = newSettings.titleFontSize;
         if (newSettings.subtitleFontFamily) settingsToUpdate.subtitleFontFamily = newSettings.subtitleFontFamily;

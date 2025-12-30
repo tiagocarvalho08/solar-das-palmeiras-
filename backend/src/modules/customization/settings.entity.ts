@@ -18,6 +18,9 @@ export class Settings {
     @Column({ default: '#10b981', nullable: true }) // emerald-500
     tertiaryColor: string;
 
+    @Column({ default: '#ffffff', nullable: true })
+    secondaryColor: string; // Used for Card, Modal, Table, Tabs backgrounds
+
     @Column({ default: 'Inter' })
     titleFontFamily: string;
 

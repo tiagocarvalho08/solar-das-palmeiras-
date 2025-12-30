@@ -15,7 +15,10 @@ interface TabsProps {
 
 export const Tabs: React.FC<TabsProps> = ({ tabs, activeTab, onChange, className }) => {
     return (
-        <div className={twMerge("flex space-x-1 border-b border-gray-200", className)}>
+        <div
+            className={twMerge("flex space-x-1 border-b border-gray-200", className)}
+            style={{ backgroundColor: 'var(--secondary-color, transparent)' }}
+        >
             {tabs.map(tab => (
                 <button
                     key={tab.id}
