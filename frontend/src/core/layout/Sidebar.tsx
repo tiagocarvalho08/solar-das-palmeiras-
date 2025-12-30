@@ -55,10 +55,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
                         >
                             <Icon size={22} className="min-w-[22px]" />
                             <span className={clsx(
-                                "font-medium whitespace-nowrap transition-opacity duration-200",
-                                // On mobile, if open, show text. On Desktop, show text only if full.
-                                "lg:opacity-0 lg:hidden", // Default hidden on desktop (mini state)
-                                isOpen ? "opacity-100 lg:opacity-100 lg:block" : "" // Show if open 
+                                "font-medium whitespace-nowrap transition-opacity duration-200", // On mobile, if open, show text. On Desktop, show text only if full.
+                                isOpen ? "opacity-100 lg:opacity-100 lg:block" : "lg:opacity-0 lg:hidden" // Show if open 
                             )}>
                                 {item.label}
                             </span>
