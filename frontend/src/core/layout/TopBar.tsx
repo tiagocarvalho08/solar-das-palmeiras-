@@ -34,7 +34,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onMenuClick }) => {
                 </div>
             </div>
 
-            <div className="flex-1 max-w-xl mx-4 hidden md:block">
+            <div className={`flex-1 max-w-xl mx-4 transition-all duration-300 ${settings.logoUrl ? 'hidden md:block' : 'hidden sm:block'}`}>
                 <div className="relative">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
                     <input
@@ -50,12 +50,12 @@ export const TopBar: React.FC<TopBarProps> = ({ onMenuClick }) => {
                     <Bell size={20} />
                     <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
                 </button>
-                <div className="h-8 w-px bg-gray-200 mx-2"></div>
+                <div className="h-8 w-px bg-gray-200 mx-2 hidden sm:block"></div>
                 <button className="flex items-center gap-2 p-1 hover:bg-gray-100 rounded-lg transition-colors">
                     <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center text-gray-600">
                         <User size={18} />
                     </div>
-                    <div className="text-left hidden sm:block">
+                    <div className="text-left hidden md:block">
                         <p className="text-sm font-medium text-gray-700">John Doe</p>
                         <p className="text-xs text-gray-500">Admin</p>
                     </div>
