@@ -50,7 +50,7 @@ export function DataTable<T>({
     return (
         <div className="flex flex-col gap-4">
             <div
-                className="shadow-md rounded-lg overflow-x-auto custom-scrollbar border transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5"
+                className="shadow-md rounded-lg w-full overflow-x-auto custom-scrollbar border transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5"
                 style={{
                     backgroundColor: 'var(--secondary-color, #ffffff)',
                     borderColor: 'var(--tertiary-color, #e5e7eb)',

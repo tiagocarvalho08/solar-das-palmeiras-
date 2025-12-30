@@ -6,9 +6,10 @@ import { useTheme } from '../theme/ThemeContext';
 
 interface SidebarProps {
     isOpen: boolean;
+    onClose?: () => void;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({ isOpen }) => {
+export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
     const { settings } = useTheme();
 
     // Helper to dynamically get icon component
@@ -18,11 +19,21 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen }) => {
         return IconComponent ? IconComponent : Icons.Circle;
     };
 
+    const handleLinkClick = () => {
+        // Close sidebar on mobile when a link is clicked
+        if (window.innerWidth < 1024 && onClose) {
+            onClose();
+        }
+    };
+
     return (
         <aside
             className={clsx(
-                "fixed left-0 top-16 bottom-0 bg-white border-r border-gray-200 transition-all duration-300 z-10 overflow-y-auto",
-                isOpen ? "w-64" : "w-0 lg:w-20"
+                "fixed left-0 top-16 bottom-0 bg-white border-r border-gray-200 transition-all duration-300 overflow-y-auto",
+                // Mobile: z-30 (above backdrop), always 0-width if closed, 64-width if open
+                // Desktop: z-10, 20-width (mini) or 64-width (full)
+                "z-30 lg:z-10",
+                isOpen ? "w-64 translate-x-0" : "w-64 -translate-x-full lg:translate-x-0 lg:w-20"
             )}
         >
             <nav className="p-4 space-y-2 text-sm"> {/* text-sm added for cleaner look with more items */}
@@ -33,6 +44,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen }) => {
                         <NavLink
                             key={item.path}
                             to={item.path}
+                            onClick={handleLinkClick}
                             className={({ isActive }) => clsx(
                                 "flex items-center gap-3 p-3 rounded-lg transition-all group",
                                 isActive
@@ -44,11 +56,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen }) => {
                             <Icon size={22} className="min-w-[22px]" />
                             <span className={clsx(
                                 "font-medium whitespace-nowrap transition-opacity duration-200",
-                                isOpen ? "opacity-100" : "opacity-0 lg:opacity-0 lg:hidden"
+                                // On mobile, if open, show text. On Desktop, show text only if full.
+                                "lg:opacity-0 lg:hidden", // Default hidden on desktop (mini state)
+                                isOpen ? "opacity-100 lg:opacity-100 lg:block" : "" // Show if open 
                             )}>
                                 {item.label}
                             </span>
 
+                            {/* Tooltip for Mini Sidebar (Desktop only) */}
                             {!isOpen && (
                                 <div className="hidden lg:block absolute left-full ml-2 px-2 py-1 bg-gray-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 pointer-events-none whitespace-nowrap z-50">
                                     {item.label}
