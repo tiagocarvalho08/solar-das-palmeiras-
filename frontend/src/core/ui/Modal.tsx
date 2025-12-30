@@ -72,7 +72,7 @@ export const Modal: React.FC<ModalProps> = ({
                 role="dialog"
                 aria-modal="true"
                 style={{
-                    backgroundColor: 'var(--input-bg-color, #ffffff)',
+                    backgroundColor: 'var(--secondary-color, #ffffff)',
                     fontFamily: 'var(--font-general, sans-serif)',
                     color: 'var(--text-main, #111827)'
                 }}

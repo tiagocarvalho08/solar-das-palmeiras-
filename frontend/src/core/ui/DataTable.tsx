@@ -50,9 +50,9 @@ export function DataTable<T>({
     return (
         <div className="flex flex-col gap-4">
             <div
-                className="shadow-sm rounded-lg overflow-x-auto custom-scrollbar border transition-all duration-300 hover:shadow-md hover:-translate-y-0.5"
+                className="shadow-md rounded-lg overflow-x-auto custom-scrollbar border transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5"
                 style={{
-                    backgroundColor: 'var(--input-bg-color)',
+                    backgroundColor: 'var(--secondary-color, #ffffff)',
                     borderColor: 'var(--tertiary-color, #e5e7eb)',
                     ...containerStyle
                 }}
@@ -79,7 +79,7 @@ export function DataTable<T>({
                     </thead>
                     <tbody className="bg-white dark:bg-gray-800">
                         {loading ? (
-                            <tr style={{ backgroundColor: 'var(--input-bg-color)' }}>
+                            <tr style={{ backgroundColor: 'var(--secondary-color)' }}>
                                 <td
                                     colSpan={columns.length}
                                     className="text-center p-4 border-b"
@@ -89,7 +89,7 @@ export function DataTable<T>({
                                 </td>
                             </tr>
                         ) : data.length === 0 ? (
-                            <tr style={{ backgroundColor: 'var(--input-bg-color)' }}>
+                            <tr style={{ backgroundColor: 'var(--secondary-color)' }}>
                                 <td
                                     colSpan={columns.length}
                                     className="text-center p-4 text-gray-500 border-b"
@@ -103,7 +103,7 @@ export function DataTable<T>({
                                 <tr
                                     key={keyExtractor(item, rowIdx)}
                                     className="transition-colors hover:opacity-90"
-                                    style={{ backgroundColor: 'var(--input-bg-color)' }}
+                                    style={{ backgroundColor: 'var(--secondary-color)' }}
                                 >
                                     {columns.map((col, colIdx) => {
                                         const isSticky = col.stickyRight;
@@ -113,7 +113,7 @@ export function DataTable<T>({
                                                 className={`px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-900 border-b ${col.className || ''} ${isSticky ? 'sticky right-0 border-l' : ''}`}
                                                 style={{
                                                     borderColor: 'var(--tertiary-color, #e5e7eb)',
-                                                    ...(isSticky ? { backgroundColor: 'var(--input-bg-color)' } : {})
+                                                    ...(isSticky ? { backgroundColor: 'var(--secondary-color)' } : {})
                                                 }}
                                             >
                                                 {renderCell(item, col)}

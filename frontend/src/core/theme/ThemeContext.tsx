@@ -13,6 +13,7 @@ export interface SystemSettings {
     primaryColor: string;
     inputBackgroundColor?: string;
     tertiaryColor?: string;
+    secondaryColor?: string; // New: Background for Cards, Modals, Tables, Tabs
     titleFontFamily?: string;
     titleFontSize?: string;
     subtitleFontFamily?: string;
@@ -36,6 +37,7 @@ const defaultSettings: SystemSettings = {
     primaryColor: '#2563eb', // blue-600
     inputBackgroundColor: '#ffffff',
     tertiaryColor: '#10b981',
+    secondaryColor: '#ffffff',
     titleFontFamily: 'Inter',
     titleFontSize: '1.5rem',
     subtitleFontFamily: 'Inter',
@@ -120,6 +122,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         --primary-color: ${settings.primaryColor};
         --input-bg-color: ${settings.inputBackgroundColor || '#ffffff'};
         --tertiary-color: ${settings.tertiaryColor || '#10b981'};
+        --secondary-color: ${settings.secondaryColor || '#ffffff'};
         --font-title: ${quoteFont(settings.titleFontFamily || 'Inter')}, sans-serif;
         --size-title: ${settings.titleFontSize || '1.5rem'};
         --font-subtitle: ${quoteFont(settings.subtitleFontFamily || 'Inter')}, sans-serif;
