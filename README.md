@@ -52,9 +52,45 @@ npm run dev
     - Verify it appears in the list.
     - Try editing and deleting.
 
-## 📂 Architecture
+## 📂 Arquitetura da Solução
 
-- **`/core`**: Shared layout, authentication, and global styles. Business logic should NOT be here.
-- **`/modules`**: Feature-specific code (e.g., Tasks, Customers). Each module is self-contained.
+### 🏗️ Visão Geral
+A solução segue uma estrutura **Monorepo** (virtualmente organizada na raiz) dividida em:
+- **`backend/`**: API RESTful construída com NestJS.
+- **`frontend/`**: SPA (Single Page Application) construída com React e Vite.
 
-For details on adding new modules, see [Module Creation Guide](file:///C:/Users/uliss/.gemini/antigravity/brain/dac18d73-e114-492f-b6a8-db8cb4efb942/module_creation_guide.md).
+### 🎨 Design System
+Os componentes do Design System estão centralizados em **`frontend/src/core/ui`**. Esta pasta atua como a biblioteca de componentes reutilizáveis da aplicação.
+
+**Principais Componentes:**
+- `DataTable` (Tabelas avançadas), `Modal`, `ConfirmDialog`.
+- `Button`, `Input`, `Select`, `DatePicker`, `Badge`.
+- `Sidebar` (Atua como Drawer no mobile).
+
+### 🧩 Organização dos Módulos
+A aplicação utiliza uma **Arquitetura Modular baseada em Domínios (Feature-based)**. Existe um espelhamento entre os módulos do Frontend e do Backend (`src/modules` em ambos).
+
+**Módulos Principais:**
+- `users`: Gestão de usuários e acesso.
+- `tasks`: Gerenciamento de tarefas.
+- `audit`: Logs de auditoria.
+- `customization`: Configurações de sistema.
+- `address`, `cost-center`, `organizational-unit`: Cadastros auxiliares.
+
+### 🛠️ Tech Stack Detalhada
+
+**Frontend:**
+- **Framework:** React 19 + Vite + TypeScript.
+- **Estilização:** Tailwind CSS v3.4 + Lucide React (Ícones).
+- **State/Logic:** React Router Dom v7, Axios, React Hook Form (inferido), i18next.
+
+**Backend:**
+- **Framework:** NestJS v11 (Node.js).
+- **Dados:** PostgreSQL + TypeORM.
+- **Utils:** Class-validator, NestJS CLS (Context).
+
+### ⚠️ Pontos de Atenção
+1.  **Sincronização de Banco de Dados**: O Backend está configurado com `synchronize: true` (dev). Desativar em produção.
+2.  **Paridade Frontend-Backend**: Ao criar features novas, manter a simetria de módulos entre as duas pontas.
+
+Para detalhes sobre como adicionar novos módulos, consulte o [Guia de Criação de Módulos](file:///C:/Users/uliss/.gemini/antigravity/brain/dac18d73-e114-492f-b6a8-db8cb4efb942/module_creation_guide.md).
