@@ -140,4 +140,65 @@ O frontend descobre automaticamente as configurações registradas e cria as tel
 1.  **Sincronização de Banco de Dados**: O Backend está configurado com `synchronize: true` (dev). Desativar em produção.
 2.  **Paridade Frontend-Backend**: Ao criar features novas, manter a simetria de módulos entre as duas pontas.
 
-Para detalhes sobre como adicionar novos módulos, consulte o [Guia de Criação de Módulos](file:///C:/Users/uliss/.gemini/antigravity/brain/dac18d73-e114-492f-b6a8-db8cb4efb942/module_creation_guide.md).
+Para detalhes sobre como adicionar novos módulos, consulte o guia abaixo:
+
+## 📦 Como Criar um Novo Módulo
+
+Este guia explica como adicionar um novo módulo (ex: `Products`) à plataforma.
+
+### 1. Backend (`/backend`)
+
+1.  **Gerar Estrutura**: Na pasta `backend`, execute:
+    ```bash
+    npx nest g module modules/products
+    npx nest g controller modules/products
+    npx nest g service modules/products
+    ```
+
+2.  **Definir Modelo**: Crie `src/modules/products/product.model.ts` ou `.entity.ts` com suas classes/interfaces.
+    > **Dica**: Use classes para DTOs para garantir que as validações do NestJS funcionem com `class-validator`.
+
+3.  **Implementar Service**: Adicione a lógica de negócios (CRUD) no `products.service.ts`.
+
+4.  **Implementar Controller**: Exponha os endpoints no `products.controller.ts` usando `@Controller('products')`.
+
+### 2. Frontend (`/frontend`)
+
+1.  **Criar Pasta do Módulo**: Em `src/modules/products`, crie a estrutura:
+    ```text
+    /products
+      /api
+        productsApi.ts  # Cliente API
+      /ui
+        ProductList.tsx # Tela de Listagem
+        ProductForm.tsx # Tela de Criação/Edição
+        ProductsModule.tsx # Roteador do Módulo
+    ```
+
+2.  **Implementar Cliente API**: Crie `productsApi.ts` para consumir a rota `/api/products`.
+
+3.  **Componentes UI**: Desenvolva suas telas em `ui/`. Utilize os componentes compartilhados de `src/core/ui` (ex: `DataTable`, `Button`).
+
+4.  **Configurar Rotas Internas**: Em `ProductsModule.tsx`:
+    ```tsx
+    import { Routes, Route } from 'react-router-dom';
+    // imports...
+
+    export const ProductsModule = () => (
+      <Routes>
+        <Route index element={<ProductList />} />
+        <Route path="new" element={<ProductForm />} />
+        <Route path=":id/edit" element={<ProductForm />} />
+      </Routes>
+    );
+    ```
+
+5.  **Registrar Rota Principal**: No `src/App.tsx`:
+    ```tsx
+    <Route path="products/*" element={<ProductsModule />} />
+    ```
+
+6.  **Adicionar ao Menu**: Em `src/core/theme/ThemeContext.tsx` (ou nas configurações via banco de dados):
+    ```tsx
+    { icon: 'Box', label: 'Products', path: '/products' },
+    ```
