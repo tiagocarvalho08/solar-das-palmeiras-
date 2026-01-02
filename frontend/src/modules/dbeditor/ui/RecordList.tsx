@@ -8,9 +8,11 @@ import { PageHeader } from '../../../core/ui/PageHeader';
 import type { ColumnDef } from '../../../core/ui/DataTable';
 import { useTranslation } from 'react-i18next';
 import { Pencil, Check, X } from 'lucide-react';
+import { useUI } from '../../../core/contexts/UIContext';
 
 export const RecordList: React.FC = () => {
     const { t } = useTranslation(['dbeditor', 'common']);
+    const { alert } = useUI();
     const { tableName } = useParams<{ tableName: string }>();
     const navigate = useNavigate();
     const [data, setData] = useState<TableRecord[]>([]);
@@ -54,7 +56,10 @@ export const RecordList: React.FC = () => {
             setEditingId(null);
             loadRecords();
         } catch (err) {
-            alert('Failed to update record');
+            await alert({
+                title: t('common:error', 'Error'),
+                message: 'Failed to update record',
+            });
         }
     };
 

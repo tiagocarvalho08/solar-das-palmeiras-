@@ -5,10 +5,13 @@ import { tasksApi } from '../api/tasksApi';
 import type { Task } from '../api/tasksApi';
 
 import { useNavigate } from 'react-router-dom';
+
 import { Button, Input, PageHeader, Card } from '../../../core/ui';
+import { useUI } from '../../../core/contexts/UIContext';
 
 export const TaskList: React.FC = () => {
     const navigate = useNavigate();
+    const { confirm } = useUI();
     const [tasks, setTasks] = useState<Task[]>([]);
     const [loading, setLoading] = useState(true);
     const [filter, setFilter] = useState('');
@@ -29,7 +32,14 @@ export const TaskList: React.FC = () => {
     };
 
     const handleDelete = async (id: string) => {
-        if (confirm('Are you sure you want to delete this task?')) {
+        const confirmed = await confirm({
+            title: 'Delete Task',
+            description: 'Are you sure you want to delete this task?',
+            confirmLabel: 'Delete',
+            variant: 'danger'
+        });
+
+        if (confirmed) {
             await tasksApi.delete(id);
             loadTasks();
         }
