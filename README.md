@@ -77,6 +77,53 @@ A aplicação utiliza uma **Arquitetura Modular baseada em Domínios (Feature-ba
 - `customization`: Configurações de sistema.
 - `address`, `cost-center`, `organizational-unit`: Cadastros auxiliares.
 
+## ⚙️ Configuration Module System
+
+O sistema possui um módulo centralizado de **Configuração** que permite que outros módulos registrem suas próprias configurações dinamicamente. Essas configurações são persistidas no banco e geram automaticamente formulários na UI.
+
+### Como usar (Backend)
+
+Para adicionar configurações a um módulo, injete o `ConfigurationService` e chame o método `registerModule` no hook `onModuleInit`.
+
+Exemplo:
+
+```typescript
+import { ConfigurationService, ConfigurationType } from '../configuration/configuration.service';
+
+// ... class definition
+constructor(private configService: ConfigurationService) {}
+
+onModuleInit() {
+    this.configService.registerModule({
+        key: 'meu-modulo',
+        labelI18nKey: 'meu-modulo:titulo',
+        items: [
+            {
+                key: 'limiteMaximo',
+                labelI18nKey: 'meu-modulo:config.limite',
+                type: ConfigurationType.NUMBER,
+                defaultValue: 10,
+            },
+            {
+                key: 'ativarRecurso',
+                labelI18nKey: 'meu-modulo:config.ativar',
+                type: ConfigurationType.BOOLEAN, // Gera um Toggle
+                defaultValue: true,
+            }
+        ]
+    });
+}
+```
+
+### Tipos Suportados
+- `STRING`: Texto livre.
+- `NUMBER`: Números inteiros ou decimais.
+- `BOOLEAN`: Interruptor (Toggle).
+- `MONEY`: Valor monetário formatado.
+
+### Frontend
+O frontend descobre automaticamente as configurações registradas e cria as telas de edição. Apenas certifique-se de adicionar as **chaves de tradução** (`i18n`) nos arquivos de locale correspondentes.
+
 ### 🛠️ Tech Stack Detalhada
 
 **Frontend:**
