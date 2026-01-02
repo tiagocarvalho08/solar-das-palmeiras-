@@ -3,6 +3,7 @@ import { MainLayout } from './core/layout/MainLayout';
 import { Dashboard } from './modules/dashboard/ui/Dashboard';
 import { TasksModule } from './modules/tasks/ui/TasksModule';
 import { ThemeProvider } from './core/theme/ThemeContext';
+import { ConfigurationModule } from './modules/configuration/ui/ConfigurationModule';
 import { CustomizationModule } from './modules/customization/ui/CustomizationModule';
 import { ToastProvider } from './core/ui/toast/ToastProvider';
 import { DbEditorModule } from './modules/dbeditor/DbEditorModule';
@@ -22,6 +23,7 @@ function App() {
             <Route path="/" element={<MainLayout />}>
               <Route index element={<Dashboard />} />
               <Route path="tasks/*" element={<TasksModule />} />
+              <Route path="configuration/*" element={<ConfigurationModule />} />
               <Route path="settings/*" element={<CustomizationModule />} />
               <Route path="db-editor/*" element={<DbEditorModule />} />
               <Route path="audit" element={<AuditList />} />

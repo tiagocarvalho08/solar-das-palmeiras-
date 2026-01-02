@@ -13,6 +13,7 @@ export class CustomizationController {
 
     @Put()
     async updateSettings(@Body() updateSettingsDto: UpdateSettingsDto): Promise<SystemSettings> {
+        console.log('API Received updateSettings payload:', JSON.stringify(updateSettingsDto, null, 2));
         return this.customizationService.updateSettings(updateSettingsDto);
     }
 }

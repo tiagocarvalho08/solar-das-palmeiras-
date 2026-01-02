@@ -50,6 +50,9 @@ const defaultSettings: SystemSettings = {
         { label: 'Dashboard', path: '/', icon: 'LayoutDashboard' },
         { label: 'Tasks', path: '/tasks', icon: 'CheckSquare' },
         { label: 'Customers', path: '/customers', icon: 'Users' },
+        { label: 'Editor de Banco', path: '/dbeditor', icon: 'Database' },
+        { label: 'Auditoria', path: '/audit', icon: 'FileText' },
+        { label: 'Configurações', path: '/configuration', icon: 'Sliders' },
         { label: 'Settings', path: '/settings', icon: 'Settings' },
     ]
 };
