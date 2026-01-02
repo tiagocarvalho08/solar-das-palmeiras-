@@ -10,9 +10,11 @@ import { useToast } from '../../../core/ui/toast';
 import { usersApi, UserStatus } from '../api/usersApi';
 import type { User } from '../api/usersApi';
 import { Pencil, Power, Ban, Plus } from 'lucide-react';
+import { useUI } from '../../../core/contexts/UIContext';
 
 export const UserList: React.FC = () => {
     const { t } = useTranslation('users');
+    const { confirm } = useUI();
     const navigate = useNavigate();
     const { addToast } = useToast();
     const [data, setData] = useState<User[]>([]);
@@ -43,6 +45,17 @@ export const UserList: React.FC = () => {
 
     const handleStatusToggle = async (id: string, currentStatus: UserStatus) => {
         const newStatus = currentStatus === UserStatus.ACTIVE ? UserStatus.INACTIVE : UserStatus.ACTIVE;
+
+        const confirmed = await confirm({
+            title: t('status.confirmTitle', 'Change Status'),
+            description: t('status.confirmDescription', 'Are you sure you want to change this user status?'),
+            confirmLabel: t('confirm', 'Confirm'),
+            cancelLabel: t('cancel', 'Cancel'),
+            variant: 'primary'
+        });
+
+        if (!confirmed) return;
+
         try {
             await usersApi.updateStatus(id, newStatus);
             addToast({ type: 'success', message: t('messages.successStatus') });

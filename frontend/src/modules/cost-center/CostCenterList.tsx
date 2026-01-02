@@ -11,13 +11,14 @@ import type { CostCenter } from './types';
 import { CostCenterForm } from './CostCenterForm';
 import { Badge } from '../../core/ui/Badge';
 import { Button } from '../../core/ui/Button';
-import { ConfirmDialog } from '../../core/ui/ConfirmDialog';
 import { useToast } from '../../core/ui/toast';
 import { Pencil, Power, Ban } from 'lucide-react';
+import { useUI } from '../../core/contexts/UIContext';
 
 export const CostCenterList: React.FC = () => {
     const { t } = useTranslation('costCenter');
     const { success, error } = useToast();
+    const { confirm } = useUI();
     const [items, setItems] = useState<CostCenter[]>([]);
     const [loading, setLoading] = useState(false);
     const [page, setPage] = useState(1);
@@ -32,18 +33,7 @@ export const CostCenterList: React.FC = () => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedId, setSelectedId] = useState<string | null>(null);
 
-    // Confirm Dialog
-    const [confirmConfig, setConfirmConfig] = useState<{
-        isOpen: boolean;
-        title: string;
-        description: string;
-        action: () => void;
-    }>({
-        isOpen: false,
-        title: '',
-        description: '',
-        action: () => { },
-    });
+
 
     const fetchData = async () => {
         setLoading(true);
@@ -73,22 +63,25 @@ export const CostCenterList: React.FC = () => {
         setIsModalOpen(true);
     };
 
-    const handleStatusToggle = (id: string, currentStatus: boolean) => {
-        setConfirmConfig({
-            isOpen: true,
+    const handleStatusToggle = async (id: string, currentStatus: boolean) => {
+        const confirmed = await confirm({
             title: t('messages.confirmChangeTitle'),
             description: t('messages.confirmChangeMessage'),
-            action: async () => {
-                try {
-                    await CostCenterApi.setStatus(id, !currentStatus);
-                    fetchData();
-                    success(t('messages.statusSuccess'));
-                } catch (err) {
-                    console.error(err);
-                    error('Failed to update status');
-                }
-            }
+            variant: 'primary', // or danger depending on logic
+            confirmLabel: t('actions.confirm'),
+            cancelLabel: t('actions.cancel'),
         });
+
+        if (confirmed) {
+            try {
+                await CostCenterApi.setStatus(id, !currentStatus);
+                fetchData();
+                success(t('messages.statusSuccess'));
+            } catch (err) {
+                console.error(err);
+                error('Failed to update status');
+            }
+        }
     };
 
     const columns: ColumnDef<CostCenter>[] = [
@@ -206,13 +199,7 @@ export const CostCenterList: React.FC = () => {
                 costCenterId={selectedId}
             />
 
-            <ConfirmDialog
-                isOpen={confirmConfig.isOpen}
-                title={confirmConfig.title}
-                description={confirmConfig.description}
-                onConfirm={confirmConfig.action}
-                onCancel={() => setConfirmConfig(prev => ({ ...prev, isOpen: false }))}
-            />
+
         </div>
     );
 };

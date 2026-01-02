@@ -6,9 +6,11 @@ import type { ColumnDef } from '../../../core/ui/DataTable';
 import { Plus, Trash2 } from 'lucide-react';
 import type { MenuItem } from '../../../core/theme/ThemeContext';
 import { useTranslation } from 'react-i18next';
+import { useUI } from '../../../core/contexts/UIContext';
 
 export const SettingsPage: React.FC = () => {
     const { t } = useTranslation(['common', 'customization']);
+    const { alert } = useUI();
     const { settings, updateSettings } = useTheme();
 
     const [formData, setFormData] = useState({
@@ -58,7 +60,10 @@ export const SettingsPage: React.FC = () => {
             ...formData,
             menuItems
         });
-        alert('Settings saved!');
+        await alert({
+            title: t('common:success', 'Success'),
+            message: t('messages.settingsSaved', 'Settings saved successfully!'),
+        });
     };
 
     const addMenuItem = () => {

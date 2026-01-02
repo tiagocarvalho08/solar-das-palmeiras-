@@ -6,9 +6,11 @@ import { tasksApi } from '../api/tasksApi';
 import type { CreateTaskDto } from '../api/tasksApi';
 
 import { Button, Input, Select } from '../../../core/ui';
+import { useUI } from '../../../core/contexts/UIContext';
 
 export const TaskForm: React.FC = () => {
     const navigate = useNavigate();
+    const { alert } = useUI();
     const { id } = useParams<{ id: string }>();
     const isEdit = !!id;
 
@@ -36,7 +38,7 @@ export const TaskForm: React.FC = () => {
             });
         } catch (error) {
             console.error('Failed to load task', error);
-            alert('Failed to load task details');
+            await alert({ title: 'Error', message: 'Failed to load task details' });
             navigate('/tasks');
         } finally {
             setLoading(false);
@@ -55,7 +57,7 @@ export const TaskForm: React.FC = () => {
             navigate('/tasks');
         } catch (error) {
             console.error('Failed to save task', error);
-            alert('Failed to save task');
+            await alert({ title: 'Error', message: 'Failed to save task' });
         } finally {
             setLoading(false);
         }

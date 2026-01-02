@@ -9,13 +9,14 @@ import { OrganizationalUnitApi } from './api/organizational-unit.api';
 import type { OrganizationalUnit } from './types';
 import { OrganizationalUnitForm } from './OrganizationalUnitForm';
 import { Button } from '../../core/ui/Button';
-import { ConfirmDialog } from '../../core/ui/ConfirmDialog';
 import { useToast } from '../../core/ui/toast';
 import { Pencil, Trash2 } from 'lucide-react';
+import { useUI } from '../../core/contexts/UIContext';
 
 export const OrganizationalUnitList: React.FC = () => {
     const { t } = useTranslation('organizationalUnit');
     const { success, error } = useToast();
+    const { confirm } = useUI();
     const [items, setItems] = useState<OrganizationalUnit[]>([]);
     const [loading, setLoading] = useState(false);
     const [page, setPage] = useState(1);
@@ -29,20 +30,7 @@ export const OrganizationalUnitList: React.FC = () => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedId, setSelectedId] = useState<string | null>(null);
 
-    // Confirm Dialog
-    const [confirmConfig, setConfirmConfig] = useState<{
-        isOpen: boolean;
-        title: string;
-        description: string;
-        variant: 'danger' | 'primary';
-        action: () => void;
-    }>({
-        isOpen: false,
-        title: '',
-        description: '',
-        variant: 'primary',
-        action: () => { },
-    });
+
 
     const fetchData = async () => {
         setLoading(true);
@@ -72,23 +60,25 @@ export const OrganizationalUnitList: React.FC = () => {
         setIsModalOpen(true);
     };
 
-    const handleDelete = (id: string) => {
-        setConfirmConfig({
-            isOpen: true,
+    const handleDelete = async (id: string) => {
+        const confirmed = await confirm({
             title: t('actions.delete'),
             description: t('messages.confirmDelete'),
             variant: 'danger',
-            action: async () => {
-                try {
-                    await OrganizationalUnitApi.remove(id);
-                    fetchData();
-                    success(t('messages.successDelete'));
-                } catch (err) {
-                    console.error(err);
-                    error('Failed to delete');
-                }
-            }
+            confirmLabel: t('actions.confirm'),
+            cancelLabel: t('actions.cancel'),
         });
+
+        if (confirmed) {
+            try {
+                await OrganizationalUnitApi.remove(id);
+                fetchData();
+                success(t('messages.successDelete'));
+            } catch (err) {
+                console.error(err);
+                error('Failed to delete');
+            }
+        }
     };
 
     const columns: ColumnDef<OrganizationalUnit>[] = [
@@ -198,16 +188,7 @@ export const OrganizationalUnitList: React.FC = () => {
                 orgUnitId={selectedId}
             />
 
-            <ConfirmDialog
-                isOpen={confirmConfig.isOpen}
-                title={confirmConfig.title}
-                description={confirmConfig.description}
-                variant={confirmConfig.variant}
-                confirmLabel={t('actions.confirm')}
-                cancelLabel={t('actions.cancel')}
-                onConfirm={confirmConfig.action}
-                onCancel={() => setConfirmConfig(prev => ({ ...prev, isOpen: false }))}
-            />
+
         </div>
     );
 };

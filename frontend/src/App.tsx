@@ -13,32 +13,35 @@ import { CostCenterList } from './modules/cost-center/CostCenterList';
 import { OrganizationalUnitList } from './modules/organizational-unit/OrganizationalUnitList';
 import { UserList } from './modules/users/ui/UserList';
 import { UserForm } from './modules/users/ui/UserForm';
+import { UIProvider } from './core/contexts/UIContext';
 
 function App() {
   return (
     <ThemeProvider>
-      <ToastProvider>
-        <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<MainLayout />}>
-              <Route index element={<Dashboard />} />
-              <Route path="tasks/*" element={<TasksModule />} />
-              <Route path="configuration/*" element={<ConfigurationModule />} />
-              <Route path="settings/*" element={<CustomizationModule />} />
-              <Route path="db-editor/*" element={<DbEditorModule />} />
-              <Route path="audit" element={<AuditList />} />
-              <Route path="address-master" element={<AddressMasterPage />} />
-              <Route path="cost-centers" element={<CostCenterList />} />
-              <Route path="organizational-units" element={<OrganizationalUnitList />} />
+      <UIProvider>
+        <ToastProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route path="/" element={<MainLayout />}>
+                <Route index element={<Dashboard />} />
+                <Route path="tasks/*" element={<TasksModule />} />
+                <Route path="configuration/*" element={<ConfigurationModule />} />
+                <Route path="settings/*" element={<CustomizationModule />} />
+                <Route path="db-editor/*" element={<DbEditorModule />} />
+                <Route path="audit" element={<AuditList />} />
+                <Route path="address-master" element={<AddressMasterPage />} />
+                <Route path="cost-centers" element={<CostCenterList />} />
+                <Route path="organizational-units" element={<OrganizationalUnitList />} />
 
-              <Route path="/admin/users" element={<UserList />} />
-              <Route path="/admin/users/new" element={<UserForm />} />
-              <Route path="/admin/users/:id" element={<UserForm />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Route>
-          </Routes>
-        </BrowserRouter>
-      </ToastProvider>
+                <Route path="/admin/users" element={<UserList />} />
+                <Route path="/admin/users/new" element={<UserForm />} />
+                <Route path="/admin/users/:id" element={<UserForm />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Route>
+            </Routes>
+          </BrowserRouter>
+        </ToastProvider>
+      </UIProvider>
     </ThemeProvider>
   );
 }
