@@ -374,7 +374,7 @@ export const UserForm: React.FC = () => {
                                             }}
                                             className={inputClass}
                                         >
-                                            <option value="">{t('form.placeholders.selectNetwork')}</option>
+                                            <option value="">{t('labels.selectNetwork')}</option>
                                             {['LinkedIn', 'Instagram', 'Facebook', 'Twitter', 'GitHub', 'Youtube', 'TikTok', 'Website'].map(opt => (
                                                 <option key={opt} value={opt}>{opt}</option>
                                             ))}

@@ -1,0 +1,21 @@
+export type ConfigType = 'boolean' | 'date' | 'color' | 'email' | 'money' | 'text' | 'number' | 'select';
+
+export interface ConfigItem {
+    key: string;
+    type: ConfigType;
+    labelI18nKey: string;
+    descriptionI18nKey?: string;
+    defaultValue?: string;
+    options?: string[];
+    value?: string; // Effective value from backend
+    scope?: 'GLOBAL' | 'USER';
+}
+
+export interface ConfigModule {
+    key: string;
+    labelI18nKey: string;
+    icon?: string;
+    category?: string;
+    order?: number;
+    items?: ConfigItem[]; // Optional in list view, present in detail
+}

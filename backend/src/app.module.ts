@@ -23,6 +23,9 @@ import { UsersModule } from './modules/users/users.module';
 import { User } from './modules/users/user.entity';
 import { ClsModule } from 'nestjs-cls';
 import { UserSocialLink } from './modules/users/user-social-link.entity';
+import { ConfigurationModule } from './modules/configuration/configuration.module';
+import { SettingsDefinition } from './modules/configuration/settings-definition.entity';
+import { ConfigurationValue } from './modules/configuration/configuration-value.entity';
 
 @Module({
   imports: [
@@ -47,7 +50,10 @@ import { UserSocialLink } from './modules/users/user-social-link.entity';
         CostCenter,
         OrganizationalUnit,
         User,
-        UserSocialLink
+        User,
+        UserSocialLink,
+        SettingsDefinition,
+        ConfigurationValue
       ],
       synchronize: true, // Auto-create tables (dev only)
     }),
@@ -59,6 +65,7 @@ import { UserSocialLink } from './modules/users/user-social-link.entity';
     CostCenterModule,
     OrganizationalUnitModule,
     UsersModule,
+    ConfigurationModule,
   ],
   controllers: [AppController],
   providers: [AppService],
