@@ -162,6 +162,8 @@ Este guia explica como adicionar um novo módulo (ex: `Products`) à plataforma.
 
 4.  **Implementar Controller**: Exponha os endpoints no `products.controller.ts` usando `@Controller('products')`.
 
+5.  **Registrar Configuração (Opcional)**: Se o módulo precisar de configurações dinâmicas, registre-o no `onModuleInit` conforme detalhado na seção [Configuration Module System](#-configuration-module-system).
+
 ### 2. Frontend (`/frontend`)
 
 1.  **Criar Pasta do Módulo**: Em `src/modules/products`, crie a estrutura:
