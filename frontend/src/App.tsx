@@ -13,6 +13,7 @@ import { CostCenterList } from './modules/cost-center/CostCenterList';
 import { OrganizationalUnitList } from './modules/organizational-unit/OrganizationalUnitList';
 import { UserList } from './modules/users/ui/UserList';
 import { UserForm } from './modules/users/ui/UserForm';
+import { NotificationsModule } from './modules/notifications/NotificationsModule';
 import { UIProvider } from './core/contexts/UIContext';
 
 function App() {
@@ -25,6 +26,7 @@ function App() {
               <Route path="/" element={<MainLayout />}>
                 <Route index element={<Dashboard />} />
                 <Route path="tasks/*" element={<TasksModule />} />
+                <Route path="notifications/*" element={<NotificationsModule />} />
                 <Route path="configuration/*" element={<ConfigurationModule />} />
                 <Route path="settings/*" element={<CustomizationModule />} />
                 <Route path="db-editor/*" element={<DbEditorModule />} />

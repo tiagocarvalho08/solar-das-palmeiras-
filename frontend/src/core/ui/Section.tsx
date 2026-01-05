@@ -23,8 +23,7 @@ export const Section: React.FC<SectionProps> = ({ title, children, action, class
                 {action && <div>{action}</div>}
             </div>
             <div
-                className="p-6 rounded-b-xl"
-                style={{ backgroundColor: 'var(--secondary-color, #ffffff)' }}
+                className="p-6 rounded-b-xl bg-white"
             >
                 {children}
             </div>

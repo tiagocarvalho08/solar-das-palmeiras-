@@ -26,6 +26,8 @@ import { UserSocialLink } from './modules/users/user-social-link.entity';
 import { ConfigurationModule } from './modules/configuration/configuration.module';
 import { SettingsDefinition } from './modules/configuration/settings-definition.entity';
 import { ConfigurationValue } from './modules/configuration/configuration-value.entity';
+import { NotificationsModule } from './modules/notifications/notifications.module';
+import { Notification } from './modules/notifications/notification.entity';
 
 @Module({
   imports: [
@@ -50,10 +52,10 @@ import { ConfigurationValue } from './modules/configuration/configuration-value.
         CostCenter,
         OrganizationalUnit,
         User,
-        User,
         UserSocialLink,
         SettingsDefinition,
-        ConfigurationValue
+        ConfigurationValue,
+        Notification
       ],
       synchronize: true, // Auto-create tables (dev only)
     }),
@@ -66,6 +68,7 @@ import { ConfigurationValue } from './modules/configuration/configuration-value.
     OrganizationalUnitModule,
     UsersModule,
     ConfigurationModule,
+    NotificationsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

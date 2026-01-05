@@ -13,6 +13,7 @@ import { dashboardEn, dashboardPt } from '../../modules/dashboard/i18n/locales';
 import { usersEn, usersPt } from '../../modules/users/i18n/locales';
 import { configurationLocales } from '../../modules/configuration/i18n/locales';
 import { tasksEn, tasksPt } from '../../modules/tasks/i18n/locales';
+import { notificationsEn, notificationsPt } from '../../modules/notifications/i18n/locales';
 
 // Module translations will be added here
 export const resources = {
@@ -28,6 +29,7 @@ export const resources = {
         users: usersEn,
         configuration: configurationLocales.en,
         tasks: tasksEn,
+        notifications: notificationsEn,
     },
     pt: {
         common: commonPt,
@@ -41,6 +43,7 @@ export const resources = {
         users: usersPt,
         configuration: configurationLocales.pt,
         tasks: tasksPt,
+        notifications: notificationsPt,
     },
 } as const;
 
