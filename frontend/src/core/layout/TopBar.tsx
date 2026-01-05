@@ -1,7 +1,8 @@
 
 import React from 'react';
-import { Menu, Search, Bell, User } from 'lucide-react';
+import { Menu, Search, User } from 'lucide-react';
 import { useTheme } from '../theme/ThemeContext';
+import { NotificationPopover } from '../../modules/notifications/ui/NotificationPopover';
 
 interface TopBarProps {
     onMenuClick: () => void;
@@ -46,10 +47,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onMenuClick }) => {
             </div>
 
             <div className="flex items-center gap-2">
-                <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors text-gray-600 relative">
-                    <Bell size={20} />
-                    <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
-                </button>
+                <NotificationPopover />
                 <div className="h-8 w-px bg-gray-200 mx-2 hidden sm:block"></div>
                 <button className="flex items-center gap-2 p-1 hover:bg-gray-100 rounded-lg transition-colors">
                     <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center text-gray-600">
