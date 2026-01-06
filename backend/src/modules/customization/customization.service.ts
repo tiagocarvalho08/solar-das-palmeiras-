@@ -20,16 +20,16 @@ export class CustomizationService implements OnModuleInit {
         primaryColor: '#2563eb', // blue-600
         inputBackgroundColor: '#ffffff',
         menuItems: [
-            { label: 'Dashboard', path: '/', icon: 'LayoutDashboard', order: 0 } as any,
-            { label: 'Tasks', path: '/tasks', icon: 'CheckSquare', order: 1 } as any,
-            { label: 'Configurações', path: '/configuration', icon: 'Sliders', order: 2 } as any,
-            { label: 'Settings', path: '/settings', icon: 'Settings', order: 3 } as any,
-            { label: 'DB Editor', path: '/db-editor', icon: 'Database', order: 4 } as any,
-            { label: 'Auditoria', path: '/audit', icon: 'FileText', order: 5 } as any,
-            { label: 'Correios DB', path: '/address-master', icon: 'MapPin', order: 6 } as any,
-            { label: 'Centros de Custo', path: '/cost-centers', icon: 'DollarSign', order: 7 } as any,
-            { label: 'Unidades Org.', path: '/organizational-units', icon: 'Network', order: 8 } as any,
-            { label: 'Usuários', path: '/admin/users', icon: 'Users', order: 9 } as any,
+            // { label: 'Dashboard', path: '/', icon: 'LayoutDashboard', order: 0 } as any,
+            // { label: 'Tasks', path: '/tasks', icon: 'CheckSquare', order: 1 } as any,
+            { label: 'Configurações', path: '/configuration', icon: 'Sliders', order: 0 } as any,
+            { label: 'Settings', path: '/settings', icon: 'Settings', order: 1 } as any,
+            { label: 'DB Editor', path: '/db-editor', icon: 'Database', order: 2 } as any,
+            { label: 'Auditoria', path: '/audit', icon: 'FileText', order: 3 } as any,
+            { label: 'Correios DB', path: '/address-master', icon: 'MapPin', order: 4 } as any,
+            { label: 'Centros de Custo', path: '/cost-centers', icon: 'DollarSign', order: 5 } as any,
+            { label: 'Unidades Org.', path: '/organizational-units', icon: 'Network', order: 6 } as any,
+            { label: 'Usuários', path: '/admin/users', icon: 'Users', order: 7 } as any,
         ],
     };
 

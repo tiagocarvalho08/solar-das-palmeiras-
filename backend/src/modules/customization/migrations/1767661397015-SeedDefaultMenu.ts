@@ -25,8 +25,6 @@ export class SeedDefaultMenu1767661397015 implements MigrationInterface {
 
         await queryRunner.query(`
             INSERT INTO "menu_item" ("id", "label", "path", "icon", "order", "settingsId") VALUES
-            (uuid_generate_v4(), 'Dashboard', '/', 'ChartNoAxesCombined', 0, '${settingsId}'),
-            (uuid_generate_v4(), 'Tasks', '/tasks', 'ClipboardList', 10, '${settingsId}'),
             (uuid_generate_v4(), 'DBEditor', '/db-editor', 'Database', 200, '${settingsId}'),
             (uuid_generate_v4(), 'Org. Units', '/organizational-units', 'Network', 80, '${settingsId}'),
             (uuid_generate_v4(), 'Centro de Custo', '/cost-centers', 'DollarSign', 70, '${settingsId}'),

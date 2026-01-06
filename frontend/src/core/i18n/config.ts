@@ -9,10 +9,8 @@ import { auditEn, auditPt } from '../../modules/audit/i18n/locales';
 import { addressEn, addressPt } from '../../modules/address/i18n/locales';
 import { costCenterEn, costCenterPt } from '../../modules/cost-center/i18n/locales';
 import { organizationalUnitEn, organizationalUnitPt } from '../../modules/organizational-unit/i18n/locales';
-import { dashboardEn, dashboardPt } from '../../modules/dashboard/i18n/locales';
 import { usersEn, usersPt } from '../../modules/users/i18n/locales';
 import { configurationLocales } from '../../modules/configuration/i18n/locales';
-import { tasksEn, tasksPt } from '../../modules/tasks/i18n/locales';
 import { notificationsEn, notificationsPt } from '../../modules/notifications/i18n/locales';
 import { searchEn, searchPt } from '../../modules/search/i18n/locales';
 
@@ -26,10 +24,8 @@ export const resources = {
         address: addressEn,
         costCenter: costCenterEn,
         organizationalUnit: organizationalUnitEn,
-        dashboard: dashboardEn,
         users: usersEn,
         configuration: configurationLocales.en,
-        tasks: tasksEn,
         notifications: notificationsEn,
         search: searchEn,
     },
@@ -41,10 +37,8 @@ export const resources = {
         address: addressPt,
         costCenter: costCenterPt,
         organizationalUnit: organizationalUnitPt,
-        dashboard: dashboardPt,
         users: usersPt,
         configuration: configurationLocales.pt,
-        tasks: tasksPt,
         notifications: notificationsPt,
         search: searchPt,
     },

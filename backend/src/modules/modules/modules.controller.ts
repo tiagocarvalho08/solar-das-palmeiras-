@@ -9,4 +9,9 @@ export class ModulesController {
     findAll() {
         return this.modulesService.findAll();
     }
+
+    @Get('recent')
+    findRecent() {
+        return this.modulesService.findRecent();
+    }
 }

@@ -3,7 +3,6 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { TasksModule } from './modules/tasks/tasks.module';
 import { CustomizationModule } from './modules/customization/customization.module';
 import { Settings } from './modules/customization/settings.entity';
 import { MenuItem } from './modules/customization/menu-item.entity';
@@ -63,7 +62,6 @@ import { Module as ModuleEntity } from './modules/modules/entities/module.entity
       ],
       synchronize: process.env.DB_SYNCHRONIZE === 'true', // Auto-create tables (dev only)
     }),
-    TasksModule,
     CustomizationModule,
     DbEditorModule,
     AuditModule,
