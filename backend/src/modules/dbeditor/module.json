@@ -1,0 +1,18 @@
+{
+    "id": "3f4e5d6c-7b8a-9012-3456-7890abcdef12",
+    "key": "dbeditor",
+    "version": "1.0.1",
+    "name": "Database Editor",
+    "description": "Admin tool for direct database manipulation.",
+    "menuItems": [
+        {
+            "key": "dbeditor-tool",
+            "labelI18nKey": "dbeditor:menu.tool",
+            "path": "/db-editor",
+            "icon": "Database"
+        }
+    ],
+    "dependencies": [
+        "users"
+    ]
+}

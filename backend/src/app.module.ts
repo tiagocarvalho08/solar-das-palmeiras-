@@ -27,7 +27,10 @@ import { ConfigurationModule } from './modules/configuration/configuration.modul
 import { SettingsDefinition } from './modules/configuration/settings-definition.entity';
 import { ConfigurationValue } from './modules/configuration/configuration-value.entity';
 import { NotificationsModule } from './modules/notifications/notifications.module';
+import { SearchModule } from './modules/search/search.module';
 import { Notification } from './modules/notifications/notification.entity';
+import { ModulesModule } from './modules/modules/modules.module';
+import { Module as ModuleEntity } from './modules/modules/entities/module.entity';
 
 @Module({
   imports: [
@@ -55,7 +58,8 @@ import { Notification } from './modules/notifications/notification.entity';
         UserSocialLink,
         SettingsDefinition,
         ConfigurationValue,
-        Notification
+        Notification,
+        ModuleEntity
       ],
       synchronize: process.env.DB_SYNCHRONIZE === 'true', // Auto-create tables (dev only)
     }),
@@ -68,7 +72,10 @@ import { Notification } from './modules/notifications/notification.entity';
     OrganizationalUnitModule,
     UsersModule,
     ConfigurationModule,
+    ConfigurationModule,
     NotificationsModule,
+    ModulesModule,
+    SearchModule,
   ],
   controllers: [AppController],
   providers: [AppService],

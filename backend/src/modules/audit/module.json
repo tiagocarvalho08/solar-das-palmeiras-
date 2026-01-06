@@ -1,0 +1,19 @@
+{
+    "id": "123e4567-e89b-12d3-a456-426614174000",
+    "key": "audit",
+    "version": "1.0.2",
+    "name": "Audit Logs",
+    "description": "Security and compliance module tracking all critical system actions.",
+    "menuItems": [
+        {
+            "key": "audit-list",
+            "labelI18nKey": "audit:menu.list",
+            "path": "/audit",
+            "icon": "FileText",
+            "description": "Inspect detailed logs of user activities, data changes, and system events."
+        }
+    ],
+    "dependencies": [
+        "users"
+    ]
+}

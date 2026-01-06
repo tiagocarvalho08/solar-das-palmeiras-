@@ -186,6 +186,36 @@ Este guia explica como adicionar um novo módulo (ex: `Products`) à plataforma.
 
 5.  **Registrar Configuração (Opcional)**: Se o módulo precisar de configurações dinâmicas, registre-o no `onModuleInit` conforme detalhado na seção [Configuration Module System](#-configuration-module-system).
 
+### 6. 📜 Module Manifest (module.json)
+
+Cada módulo **backend** DEVE possuir um arquivo `module.json` na sua raiz (`src/modules/[nome]/module.json`). Este arquivo funciona como o manifesto do módulo, permitindo que o sistema o descubra, registre suas versões e indexe suas funcionalidades para a busca global.
+
+**Exemplo:**
+```json
+{
+  "id": "UUID-UNICO-GERADO",
+  "key": "nome-do-modulo",
+  "version": "1.0.0",
+  "name": "Nome Legível do Módulo",
+  "description": "Descrição detalhada que aparecerá na busca global.",
+  "menuItems": [
+    {
+      "key": "unique-key",
+      "labelI18nKey": "module:menu.label",
+      "path": "/module-path",
+      "icon": "IconName",
+      "description": "Descrição específica desta ação/link."
+    }
+  ],
+  "dependencies": ["other-module-key"]
+}
+```
+
+*   **id**: UUID único.
+*   **version**: Versão atual do módulo (incrementar para forçar atualização no banco).
+*   **menuItems**: Lista de links que o módulo expõe. Usado para popular a busca global e links rápidos.
+*   **description**: Fundamental para a indexação no Search.
+
 ### 2. Frontend (`/frontend`)
 
 1.  **Criar Pasta do Módulo**: Em `src/modules/products`, crie a estrutura:

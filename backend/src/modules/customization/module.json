@@ -1,0 +1,17 @@
+{
+    "id": "99887766-5544-3322-1100-aaabbbcccddd",
+    "key": "customization",
+    "version": "1.0.2",
+    "name": "System Customization",
+    "description": "Configuration hub for application themes, look-and-feel, and global settings.",
+    "menuItems": [
+        {
+            "key": "customization-settings",
+            "labelI18nKey": "customization:menu.settings",
+            "path": "/settings",
+            "icon": "Settings",
+            "description": "Adjust visual themes, layout preferences, and system-wide options."
+        }
+    ],
+    "dependencies": []
+}

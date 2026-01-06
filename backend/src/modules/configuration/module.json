@@ -1,0 +1,9 @@
+{
+    "id": "2e3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d",
+    "key": "configuration",
+    "version": "1.0.0",
+    "name": "Configuration System",
+    "description": "Core module for handling dynamic module configurations.",
+    "menuItems": [],
+    "dependencies": []
+}

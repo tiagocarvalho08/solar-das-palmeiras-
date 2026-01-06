@@ -1,0 +1,16 @@
+{
+    "id": "11223344-5566-7788-9900-aabbccddeeff",
+    "key": "address",
+    "version": "1.0.1",
+    "name": "Address Management",
+    "description": "Module for managing addresses and locations.",
+    "menuItems": [
+        {
+            "key": "address-master",
+            "labelI18nKey": "address:menu.master",
+            "path": "/address-master",
+            "icon": "MapPin"
+        }
+    ],
+    "dependencies": []
+}

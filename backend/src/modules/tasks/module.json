@@ -1,0 +1,19 @@
+{
+    "id": "8b39d150-17f1-4172-8874-9f2d1d07870a",
+    "key": "tasks",
+    "version": "1.0.2",
+    "name": "Tasks Management",
+    "description": "Task tracking system for assigning and monitoring work items.",
+    "menuItems": [
+        {
+            "key": "tasks-list",
+            "labelI18nKey": "tasks:menu.list",
+            "path": "/tasks",
+            "icon": "CheckSquare",
+            "description": "View your to-do list, update task statuses, and create new assignments."
+        }
+    ],
+    "dependencies": [
+        "users"
+    ]
+}

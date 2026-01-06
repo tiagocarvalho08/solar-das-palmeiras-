@@ -10,8 +10,8 @@ export const AppDataSource = new DataSource({
     username: process.env.DB_USER || 'admin',
     password: process.env.DB_PASSWORD || 'password',
     database: process.env.DB_NAME || 'platform_db',
-    entities: ['dist/**/*.entity.js'],
-    migrations: ['dist/core/migrations/*.js', 'dist/modules/**/migrations/*.js', 'src/core/migrations/*.ts', 'src/modules/**/migrations/*.ts'],
+    entities: [__dirname + '/**/*.entity.{js,ts}'], // Use __dirname to support both src and dist
+    migrations: [__dirname + '/core/migrations/*.{js,ts}', __dirname + '/modules/**/migrations/*.{js,ts}'],
     synchronize: false,
 });
 
