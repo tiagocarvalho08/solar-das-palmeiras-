@@ -57,7 +57,7 @@ import { Notification } from './modules/notifications/notification.entity';
         ConfigurationValue,
         Notification
       ],
-      synchronize: true, // Auto-create tables (dev only)
+      synchronize: process.env.DB_SYNCHRONIZE === 'true', // Auto-create tables (dev only)
     }),
     TasksModule,
     CustomizationModule,
