@@ -30,6 +30,16 @@ export class ModulesService implements OnModuleInit {
             .getMany();
     }
 
+    async findRecent() {
+        const thirtyDaysAgo = new Date();
+        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+
+        return this.moduleRepository.createQueryBuilder('module')
+            .where('module.createdAt >= :thirtyDaysAgo', { thirtyDaysAgo })
+            .orderBy('module.createdAt', 'DESC')
+            .getMany();
+    }
+
     private async scanAndRegisterModules() {
         this.logger.log('Scanning for modules...');
         const modulesDir = path.join(process.cwd(), 'src/modules');

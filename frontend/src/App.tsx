@@ -1,7 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { MainLayout } from './core/layout/MainLayout';
-import { Dashboard } from './modules/dashboard/ui/Dashboard';
-import { TasksModule } from './modules/tasks/ui/TasksModule';
+import { HomePage } from './modules/home/HomePage';
 import { ThemeProvider } from './core/theme/ThemeContext';
 import { ConfigurationModule } from './modules/configuration/ui/ConfigurationModule';
 import { CustomizationModule } from './modules/customization/ui/CustomizationModule';
@@ -25,9 +24,8 @@ function App() {
           <BrowserRouter>
             <Routes>
               <Route path="/" element={<MainLayout />}>
-                <Route index element={<Dashboard />} />
+                <Route index element={<HomePage />} />
                 <Route path="search/*" element={<SearchModule />} />
-                <Route path="tasks/*" element={<TasksModule />} />
                 <Route path="notifications/*" element={<NotificationsModule />} />
                 <Route path="configuration/*" element={<ConfigurationModule />} />
                 <Route path="settings/*" element={<CustomizationModule />} />
