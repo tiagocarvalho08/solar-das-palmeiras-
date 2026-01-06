@@ -137,8 +137,30 @@ O frontend descobre automaticamente as configurações registradas e cria as tel
 - **Utils:** Class-validator, NestJS CLS (Context).
 
 ### ⚠️ Pontos de Atenção
-1.  **Sincronização de Banco de Dados**: O Backend está configurado com `synchronize: true` (dev). Desativar em produção.
-2.  **Paridade Frontend-Backend**: Ao criar features novas, manter a simetria de módulos entre as duas pontas.
+1.  **Sincronização de Banco de Dados**: O Backend NÃO usa mais `synchronize: true`. Agora utilizamos **TypeORM Migrations**.
+    - Em ambiente **local** (Docker), as migrations rodam automaticamente ao iniciar o container backend.
+    - Em **produção**, você deve executar `npm run migration:run` explicitamente.
+
+## 🐘 DataBase & Migrations
+
+O projeto utiliza TypeORM Migrations para gerenciar o schema do banco de dados de forma modular.
+
+### Comandos Úteis (Backend)
+
+| Comando | Descrição |
+| :--- | :--- |
+| `npm run migration:run` | Aplica todas as migrations pendentes. |
+| `npm run migration:revert` | Reverte a última migration aplicada. |
+| `npm run migration:show` | Lista todas as migrations e seu status. |
+| `npm run migration:generate src/modules/[nome]/migrations/[NomeDaMudanca]` | Gera uma nova migration baseada nas alterações das entidades do módulo específico. |
+| `npm run migration:create src/modules/[nome]/migrations/[NomeDaVazia]` | Cria um arquivo de migration vazio para scripts manuais (ex: seeds). |
+
+> **Nota**: As migrations são geradas **por módulo** (`src/modules/[modulo]/migrations`) para manter a independência.
+
+### Seeding Inicial
+O sistema já vem com uma migration de seeding (`SeedDefaultMenu`) que popula os itens de menu padrões para a configuração inicial.
+
+---
 
 Para detalhes sobre como adicionar novos módulos, consulte o guia abaixo:
 
