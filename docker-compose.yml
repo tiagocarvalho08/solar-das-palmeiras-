@@ -12,16 +12,21 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data_v2:/var/lib/postgresql/data
 
   backend:
     build: ./backend
     container_name: tuhe2_backend
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    command: sh -c "npm run migration:run && npm run start:dev"
     environment:
       DB_HOST: postgres
       DB_USER: admin
       DB_PASSWORD: password
       DB_NAME: platform_db
+      DB_SYNCHRONIZE: "false"
     ports:
       - "3000:3000"
     depends_on:
@@ -39,3 +44,4 @@ services:
 
 volumes:
   postgres_data:
+  postgres_data_v2:
