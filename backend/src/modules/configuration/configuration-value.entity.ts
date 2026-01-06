@@ -1,4 +1,5 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Unique } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Unique, ManyToOne, JoinColumn } from 'typeorm';
+import { Module } from '../modules/entities/module.entity';
 
 @Entity('configuration_value')
 @Unique(['userId', 'moduleKey', 'settingKey']) // Note: this unique constraint might need adjustment for NULL userId if your DB supports it well, or partial index. TypeORM doesn't natively support partial unique index easily in decorators, handled in migration usually.
@@ -12,6 +13,13 @@ export class ConfigurationValue {
 
     @Column({ name: 'module_key' })
     moduleKey: string;
+
+    @Column({ name: 'module_id', type: 'uuid', nullable: true })
+    moduleId: string | null;
+
+    @ManyToOne(() => Module, { nullable: true })
+    @JoinColumn({ name: 'module_id' })
+    module: Module;
 
     @Column({ name: 'setting_key' })
     settingKey: string;

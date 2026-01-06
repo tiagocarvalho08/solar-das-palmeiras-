@@ -1,0 +1,26 @@
+{
+    "id": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+    "key": "notifications",
+    "version": "1.0.2",
+    "name": "Notifications System",
+    "description": "Comprehensive module for managing, viewing, and sending system notifications and emails.",
+    "menuItems": [
+        {
+            "key": "notifications-list",
+            "labelI18nKey": "notifications:menu.list",
+            "path": "/notifications",
+            "icon": "Bell",
+            "description": "View your history of received notifications and alerts."
+        },
+        {
+            "key": "notifications-send",
+            "labelI18nKey": "notifications:menu.send",
+            "path": "/notifications/send",
+            "icon": "Send",
+            "description": "Compose and broadcast new notifications to users or groups."
+        }
+    ],
+    "dependencies": [
+        "users"
+    ]
+}

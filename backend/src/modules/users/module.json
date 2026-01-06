@@ -1,0 +1,17 @@
+{
+    "id": "c5982845-f0d5-430c-99d9-69317929424e",
+    "key": "users",
+    "version": "1.0.2",
+    "name": "Users Management",
+    "description": "Centralized administration for user accounts, profiles, and access control.",
+    "menuItems": [
+        {
+            "key": "users-list",
+            "labelI18nKey": "users:menu.list",
+            "path": "/admin/users",
+            "icon": "Users",
+            "description": "Browse, create, search, and update system user profiles and permissions."
+        }
+    ],
+    "dependencies": []
+}

@@ -14,6 +14,7 @@ import { OrganizationalUnitList } from './modules/organizational-unit/Organizati
 import { UserList } from './modules/users/ui/UserList';
 import { UserForm } from './modules/users/ui/UserForm';
 import { NotificationsModule } from './modules/notifications/NotificationsModule';
+import { SearchModule } from './modules/search/SearchModule';
 import { UIProvider } from './core/contexts/UIContext';
 
 function App() {
@@ -25,6 +26,7 @@ function App() {
             <Routes>
               <Route path="/" element={<MainLayout />}>
                 <Route index element={<Dashboard />} />
+                <Route path="search/*" element={<SearchModule />} />
                 <Route path="tasks/*" element={<TasksModule />} />
                 <Route path="notifications/*" element={<NotificationsModule />} />
                 <Route path="configuration/*" element={<ConfigurationModule />} />
