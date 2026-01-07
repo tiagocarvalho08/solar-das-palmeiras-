@@ -6,13 +6,16 @@ export interface SearchResult {
     description: string;
     key: string;
     menuItems: Array<{
-        path: string;
-        key: string;
+        title?: string;
+        label?: string;
+        route?: string;
+        path?: string;
+        icon?: string;
     }>;
 }
 
 export const searchModules = async (query: string): Promise<SearchResult[]> => {
-    const response = await axios.get<SearchResult[]>(`/api/search`, {
+    const response = await axios.get<SearchResult[]>(`http://localhost:3000/api/search`, {
         params: { q: query },
     });
     return response.data;

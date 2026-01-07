@@ -13,6 +13,7 @@ import { usersEn, usersPt } from '../../modules/users/i18n/locales';
 import { configurationLocales } from '../../modules/configuration/i18n/locales';
 import { notificationsEn, notificationsPt } from '../../modules/notifications/i18n/locales';
 import { searchEn, searchPt } from '../../modules/search/i18n/locales';
+import { homeEn, homePt } from '../../modules/home/i18n/locales';
 
 // Module translations will be added here
 export const resources = {
@@ -28,6 +29,7 @@ export const resources = {
         configuration: configurationLocales.en,
         notifications: notificationsEn,
         search: searchEn,
+        home: homeEn,
     },
     pt: {
         common: commonPt,
@@ -41,6 +43,7 @@ export const resources = {
         configuration: configurationLocales.pt,
         notifications: notificationsPt,
         search: searchPt,
+        home: homePt,
     },
 } as const;
 

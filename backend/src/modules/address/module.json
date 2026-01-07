@@ -2,15 +2,25 @@
     "id": "11223344-5566-7788-9900-aabbccddeeff",
     "key": "address",
     "version": "1.0.1",
-    "name": "Address Management",
-    "description": "Module for managing addresses and locations.",
+    "name": "Gestão de Endereços",
+    "description": "Padronização e gerenciamento de endereços e localizações.",
     "menuItems": [
         {
-            "key": "address-master",
-            "labelI18nKey": "address:menu.master",
-            "path": "/address-master",
-            "icon": "MapPin"
+            "id": "c5982845-f0d5-430c-99d9-69317929424c",
+            "title": "Mestre de Endereços",
+            "icon": "MapPin",
+            "route": "/address-master"
         }
     ],
-    "dependencies": []
+    "dependencies": [],
+    "releaseNotes": [
+        {
+            "version": "1.0.1",
+            "notes": [
+                "Gestão simplificada de endereços",
+                "Integração com serviços de CEP",
+                "Componentes reutilizáveis de formulário de endereço"
+            ]
+        }
+    ]
 }

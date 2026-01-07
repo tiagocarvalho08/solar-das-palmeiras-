@@ -3,14 +3,23 @@
     "key": "positions",
     "version": "1.0.0",
     "name": "Gestão de Cargos",
-    "description": "Módulo para gerenciamento de cargos, carreiras e competências.",
+    "description": "Administração de cargos, competências e estruturas de carreira.",
     "menuItems": [
         {
-            "key": "positions-list",
-            "labelI18nKey": "positions:menu.list",
-            "path": "/positions",
+            "id": "c5982845-f0d5-430c-99d9-693179294242",
+            "title": "Cargos",
             "icon": "Briefcase",
-            "description": "Listagem e gestão de cargos"
+            "route": "/positions"
+        }
+    ],
+    "releaseNotes": [
+        {
+            "version": "1.0.0",
+            "notes": [
+                "Lançamento do módulo de gestão de cargos",
+                "Suporte a definição de competências e carreiras",
+                "Interface administrativa simplificada"
+            ]
         }
     ]
 }
