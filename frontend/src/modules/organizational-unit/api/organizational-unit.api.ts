@@ -63,4 +63,48 @@ export const OrganizationalUnitApi = {
             throw new Error(err.message || 'Failed to delete organizational unit');
         }
     },
+
+    // --- Hierarchy ---
+
+    setManager: async (id: string, managerId: string): Promise<void> => {
+        const res = await fetch(`${API_URL}/${id}/manager`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ managerId }),
+        });
+        if (!res.ok) {
+            const err = await res.json();
+            throw new Error(err.message || 'Failed to set manager');
+        }
+    },
+
+    getUsers: async (id: string): Promise<any[]> => {
+        const res = await fetch(`${API_URL}/${id}/users`);
+        if (!res.ok) throw new Error('Failed to fetch unit users');
+        return res.json();
+    },
+
+    addUsers: async (id: string, userIds: string[]): Promise<void> => {
+        const res = await fetch(`${API_URL}/${id}/users`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userIds }),
+        });
+        if (!res.ok) {
+            const err = await res.json();
+            throw new Error(err.message || 'Failed to add users');
+        }
+    },
+
+    removeUsers: async (id: string, userIds: string[]): Promise<void> => {
+        const res = await fetch(`${API_URL}/${id}/users`, {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userIds }),
+        });
+        if (!res.ok) {
+            const err = await res.json();
+            throw new Error(err.message || 'Failed to remove users');
+        }
+    },
 };

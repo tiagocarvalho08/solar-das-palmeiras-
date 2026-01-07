@@ -1,7 +1,7 @@
 {
     "id": "33445566-7788-9900-1122-ccddeeff0011",
     "key": "organizational-unit",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "name": "Organizational Units",
     "description": "Module for managing organizational hierarchy and units.",
     "menuItems": [
@@ -10,6 +10,12 @@
             "labelI18nKey": "organizational-unit:menu.list",
             "path": "/organizational-units",
             "icon": "Briefcase"
+        },
+        {
+            "key": "hierarchy-view",
+            "labelI18nKey": "organizational-unit:menu.hierarchy",
+            "path": "/hierarchy",
+            "icon": "GitFork"
         }
     ],
     "dependencies": []

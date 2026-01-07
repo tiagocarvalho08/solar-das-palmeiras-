@@ -87,6 +87,15 @@ export class CustomizationService implements OnModuleInit {
                     (settings.menuItems as any[]).push(ouItem);
                     await this.settingsRepository.save(settings);
                 }
+
+                // Check if Hierarchy exists (NEW)
+                const hasHierarchy = settings.menuItems?.some(item => item.path === '/hierarchy');
+                if (!hasHierarchy) {
+                    const hierarchyItem = { label: 'Hierarquia', path: '/hierarchy', icon: 'Network', order: 9 };
+                    if (!settings.menuItems) settings.menuItems = [];
+                    (settings.menuItems as any[]).push(hierarchyItem);
+                    await this.settingsRepository.save(settings);
+                }
             }
         }
     }

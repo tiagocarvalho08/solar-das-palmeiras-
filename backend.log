@@ -1,0 +1,451 @@
+tuhe2_backend  | 
+tuhe2_backend  | > backend@0.1.0 migration:run
+tuhe2_backend  | > typeorm-ts-node-commonjs migration:run -d src/data-source.ts
+tuhe2_backend  | 
+tuhe2_backend  | [dotenv@17.2.3] injecting env (0) from .env -- tip: ⚙️  enable debug logging with { debug: true }
+tuhe2_backend  | query: SELECT version()
+tuhe2_backend  | query: SELECT * FROM current_schema()
+tuhe2_backend  | query: CREATE EXTENSION IF NOT EXISTS "uuid-ossp"
+tuhe2_backend  | query: SELECT * FROM "information_schema"."tables" WHERE "table_schema" = 'public' AND "table_name" = 'migrations'
+tuhe2_backend  | query: SELECT * FROM "migrations" "migrations" ORDER BY "id" DESC
+tuhe2_backend  | No migrations are pending
+tuhe2_backend  | 
+tuhe2_backend  | > backend@0.1.0 start:dev
+tuhe2_backend  | > nest start --watch
+tuhe2_backend  | 
+tuhe2_backend  | [2J[3J[H[[90m7:42:24 PM[0m] Starting compilation in watch mode...
+tuhe2_backend  | 
+tuhe2_backend  | [[90m7:42:38 PM[0m] Found 0 errors. Watching for file changes.
+tuhe2_backend  | 
+tuhe2_backend  | [32m[Nest] 51  - [39m01/06/2026, 7:42:44 PM [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/06/2026, 7:42:44 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mClsModule dependencies initialized[39m[38;5;3m +82ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/06/2026, 7:42:44 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mClsCommonModule dependencies initialized[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/06/2026, 7:42:44 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/06/2026, 7:42:44 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/06/2026, 7:42:44 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDiscoveryModule dependencies initialized[39m[38;5;3m +2ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/06/2026, 7:42:44 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mAppModule dependencies initialized[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/06/2026, 7:42:44 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mClsRootModule dependencies initialized[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/06/2026, 7:42:44 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mClsPluginsModule dependencies initialized[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [31m[Nest] 51  - [39m01/06/2026, 7:42:44 PM [31m  ERROR[39m [38;5;3m[TypeOrmModule] [39m[31mUnable to connect to the database. Retrying (1)...[39m
+tuhe2_backend  | TypeORMError: Entity metadata for OrganizationalUnit#managerHistory was not found. Check if you specified a correct entity object and if it's connected in the connection options.
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1128:23)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.computeInverseProperties (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1118:34)
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:160:18)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.build (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:159:25)
+tuhe2_backend  |     at ConnectionMetadataBuilder.buildEntityMetadatas (/app/node_modules/typeorm/connection/src/connection/ConnectionMetadataBuilder.ts:106:11)
+tuhe2_backend  |     at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+tuhe2_backend  |     at async DataSource.buildMetadatas (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:733:13)
+tuhe2_backend  |     at async DataSource.initialize (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:264:13)
+tuhe2_backend  | [31m[Nest] 51  - [39m01/06/2026, 7:42:47 PM [31m  ERROR[39m [38;5;3m[TypeOrmModule] [39m[31mUnable to connect to the database. Retrying (2)...[39m
+tuhe2_backend  | TypeORMError: Entity metadata for OrganizationalUnit#managerHistory was not found. Check if you specified a correct entity object and if it's connected in the connection options.
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1128:23)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.computeInverseProperties (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1118:34)
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:160:18)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.build (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:159:25)
+tuhe2_backend  |     at ConnectionMetadataBuilder.buildEntityMetadatas (/app/node_modules/typeorm/connection/src/connection/ConnectionMetadataBuilder.ts:106:11)
+tuhe2_backend  |     at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+tuhe2_backend  |     at async DataSource.buildMetadatas (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:733:13)
+tuhe2_backend  |     at async DataSource.initialize (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:264:13)
+tuhe2_backend  | [31m[Nest] 51  - [39m01/06/2026, 7:42:50 PM [31m  ERROR[39m [38;5;3m[TypeOrmModule] [39m[31mUnable to connect to the database. Retrying (3)...[39m
+tuhe2_backend  | TypeORMError: Entity metadata for OrganizationalUnit#managerHistory was not found. Check if you specified a correct entity object and if it's connected in the connection options.
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1128:23)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.computeInverseProperties (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1118:34)
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:160:18)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.build (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:159:25)
+tuhe2_backend  |     at ConnectionMetadataBuilder.buildEntityMetadatas (/app/node_modules/typeorm/connection/src/connection/ConnectionMetadataBuilder.ts:106:11)
+tuhe2_backend  |     at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+tuhe2_backend  |     at async DataSource.buildMetadatas (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:733:13)
+tuhe2_backend  |     at async DataSource.initialize (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:264:13)
+tuhe2_backend  | [31m[Nest] 51  - [39m01/06/2026, 7:42:53 PM [31m  ERROR[39m [38;5;3m[TypeOrmModule] [39m[31mUnable to connect to the database. Retrying (4)...[39m
+tuhe2_backend  | TypeORMError: Entity metadata for OrganizationalUnit#managerHistory was not found. Check if you specified a correct entity object and if it's connected in the connection options.
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1128:23)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.computeInverseProperties (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1118:34)
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:160:18)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.build (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:159:25)
+tuhe2_backend  |     at ConnectionMetadataBuilder.buildEntityMetadatas (/app/node_modules/typeorm/connection/src/connection/ConnectionMetadataBuilder.ts:106:11)
+tuhe2_backend  |     at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+tuhe2_backend  |     at async DataSource.buildMetadatas (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:733:13)
+tuhe2_backend  |     at async DataSource.initialize (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:264:13)
+tuhe2_backend  | [31m[Nest] 51  - [39m01/06/2026, 7:42:56 PM [31m  ERROR[39m [38;5;3m[TypeOrmModule] [39m[31mUnable to connect to the database. Retrying (5)...[39m
+tuhe2_backend  | TypeORMError: Entity metadata for OrganizationalUnit#managerHistory was not found. Check if you specified a correct entity object and if it's connected in the connection options.
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1128:23)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.computeInverseProperties (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1118:34)
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:160:18)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.build (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:159:25)
+tuhe2_backend  |     at ConnectionMetadataBuilder.buildEntityMetadatas (/app/node_modules/typeorm/connection/src/connection/ConnectionMetadataBuilder.ts:106:11)
+tuhe2_backend  |     at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+tuhe2_backend  |     at async DataSource.buildMetadatas (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:733:13)
+tuhe2_backend  |     at async DataSource.initialize (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:264:13)
+tuhe2_backend  | [31m[Nest] 51  - [39m01/06/2026, 7:42:59 PM [31m  ERROR[39m [38;5;3m[TypeOrmModule] [39m[31mUnable to connect to the database. Retrying (6)...[39m
+tuhe2_backend  | TypeORMError: Entity metadata for OrganizationalUnit#managerHistory was not found. Check if you specified a correct entity object and if it's connected in the connection options.
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1128:23)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.computeInverseProperties (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1118:34)
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:160:18)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.build (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:159:25)
+tuhe2_backend  |     at ConnectionMetadataBuilder.buildEntityMetadatas (/app/node_modules/typeorm/connection/src/connection/ConnectionMetadataBuilder.ts:106:11)
+tuhe2_backend  |     at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+tuhe2_backend  |     at async DataSource.buildMetadatas (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:733:13)
+tuhe2_backend  |     at async DataSource.initialize (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:264:13)
+tuhe2_backend  | [31m[Nest] 51  - [39m01/06/2026, 7:43:02 PM [31m  ERROR[39m [38;5;3m[TypeOrmModule] [39m[31mUnable to connect to the database. Retrying (7)...[39m
+tuhe2_backend  | TypeORMError: Entity metadata for OrganizationalUnit#managerHistory was not found. Check if you specified a correct entity object and if it's connected in the connection options.
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1128:23)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.computeInverseProperties (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1118:34)
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:160:18)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.build (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:159:25)
+tuhe2_backend  |     at ConnectionMetadataBuilder.buildEntityMetadatas (/app/node_modules/typeorm/connection/src/connection/ConnectionMetadataBuilder.ts:106:11)
+tuhe2_backend  |     at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+tuhe2_backend  |     at async DataSource.buildMetadatas (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:733:13)
+tuhe2_backend  |     at async DataSource.initialize (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:264:13)
+tuhe2_backend  | [31m[Nest] 51  - [39m01/06/2026, 7:43:05 PM [31m  ERROR[39m [38;5;3m[TypeOrmModule] [39m[31mUnable to connect to the database. Retrying (8)...[39m
+tuhe2_backend  | TypeORMError: Entity metadata for OrganizationalUnit#managerHistory was not found. Check if you specified a correct entity object and if it's connected in the connection options.
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1128:23)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.computeInverseProperties (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1118:34)
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:160:18)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.build (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:159:25)
+tuhe2_backend  |     at ConnectionMetadataBuilder.buildEntityMetadatas (/app/node_modules/typeorm/connection/src/connection/ConnectionMetadataBuilder.ts:106:11)
+tuhe2_backend  |     at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+tuhe2_backend  |     at async DataSource.buildMetadatas (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:733:13)
+tuhe2_backend  |     at async DataSource.initialize (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:264:13)
+tuhe2_backend  | [31m[Nest] 51  - [39m01/06/2026, 7:43:08 PM [31m  ERROR[39m [38;5;3m[TypeOrmModule] [39m[31mUnable to connect to the database. Retrying (9)...[39m
+tuhe2_backend  | TypeORMError: Entity metadata for OrganizationalUnit#managerHistory was not found. Check if you specified a correct entity object and if it's connected in the connection options.
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1128:23)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.computeInverseProperties (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1118:34)
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:160:18)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.build (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:159:25)
+tuhe2_backend  |     at ConnectionMetadataBuilder.buildEntityMetadatas (/app/node_modules/typeorm/connection/src/connection/ConnectionMetadataBuilder.ts:106:11)
+tuhe2_backend  |     at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+tuhe2_backend  |     at async DataSource.buildMetadatas (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:733:13)
+tuhe2_backend  |     at async DataSource.initialize (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:264:13)
+tuhe2_backend  | [31m[Nest] 51  - [39m01/06/2026, 7:43:08 PM [31m  ERROR[39m [38;5;3m[ExceptionHandler] [39mTypeORMError: Entity metadata for OrganizationalUnit#managerHistory was not found. Check if you specified a correct entity object and if it's connected in the connection options.
+tuhe2_backend  |     at <anonymous> [90m(/app/[39mnode_modules/[4mtypeorm[24m/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1128:23[90m)[39m
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.computeInverseProperties [90m(/app/[39mnode_modules/[4mtypeorm[24m/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1118:34[90m)[39m
+tuhe2_backend  |     at <anonymous> [90m(/app/[39mnode_modules/[4mtypeorm[24m/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:160:18[90m)[39m
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.build [90m(/app/[39mnode_modules/[4mtypeorm[24m/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:159:25[90m)[39m
+tuhe2_backend  |     at ConnectionMetadataBuilder.buildEntityMetadatas [90m(/app/[39mnode_modules/[4mtypeorm[24m/connection/src/connection/ConnectionMetadataBuilder.ts:106:11[90m)[39m
+tuhe2_backend  | [90m    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)[39m
+tuhe2_backend  |     at async DataSource.buildMetadatas [90m(/app/[39mnode_modules/[4mtypeorm[24m/data-source/src/data-source/DataSource.ts:733:13[90m)[39m
+tuhe2_backend  |     at async DataSource.initialize [90m(/app/[39mnode_modules/[4mtypeorm[24m/data-source/src/data-source/DataSource.ts:264:13[90m)[39m
+tuhe2_backend  | npm error path /app
+tuhe2_backend  | npm error command failed
+tuhe2_backend  | npm error signal SIGTERM
+tuhe2_backend  | npm error command sh -c nest start --watch
+tuhe2_backend  | npm error A complete log of this run can be found in: /root/.npm/_logs/2026-01-06T19_42_22_170Z-debug-0.log
+tuhe2_backend  | 
+tuhe2_backend  | > backend@0.1.0 migration:run
+tuhe2_backend  | > typeorm-ts-node-commonjs migration:run -d src/data-source.ts
+tuhe2_backend  | 
+tuhe2_backend  | [dotenv@17.2.3] injecting env (0) from .env -- tip: ⚙️  specify custom .env file path with { path: '/custom/path/.env' }
+tuhe2_backend  | query: SELECT version()
+tuhe2_backend  | query: SELECT * FROM current_schema()
+tuhe2_backend  | query: CREATE EXTENSION IF NOT EXISTS "uuid-ossp"
+tuhe2_backend  | query: SELECT * FROM "information_schema"."tables" WHERE "table_schema" = 'public' AND "table_name" = 'migrations'
+tuhe2_backend  | query: SELECT * FROM "migrations" "migrations" ORDER BY "id" DESC
+tuhe2_backend  | No migrations are pending
+tuhe2_backend  | 
+tuhe2_backend  | > backend@0.1.0 start:dev
+tuhe2_backend  | > nest start --watch
+tuhe2_backend  | 
+tuhe2_backend  | [2J[3J[H[[90m7:45:19 PM[0m] Starting compilation in watch mode...
+tuhe2_backend  | 
+tuhe2_backend  | [[90m7:45:34 PM[0m] Found 0 errors. Watching for file changes.
+tuhe2_backend  | 
+tuhe2_backend  | [32m[Nest] 51  - [39m01/06/2026, 7:45:39 PM [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/06/2026, 7:45:40 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mClsModule dependencies initialized[39m[38;5;3m +129ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/06/2026, 7:45:40 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mClsCommonModule dependencies initialized[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/06/2026, 7:45:40 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/06/2026, 7:45:40 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/06/2026, 7:45:40 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDiscoveryModule dependencies initialized[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/06/2026, 7:45:40 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mAppModule dependencies initialized[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/06/2026, 7:45:40 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mClsRootModule dependencies initialized[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/06/2026, 7:45:40 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mClsPluginsModule dependencies initialized[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [31m[Nest] 51  - [39m01/06/2026, 7:45:40 PM [31m  ERROR[39m [38;5;3m[TypeOrmModule] [39m[31mUnable to connect to the database. Retrying (1)...[39m
+tuhe2_backend  | TypeORMError: Entity metadata for OrganizationalUnit#managerHistory was not found. Check if you specified a correct entity object and if it's connected in the connection options.
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1128:23)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.computeInverseProperties (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1118:34)
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:160:18)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.build (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:159:25)
+tuhe2_backend  |     at ConnectionMetadataBuilder.buildEntityMetadatas (/app/node_modules/typeorm/connection/src/connection/ConnectionMetadataBuilder.ts:106:11)
+tuhe2_backend  |     at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+tuhe2_backend  |     at async DataSource.buildMetadatas (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:733:13)
+tuhe2_backend  |     at async DataSource.initialize (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:264:13)
+tuhe2_backend  | [31m[Nest] 51  - [39m01/06/2026, 7:45:43 PM [31m  ERROR[39m [38;5;3m[TypeOrmModule] [39m[31mUnable to connect to the database. Retrying (2)...[39m
+tuhe2_backend  | TypeORMError: Entity metadata for OrganizationalUnit#managerHistory was not found. Check if you specified a correct entity object and if it's connected in the connection options.
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1128:23)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.computeInverseProperties (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1118:34)
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:160:18)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.build (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:159:25)
+tuhe2_backend  |     at ConnectionMetadataBuilder.buildEntityMetadatas (/app/node_modules/typeorm/connection/src/connection/ConnectionMetadataBuilder.ts:106:11)
+tuhe2_backend  |     at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+tuhe2_backend  |     at async DataSource.buildMetadatas (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:733:13)
+tuhe2_backend  |     at async DataSource.initialize (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:264:13)
+tuhe2_backend  | [31m[Nest] 51  - [39m01/06/2026, 7:45:46 PM [31m  ERROR[39m [38;5;3m[TypeOrmModule] [39m[31mUnable to connect to the database. Retrying (3)...[39m
+tuhe2_backend  | TypeORMError: Entity metadata for OrganizationalUnit#managerHistory was not found. Check if you specified a correct entity object and if it's connected in the connection options.
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1128:23)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.computeInverseProperties (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1118:34)
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:160:18)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.build (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:159:25)
+tuhe2_backend  |     at ConnectionMetadataBuilder.buildEntityMetadatas (/app/node_modules/typeorm/connection/src/connection/ConnectionMetadataBuilder.ts:106:11)
+tuhe2_backend  |     at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+tuhe2_backend  |     at async DataSource.buildMetadatas (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:733:13)
+tuhe2_backend  |     at async DataSource.initialize (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:264:13)
+tuhe2_backend  | [31m[Nest] 51  - [39m01/06/2026, 7:45:49 PM [31m  ERROR[39m [38;5;3m[TypeOrmModule] [39m[31mUnable to connect to the database. Retrying (4)...[39m
+tuhe2_backend  | TypeORMError: Entity metadata for OrganizationalUnit#managerHistory was not found. Check if you specified a correct entity object and if it's connected in the connection options.
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1128:23)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.computeInverseProperties (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1118:34)
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:160:18)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.build (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:159:25)
+tuhe2_backend  |     at ConnectionMetadataBuilder.buildEntityMetadatas (/app/node_modules/typeorm/connection/src/connection/ConnectionMetadataBuilder.ts:106:11)
+tuhe2_backend  |     at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+tuhe2_backend  |     at async DataSource.buildMetadatas (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:733:13)
+tuhe2_backend  |     at async DataSource.initialize (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:264:13)
+tuhe2_backend  | [31m[Nest] 51  - [39m01/06/2026, 7:45:52 PM [31m  ERROR[39m [38;5;3m[TypeOrmModule] [39m[31mUnable to connect to the database. Retrying (5)...[39m
+tuhe2_backend  | TypeORMError: Entity metadata for OrganizationalUnit#managerHistory was not found. Check if you specified a correct entity object and if it's connected in the connection options.
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1128:23)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.computeInverseProperties (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1118:34)
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:160:18)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.build (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:159:25)
+tuhe2_backend  |     at ConnectionMetadataBuilder.buildEntityMetadatas (/app/node_modules/typeorm/connection/src/connection/ConnectionMetadataBuilder.ts:106:11)
+tuhe2_backend  |     at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+tuhe2_backend  |     at async DataSource.buildMetadatas (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:733:13)
+tuhe2_backend  |     at async DataSource.initialize (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:264:13)
+tuhe2_backend  | [31m[Nest] 51  - [39m01/06/2026, 7:45:55 PM [31m  ERROR[39m [38;5;3m[TypeOrmModule] [39m[31mUnable to connect to the database. Retrying (6)...[39m
+tuhe2_backend  | TypeORMError: Entity metadata for OrganizationalUnit#managerHistory was not found. Check if you specified a correct entity object and if it's connected in the connection options.
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1128:23)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.computeInverseProperties (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1118:34)
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:160:18)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.build (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:159:25)
+tuhe2_backend  |     at ConnectionMetadataBuilder.buildEntityMetadatas (/app/node_modules/typeorm/connection/src/connection/ConnectionMetadataBuilder.ts:106:11)
+tuhe2_backend  |     at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+tuhe2_backend  |     at async DataSource.buildMetadatas (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:733:13)
+tuhe2_backend  |     at async DataSource.initialize (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:264:13)
+tuhe2_backend  | [31m[Nest] 51  - [39m01/06/2026, 7:45:58 PM [31m  ERROR[39m [38;5;3m[TypeOrmModule] [39m[31mUnable to connect to the database. Retrying (7)...[39m
+tuhe2_backend  | TypeORMError: Entity metadata for OrganizationalUnit#managerHistory was not found. Check if you specified a correct entity object and if it's connected in the connection options.
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1128:23)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.computeInverseProperties (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1118:34)
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:160:18)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.build (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:159:25)
+tuhe2_backend  |     at ConnectionMetadataBuilder.buildEntityMetadatas (/app/node_modules/typeorm/connection/src/connection/ConnectionMetadataBuilder.ts:106:11)
+tuhe2_backend  |     at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+tuhe2_backend  |     at async DataSource.buildMetadatas (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:733:13)
+tuhe2_backend  |     at async DataSource.initialize (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:264:13)
+tuhe2_backend  | [31m[Nest] 51  - [39m01/06/2026, 7:46:01 PM [31m  ERROR[39m [38;5;3m[TypeOrmModule] [39m[31mUnable to connect to the database. Retrying (8)...[39m
+tuhe2_backend  | TypeORMError: Entity metadata for OrganizationalUnit#managerHistory was not found. Check if you specified a correct entity object and if it's connected in the connection options.
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1128:23)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.computeInverseProperties (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1118:34)
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:160:18)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.build (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:159:25)
+tuhe2_backend  |     at ConnectionMetadataBuilder.buildEntityMetadatas (/app/node_modules/typeorm/connection/src/connection/ConnectionMetadataBuilder.ts:106:11)
+tuhe2_backend  |     at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+tuhe2_backend  |     at async DataSource.buildMetadatas (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:733:13)
+tuhe2_backend  |     at async DataSource.initialize (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:264:13)
+tuhe2_backend  | [31m[Nest] 51  - [39m01/06/2026, 7:46:04 PM [31m  ERROR[39m [38;5;3m[TypeOrmModule] [39m[31mUnable to connect to the database. Retrying (9)...[39m
+tuhe2_backend  | TypeORMError: Entity metadata for OrganizationalUnit#managerHistory was not found. Check if you specified a correct entity object and if it's connected in the connection options.
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1128:23)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.computeInverseProperties (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1118:34)
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:160:18)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.build (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:159:25)
+tuhe2_backend  |     at ConnectionMetadataBuilder.buildEntityMetadatas (/app/node_modules/typeorm/connection/src/connection/ConnectionMetadataBuilder.ts:106:11)
+tuhe2_backend  |     at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+tuhe2_backend  |     at async DataSource.buildMetadatas (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:733:13)
+tuhe2_backend  |     at async DataSource.initialize (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:264:13)
+tuhe2_backend  | [31m[Nest] 51  - [39m01/06/2026, 7:46:04 PM [31m  ERROR[39m [38;5;3m[ExceptionHandler] [39mTypeORMError: Entity metadata for OrganizationalUnit#managerHistory was not found. Check if you specified a correct entity object and if it's connected in the connection options.
+tuhe2_backend  |     at <anonymous> [90m(/app/[39mnode_modules/[4mtypeorm[24m/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1128:23[90m)[39m
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.computeInverseProperties [90m(/app/[39mnode_modules/[4mtypeorm[24m/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1118:34[90m)[39m
+tuhe2_backend  |     at <anonymous> [90m(/app/[39mnode_modules/[4mtypeorm[24m/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:160:18[90m)[39m
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.build [90m(/app/[39mnode_modules/[4mtypeorm[24m/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:159:25[90m)[39m
+tuhe2_backend  |     at ConnectionMetadataBuilder.buildEntityMetadatas [90m(/app/[39mnode_modules/[4mtypeorm[24m/connection/src/connection/ConnectionMetadataBuilder.ts:106:11[90m)[39m
+tuhe2_backend  | [90m    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)[39m
+tuhe2_backend  |     at async DataSource.buildMetadatas [90m(/app/[39mnode_modules/[4mtypeorm[24m/data-source/src/data-source/DataSource.ts:733:13[90m)[39m
+tuhe2_backend  |     at async DataSource.initialize [90m(/app/[39mnode_modules/[4mtypeorm[24m/data-source/src/data-source/DataSource.ts:264:13[90m)[39m
+tuhe2_backend  | npm error path /app
+tuhe2_backend  | npm error command failed
+tuhe2_backend  | npm error signal SIGTERM
+tuhe2_backend  | npm error command sh -c nest start --watch
+tuhe2_backend  | npm error A complete log of this run can be found in: /root/.npm/_logs/2026-01-06T19_45_17_214Z-debug-0.log
+tuhe2_backend  | 
+tuhe2_backend  | > backend@0.1.0 migration:run
+tuhe2_backend  | > typeorm-ts-node-commonjs migration:run -d src/data-source.ts
+tuhe2_backend  | 
+tuhe2_backend  | [dotenv@17.2.3] injecting env (0) from .env -- tip: 🔑 add access controls to secrets: https://dotenvx.com/ops
+tuhe2_backend  | query: SELECT version()
+tuhe2_backend  | query: SELECT * FROM current_schema()
+tuhe2_backend  | query: CREATE EXTENSION IF NOT EXISTS "uuid-ossp"
+tuhe2_backend  | query: SELECT * FROM "information_schema"."tables" WHERE "table_schema" = 'public' AND "table_name" = 'migrations'
+tuhe2_backend  | query: SELECT * FROM "migrations" "migrations" ORDER BY "id" DESC
+tuhe2_backend  | No migrations are pending
+tuhe2_backend  | 
+tuhe2_backend  | > backend@0.1.0 start:dev
+tuhe2_backend  | > nest start --watch
+tuhe2_backend  | 
+tuhe2_backend  | [2J[3J[H[[90m7:50:02 PM[0m] Starting compilation in watch mode...
+tuhe2_backend  | 
+tuhe2_backend  | [[90m7:50:15 PM[0m] Found 0 errors. Watching for file changes.
+tuhe2_backend  | 
+tuhe2_backend  | [32m[Nest] 52  - [39m01/06/2026, 7:50:21 PM [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m
+tuhe2_backend  | [32m[Nest] 52  - [39m01/06/2026, 7:50:21 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mClsModule dependencies initialized[39m[38;5;3m +65ms[39m
+tuhe2_backend  | [32m[Nest] 52  - [39m01/06/2026, 7:50:21 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mClsCommonModule dependencies initialized[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 52  - [39m01/06/2026, 7:50:21 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 52  - [39m01/06/2026, 7:50:21 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 52  - [39m01/06/2026, 7:50:21 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDiscoveryModule dependencies initialized[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 52  - [39m01/06/2026, 7:50:21 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mAppModule dependencies initialized[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 52  - [39m01/06/2026, 7:50:21 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mClsRootModule dependencies initialized[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 52  - [39m01/06/2026, 7:50:21 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mClsPluginsModule dependencies initialized[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [31m[Nest] 52  - [39m01/06/2026, 7:50:21 PM [31m  ERROR[39m [38;5;3m[TypeOrmModule] [39m[31mUnable to connect to the database. Retrying (1)...[39m
+tuhe2_backend  | TypeORMError: Entity metadata for OrganizationalUnit#managerHistory was not found. Check if you specified a correct entity object and if it's connected in the connection options.
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1128:23)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.computeInverseProperties (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1118:34)
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:160:18)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.build (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:159:25)
+tuhe2_backend  |     at ConnectionMetadataBuilder.buildEntityMetadatas (/app/node_modules/typeorm/connection/src/connection/ConnectionMetadataBuilder.ts:106:11)
+tuhe2_backend  |     at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+tuhe2_backend  |     at async DataSource.buildMetadatas (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:733:13)
+tuhe2_backend  |     at async DataSource.initialize (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:264:13)
+tuhe2_backend  | [31m[Nest] 52  - [39m01/06/2026, 7:50:24 PM [31m  ERROR[39m [38;5;3m[TypeOrmModule] [39m[31mUnable to connect to the database. Retrying (2)...[39m
+tuhe2_backend  | TypeORMError: Entity metadata for OrganizationalUnit#managerHistory was not found. Check if you specified a correct entity object and if it's connected in the connection options.
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1128:23)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.computeInverseProperties (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1118:34)
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:160:18)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.build (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:159:25)
+tuhe2_backend  |     at ConnectionMetadataBuilder.buildEntityMetadatas (/app/node_modules/typeorm/connection/src/connection/ConnectionMetadataBuilder.ts:106:11)
+tuhe2_backend  |     at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+tuhe2_backend  |     at async DataSource.buildMetadatas (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:733:13)
+tuhe2_backend  |     at async DataSource.initialize (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:264:13)
+tuhe2_backend  | [31m[Nest] 52  - [39m01/06/2026, 7:50:27 PM [31m  ERROR[39m [38;5;3m[TypeOrmModule] [39m[31mUnable to connect to the database. Retrying (3)...[39m
+tuhe2_backend  | TypeORMError: Entity metadata for OrganizationalUnit#managerHistory was not found. Check if you specified a correct entity object and if it's connected in the connection options.
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1128:23)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.computeInverseProperties (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1118:34)
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:160:18)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.build (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:159:25)
+tuhe2_backend  |     at ConnectionMetadataBuilder.buildEntityMetadatas (/app/node_modules/typeorm/connection/src/connection/ConnectionMetadataBuilder.ts:106:11)
+tuhe2_backend  |     at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+tuhe2_backend  |     at async DataSource.buildMetadatas (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:733:13)
+tuhe2_backend  |     at async DataSource.initialize (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:264:13)
+tuhe2_backend  | [31m[Nest] 52  - [39m01/06/2026, 7:50:30 PM [31m  ERROR[39m [38;5;3m[TypeOrmModule] [39m[31mUnable to connect to the database. Retrying (4)...[39m
+tuhe2_backend  | TypeORMError: Entity metadata for OrganizationalUnit#managerHistory was not found. Check if you specified a correct entity object and if it's connected in the connection options.
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1128:23)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.computeInverseProperties (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1118:34)
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:160:18)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.build (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:159:25)
+tuhe2_backend  |     at ConnectionMetadataBuilder.buildEntityMetadatas (/app/node_modules/typeorm/connection/src/connection/ConnectionMetadataBuilder.ts:106:11)
+tuhe2_backend  |     at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+tuhe2_backend  |     at async DataSource.buildMetadatas (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:733:13)
+tuhe2_backend  |     at async DataSource.initialize (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:264:13)
+tuhe2_backend  | [31m[Nest] 52  - [39m01/06/2026, 7:50:33 PM [31m  ERROR[39m [38;5;3m[TypeOrmModule] [39m[31mUnable to connect to the database. Retrying (5)...[39m
+tuhe2_backend  | TypeORMError: Entity metadata for OrganizationalUnit#managerHistory was not found. Check if you specified a correct entity object and if it's connected in the connection options.
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1128:23)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.computeInverseProperties (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1118:34)
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:160:18)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.build (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:159:25)
+tuhe2_backend  |     at ConnectionMetadataBuilder.buildEntityMetadatas (/app/node_modules/typeorm/connection/src/connection/ConnectionMetadataBuilder.ts:106:11)
+tuhe2_backend  |     at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+tuhe2_backend  |     at async DataSource.buildMetadatas (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:733:13)
+tuhe2_backend  |     at async DataSource.initialize (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:264:13)
+tuhe2_backend  | [31m[Nest] 52  - [39m01/06/2026, 7:50:36 PM [31m  ERROR[39m [38;5;3m[TypeOrmModule] [39m[31mUnable to connect to the database. Retrying (6)...[39m
+tuhe2_backend  | TypeORMError: Entity metadata for OrganizationalUnit#managerHistory was not found. Check if you specified a correct entity object and if it's connected in the connection options.
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1128:23)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.computeInverseProperties (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1118:34)
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:160:18)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.build (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:159:25)
+tuhe2_backend  |     at ConnectionMetadataBuilder.buildEntityMetadatas (/app/node_modules/typeorm/connection/src/connection/ConnectionMetadataBuilder.ts:106:11)
+tuhe2_backend  |     at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+tuhe2_backend  |     at async DataSource.buildMetadatas (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:733:13)
+tuhe2_backend  |     at async DataSource.initialize (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:264:13)
+tuhe2_backend  | [31m[Nest] 52  - [39m01/06/2026, 7:50:39 PM [31m  ERROR[39m [38;5;3m[TypeOrmModule] [39m[31mUnable to connect to the database. Retrying (7)...[39m
+tuhe2_backend  | TypeORMError: Entity metadata for OrganizationalUnit#managerHistory was not found. Check if you specified a correct entity object and if it's connected in the connection options.
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1128:23)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.computeInverseProperties (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1118:34)
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:160:18)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.build (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:159:25)
+tuhe2_backend  |     at ConnectionMetadataBuilder.buildEntityMetadatas (/app/node_modules/typeorm/connection/src/connection/ConnectionMetadataBuilder.ts:106:11)
+tuhe2_backend  |     at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+tuhe2_backend  |     at async DataSource.buildMetadatas (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:733:13)
+tuhe2_backend  |     at async DataSource.initialize (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:264:13)
+tuhe2_backend  | [31m[Nest] 52  - [39m01/06/2026, 7:50:42 PM [31m  ERROR[39m [38;5;3m[TypeOrmModule] [39m[31mUnable to connect to the database. Retrying (8)...[39m
+tuhe2_backend  | TypeORMError: Entity metadata for OrganizationalUnit#managerHistory was not found. Check if you specified a correct entity object and if it's connected in the connection options.
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1128:23)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.computeInverseProperties (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1118:34)
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:160:18)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.build (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:159:25)
+tuhe2_backend  |     at ConnectionMetadataBuilder.buildEntityMetadatas (/app/node_modules/typeorm/connection/src/connection/ConnectionMetadataBuilder.ts:106:11)
+tuhe2_backend  |     at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+tuhe2_backend  |     at async DataSource.buildMetadatas (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:733:13)
+tuhe2_backend  |     at async DataSource.initialize (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:264:13)
+tuhe2_backend  | [31m[Nest] 52  - [39m01/06/2026, 7:50:45 PM [31m  ERROR[39m [38;5;3m[TypeOrmModule] [39m[31mUnable to connect to the database. Retrying (9)...[39m
+tuhe2_backend  | TypeORMError: Entity metadata for OrganizationalUnit#managerHistory was not found. Check if you specified a correct entity object and if it's connected in the connection options.
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1128:23)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.computeInverseProperties (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1118:34)
+tuhe2_backend  |     at <anonymous> (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:160:18)
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.build (/app/node_modules/typeorm/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:159:25)
+tuhe2_backend  |     at ConnectionMetadataBuilder.buildEntityMetadatas (/app/node_modules/typeorm/connection/src/connection/ConnectionMetadataBuilder.ts:106:11)
+tuhe2_backend  |     at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+tuhe2_backend  |     at async DataSource.buildMetadatas (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:733:13)
+tuhe2_backend  |     at async DataSource.initialize (/app/node_modules/typeorm/data-source/src/data-source/DataSource.ts:264:13)
+tuhe2_backend  | [31m[Nest] 52  - [39m01/06/2026, 7:50:45 PM [31m  ERROR[39m [38;5;3m[ExceptionHandler] [39mTypeORMError: Entity metadata for OrganizationalUnit#managerHistory was not found. Check if you specified a correct entity object and if it's connected in the connection options.
+tuhe2_backend  |     at <anonymous> [90m(/app/[39mnode_modules/[4mtypeorm[24m/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1128:23[90m)[39m
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.computeInverseProperties [90m(/app/[39mnode_modules/[4mtypeorm[24m/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:1118:34[90m)[39m
+tuhe2_backend  |     at <anonymous> [90m(/app/[39mnode_modules/[4mtypeorm[24m/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:160:18[90m)[39m
+tuhe2_backend  |     at Array.forEach (<anonymous>)
+tuhe2_backend  |     at EntityMetadataBuilder.build [90m(/app/[39mnode_modules/[4mtypeorm[24m/metadata-builder/src/metadata-builder/EntityMetadataBuilder.ts:159:25[90m)[39m
+tuhe2_backend  |     at ConnectionMetadataBuilder.buildEntityMetadatas [90m(/app/[39mnode_modules/[4mtypeorm[24m/connection/src/connection/ConnectionMetadataBuilder.ts:106:11[90m)[39m
+tuhe2_backend  | [90m    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)[39m
+tuhe2_backend  |     at async DataSource.buildMetadatas [90m(/app/[39mnode_modules/[4mtypeorm[24m/data-source/src/data-source/DataSource.ts:733:13[90m)[39m
+tuhe2_backend  |     at async DataSource.initialize [90m(/app/[39mnode_modules/[4mtypeorm[24m/data-source/src/data-source/DataSource.ts:264:13[90m)[39m

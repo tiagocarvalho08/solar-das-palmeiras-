@@ -216,6 +216,9 @@ Cada módulo **backend** DEVE possuir um arquivo `module.json` na sua raiz (`src
 *   **menuItems**: Lista de links que o módulo expõe. Usado para popular a busca global e links rápidos.
 *   **description**: Fundamental para a indexação no Search.
 
+> [!IMPORTANT]
+> **Busca Global**: Para que uma nova tela ou rota seja encontrada pela busca global (Ctrl+K), ela **DEVE** ser adicionada ao array `menuItems` no `module.json`. Se não estiver lá, o usuário não conseguirá encontrá-la. Sempre que criar uma nova rota navegável, atualize este arquivo e reinicie o backend.
+
 ### 2. Frontend (`/frontend`)
 
 1.  **Criar Pasta do Módulo**: Em `src/modules/products`, crie a estrutura:

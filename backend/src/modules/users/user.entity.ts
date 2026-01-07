@@ -1,4 +1,7 @@
-import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn, OneToMany } from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn, OneToMany, ManyToOne, JoinColumn } from 'typeorm';
+import { OrganizationalUnit } from '../organizational-unit/organizational-unit.entity';
+
+// Imports fixed
 import { UserSocialLink } from './user-social-link.entity';
 
 export enum UserStatus {
@@ -65,8 +68,17 @@ export class User extends BaseEntity {
     allowMarketingEmails: boolean;
 
     // --- Organizational ---
-    @Column({ name: 'organizational_unit_id' })
-    organizationalUnitId: string;
+    // --- Organizational ---
+    // @ManyToOne(() => OrganizationalUnit)
+    // @JoinColumn({ name: 'organizational_unit_id' })
+    // organizationalUnit: OrganizationalUnit | null;
+
+    @ManyToOne(() => OrganizationalUnit)
+    @JoinColumn({ name: 'organizational_unit_id' })
+    organizationalUnit: OrganizationalUnit | null;
+
+    @Column({ name: 'organizational_unit_id', nullable: true, insert: false, update: false })
+    organizationalUnitId: string | null;
 
     @Column({ name: 'employee_code', nullable: true })
     employeeCode?: string;
