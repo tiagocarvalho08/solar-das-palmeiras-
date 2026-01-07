@@ -1,4 +1,8 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, OneToMany, JoinColumn, CreateDateColumn, UpdateDateColumn, Index, ManyToMany, JoinTable } from 'typeorm';
+import { User } from '../users/user.entity';
+// import { OrganizationalUnitManagerHistory } from './organizational-unit-manager-history.entity';
+
+// Imports fixed
 import { Address } from '../address/address.entity';
 import { CostCenter } from '../cost-center/cost-center.entity';
 
@@ -41,17 +45,26 @@ export class OrganizationalUnit extends BaseEntity {
     @JoinColumn({ name: 'cost_center_id' })
     costCenter: CostCenter;
 
-    @Column({ name: 'cost_center_id' })
+    @Column({ name: 'cost_center_id', insert: false, update: false })
     costCenterId: string;
 
     @ManyToOne(() => OrganizationalUnit, (ou) => ou.children, { nullable: true })
     @JoinColumn({ name: 'parent_id' })
     parent: OrganizationalUnit;
 
-    @Column({ name: 'parent_id', nullable: true })
+    @Column({ name: 'parent_id', nullable: true, insert: false, update: false })
     parentId: string;
 
     @OneToMany(() => OrganizationalUnit, (ou) => ou.parent)
     children: OrganizationalUnit[];
 
+    @ManyToOne(() => User)
+    @JoinColumn({ name: 'manager_id' })
+    manager: User;
+
+    @Column({ name: 'manager_id', nullable: true, insert: false, update: false })
+    managerId: string;
+
+    // @OneToMany(() => OrganizationalUnitManagerHistory, (history) => history.organizationalUnit)
+    // managerHistory: OrganizationalUnitManagerHistory[];
 }

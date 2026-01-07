@@ -30,12 +30,24 @@ export class UsersService {
 
         const passwordHash = this.hashPassword(password);
 
+        // Standard save for most fields
         const user = this.usersRepository.create({
             ...data,
             passwordHash,
         });
 
-        return this.usersRepository.save(user);
+        const savedUser = await this.usersRepository.save(user);
+
+        // Explicitly update organizationalUnitId if present, bypassing insert: false
+        if (data.organizationalUnitId) {
+            await this.usersRepository.query(
+                `UPDATE users SET organizational_unit_id = $1 WHERE id = $2`,
+                [data.organizationalUnitId, savedUser.id]
+            );
+            savedUser.organizationalUnitId = data.organizationalUnitId;
+        }
+
+        return savedUser;
     }
 
     async findAll(query: any): Promise<{ data: User[]; total: number }> {
@@ -43,6 +55,8 @@ export class UsersService {
         const skip = (page - 1) * limit;
 
         const qb = this.usersRepository.createQueryBuilder('user');
+        // Join with organizationalUnit to populate the text/name if needed in frontend
+        qb.leftJoinAndSelect('user.organizationalUnit', 'unit');
 
         if (q) {
             qb.andWhere('(user.fullName ILIKE :q OR user.personalEmail ILIKE :q OR user.username ILIKE :q)', { q: `%${q}%` });
@@ -65,7 +79,11 @@ export class UsersService {
     }
 
     async findOne(id: string): Promise<User> {
-        const user = await this.usersRepository.findOne({ where: { id } });
+        // Load relation
+        const user = await this.usersRepository.findOne({
+            where: { id },
+            relations: ['organizationalUnit']
+        });
         if (!user) throw new NotFoundException('User not found');
         return user;
     }
@@ -78,14 +96,75 @@ export class UsersService {
             if (existing) throw new ConflictException('Username already exists');
         }
 
-        const { password, ...updateData } = updateUserDto;
+        const { password, organizationalUnitId, ...updateData } = updateUserDto;
+
+        console.log('Update Request - organizationalUnitId:', organizationalUnitId);
 
         if (password) {
             user.passwordHash = this.hashPassword(password);
         }
 
-        Object.assign(user, updateData);
-        return this.usersRepository.save(user);
+        // Sanitize updateData
+        delete (updateData as any).id;
+        delete (updateData as any).createdAt;
+        delete (updateData as any).updatedAt;
+        delete (updateData as any).deletedAt;
+        delete (updateData as any).organizationalUnit;
+
+        // Check for actual changes to avoid empty update error
+        let hasChanges = !!password;
+        if (!hasChanges) {
+            for (const key of Object.keys(updateData)) {
+                if (user[key] !== updateData[key]) {
+                    hasChanges = true;
+                    // Verify if this key is actually a column or relation in the entity to avoid false positives?
+                    // For now, reliance on DTO filtering should be enough, but extra safety:
+                    console.log(`Detecting change in key: ${key}. Old: ${user[key]}, New: ${updateData[key]}`);
+                    break;
+                }
+            }
+        }
+
+        if (hasChanges) {
+            console.log('Applying changes to user entity...');
+            Object.assign(user, updateData);
+            // Force update timestamp to ensure TypeORM has at least one column to update
+            // This prevents "UpdateValuesMissingError" if only relations or non-column fields are in updateData
+            user.updatedAt = new Date();
+            try {
+                await this.usersRepository.save(user);
+                console.log('User entity saved successfully.');
+            } catch (error) {
+                console.error('Error saving user entity:', error);
+                throw error;
+            }
+        } else {
+            console.log('No changes detected for user entity save.');
+        }
+
+        // Handle Unit Update
+        if (organizationalUnitId !== undefined) {
+            const currentUnitId = user.organizationalUnit?.id || user.organizationalUnitId;
+
+            // If unit is changing, and user was linked to a unit
+            if (currentUnitId && currentUnitId !== organizationalUnitId) {
+                // Remove as manager from OLD unit if they were the manager
+                // We use a safe query that only updates IF they are the manager
+                await this.usersRepository.query(
+                    `UPDATE organizational_units SET manager_id = NULL WHERE id = $1 AND manager_id = $2`,
+                    [currentUnitId, id]
+                );
+            }
+
+            // Update user's unit
+            await this.usersRepository.query(
+                `UPDATE users SET organizational_unit_id = $1 WHERE id = $2`,
+                [organizationalUnitId, id]
+            );
+            user.organizationalUnitId = organizationalUnitId;
+        }
+
+        return this.findOne(id);
     }
 
     async updateStatus(id: string, status: UserStatus): Promise<User> {

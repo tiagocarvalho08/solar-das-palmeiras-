@@ -1,7 +1,9 @@
 import { Injectable, NotFoundException, ConflictException, BadRequestException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, IsNull, MoreThanOrEqual, LessThanOrEqual, Brackets, Not } from 'typeorm';
+import { Repository, IsNull, MoreThanOrEqual, LessThanOrEqual, Brackets, Not, In } from 'typeorm';
 import { OrganizationalUnit } from './organizational-unit.entity';
+import { User } from '../users/user.entity';
+import { OrganizationalUnitManagerHistory } from './organizational-unit-manager-history.entity';
 
 @Injectable()
 export class OrganizationalUnitService {
@@ -10,6 +12,10 @@ export class OrganizationalUnitService {
     constructor(
         @InjectRepository(OrganizationalUnit)
         private readonly ouRepository: Repository<OrganizationalUnit>,
+        @InjectRepository(User)
+        private readonly userRepository: Repository<User>,
+        @InjectRepository(OrganizationalUnitManagerHistory)
+        private readonly historyRepository: Repository<OrganizationalUnitManagerHistory>,
     ) { }
 
     // Otel simulation helper
@@ -25,7 +31,8 @@ export class OrganizationalUnitService {
                 .leftJoinAndSelect('ou.addresses', 'addresses')
                 .leftJoinAndSelect('addresses.master', 'addressMaster')
                 .leftJoinAndSelect('ou.costCenter', 'costCenter')
-                .leftJoinAndSelect('ou.parent', 'parent'); // Only fetching direct parent for listing to avoid heavy load
+                .leftJoinAndSelect('ou.manager', 'manager')
+                .leftJoinAndSelect('ou.parent', 'parent');
 
             if (search) {
                 query.andWhere(new Brackets(qb => {
@@ -70,25 +77,9 @@ export class OrganizationalUnitService {
         }
     }
 
-    // Helper to build tree structure recursively (simple version for now)
     async getTree(): Promise<OrganizationalUnit[]> {
         this.trace('tree', 'start');
-        // Warning: This loads everything. For large datasets, use a closure table or paginated lazy loading.
-        // Assuming OU count is reasonable (< 1000) for this implementation.
-        const allNodes = await this.ouRepository.find({ relations: ['children'] });
-
-        // Filter root nodes (no parent) and TypeORM should have mapped children automatically
-        // However, find() with relations usually fetches only 1 level deep or creates simple joins.
-        // For a true tree builder, we often fetch all flat and rebuild in memory.
-
-        const qb = this.ouRepository.createQueryBuilder('ou')
-            .leftJoinAndSelect('ou.children', 'children')
-            .where('ou.parent_id IS NULL');
-
-        // Note: Recursive loading in TypeORM is tricky.
-        // Simplified approach: Fetch roots, let frontend or subsequent calls handle deep nesting or assume 1-2 levels for MVP.
-        // Better for full tree: Fetch ALL items flat and reconstruct in JS.
-        const allItems = await this.ouRepository.find();
+        const allItems = await this.ouRepository.find({ relations: ['manager'] });
 
         const buildTree = (items: OrganizationalUnit[], parentId: string | null = null): OrganizationalUnit[] => {
             return items
@@ -108,7 +99,7 @@ export class OrganizationalUnitService {
         this.trace('findOne', 'start', { id });
         const ou = await this.ouRepository.findOne({
             where: { id },
-            relations: ['addresses', 'addresses.master', 'costCenter', 'parent', 'children']
+            relations: ['addresses', 'addresses.master', 'costCenter', 'parent', 'children', 'manager']
         });
         if (!ou) {
             this.trace('findOne', 'error', { message: 'Not Found' });
@@ -121,13 +112,11 @@ export class OrganizationalUnitService {
     async create(data: Partial<OrganizationalUnit>): Promise<OrganizationalUnit> {
         this.trace('create', 'start', data);
 
-        // 1. Validate Unique Code
         const existing = await this.ouRepository.findOne({ where: { code: data.code } });
         if (existing) {
             throw new ConflictException(`Code ${data.code} already exists`);
         }
 
-        // 2. Validate Dates
         if (data.startDate && data.endDate) {
             if (new Date(data.startDate) > new Date(data.endDate)) {
                 throw new BadRequestException('Start date must be before or equal to End date');
@@ -136,20 +125,70 @@ export class OrganizationalUnitService {
             throw new BadRequestException('Start date is required');
         }
 
-        // 3. Create
-        // @ts-ignore - addressIds is not in entity but used for dto
-        const { addressIds, ...rest } = data;
-        const ou = this.ouRepository.create(rest);
+        // @ts-ignore
+        const { addressIds, managerId, costCenterId, parentId, ...rest } = data;
 
-        if (addressIds && Array.isArray(addressIds)) {
-            ou.addresses = addressIds.map(id => ({ id } as any));
-        }
+        // Use Raw SQL for insertion to guarantee Foreign Keys are set despite TypeORM metadata (insert: false)
+        // We assume ID is auto-generated (UUID default). If not, we might need to generate it, but usually standard entities have default.
+        // Based on issues, using RETURNING * is best.
+
         try {
-            const saved = await this.ouRepository.save(ou);
+            const result = await this.ouRepository.query(
+                `INSERT INTO organizational_units (
+                    code, 
+                    name, 
+                    acronym, 
+                    description, 
+                    start_date, 
+                    end_date, 
+                    cost_center_id, 
+                    parent_id
+                ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) 
+                RETURNING *`,
+                [
+                    rest.code,
+                    rest.name,
+                    rest.acronym,
+                    rest.description || null,
+                    rest.startDate,
+                    rest.endDate || null,
+                    costCenterId || null, // Ensure null if undefined
+                    parentId || null      // Ensure null if undefined
+                ]
+            );
+
+            const saved = result[0];
+
+            // Handle Addresses (Many-to-Many) manually
+            if (addressIds && Array.isArray(addressIds) && addressIds.length > 0) {
+                // Construct bulk insert for addresses
+                const addressValues = addressIds.map(addrId => `('${saved.id}', '${addrId}')`).join(',');
+                await this.ouRepository.query(
+                    `INSERT INTO organizational_unit_addresses (organizational_unit_id, address_id) VALUES ${addressValues}`
+                );
+                // Reload to get populated addresses if needed, or just return saved
+                // For consistency with TypeORM return, we might want to attach them, but returning the basic object is usually enough for the API response or a subsequent fetch.
+            }
+
+            // Map back snake_case to camelCase for the return if needed, or just reload
+            // Reloading is safer to ensure we return a proper Entity instance
+            const reloaded = await this.ouRepository.findOne({
+                where: { id: saved.id },
+                relations: ['addresses', 'costCenter', 'parent']
+            });
+
             this.trace('create', 'success', { id: saved.id });
-            return saved;
+            return reloaded!;
+
         } catch (error) {
             this.trace('create', 'error', { error: error.message });
+            // Handle unique constraint violations if race condition occurred
+            if (error.code === '23505') { // Postgres unique_violation
+                throw new ConflictException(`Code ${data.code} already exists`);
+            }
+            if (error.code === '23502') { // not_null_violation
+                throw new BadRequestException(`Missing required field: ${error.column}`);
+            }
             throw error;
         }
     }
@@ -159,13 +198,11 @@ export class OrganizationalUnitService {
 
         const ou = await this.findOne(id);
 
-        // 1. Validate Code Uniqueness if changed
         if (data.code && data.code !== ou.code) {
             const existing = await this.ouRepository.findOne({ where: { code: data.code, id: Not(id) } });
             if (existing) throw new ConflictException(`Code ${data.code} already exists`);
         }
 
-        // 2. Validate Dates
         const start = data.startDate ? new Date(data.startDate) : new Date(ou.startDate);
         const end = data.endDate !== undefined ? (data.endDate ? new Date(data.endDate) : null) : (ou.endDate ? new Date(ou.endDate) : null);
 
@@ -173,19 +210,10 @@ export class OrganizationalUnitService {
             throw new BadRequestException('Start date must be before or equal to End date');
         }
 
-        // 3. Prevent Cycles (Simple check: cannot set parent to self or one of its descendants)
         if (data.parentId) {
             if (data.parentId === id) {
                 throw new BadRequestException('Cannot set parent to self');
             }
-            // Check if new parent is a descendant of current node
-            // This requires traversing up from new parent to see if we hit current node
-            // (Actually we need to traverse UP from the new parent. If we find 'id', then 'id' is an ancestor of 'new parent', so making 'new parent' a child of 'id' creates a cycle?
-            // Wait. We are setting ou.parent = newParent.
-            // Cycle happens if newParent is currently a child/descendant of ou.
-            // So we need to check if 'ou' is an ancestor of 'newParent'.
-
-            // Simplified cycle check: Fetch all ancestors of newParent
             let current = await this.ouRepository.findOne({ where: { id: data.parentId } });
             while (current) {
                 if (current.id === id) {
@@ -196,9 +224,18 @@ export class OrganizationalUnitService {
             }
         }
 
-        // @ts-ignore
-        const { addressIds, ...rest } = data;
+        const input: any = data;
+        const { addressIds, managerId, costCenterId, parentId, ...rest } = input;
+
         Object.assign(ou, rest);
+
+        // Map FKs to relations for TypeORM
+        if (costCenterId) {
+            ou.costCenter = { id: costCenterId } as any;
+        }
+        if (parentId) {
+            ou.parent = { id: parentId } as any;
+        }
 
         if (addressIds && Array.isArray(addressIds)) {
             ou.addresses = addressIds.map(id => ({ id } as any));
@@ -213,7 +250,6 @@ export class OrganizationalUnitService {
         this.trace('remove', 'start', { id });
         const ou = await this.findOne(id);
 
-        // Check for children
         const childrenCount = await this.ouRepository.count({ where: { parentId: id } });
         if (childrenCount > 0) {
             throw new BadRequestException('Cannot remove Organizational Unit with children. Please reassign or remove children first.');
@@ -221,5 +257,97 @@ export class OrganizationalUnitService {
 
         await this.ouRepository.remove(ou);
         this.trace('remove', 'success');
+    }
+
+    // --- Hierarchy Management ---
+
+    async setManager(unitId: string, managerId: string): Promise<void> {
+        this.trace('setManager', 'start', { unitId, managerId });
+
+        const unit = await this.findOne(unitId);
+        const user = await this.userRepository.findOne({ where: { id: managerId } });
+
+        if (!user) {
+            throw new NotFoundException(`User with ID ${managerId} not found`);
+        }
+
+        if (user.organizationalUnitId !== unitId) {
+            // Auto-assign user to the organizational unit if not already assigned
+            // Use Raw SQL to bypass ALL TypeORM metadata checks (insert: false / update: false)
+            await this.userRepository.query(
+                `UPDATE users SET organizational_unit_id = $1 WHERE id = $2`,
+                [unitId, managerId]
+            );
+        }
+
+        if (unit.managerId === managerId) {
+            return;
+        }
+
+        if (unit.managerId) {
+            const activeHistory = await this.historyRepository.findOne({
+                where: {
+                    organizationalUnitId: unitId,
+                    managerId: unit.managerId,
+                    endDate: IsNull()
+                }
+            });
+            if (activeHistory) {
+                activeHistory.endDate = new Date();
+                await this.historyRepository.save(activeHistory);
+            }
+        }
+
+        // Use Raw SQL for unit update as well
+        await this.ouRepository.query(
+            `UPDATE organizational_units SET manager_id = $1 WHERE id = $2`,
+            [managerId, unitId]
+        );
+
+        const history = this.historyRepository.create({
+            organizationalUnitId: unitId,
+            managerId: managerId,
+            startDate: new Date(),
+        });
+        await this.historyRepository.save(history);
+
+        this.trace('setManager', 'success');
+    }
+
+    async addUsers(unitId: string, userIds: string[]): Promise<void> {
+        this.trace('addUsers', 'start', { unitId, count: userIds.length });
+        // Use Raw SQL for bulk update
+        await this.userRepository.query(
+            `UPDATE users SET organizational_unit_id = $1 WHERE id = ANY($2)`,
+            [unitId, userIds]
+        );
+        this.trace('addUsers', 'success');
+    }
+
+    async removeUsers(unitId: string, userIds: string[]): Promise<void> {
+        this.trace('removeUsers', 'start', { unitId, count: userIds.length });
+
+        // Check if any of the removed users is the current manager
+        // We can do this efficiently in SQL or by fetching the unit
+        // Since we need to update the history anyway if manager is removed (optional but good practice),
+        // let's do a quick check.
+        // Actually, strictly satisfying "remove him as manager", we can just run the update:
+        // Set manager_id to NULL if manager_id is IN userIds
+
+        await this.ouRepository.query(
+            `UPDATE organizational_units SET manager_id = NULL WHERE id = $1 AND manager_id = ANY($2)`,
+            [unitId, userIds]
+        );
+
+        // Then remove users from unit
+        await this.userRepository.query(
+            `UPDATE users SET organizational_unit_id = NULL WHERE id = ANY($1) AND organizational_unit_id = $2`,
+            [userIds, unitId]
+        );
+        this.trace('removeUsers', 'success');
+    }
+
+    async getUsers(unitId: string): Promise<User[]> {
+        return this.userRepository.find({ where: { organizationalUnitId: unitId } });
     }
 }

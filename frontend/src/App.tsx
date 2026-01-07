@@ -14,6 +14,7 @@ import { UserList } from './modules/users/ui/UserList';
 import { UserForm } from './modules/users/ui/UserForm';
 import { NotificationsModule } from './modules/notifications/NotificationsModule';
 import { SearchModule } from './modules/search/SearchModule';
+import { HierarchyModule } from './modules/hierarchy/HierarchyModule';
 import { UIProvider } from './core/contexts/UIContext';
 
 function App() {
@@ -34,6 +35,7 @@ function App() {
                 <Route path="address-master" element={<AddressMasterPage />} />
                 <Route path="cost-centers" element={<CostCenterList />} />
                 <Route path="organizational-units" element={<OrganizationalUnitList />} />
+                <Route path="hierarchy/*" element={<HierarchyModule />} />
 
                 <Route path="/admin/users" element={<UserList />} />
                 <Route path="/admin/users/new" element={<UserForm />} />

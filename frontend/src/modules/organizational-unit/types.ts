@@ -16,6 +16,12 @@ export interface OrganizationalUnit {
     costCenter?: { id: string; name: string; code: string };
     parent?: { id: string; name: string; code: string };
     children?: OrganizationalUnit[];
+    managerId?: string;
+    manager?: {
+        id: string;
+        fullName: string;
+        email?: string;
+    };
 }
 
 export interface CreateOrganizationalUnitDto {

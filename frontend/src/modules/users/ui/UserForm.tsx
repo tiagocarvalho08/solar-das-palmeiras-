@@ -52,7 +52,6 @@ export const UserForm: React.FC = () => {
         jobTitle: '',
         status: UserStatus.ACTIVE,
         // Social
-        // Social
         socialLinks: [] as { id?: string; network: string; url: string }[],
         // Bio
         headline: '',
@@ -68,7 +67,7 @@ export const UserForm: React.FC = () => {
 
     const loadUnits = async () => {
         try {
-            const res = await OrganizationalUnitApi.findAll(1, 100);
+            const res = await OrganizationalUnitApi.findAll(1, 1000);
             // TODO: Filter only active units based on date in frontend or request backend
             setUnits(res.items);
         } catch (err) {
@@ -81,7 +80,17 @@ export const UserForm: React.FC = () => {
         try {
             const user = await usersApi.getById(userId);
             const formattedDob = user.dateOfBirth ? new Date(user.dateOfBirth).toISOString().split('T')[0] : '';
-            setFormData(prev => ({ ...prev, ...user, dateOfBirth: formattedDob, password: '', confirmPassword: '' }));
+
+            // Set form data
+            setFormData(prev => ({
+                ...prev,
+                ...user,
+                organizationalUnitId: user.organizationalUnitId || user.organizationalUnit?.id || '',
+                dateOfBirth: formattedDob,
+                password: '',
+                confirmPassword: ''
+            }));
+
             setIsChangingPassword(false);
         } catch (err) {
             addToast({ type: 'error', message: 'Error loading user' });

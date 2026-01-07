@@ -41,4 +41,26 @@ export class OrganizationalUnitController {
     remove(@Param('id') id: string) {
         return this.ouService.remove(id);
     }
+
+    // --- Hierarchy ---
+
+    @Put(':id/manager')
+    async setManager(@Param('id') id: string, @Body() body: { managerId: string }) {
+        return this.ouService.setManager(id, body.managerId);
+    }
+
+    @Get(':id/users')
+    async getUsers(@Param('id') id: string) {
+        return this.ouService.getUsers(id);
+    }
+
+    @Post(':id/users')
+    async addUsers(@Param('id') id: string, @Body() body: { userIds: string[] }) {
+        return this.ouService.addUsers(id, body.userIds);
+    }
+
+    @Delete(':id/users')
+    async removeUsers(@Param('id') id: string, @Body() body: { userIds: string[] }) {
+        return this.ouService.removeUsers(id, body.userIds);
+    }
 }
