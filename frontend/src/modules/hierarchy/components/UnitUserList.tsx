@@ -24,7 +24,7 @@ export const UnitUserList: React.FC<UnitUserListProps> = ({ unitId }) => {
 
     // Add Modal State
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-    const [selectedUsersToAdd, setSelectedUsersToAdd] = useState<string[]>([]);
+    const [selectedUsersToAdd, setSelectedUsersToAdd] = useState<User[]>([]);
     // Removed unused manual search states
 
     useEffect(() => {
@@ -63,7 +63,7 @@ export const UnitUserList: React.FC<UnitUserListProps> = ({ unitId }) => {
 
     const handleAddUsers = async () => {
         try {
-            await OrganizationalUnitApi.addUsers(unitId, selectedUsersToAdd);
+            await OrganizationalUnitApi.addUsers(unitId, selectedUsersToAdd.map(u => u.id));
             success('Usuários adicionados com sucesso');
             setIsAddModalOpen(false);
             setSelectedUsersToAdd([]);
@@ -123,8 +123,8 @@ export const UnitUserList: React.FC<UnitUserListProps> = ({ unitId }) => {
                         placeholder="Buscar usuário para adicionar..."
                         value={null}
                         onChange={(user) => {
-                            if (user && !selectedUsersToAdd.includes(user.id)) {
-                                setSelectedUsersToAdd([...selectedUsersToAdd, user.id]);
+                            if (user && !selectedUsersToAdd.some(u => u.id === user.id)) {
+                                setSelectedUsersToAdd([...selectedUsersToAdd, user]);
                             }
                         }}
                         loadOptions={async (q) => {
@@ -146,11 +146,14 @@ export const UnitUserList: React.FC<UnitUserListProps> = ({ unitId }) => {
                     {selectedUsersToAdd.length > 0 && (
                         <div className="border border-gray-100 rounded-md p-2 space-y-2 max-h-40 overflow-y-auto">
                             <div className="text-xs font-medium text-gray-500 uppercase tracking-wider px-2">Selecionados</div>
-                            {selectedUsersToAdd.map(userId => (
-                                <div key={userId} className="flex justify-between items-center bg-gray-50 px-3 py-2 rounded text-sm">
-                                    <span>{userId}</span>
+                            {selectedUsersToAdd.map(user => (
+                                <div key={user.id} className="flex justify-between items-center bg-gray-50 px-3 py-2 rounded text-sm">
+                                    <div className="flex flex-col">
+                                        <span className="font-medium">{user.fullName}</span>
+                                        <span className="text-xs text-gray-500">{user.personalEmail}</span>
+                                    </div>
                                     <button
-                                        onClick={() => setSelectedUsersToAdd(prev => prev.filter(id => id !== userId))}
+                                        onClick={() => setSelectedUsersToAdd(prev => prev.filter(u => u.id !== user.id))}
                                         className="text-red-500 hover:text-red-700"
                                     >
                                         <Trash2 size={14} />
