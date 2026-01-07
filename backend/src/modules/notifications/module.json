@@ -2,25 +2,41 @@
     "id": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
     "key": "notifications",
     "version": "1.0.2",
-    "name": "Notifications System",
-    "description": "Comprehensive module for managing, viewing, and sending system notifications and emails.",
+    "name": "Notificações",
+    "description": "Central de comunicações multicanal e gestão de alertas do sistema.",
     "menuItems": [
         {
-            "key": "notifications-list",
-            "labelI18nKey": "notifications:menu.list",
-            "path": "/notifications",
+            "id": "c5982845-f0d5-430c-99d9-693179294245",
+            "title": "Notificações",
             "icon": "Bell",
-            "description": "View your history of received notifications and alerts."
+            "route": "/notifications"
         },
         {
-            "key": "notifications-send",
-            "labelI18nKey": "notifications:menu.send",
-            "path": "/notifications/send",
+            "id": "c5982845-f0d5-430c-99d9-693179294246",
+            "title": "Enviar Notificação",
             "icon": "Send",
-            "description": "Compose and broadcast new notifications to users or groups."
+            "route": "/notifications/send"
         }
     ],
     "dependencies": [
-        "users"
+        {
+            "id": "c5982845-f0d5-430c-99d9-69317929424e",
+            "name": "Gestão de Usuários"
+        }
+    ],
+    "releaseNotes": [
+        {
+            "version": "1.0.0",
+            "notes": [
+                "Módulo de notificações centralizado"
+            ]
+        },
+        {
+            "version": "1.0.2",
+            "notes": [
+                "Suporte a envio em massa via CSV",
+                "Histórico de visualização para o usuário"
+            ]
+        }
     ]
 }

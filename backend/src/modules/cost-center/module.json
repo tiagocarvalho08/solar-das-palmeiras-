@@ -2,15 +2,25 @@
     "id": "22334455-6677-8899-0011-bbccddeeff00",
     "key": "cost-center",
     "version": "1.0.1",
-    "name": "Cost Centers",
-    "description": "Module for financial cost center management.",
+    "name": "Centros de Custo",
+    "description": "Gestão financeira de centros de custo e alocação de recursos.",
     "menuItems": [
         {
-            "key": "cost-center-list",
-            "labelI18nKey": "cost-center:menu.list",
-            "path": "/cost-centers",
-            "icon": "DollarSign"
+            "id": "c5982845-f0d5-430c-99d9-693179294249",
+            "title": "Centros de Custo",
+            "icon": "Wallet",
+            "route": "/cost-centers"
         }
     ],
-    "dependencies": []
+    "dependencies": [],
+    "releaseNotes": [
+        {
+            "version": "1.0.1",
+            "notes": [
+                "Gestão de centros de custo para faturamento",
+                "Integração com módulos de RH",
+                "Relatórios de distribuição de custos"
+            ]
+        }
+    ]
 }

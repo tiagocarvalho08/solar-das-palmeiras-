@@ -1,4 +1,4 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Param, NotFoundException } from '@nestjs/common';
 import { ModulesService } from './modules.service';
 
 @Controller('modules')
@@ -13,5 +13,14 @@ export class ModulesController {
     @Get('recent')
     findRecent() {
         return this.modulesService.findRecent();
+    }
+
+    @Get(':key')
+    async findOne(@Param('key') key: string) {
+        const module = await this.modulesService.findOneByKey(key);
+        if (!module) {
+            throw new NotFoundException(`Module with key ${key} not found`);
+        }
+        return module;
     }
 }

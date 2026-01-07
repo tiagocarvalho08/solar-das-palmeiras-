@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { MainLayout } from './core/layout/MainLayout';
 import { HomePage } from './modules/home/HomePage';
+import { ModuleDetailsPage } from './modules/home/ModuleDetailsPage';
 import { ThemeProvider } from './core/theme/ThemeContext';
 import { ConfigurationModule } from './modules/configuration/ui/ConfigurationModule';
 import { CustomizationModule } from './modules/customization/ui/CustomizationModule';
@@ -27,6 +28,7 @@ function App() {
             <Routes>
               <Route path="/" element={<MainLayout />}>
                 <Route index element={<HomePage />} />
+                <Route path="modules/:key" element={<ModuleDetailsPage />} />
                 <Route path="search/*" element={<SearchModule />} />
                 <Route path="notifications/*" element={<NotificationsModule />} />
                 <Route path="configuration/*" element={<ConfigurationModule />} />

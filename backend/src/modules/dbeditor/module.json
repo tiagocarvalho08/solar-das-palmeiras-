@@ -2,17 +2,30 @@
     "id": "3f4e5d6c-7b8a-9012-3456-7890abcdef12",
     "key": "dbeditor",
     "version": "1.0.1",
-    "name": "Database Editor",
-    "description": "Admin tool for direct database manipulation.",
+    "name": "Editor de Banco de Dados",
+    "description": "Ferramenta administrativa para manutenção e edição direta de registros do banco de dados.",
     "menuItems": [
         {
-            "key": "dbeditor-tool",
-            "labelI18nKey": "dbeditor:menu.tool",
-            "path": "/db-editor",
-            "icon": "Database"
+            "id": "c5982845-f0d5-430c-99d9-693179294247",
+            "title": "Editor DB",
+            "icon": "Database",
+            "route": "/db-editor"
         }
     ],
     "dependencies": [
-        "users"
+        {
+            "id": "c5982845-f0d5-430c-99d9-69317929424e",
+            "name": "Gestão de Usuários"
+        }
+    ],
+    "releaseNotes": [
+        {
+            "version": "1.0.1",
+            "notes": [
+                "Ferramenta de edição direta de banco de dados",
+                "Suporte a exportação de dados em vários formatos",
+                "Logs de auditoria em todas as operações"
+            ]
+        }
     ]
 }

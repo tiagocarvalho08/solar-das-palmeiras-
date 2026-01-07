@@ -1,4 +1,5 @@
-import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn } from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn, OneToMany } from 'typeorm';
+import { ModuleRelease } from './module-release.entity';
 
 @Entity('modules')
 export class Module {
@@ -22,6 +23,9 @@ export class Module {
 
     @Column({ type: 'jsonb', nullable: true })
     dependencies: string[];
+
+    @OneToMany(() => ModuleRelease, (release) => release.module)
+    releases: ModuleRelease[];
 
     @CreateDateColumn({ name: 'created_at' })
     createdAt: Date;

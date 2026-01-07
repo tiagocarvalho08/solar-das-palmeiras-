@@ -4,45 +4,44 @@ A scalable, modular web platform built with **React (Vite)** and **NestJS**.
 
 ## 🚀 Getting Started
 
-### Prerequisites
-- Node.js (v18+ recommended)
-- npm
+O projeto está configurado para rodar preferencialmente via **Docker**, garantindo que todas as dependências (Banco de Dados, Backend e Frontend) subam corretamente com uma única linha de comando.
 
-### Installation
+### 🐳 Rodando com Docker (Recomendado)
 
-1.  **Install Backend Dependencies**
+1.  **Certifique-se de ter o Docker instalado.**
+2.  **Inicie a aplicação:**
+    ```bash
+    docker-compose up -d --build
+    ```
+3.  **Acessar a Plataforma:**
+    - **Frontend**: `http://localhost:5173`
+    - **Backend (API)**: `http://localhost:3000`
+    - **Banco de Dados (Postgres)**: Porta `5432`
+
+---
+
+### 💻 Instalação Local (Sem Docker)
+
+Se preferir rodar os serviços individualmente:
+
+1.  **Backend**
     ```bash
     cd backend
     npm install
+    npm run start:dev
     ```
-
-2.  **Install Frontend Dependencies**
+2.  **Frontend**
     ```bash
     cd frontend
     npm install
+    npm run dev
     ```
 
-## 🏃‍♂️ Running the Project
+## 🧪 Como Testar
 
-You need to run both the backend and frontend terminals simultaneously.
-
-### 1. Start Backend (API)
-In a terminal:
-```bash
-cd backend
-npm run start:dev
-```
-*Server will start at `http://localhost:3000`*
-
-### 2. Start Frontend (UI)
-In a **new** terminal:
-```bash
-cd frontend
-npm run dev
-```
-*App will start at `http://localhost:5173` (check terminal for exact port)*
-
-## 🧪 How to Test
+1.  Open your browser at the Frontend URL (e.g., `http://localhost:5173`).
+2.  **Dashboard**: Verify the layout and summary cards.
+3.  **Buscador**: Pressione `Ctrl + K` para testar a busca global revitalizada.
 
 1.  Open your browser at the Frontend URL (e.g., `http://localhost:5173`).
 2.  **Dashboard**: Verify the layout and summary cards.
@@ -143,6 +142,11 @@ O frontend descobre automaticamente as configurações registradas e cria as tel
 
 ## 🐘 DataBase & Migrations
 
+O projeto utiliza **TypeORM Migrations** para gerenciar o schema do banco de dados de forma modular.
+
+> [!IMPORTANT]
+> **Automação**: Ao subir via Docker, as migrations são executadas **automaticamente** durante a inicialização do container backend via script `migration:run`. Não é necessário rodá-las manualmente no dia a dia.
+
 O projeto utiliza TypeORM Migrations para gerenciar o schema do banco de dados de forma modular.
 
 ### Comandos Úteis (Backend)
@@ -207,14 +211,27 @@ Cada módulo **backend** DEVE possuir um arquivo `module.json` na sua raiz (`src
       "description": "Descrição específica desta ação/link."
     }
   ],
-  "dependencies": ["other-module-key"]
+  "dependencies": [
+    { "id": "UUID-DEP", "name": "Módulo Dependente" }
+  ],
+  "releaseNotes": [
+    {
+      "version": "1.0.0",
+      "notes": ["Release inicial"]
+    },
+    {
+      "version": "1.0.2",
+      "notes": ["Correção de bugs", "Melhoria na UI"]
+    }
+  ]
 }
 ```
 
 *   **id**: UUID único.
-*   **version**: Versão atual do módulo (incrementar para forçar atualização no banco).
+*   **version**: Versão atual do módulo (incrementar para forçar atualização no banco e criação de nota de lançamento).
 *   **menuItems**: Lista de links que o módulo expõe. Usado para popular a busca global e links rápidos.
-*   **description**: Fundamental para a indexação no Search.
+*   **releaseNotes**: Notas de lançamento que serão exibidas na página de detalhes do módulo.
+*   **Limpeza Automática (Auto-Cleanup)**: Se um módulo for removido do sistema de arquivos, o backend o removerá do banco de dados no próximo startup.
 
 > [!IMPORTANT]
 > **Busca Global**: Para que uma nova tela ou rota seja encontrada pela busca global (Ctrl+K), ela **DEVE** ser adicionada ao array `menuItems` no `module.json`. Se não estiver lá, o usuário não conseguirá encontrá-la. Sempre que criar uma nova rota navegável, atualize este arquivo e reinicie o backend.

@@ -2,18 +2,30 @@
     "id": "123e4567-e89b-12d3-a456-426614174000",
     "key": "audit",
     "version": "1.0.2",
-    "name": "Audit Logs",
-    "description": "Security and compliance module tracking all critical system actions.",
+    "name": "Auditoria",
+    "description": "Rastreabilidade total e logs de atividades e alterações no sistema.",
     "menuItems": [
         {
-            "key": "audit-list",
-            "labelI18nKey": "audit:menu.list",
-            "path": "/audit",
-            "icon": "FileText",
-            "description": "Inspect detailed logs of user activities, data changes, and system events."
+            "id": "c5982845-f0d5-430c-99d9-69317929424b",
+            "title": "Logs de Auditoria",
+            "icon": "History",
+            "route": "/audit"
         }
     ],
     "dependencies": [
-        "users"
+        {
+            "id": "c5982845-f0d5-430c-99d9-69317929424e",
+            "name": "Gestão de Usuários"
+        }
+    ],
+    "releaseNotes": [
+        {
+            "version": "1.0.2",
+            "notes": [
+                "Sistema de auditoria baseado em eventos e mudanças",
+                "Snapshots de dados antes e depois das alterações",
+                "Rastreabilidade por ID de correlação"
+            ]
+        }
     ]
 }

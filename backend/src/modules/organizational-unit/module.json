@@ -2,21 +2,37 @@
     "id": "33445566-7788-9900-1122-ccddeeff0011",
     "key": "organizational-unit",
     "version": "1.0.2",
-    "name": "Organizational Units",
-    "description": "Module for managing organizational hierarchy and units.",
+    "name": "Unidades Organizacionais",
+    "description": "Estruturação hierárquica e gestão de departamentos e unidades de negócio.",
     "menuItems": [
         {
-            "key": "org-unit-list",
-            "labelI18nKey": "organizational-unit:menu.list",
-            "path": "/organizational-units",
-            "icon": "Briefcase"
+            "id": "c5982845-f0d5-430c-99d9-693179294243",
+            "title": "Unidades Organizacionais",
+            "icon": "Building2",
+            "route": "/organizational-units"
         },
         {
-            "key": "hierarchy-view",
-            "labelI18nKey": "organizational-unit:menu.hierarchy",
-            "path": "/hierarchy",
-            "icon": "GitFork"
+            "id": "c5982845-f0d5-430c-99d9-693179294244",
+            "title": "Hierarquia",
+            "icon": "GitMerge",
+            "route": "/hierarchy"
         }
     ],
-    "dependencies": []
+    "dependencies": [],
+    "releaseNotes": [
+        {
+            "version": "1.0.0",
+            "notes": [
+                "Gestão básica de unidades organizacionais"
+            ]
+        },
+        {
+            "version": "1.0.2",
+            "notes": [
+                "Gestão avançada de unidades organizacionais",
+                "Visualização de hierarquia em modo árvore",
+                "Correção de bugs na atribuição de gestores"
+            ]
+        }
+    ]
 }

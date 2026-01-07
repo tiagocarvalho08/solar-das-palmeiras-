@@ -2,6 +2,7 @@ import { Injectable, OnModuleInit, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, ILike } from 'typeorm';
 import { Module } from './entities/module.entity';
+import { ModuleRelease } from './entities/module-release.entity';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -12,6 +13,8 @@ export class ModulesService implements OnModuleInit {
     constructor(
         @InjectRepository(Module)
         private readonly moduleRepository: Repository<Module>,
+        @InjectRepository(ModuleRelease)
+        private readonly releaseRepository: Repository<ModuleRelease>,
     ) { }
 
     async onModuleInit() {
@@ -20,6 +23,13 @@ export class ModulesService implements OnModuleInit {
 
     async findAll() {
         return this.moduleRepository.find();
+    }
+
+    async findOneByKey(key: string) {
+        return this.moduleRepository.findOne({
+            where: { key },
+            relations: ['releases'],
+        });
     }
 
     async search(query: string) {
@@ -51,6 +61,8 @@ export class ModulesService implements OnModuleInit {
 
         const moduleDirs = fs.readdirSync(modulesDir);
 
+        const scannedKeys: string[] = [];
+
         for (const dir of moduleDirs) {
             const moduleJsonPath = path.join(modulesDir, dir, 'module.json');
             if (fs.existsSync(moduleJsonPath)) {
@@ -58,6 +70,7 @@ export class ModulesService implements OnModuleInit {
                     const moduleDef = JSON.parse(fs.readFileSync(moduleJsonPath, 'utf8'));
                     if (moduleDef.id && moduleDef.key) {
                         await this.registerModule(moduleDef);
+                        scannedKeys.push(moduleDef.key);
                     } else {
                         this.logger.warn(`Invalid module.json in ${dir}: missing id or key`);
                     }
@@ -66,34 +79,87 @@ export class ModulesService implements OnModuleInit {
                 }
             }
         }
+
+        // Cleanup: Remove modules from DB that are not in scannedKeys
+        await this.cleanupObsoleteModules(scannedKeys);
+
         this.logger.log('Module scanning complete.');
     }
 
+    private async cleanupObsoleteModules(activeKeys: string[]) {
+        const allModules = await this.moduleRepository.find();
+        const modulesToRemove = allModules.filter(m => !activeKeys.includes(m.key));
+
+        if (modulesToRemove.length > 0) {
+            this.logger.log(`Found ${modulesToRemove.length} obsolete modules. Cleaning up...`);
+            for (const module of modulesToRemove) {
+                this.logger.log(`Removing obsolete module: ${module.name} (${module.key})`);
+                // Using remove() triggers subscribers for audit logging
+                await this.moduleRepository.remove(module);
+            }
+        }
+    }
+
     private async registerModule(def: any) {
-        const existing = await this.moduleRepository.findOne({ where: { key: def.key } });
+        const existing = await this.moduleRepository.findOne({
+            where: { key: def.key },
+            relations: ['releases']
+        });
+
+        const moduleData = {
+            id: def.id,
+            key: def.key,
+            name: def.name,
+            version: def.version || '1.0.0',
+            description: def.description,
+            menuItems: def.menuItems,
+            dependencies: def.dependencies, // Now an array of objects
+        };
+
+        let module: Module;
 
         if (!existing) {
             this.logger.log(`Registering new module: ${def.name} (${def.key})`);
-            const newModule = this.moduleRepository.create({
-                id: def.id,
-                key: def.key,
-                name: def.name,
-                version: def.version || '1.0.0',
-                description: def.description,
-                menuItems: def.menuItems,
-                dependencies: def.dependencies,
-            });
-            await this.moduleRepository.save(newModule);
+            module = await this.moduleRepository.save(this.moduleRepository.create(moduleData));
         } else {
-            // Compare versions (simple string comparison for now, assuming semantic versioning)
-            if (this.compareVersions(def.version, existing.version) > 0) {
-                this.logger.log(`Updating module: ${def.name} (${def.key}) from ${existing.version} to ${def.version}`);
-                existing.version = def.version;
-                existing.name = def.name;
-                existing.description = def.description;
+            // Update module info if version changed or other fields modified
+            if (this.compareVersions(def.version, existing.version) > 0 || existing.name !== def.name || existing.description !== def.description) {
+                this.logger.log(`Updating module: ${def.name} (${def.key}) to version ${def.version}`);
+                Object.assign(existing, moduleData);
+                module = await this.moduleRepository.save(existing);
+            } else {
+                // Also update dependencies and menu items if they changed even if version didn't
                 existing.menuItems = def.menuItems;
                 existing.dependencies = def.dependencies;
-                await this.moduleRepository.save(existing);
+                module = await this.moduleRepository.save(existing);
+            }
+        }
+
+        // Handle Cumulative Release Notes
+        if (def.releaseNotes && Array.isArray(def.releaseNotes)) {
+            for (const releaseDef of def.releaseNotes) {
+                const version = releaseDef.version;
+                const notesString = Array.isArray(releaseDef.notes)
+                    ? releaseDef.notes.join('\n')
+                    : String(releaseDef.notes);
+
+                // Find if this specific version release already exists for this module
+                const existingRelease = await this.releaseRepository.findOne({
+                    where: { moduleId: module.id, version: version }
+                });
+
+                if (!existingRelease) {
+                    this.logger.log(`Creating release notes for ${module.name} v${version}`);
+                    await this.releaseRepository.save(this.releaseRepository.create({
+                        moduleId: module.id,
+                        version: version,
+                        notes: notesString
+                    }));
+                } else if (existingRelease.notes !== notesString) {
+                    this.logger.log(`Updating release notes for ${module.name} v${version}`);
+                    existingRelease.notes = notesString;
+                    await this.releaseRepository.save(existingRelease);
+                }
             }
         }
     }

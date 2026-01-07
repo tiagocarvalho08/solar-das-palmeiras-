@@ -2,16 +2,25 @@
     "id": "99887766-5544-3322-1100-aaabbbcccddd",
     "key": "customization",
     "version": "1.0.2",
-    "name": "System Customization",
-    "description": "Configuration hub for application themes, look-and-feel, and global settings.",
+    "name": "Customização",
+    "description": "Configurações visuais, temas e identidade corporativa da plataforma.",
     "menuItems": [
         {
-            "key": "customization-settings",
-            "labelI18nKey": "customization:menu.settings",
-            "path": "/settings",
-            "icon": "Settings",
-            "description": "Adjust visual themes, layout preferences, and system-wide options."
+            "id": "c5982845-f0d5-430c-99d9-693179294248",
+            "title": "Customização",
+            "icon": "Palette",
+            "route": "/settings"
         }
     ],
-    "dependencies": []
+    "dependencies": [],
+    "releaseNotes": [
+        {
+            "version": "1.0.2",
+            "notes": [
+                "Base de customização visual (Themes)",
+                "Suporte a cores primárias, secundárias e terciárias",
+                "Configuração dinâmica de logos e favicons"
+            ]
+        }
+    ]
 }
