@@ -52,7 +52,8 @@ export const ManagerAssignment: React.FC<ManagerAssignmentProps> = ({ unitId }) 
                 success('Gestor atualizado com sucesso');
                 loadUnit();
             } catch (err: any) {
-                error(err.message || 'Erro ao definir gestor');
+                const msg = err.response?.data?.message || err.message || 'Erro ao definir gestor';
+                error(msg);
             }
         }
     };

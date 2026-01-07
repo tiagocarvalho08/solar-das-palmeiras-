@@ -18,6 +18,7 @@ import { CostCenter } from './modules/cost-center/cost-center.entity';
 
 import { OrganizationalUnitModule } from './modules/organizational-unit/organizational-unit.module';
 import { OrganizationalUnit } from './modules/organizational-unit/organizational-unit.entity';
+import { OrganizationalUnitManagerHistory } from './modules/organizational-unit/organizational-unit-manager-history.entity';
 import { UsersModule } from './modules/users/users.module';
 import { User } from './modules/users/user.entity';
 import { ClsModule } from 'nestjs-cls';
@@ -53,6 +54,7 @@ import { Module as ModuleEntity } from './modules/modules/entities/module.entity
         Address,
         CostCenter,
         OrganizationalUnit,
+        OrganizationalUnitManagerHistory,
         User,
         UserSocialLink,
         SettingsDefinition,
@@ -61,6 +63,7 @@ import { Module as ModuleEntity } from './modules/modules/entities/module.entity
         ModuleEntity
       ],
       synchronize: process.env.DB_SYNCHRONIZE === 'true', // Auto-create tables (dev only)
+      autoLoadEntities: true,
     }),
     CustomizationModule,
     DbEditorModule,
@@ -69,7 +72,6 @@ import { Module as ModuleEntity } from './modules/modules/entities/module.entity
     CostCenterModule,
     OrganizationalUnitModule,
     UsersModule,
-    ConfigurationModule,
     ConfigurationModule,
     NotificationsModule,
     ModulesModule,

@@ -1,3 +1,4 @@
+import * as crypto from 'crypto';
 import { Injectable, NotFoundException, ConflictException, BadRequestException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, IsNull, MoreThanOrEqual, LessThanOrEqual, Brackets, Not, In } from 'typeorm';
@@ -264,54 +265,102 @@ export class OrganizationalUnitService {
     async setManager(unitId: string, managerId: string): Promise<void> {
         this.trace('setManager', 'start', { unitId, managerId });
 
-        const unit = await this.findOne(unitId);
-        const user = await this.userRepository.findOne({ where: { id: managerId } });
-
-        if (!user) {
-            throw new NotFoundException(`User with ID ${managerId} not found`);
-        }
-
-        if (user.organizationalUnitId !== unitId) {
-            // Auto-assign user to the organizational unit if not already assigned
-            // Use Raw SQL to bypass ALL TypeORM metadata checks (insert: false / update: false)
-            await this.userRepository.query(
-                `UPDATE users SET organizational_unit_id = $1 WHERE id = $2`,
-                [unitId, managerId]
-            );
-        }
-
-        if (unit.managerId === managerId) {
-            return;
-        }
-
-        if (unit.managerId) {
-            const activeHistory = await this.historyRepository.findOne({
-                where: {
-                    organizationalUnitId: unitId,
-                    managerId: unit.managerId,
-                    endDate: IsNull()
-                }
+        try {
+            const unit = await this.findOne(unitId);
+            const user = await this.userRepository.findOne({
+                where: { id: managerId },
+                relations: ['organizationalUnit']
             });
-            if (activeHistory) {
-                activeHistory.endDate = new Date();
-                await this.historyRepository.save(activeHistory);
+
+            if (!user) {
+                throw new NotFoundException(`User with ID ${managerId} not found`);
             }
+
+            const currentUnitId = user.organizationalUnitId || user.organizationalUnit?.id;
+            console.log(`[setManager] User current unit: ${currentUnitId}, Target unit: ${unitId}`);
+
+            if (currentUnitId !== unitId) {
+                console.log(`[setManager] Transferring user ${managerId} to unit ${unitId}`);
+
+                // Logic to remove from old unit manager position if applicable
+                if (currentUnitId) {
+                    const currentUnit = await this.ouRepository.findOne({ where: { id: currentUnitId } });
+                    if (currentUnit && currentUnit.managerId === managerId) {
+                        console.log(`[setManager] Removing user ${managerId} from management of old unit ${currentUnitId}`);
+                        // Unset manager in old unit
+                        await this.ouRepository.query(
+                            `UPDATE organizational_units SET manager_id = NULL WHERE id = $1`,
+                            [currentUnitId]
+                        );
+
+                        // Close history for old unit
+                        const oldHistory = await this.historyRepository.findOne({
+                            where: {
+                                organizationalUnitId: currentUnitId,
+                                managerId: managerId,
+                                endDate: IsNull()
+                            }
+                        });
+                        if (oldHistory) {
+                            oldHistory.endDate = new Date();
+                            await this.historyRepository.save(oldHistory);
+                        }
+                    }
+                }
+
+                // Auto-assign user to the organizational unit if not already assigned
+                await this.userRepository.query(
+                    `UPDATE users SET organizational_unit_id = $1 WHERE id = $2`,
+                    [unitId, managerId]
+                );
+            }
+
+            if (unit.managerId === managerId) {
+                console.log(`[setManager] User is already manager of this unit.`);
+                return;
+            }
+
+            if (unit.managerId) {
+                const activeHistory = await this.historyRepository.findOne({
+                    where: {
+                        organizationalUnitId: unitId,
+                        managerId: unit.managerId,
+                        endDate: IsNull()
+                    }
+                });
+                if (activeHistory) {
+                    activeHistory.endDate = new Date();
+                    await this.historyRepository.save(activeHistory);
+                }
+            }
+
+            // Use Raw SQL for unit update as well
+            await this.ouRepository.query(
+                `UPDATE organizational_units SET manager_id = $1 WHERE id = $2`,
+                [managerId, unitId]
+            );
+
+            // Fix: Use Raw SQL for history creation to guarantee IDs are set
+            // TypeORM fails with insert: false columns even when using relations
+            const historyId = crypto.randomUUID();
+            await this.historyRepository.query(
+                `INSERT INTO organizational_unit_manager_history (
+                    id,
+                    organizational_unit_id, 
+                    manager_id, 
+                    start_date,
+                    created_at,
+                    updated_at
+                ) VALUES ($1, $2, $3, $4, DEFAULT, DEFAULT)`,
+                [historyId, unitId, managerId, new Date()]
+            );
+
+            this.trace('setManager', 'success');
+        } catch (error) {
+            console.error(`[setManager] Error setting manager:`, error);
+            this.trace('setManager', 'error', { error: error.message });
+            throw error;
         }
-
-        // Use Raw SQL for unit update as well
-        await this.ouRepository.query(
-            `UPDATE organizational_units SET manager_id = $1 WHERE id = $2`,
-            [managerId, unitId]
-        );
-
-        const history = this.historyRepository.create({
-            organizationalUnitId: unitId,
-            managerId: managerId,
-            startDate: new Date(),
-        });
-        await this.historyRepository.save(history);
-
-        this.trace('setManager', 'success');
     }
 
     async addUsers(unitId: string, userIds: string[]): Promise<void> {
