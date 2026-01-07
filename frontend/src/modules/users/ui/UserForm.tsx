@@ -8,8 +8,10 @@ import { Button } from '../../../core/ui/Button';
 import { useToast } from '../../../core/ui/toast';
 import { usersApi, UserStatus } from '../api/usersApi';
 import { OrganizationalUnitApi } from '../../organizational-unit/api/organizational-unit.api';
-import { Plus } from 'lucide-react';
+import { Plus, Info } from 'lucide-react';
 import { useMask } from '@react-input/mask';
+import { AsyncSelect } from '../../../core/ui/AsyncSelect'; // Import AsyncSelect
+import { positionsApi } from '../../positions/api/positionsApi'; // Import Positions API needed
 
 export const UserForm: React.FC = () => {
     const { t } = useTranslation('users');
@@ -24,6 +26,9 @@ export const UserForm: React.FC = () => {
     const [loading, setLoading] = useState(false);
     const [units, setUnits] = useState<any[]>([]);
     const [isChangingPassword, setIsChangingPassword] = useState(false);
+
+    // State for AsyncSelect initial value (if editing)
+    const [selectedPosition, setSelectedPosition] = useState<any>(null);
 
     const [formData, setFormData] = useState({
         // Personal
@@ -49,7 +54,8 @@ export const UserForm: React.FC = () => {
         // Org
         organizationalUnitId: '',
         employeeCode: '',
-        jobTitle: '',
+        // jobTitle - Deprecated text input, now using positionId
+        positionId: '', // FK
         status: UserStatus.ACTIVE,
         // Social
         socialLinks: [] as { id?: string; network: string; url: string }[],
@@ -68,7 +74,6 @@ export const UserForm: React.FC = () => {
     const loadUnits = async () => {
         try {
             const res = await OrganizationalUnitApi.findAll(1, 1000);
-            // TODO: Filter only active units based on date in frontend or request backend
             setUnits(res.items);
         } catch (err) {
             console.error(err);
@@ -80,16 +85,23 @@ export const UserForm: React.FC = () => {
         try {
             const user = await usersApi.getById(userId);
             const formattedDob = user.dateOfBirth ? new Date(user.dateOfBirth).toISOString().split('T')[0] : '';
+            console.log('Loaded user:', user);
 
             // Set form data
             setFormData(prev => ({
                 ...prev,
                 ...user,
                 organizationalUnitId: user.organizationalUnitId || user.organizationalUnit?.id || '',
+                positionId: user.positionId || user.position?.id || '', // Load position ID
                 dateOfBirth: formattedDob,
                 password: '',
                 confirmPassword: ''
             }));
+
+            // Set initial selected option for Position AsyncSelect
+            if (user.position) {
+                setSelectedPosition(user.position);
+            }
 
             setIsChangingPassword(false);
         } catch (err) {
@@ -107,11 +119,20 @@ export const UserForm: React.FC = () => {
     };
 
     const handleSubmit = async () => {
-        // Basic validation
         if (!formData.fullName || !formData.personalEmail || !formData.username || !formData.organizationalUnitId) {
             addToast({ type: 'error', message: 'Please fill required fields' });
             return;
         }
+
+        // If current selected position is INACTIVE, and user didn't change it (formData.positionId matches initial), it's fine.
+        // If user changed it, they selected from Active list, so it's fine.
+        // But if user tries to save, and position is INACTIVE (unchanged), backend usually allows updates if field is not changing?
+        // Service update logic: "Desativação automática... não bloquear o acesso do usuário por existir vínculo".
+        // Requirement: "bloquear troca de cargo PARA um cargo desativado".
+        // So keeping current inactive is fine.
+
+        // Extra validation: Check if positionId is empty? Assuming it's optional for now unless 'required' logic.
+        // Prompt didn't say position is mandatory.
 
         if (!isEdit && !formData.password) {
             addToast({ type: 'error', message: 'Password is required' });
@@ -135,8 +156,18 @@ export const UserForm: React.FC = () => {
                 dateOfBirth: formData.dateOfBirth || null,
             };
 
+            // Cleanup deprecated fields or ensure consistency
+            // jobTitle text field is removed from UI, but maybe we should sync it with position name for legacy support? 
+            // Better not touch it to avoid confusion or let backend handle sync if desired.
+
+            // Remove socialLinks UI helper props if any
+            const sanitizedSocialLinks = payload.socialLinks.map((l: any) => {
+                const { isCustomMode, ...rest } = l;
+                return rest;
+            });
+            payload.socialLinks = sanitizedSocialLinks;
+
             if (isEdit && id) {
-                // Remove password from update if empty or not changing
                 const { password, confirmPassword, ...updateData } = payload;
                 const finalPayload: any = { ...updateData };
 
@@ -169,6 +200,43 @@ export const UserForm: React.FC = () => {
 
     const inputClass = "w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-primary-500 focus:outline-none bg-white";
     const labelClass = "block text-sm font-medium text-gray-700 mb-1";
+
+    // Load options function for AsyncSelect
+    const loadPositions = async (query: string) => {
+        // Fetch only ACTIVE positions
+        // Backend `getActive` doesn't support search query yet? 
+        // `positionsApi.getActive` uses query param status=ACTIVE.
+        // But `AsyncSelect` sends a query string for searching names.
+        // I need `positionsApi.getAll({ status: 'ACTIVE', search: query })`.
+        // My `PositionsService.findAll` needs search support? 
+        // Current implementation: `findActive` only filters by status. `findAll` returns all.
+        // PositionsController: 
+        //   @Get() findAll(@Query('status') status) -> calls service.findActive() if status=ACTIVE.
+        //   service.findActive() -> returns ALL active positions (no name filter).
+        // Since the list might not be huge, filtering in frontend `loadOptions` could work if `getActive` returns all.
+        // But usually `AsyncSelect` expects server-side filtering.
+        // For now, let's assuming fetching all active positions is okay (small list), or I should update backend to support search.
+        // Requirement said "permitir busca por nome do cargo".
+        // I should update backend later or now. `PositionsService.findActive` needs to accept a search term?
+        // Let's filter on client side in `loadOptions` for now to avoid switching context to backend again immediately, 
+        // OR better: use `api.get('/positions', { params: { status: 'ACTIVE', q: query } })`.
+        // But `PositionsController` doesn't handle `q`.
+        // I will assume for now client-side filtering of the result of `getActive()` if it returns all.
+
+        try {
+            // Forcing search on client side if backend doesn't support it yet
+            // OR: Ideally backend should support it. "permitir busca por nome do cargo".
+            // Given I implemented `PositionsService`, it uses `find` without `Like` on `name` in `findActive`.
+            // I'll grab all active positions and filter here.
+            const res = await positionsApi.getActive();
+            // res.data is the array
+            if (!query) return res.data;
+            return res.data.filter((p: any) => p.name.toLowerCase().includes(query.toLowerCase()));
+        } catch (e) {
+            console.error(e);
+            return [];
+        }
+    };
 
     return (
         <div className="p-6 space-y-6">
@@ -322,10 +390,43 @@ export const UserForm: React.FC = () => {
                                 <option value={UserStatus.INVITED}>{t('status.invited')}</option>
                             </select>
                         </div>
-                        <div>
-                            <label className={labelClass}>{t('fields.jobTitle')}</label>
-                            <input name="jobTitle" value={formData.jobTitle} onChange={handleChange} className={inputClass} />
+
+                        {/* Cargo com AsyncSelect */}
+                        <div className="col-span-1">
+                            {/* Requirement: Se usuário já possuir cargo desativado, exibir como selecionado. 
+                                 AsyncSelect value prop usually takes the Option object.
+                                 If selectedPosition (loaded from user) is inactive, it will be displayed here.
+                                 If user changes it, they can only pick from 'Active' list (loadOptions logic).
+                                 So re-selecting old inactive position is not possible once cleared/changed.
+                                 That matches "block assignment of deactivated position".
+                             */}
+                            <AsyncSelect
+                                label="Cargo"
+                                placeholder="Selecione um cargo..."
+                                loadOptions={loadPositions}
+                                value={selectedPosition} // { id, name, ... }
+                                onChange={(val: any) => {
+                                    setSelectedPosition(val);
+                                    setFormData(prev => ({ ...prev, positionId: val ? val.id : '' }));
+                                }}
+                                getOptionLabel={(opt: any) => opt.name}
+                                getOptionValue={(opt: any) => opt.id}
+                                renderOption={(opt: any) => (
+                                    <div className="flex flex-col">
+                                        <span className="font-medium">{opt.name}</span>
+                                        <span className="text-xs text-gray-500">{opt.level}</span>
+                                    </div>
+                                )}
+                            />
+                            {/* Warning if current is inactive */}
+                            {selectedPosition && selectedPosition.status === 'INACTIVE' && (
+                                <div className="text-xs text-amber-600 mt-1 flex items-center">
+                                    <Info className="w-3 h-3 mr-1" />
+                                    Cargo atual desativado. Alterações só permitidas para cargos ativos.
+                                </div>
+                            )}
                         </div>
+
                         <div>
                             <label className={labelClass}>{t('fields.employeeCode')}</label>
                             <input name="employeeCode" value={formData.employeeCode} onChange={handleChange} className={inputClass} />

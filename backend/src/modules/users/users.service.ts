@@ -57,6 +57,7 @@ export class UsersService {
         const qb = this.usersRepository.createQueryBuilder('user');
         // Join with organizationalUnit to populate the text/name if needed in frontend
         qb.leftJoinAndSelect('user.organizationalUnit', 'unit');
+        qb.leftJoinAndSelect('user.position', 'position');
 
         if (q) {
             qb.andWhere('(user.fullName ILIKE :q OR user.personalEmail ILIKE :q OR user.username ILIKE :q)', { q: `%${q}%` });
@@ -82,7 +83,7 @@ export class UsersService {
         // Load relation
         const user = await this.usersRepository.findOne({
             where: { id },
-            relations: ['organizationalUnit']
+            relations: ['organizationalUnit', 'position']
         });
         if (!user) throw new NotFoundException('User not found');
         return user;
