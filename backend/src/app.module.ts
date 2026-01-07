@@ -31,6 +31,7 @@ import { SearchModule } from './modules/search/search.module';
 import { Notification } from './modules/notifications/notification.entity';
 import { ModulesModule } from './modules/modules/modules.module';
 import { Module as ModuleEntity } from './modules/modules/entities/module.entity';
+import { PositionsModule } from './modules/positions/positions.module';
 
 @Module({
   imports: [
@@ -76,6 +77,7 @@ import { Module as ModuleEntity } from './modules/modules/entities/module.entity
     NotificationsModule,
     ModulesModule,
     SearchModule,
+    PositionsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -1,0 +1,16 @@
+{
+    "id": "e6a0d8f0-1234-4567-8901-234567890abc",
+    "key": "positions",
+    "version": "1.0.0",
+    "name": "Gestão de Cargos",
+    "description": "Módulo para gerenciamento de cargos, carreiras e competências.",
+    "menuItems": [
+        {
+            "key": "positions-list",
+            "labelI18nKey": "positions:menu.list",
+            "path": "/positions",
+            "icon": "Briefcase",
+            "description": "Listagem e gestão de cargos"
+        }
+    ]
+}

@@ -83,8 +83,16 @@ export class User extends BaseEntity {
     @Column({ name: 'employee_code', nullable: true })
     employeeCode?: string;
 
+    // TODO: Deprecate jobTitle in favor of position
     @Column({ name: 'job_title', nullable: true })
     jobTitle?: string;
+
+    @ManyToOne('Position', { nullable: true }) // Using string to avoid circular import if needed, or import directly
+    @JoinColumn({ name: 'position_id' })
+    position?: any; // Type 'Position'
+
+    @Column({ name: 'position_id', nullable: true })
+    positionId?: string;
 
     @Column({ name: 'manager_user_id', nullable: true })
     managerUserId?: string;
