@@ -10,4 +10,5 @@ export const apisApi = {
     findOne: (id: string) => api.get(`/${id}`).then(res => res.data),
     test: (apiId: string, endpointId: string, data: any) =>
         api.post(`/${apiId}/endpoints/${endpointId}/test`, data).then(res => res.data),
+    fetchModules: () => axios.get('/api/modules').then(res => res.data),
 };

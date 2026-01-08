@@ -15,39 +15,48 @@ export const ApiPortal: React.FC = () => {
     const { t } = useTranslation();
     const navigate = useNavigate();
     const [apis, setApis] = useState<any[]>([]);
+    const [modules, setModules] = useState<any[]>([]);
     const [search, setSearch] = useState('');
     const [loading, setLoading] = useState(true);
     const [expandedModules, setExpandedModules] = useState<Record<string, boolean>>({});
 
-    const loadApis = async (query = '') => {
+    const loadData = async (query = '') => {
         setLoading(true);
         try {
-            const data = query ? await apisApi.search(query) : await apisApi.findAll();
-            setApis(data);
+            const [apisData, modulesData] = await Promise.all([
+                query ? apisApi.search(query) : apisApi.findAll(),
+                apisApi.fetchModules()
+            ]);
 
-            // Auto expand all if searching, or collapse all if not
+            setApis(apisData);
+            setModules(modulesData);
+
+            // Auto expand if searching
             if (query) {
-                const allModules = data.reduce((acc: any, api: any) => {
-                    const moduleName = api.module?.name || t('apis:portal.noModule', 'Sem Módulo');
-                    acc[moduleName] = true;
-                    return acc;
-                }, {});
-                setExpandedModules(allModules);
+                const expandMap: Record<string, boolean> = {};
+                modulesData.forEach((m: any) => {
+                    const hasApis = apisData.some((api: any) => api.module?.id === m.id || api.moduleId === m.id);
+                    const matchModule = m.name.toLowerCase().includes(query.toLowerCase());
+                    if (hasApis || matchModule) {
+                        expandMap[m.name] = true;
+                    }
+                });
+                setExpandedModules(expandMap);
             }
         } catch (error) {
-            console.error('Failed to load APIs', error);
+            console.error('Failed to load portal data', error);
         } finally {
             setLoading(false);
         }
     };
 
     useEffect(() => {
-        loadApis();
+        loadData();
     }, []);
 
     const handleSearch = (e: React.FormEvent) => {
         e.preventDefault();
-        loadApis(search);
+        loadData(search);
     };
 
     const toggleModule = (moduleName: string) => {
@@ -57,12 +66,25 @@ export const ApiPortal: React.FC = () => {
         }));
     };
 
-    const groupedApis = apis.reduce((acc: any, api: any) => {
-        const moduleName = api.module?.name || api.system || t('apis:portal.noModule', 'Sem Módulo');
-        if (!acc[moduleName]) acc[moduleName] = [];
-        acc[moduleName].push(api);
-        return acc;
-    }, {});
+    // Grouping logic: Iterate over ALL modules
+    const groupedData = modules.map(m => {
+        const moduleApis = apis.filter(api => api.module?.id === m.id || api.moduleId === m.id);
+        return {
+            ...m,
+            apis: moduleApis
+        };
+    }).sort((a, b) => a.name.localeCompare(b.name));
+
+    // Handle APIs without module (if any) - "Sem Módulo"
+    const apisWithoutModule = apis.filter(api => !api.module && !api.moduleId);
+    if (apisWithoutModule.length > 0 && !search) {
+        groupedData.push({
+            id: 'no-module',
+            name: t('apis:portal.noModule', 'Sem Módulo'),
+            description: '',
+            apis: apisWithoutModule
+        } as any);
+    }
 
     return (
         <div className="p-6 space-y-6 animate-in fade-in duration-500 max-w-7xl mx-auto">
@@ -94,82 +116,97 @@ export const ApiPortal: React.FC = () => {
                         <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
                         <p className="text-sm text-gray-400 font-medium">Carregando portal...</p>
                     </div>
-                ) : Object.keys(groupedApis).length > 0 ? (
-                    Object.entries(groupedApis).sort(([a], [b]) => a.localeCompare(b)).map(([moduleName, moduleApis]: [string, any]) => {
-                        const isExpanded = expandedModules[moduleName];
-                        return (
-                            <div key={moduleName} className="border-b border-gray-100 last:border-0 pb-2">
-                                <div
-                                    className={`flex items-center justify-between p-4 cursor-pointer transition-all rounded-lg ${isExpanded ? 'bg-primary/5 text-primary' : 'hover:bg-gray-50 text-gray-700'
-                                        }`}
-                                    onClick={() => toggleModule(moduleName)}
-                                >
-                                    <div className="flex items-center gap-4">
-                                        <div className={`p-2 rounded-md ${isExpanded ? 'bg-primary text-white' : 'bg-gray-100 text-gray-500'}`}>
-                                            <div className="w-5 h-5 flex items-center justify-center font-bold text-xs uppercase">
-                                                {moduleName.charAt(0)}
-                                            </div>
-                                        </div>
-                                        <div>
-                                            <h2 className="text-xl font-bold tracking-tight">{moduleName}</h2>
-                                            <p className="text-[10px] uppercase tracking-wider text-gray-400 font-bold">
-                                                {moduleApis.length} {moduleApis.length === 1 ? 'API' : 'APIs'} disponível(is)
-                                            </p>
-                                        </div>
-                                    </div>
-                                    <div className="transition-transform duration-300 transform" style={{ rotate: isExpanded ? '180deg' : '0deg' }}>
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
-                                    </div>
-                                </div>
+                ) : groupedData.length > 0 ? (
+                    groupedData
+                        .filter(m => {
+                            if (!search) return true;
+                            const matchModule = m.name.toLowerCase().includes(search.toLowerCase());
+                            const hasMatchingApis = m.apis.length > 0;
+                            return matchModule || hasMatchingApis;
+                        })
+                        .map((module: any) => {
+                            const isExpanded = expandedModules[module.name];
+                            const moduleApis = module.apis;
 
-                                {isExpanded && (
-                                    <div className="mt-2 ml-14 space-y-2 animate-in slide-in-from-top-1 duration-200">
-                                        {moduleApis.map((api: any) => (
-                                            <div
-                                                key={api.id}
-                                                className="group relative flex items-center bg-white border border-gray-100 rounded-lg p-3 hover:border-primary/50 hover:shadow-sm transition-all cursor-pointer overflow-hidden"
-                                                onClick={() => navigate(`/apis/${api.id}`)}
-                                            >
-                                                {/* Color bar based on type */}
-                                                <div className={`absolute left-0 top-0 bottom-0 w-1.5 ${api.type === 'interna' ? 'bg-blue-400' : 'bg-amber-400'
-                                                    }`} />
-
-                                                <div className="flex-1 flex flex-col md:flex-row md:items-center justify-between gap-4 ml-2">
-                                                    <div className="space-y-1">
-                                                        <div className="flex items-center gap-2">
-                                                            <span className="font-bold text-gray-900 group-hover:text-primary transition-colors">
-                                                                {api.name}
-                                                            </span>
-                                                            <Badge variant={api.type === 'interna' ? 'info' : 'warning'} className="text-[9px] h-4 font-bold">
-                                                                {api.type}
-                                                            </Badge>
-                                                        </div>
-                                                        <p className="text-xs text-gray-500 line-clamp-1 italic">
-                                                            {api.description || t('apis:portal.noDescription', 'Módulo de integração sem descrição detalhada.')}
-                                                        </p>
-                                                    </div>
-
-                                                    <div className="flex items-center gap-6">
-                                                        <div className="hidden lg:flex flex-col items-end">
-                                                            <span className="text-[10px] text-gray-400 font-mono scale-90 origin-right">{api.baseUrl}</span>
-                                                            <span className="text-[10px] font-bold text-gray-300 uppercase">Versão {api.version}</span>
-                                                        </div>
-                                                        <Badge variant={api.status === 'ativa' ? 'success' : 'error'} className="h-6">
-                                                            <div className={`w-1.5 h-1.5 rounded-full mr-1.5 ${api.status === 'ativa' ? 'bg-green-500' : 'bg-red-500 animate-pulse'}`} />
-                                                            {api.status}
-                                                        </Badge>
-                                                        <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                                                            <Eye className="w-4 h-4 text-gray-400 group-hover:text-primary" />
-                                                        </Button>
-                                                    </div>
+                            return (
+                                <div key={module.id} className="border-b border-gray-100 last:border-0 pb-2">
+                                    <div
+                                        className={`flex items-center justify-between p-4 cursor-pointer transition-all rounded-lg ${isExpanded ? 'bg-primary/5 text-primary' : 'hover:bg-gray-50 text-gray-700'
+                                            }`}
+                                        onClick={() => toggleModule(module.name)}
+                                    >
+                                        <div className="flex items-center gap-4">
+                                            <div className={`p-2 rounded-md ${isExpanded ? 'bg-primary text-white' : 'bg-gray-100 text-gray-500'}`}>
+                                                <div className="w-5 h-5 flex items-center justify-center font-bold text-xs uppercase">
+                                                    {module.name.charAt(0)}
                                                 </div>
                                             </div>
-                                        ))}
+                                            <div>
+                                                <h2 className="text-xl font-bold tracking-tight">{module.name}</h2>
+                                                <p className="text-[10px] uppercase tracking-wider text-gray-400 font-bold">
+                                                    {moduleApis.length} {moduleApis.length === 1 ? 'API' : 'APIs'} disponível(is)
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div className="transition-transform duration-300 transform" style={{ rotate: isExpanded ? '180deg' : '0deg' }}>
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
+                                        </div>
                                     </div>
-                                )}
-                            </div>
-                        );
-                    })
+
+                                    {isExpanded && (
+                                        <div className="mt-2 ml-14 space-y-2 animate-in slide-in-from-top-1 duration-200">
+                                            {moduleApis.length > 0 ? (
+                                                moduleApis.map((api: any) => (
+                                                    <div
+                                                        key={api.id}
+                                                        className="group relative flex items-center bg-white border border-gray-100 rounded-lg p-3 hover:border-primary/50 hover:shadow-sm transition-all cursor-pointer overflow-hidden"
+                                                        onClick={() => navigate(`/apis/${api.id}`)}
+                                                    >
+                                                        {/* Color bar based on type */}
+                                                        <div className={`absolute left-0 top-0 bottom-0 w-1.5 ${api.type === 'interna' ? 'bg-blue-400' : 'bg-amber-400'
+                                                            }`} />
+
+                                                        <div className="flex-1 flex flex-col md:flex-row md:items-center justify-between gap-4 ml-2">
+                                                            <div className="space-y-1">
+                                                                <div className="flex items-center gap-2">
+                                                                    <span className="font-bold text-gray-900 group-hover:text-primary transition-colors">
+                                                                        {api.name}
+                                                                    </span>
+                                                                    <Badge variant={api.type === 'interna' ? 'info' : 'warning'} className="text-[9px] h-4 font-bold">
+                                                                        {api.type}
+                                                                    </Badge>
+                                                                </div>
+                                                                <p className="text-xs text-gray-500 line-clamp-1 italic">
+                                                                    {api.description || t('apis:portal.noDescription', 'Módulo de integração sem descrição detalhada.')}
+                                                                </p>
+                                                            </div>
+
+                                                            <div className="flex items-center gap-6">
+                                                                <div className="hidden lg:flex flex-col items-end">
+                                                                    <span className="text-[10px] text-gray-400 font-mono scale-90 origin-right">{api.baseUrl}</span>
+                                                                    <span className="text-[10px] font-bold text-gray-300 uppercase">Versão {api.version}</span>
+                                                                </div>
+                                                                <Badge variant={api.status === 'ativa' ? 'success' : 'error'} className="h-6">
+                                                                    <div className={`w-1.5 h-1.5 rounded-full mr-1.5 ${api.status === 'ativa' ? 'bg-green-500' : 'bg-red-500 animate-pulse'}`} />
+                                                                    {api.status}
+                                                                </Badge>
+                                                                <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                                                                    <Eye className="w-4 h-4 text-gray-400 group-hover:text-primary" />
+                                                                </Button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                ))
+                                            ) : (
+                                                <div className="p-4 border-2 border-dashed border-gray-100 rounded-lg text-center text-gray-400 text-xs italic">
+                                                    {t('apis:portal.noApis', 'Nenhuma API disponível para este módulo.')}
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+                                </div>
+                            );
+                        })
                 ) : (
                     <Card className="p-12 text-center text-gray-500 italic">
                         {t('apis:portal.empty', 'Nenhuma API encontrada.')}

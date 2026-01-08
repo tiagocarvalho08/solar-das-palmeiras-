@@ -6,12 +6,12 @@ import { ConfigurationValue } from './configuration-value.entity';
 
 export interface ConfigItem {
     key: string;
-    type: 'boolean' | 'date' | 'color' | 'email' | 'money' | 'text' | 'number' | 'select';
+    type: 'boolean' | 'date' | 'color' | 'email' | 'money' | 'text' | 'number' | 'select' | 'multiselect';
     labelI18nKey: string;
     descriptionI18nKey?: string;
     defaultValue?: string;
     scope?: 'GLOBAL' | 'USER';
-    options?: string[]; // For select
+    options?: string[]; // For select and multiselect
 }
 
 export interface ConfigModule {
@@ -90,20 +90,32 @@ export class ConfigurationService implements OnModuleInit {
             return null;
         }
 
-        // Fetch user values
-        const userValues = await this.valuesRepo.find({
-            where: { moduleKey, userId: userId }, // Scope USER
+        // Fetch all values for this module to avoid IsNull() issues in complex OR queries
+        const configValues = await this.valuesRepo.find({
+            where: { moduleKey },
         });
 
-        // Fetch global values (if any logic requires checking global overrides or defaults)
-        // For simplicity, we assume we fetch user specifics. If not found, we fallback to default in code.
 
-        // Map items with effective values
+        // Map items with effective values based on scope
         const result = config.items.map(item => {
-            const userVal = userValues.find(v => v.settingKey === item.key);
+            // Find the most appropriate value: 
+            // 1. If scope is USER, look for userId match. 
+            // 2. If scope is GLOBAL, look for userId IS NULL.
+            const effectiveVal = configValues.find(v => {
+                const keyMatch = v.settingKey === item.key;
+                if (!keyMatch) return false;
+
+                if (item.scope === 'GLOBAL') {
+                    return v.userId === null || v.userId === undefined;
+                } else {
+                    return v.userId === userId;
+                }
+            });
+
+
             return {
                 ...item,
-                value: userVal ? userVal.value : item.defaultValue,
+                value: effectiveVal ? effectiveVal.value : item.defaultValue,
             };
         });
 

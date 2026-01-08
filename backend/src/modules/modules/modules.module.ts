@@ -12,6 +12,7 @@ import { ModuleApiResponse } from './entities/module-api-response.entity';
 import { ApisService } from './apis.service';
 import { ApisController } from './apis.controller';
 import { AuditModule } from '../audit/audit.module';
+import { ConfigurationModule } from '../configuration/configuration.module';
 
 @NestModule({
     imports: [
@@ -24,7 +25,8 @@ import { AuditModule } from '../audit/audit.module';
             ModuleApiHeader,
             ModuleApiResponse,
         ]),
-        AuditModule
+        AuditModule,
+        ConfigurationModule
     ],
     controllers: [ModulesController, ApisController],
     providers: [ModulesService, ApisService],

@@ -12,5 +12,6 @@ import { Badge } from './Badge';
 import { Tabs } from './Tabs';
 import { TextArea } from './TextArea';
 import { AsyncSelect } from './AsyncSelect';
+import { MultiSelect } from './MultiSelect';
 
-export { Button, Input, Select, Section, IconSelector, PageHeader, Card, ColorPicker, DatePicker, DataTable, Badge, Tabs, TextArea, AsyncSelect };
+export { Button, Input, Select, Section, IconSelector, PageHeader, Card, ColorPicker, DatePicker, DataTable, Badge, Tabs, TextArea, AsyncSelect, MultiSelect };

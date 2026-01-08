@@ -10,8 +10,8 @@ import {
 } from '../../../core/ui';
 import { Send, AlertCircle, Clock } from 'lucide-react';
 import { apisApi } from '../api/apisApi';
-import { customizationApi } from '../../customization/api/customizationApi';
 import { useTranslation } from 'react-i18next';
+import { useModuleConfig } from '../../configuration/hooks';
 
 interface ApiClientProps {
     api: any;
@@ -19,6 +19,8 @@ interface ApiClientProps {
 
 export const ApiClient: React.FC<ApiClientProps> = ({ api }) => {
     const { t } = useTranslation();
+    const { config: apiConfigs, loading: configLoading } = useModuleConfig('apis');
+
     const [selectedEndpointId, setSelectedEndpointId] = useState('');
     const [values, setValues] = useState<{ parameters: any, headers: any, body: string }>({
         parameters: {},
@@ -27,19 +29,12 @@ export const ApiClient: React.FC<ApiClientProps> = ({ api }) => {
     });
     const [response, setResponse] = useState<any>(null);
     const [loading, setLoading] = useState(false);
-    const [settings, setSettings] = useState<any>(null);
 
-    React.useEffect(() => {
-        const loadSettings = async () => {
-            try {
-                const data = await customizationApi.getSettings();
-                setSettings(data);
-            } catch (e) {
-                console.error('Failed to load settings', e);
-            }
-        };
-        loadSettings();
-    }, []);
+    // Get allowed environments from centralized configuration
+    const allowedEnvironments = apiConfigs
+        .find(c => c.key === 'allowedApiTestEnvironments')
+        ?.value?.split(',')
+        .filter(Boolean) || [];
 
     const selectedEndpoint = api.endpoints?.find((e: any) => e.id === selectedEndpointId);
 
@@ -78,13 +73,8 @@ export const ApiClient: React.FC<ApiClientProps> = ({ api }) => {
 
 
     // Actually, simple logic:
-    // If settings.allowedApiTestEnvironments is defined and has length -> check.
-    // Else -> Block? The user said "habilited only in selected environments".
-    // This implies if none selected, none enabled.
-    // So default false.
-
     const isExecutionAllowed = !isApiDisabled &&
-        (settings?.allowedApiTestEnvironments?.includes(api.environment));
+        (allowedEnvironments.includes(api.environment));
 
     return (
         <div className="space-y-6">
@@ -202,15 +192,17 @@ export const ApiClient: React.FC<ApiClientProps> = ({ api }) => {
                                 className="w-full"
                                 size="lg"
                                 onClick={handleExecute}
-                                loading={loading}
-                                disabled={!isExecutionAllowed}
+                                loading={loading || configLoading}
+                                disabled={!isExecutionAllowed || configLoading}
                             >
                                 <Send className="w-4 h-4 mr-2" />
                                 {isApiDisabled
                                     ? t('apis:client.disabled', 'API Desativada')
-                                    : !isExecutionAllowed
-                                        ? t('apis:client.envDisabled', 'Teste não permitido neste ambiente')
-                                        : t('apis:client.execute', 'Executar Chamada')}
+                                    : configLoading
+                                        ? t('apis:client.loadingConfig', 'Carregando Regras...')
+                                        : !isExecutionAllowed
+                                            ? t('apis:client.envDisabled', 'Teste não permitido neste ambiente')
+                                            : t('apis:client.execute', 'Executar Chamada')}
                             </Button>
 
                             {isApiDisabled && (
@@ -220,10 +212,10 @@ export const ApiClient: React.FC<ApiClientProps> = ({ api }) => {
                                 </p>
                             )}
 
-                            {!isApiDisabled && !isExecutionAllowed && (
+                            {!isApiDisabled && !isExecutionAllowed && !configLoading && (
                                 <p className="text-xs text-orange-500 flex items-center gap-1">
                                     <AlertCircle className="w-3 h-3" />
-                                    Execução permitida apenas em: {(settings?.allowedApiTestEnvironments || []).join(', ')} (Atual: {api.environment}).
+                                    Execução permitida apenas em: {(allowedEnvironments || []).join(', ') || t('apis:client.noneAllowed', 'Nenhum ambiente permitido')} (Atual: {api.environment}).
                                 </p>
                             )}
                         </div>

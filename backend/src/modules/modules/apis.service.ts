@@ -8,9 +8,11 @@ import { ModuleApiHeader } from './entities/module-api-header.entity';
 import { ModuleApiResponse } from './entities/module-api-response.entity';
 import { AuditService } from '../audit/audit.service';
 import SwaggerParser from '@apidevtools/swagger-parser';
+import { ConfigurationService } from '../configuration/configuration.service';
+import { OnModuleInit } from '@nestjs/common';
 
 @Injectable()
-export class ApisService {
+export class ApisService implements OnModuleInit {
     private readonly logger = new Logger(ApisService.name);
 
     constructor(
@@ -20,7 +22,28 @@ export class ApisService {
         private readonly endpointRepository: Repository<ModuleApiEndpoint>,
         private readonly auditService: AuditService,
         private readonly dataSource: DataSource,
+        private readonly configService: ConfigurationService,
     ) { }
+
+    onModuleInit() {
+        this.configService.registerModule({
+            key: 'apis',
+            labelI18nKey: 'apis:portal.title',
+            icon: 'Globe',
+            category: 'Integrações',
+            items: [
+                {
+                    key: 'allowedApiTestEnvironments',
+                    labelI18nKey: 'apis:config.allowedEnvironments',
+                    descriptionI18nKey: 'apis:config.allowedEnvironmentsDesc',
+                    type: 'multiselect',
+                    defaultValue: 'dev,interna',
+                    options: ['dev', 'test', 'interna', 'prod'],
+                    scope: 'GLOBAL'
+                }
+            ]
+        });
+    }
 
     async findAll() {
         return this.apiRepository.find({

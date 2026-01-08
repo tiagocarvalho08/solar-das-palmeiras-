@@ -11,6 +11,7 @@ import { Toggle } from "../../../core/ui/Toggle";
 import { MoneyInput } from "../../../core/ui/MoneyInput";
 import { Select } from "../../../core/ui/Select";
 import { ColorPicker } from "../../../core/ui/ColorPicker";
+import { MultiSelect } from "../../../core/ui/MultiSelect";
 import clsx from "clsx";
 
 export function ConfigurationDetail() {
@@ -24,10 +25,11 @@ export function ConfigurationDetail() {
         if (config.length > 0) {
             const defaultValues: Record<string, any> = {};
             config.forEach(item => {
-                // Parse values based on type if needed, but backend sends strings
-                // Ideally we handle type conversion here for form inputs that need it
                 let val: any = item.value ?? item.defaultValue;
                 if (item.type === 'boolean') val = val === 'true';
+                if (item.type === 'multiselect') {
+                    val = typeof val === 'string' && val ? val.split(',') : [];
+                }
                 defaultValues[item.key] = val;
             });
             reset(defaultValues);
@@ -37,10 +39,9 @@ export function ConfigurationDetail() {
     const onSubmit = async (data: any) => {
         const payload = Object.entries(data).map(([key, value]) => ({
             settingKey: key,
-            value: String(value),
+            value: Array.isArray(value) ? value.join(',') : String(value),
         }));
         await saveConfig(payload);
-        // Maybe show toast
     };
 
     if (loading) return <div className="p-6">Carregando...</div>;
@@ -99,14 +100,29 @@ export function ConfigurationDetail() {
                                                 />
                                             );
                                         case 'select':
-                                            return (
-                                                <Select
-                                                    label={t(item.labelI18nKey)}
-                                                    value={field.value}
-                                                    onChange={(e) => field.onChange(e.target.value)}
-                                                    options={(item.options || []).map(opt => ({ label: opt, value: opt }))} // Simple options for now
-                                                />
-                                            );
+                                        case 'multiselect':
+                                            {
+                                                const selectOptions = (item.options || []).map(opt => ({ label: opt, value: opt }));
+                                                if (item.type === 'multiselect') {
+                                                    return (
+                                                        <MultiSelect
+                                                            label={t(item.labelI18nKey)}
+                                                            description={item.descriptionI18nKey ? t(item.descriptionI18nKey) : undefined}
+                                                            options={selectOptions}
+                                                            value={field.value || []}
+                                                            onChange={field.onChange}
+                                                        />
+                                                    );
+                                                }
+                                                return (
+                                                    <Select
+                                                        label={t(item.labelI18nKey)}
+                                                        value={field.value}
+                                                        onChange={(e) => field.onChange(e.target.value)}
+                                                        options={selectOptions}
+                                                    />
+                                                );
+                                            }
                                         // Add DatePicker case if needed
                                         default:
                                             return <div>Unsupported type: {item.type}</div>;
