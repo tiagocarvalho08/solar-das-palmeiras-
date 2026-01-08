@@ -47,7 +47,7 @@ export class ApisService implements OnModuleInit {
 
     async findAll() {
         return this.apiRepository.find({
-            relations: ['module'],
+            relations: ['module', 'endpoints'],
             order: { name: 'ASC' }
         });
     }

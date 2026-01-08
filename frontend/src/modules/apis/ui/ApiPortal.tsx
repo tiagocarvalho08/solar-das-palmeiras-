@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { apisApi } from '../api/apisApi';
 import {
     Input,
-    Badge,
     PageHeader,
     Card,
     Button
@@ -66,28 +65,68 @@ export const ApiPortal: React.FC = () => {
         }));
     };
 
-    // Grouping logic: Iterate over ALL modules
+    // Unified grouping logic: Flat map all endpoints and group them by module base path
     const groupedData = modules.map(m => {
-        const moduleApis = apis.filter(api => api.module?.id === m.id || api.moduleId === m.id);
+        // Find endpoints that start with /api/<module_key> OR belong to an API associated with this module
+        // But the user strictly said /api/<modulo>/
+        const prefix = `/api/${m.key}`;
+
+        const moduleEndpoints = apis.reduce((acc: any[], api) => {
+            const matchesByPath = api.endpoints?.filter((e: any) => {
+                const path = e.path.toLowerCase();
+                const p = prefix.toLowerCase();
+                // Match strictly: either the path is exactly the prefix, or starts with prefix followed by /
+                return path === p || path.startsWith(p + '/');
+            }) || [];
+
+            // Map endpoints to include their parent API ID for navigation
+            return [...acc, ...matchesByPath.map((e: any) => ({ ...e, parentApiId: api.id }))];
+        }, []);
+
         return {
             ...m,
-            apis: moduleApis
+            endpoints: moduleEndpoints
         };
     }).sort((a, b) => a.name.localeCompare(b.name));
 
-    // Handle APIs without module (if any) - "Sem Módulo"
-    const apisWithoutModule = apis.filter(api => !api.module && !api.moduleId);
-    if (apisWithoutModule.length > 0 && !search) {
+    // Handle endpoints without a matching module prefix
+    const allModuleEndpointIds = new Set(groupedData.flatMap(m => m.endpoints.map((e: any) => e.id)));
+    const unmappedEndpoints = apis.reduce((acc: any[], api) => {
+        const unmapped = api.endpoints?.filter((e: any) => !allModuleEndpointIds.has(e.id)) || [];
+        return [...acc, ...unmapped.map((e: any) => ({ ...e, parentApiId: api.id }))];
+    }, []);
+
+    if (unmappedEndpoints.length > 0 && !search) {
         groupedData.push({
-            id: 'no-module',
-            name: t('apis:portal.noModule', 'Sem Módulo'),
-            description: '',
-            apis: apisWithoutModule
+            id: 'unmapped',
+            name: t('apis:portal.others', 'Outros Endpoints'),
+            description: t('apis:portal.othersDesc', 'Serviços externos e utilitários'),
+            endpoints: unmappedEndpoints
         } as any);
     }
 
+    const getMethodColor = (method: string) => {
+        const m = method.toUpperCase();
+        if (m === 'POST') return 'bg-[#49cc90]';
+        if (m === 'GET') return 'bg-[#61afff]';
+        if (m === 'PUT') return 'bg-[#fca130]';
+        if (m === 'DELETE') return 'bg-[#f93e3e]';
+        if (m === 'PATCH') return 'bg-[#50e3c2]';
+        return 'bg-gray-500';
+    };
+
+    const getMethodHex = (method: string) => {
+        const m = method.toUpperCase();
+        if (m === 'POST') return '#49cc90';
+        if (m === 'GET') return '#61afff';
+        if (m === 'PUT') return '#fca130';
+        if (m === 'DELETE') return '#f93e3e';
+        if (m === 'PATCH') return '#50e3c2';
+        return '#6b7280';
+    };
+
     return (
-        <div className="p-6 space-y-6 animate-in fade-in duration-500 max-w-7xl mx-auto">
+        <div className="p-6 space-y-6 animate-in fade-in duration-500 max-w-7xl mx-auto pb-20">
             <PageHeader
                 title={t('apis:portal.title', 'Portal de APIs')}
                 subtitle={t('apis:portal.description', 'Explore e teste as APIs disponíveis na plataforma SquadForge.')}
@@ -100,7 +139,7 @@ export const ApiPortal: React.FC = () => {
                         <Input
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            placeholder={t('apis:portal.searchPlaceholder', 'Buscar APIs por nome, sistema, descrição...')}
+                            placeholder={t('apis:portal.searchPlaceholder', 'Buscar por path, módulo ou descrição...')}
                             className="pl-10 h-11 border-gray-100 ring-offset-transparent focus:ring-primary/20"
                         />
                     </div>
@@ -121,12 +160,15 @@ export const ApiPortal: React.FC = () => {
                         .filter(m => {
                             if (!search) return true;
                             const matchModule = m.name.toLowerCase().includes(search.toLowerCase());
-                            const hasMatchingApis = m.apis.length > 0;
-                            return matchModule || hasMatchingApis;
+                            const hasMatchingEndpoints = m.endpoints.some((e: any) =>
+                                e.path.toLowerCase().includes(search.toLowerCase()) ||
+                                e.description?.toLowerCase().includes(search.toLowerCase())
+                            );
+                            return matchModule || hasMatchingEndpoints;
                         })
                         .map((module: any) => {
                             const isExpanded = expandedModules[module.name];
-                            const moduleApis = module.apis;
+                            const moduleEndpoints = module.endpoints;
 
                             return (
                                 <div key={module.id} className="border-b border-gray-100 last:border-0 pb-2">
@@ -144,7 +186,7 @@ export const ApiPortal: React.FC = () => {
                                             <div>
                                                 <h2 className="text-xl font-bold tracking-tight">{module.name}</h2>
                                                 <p className="text-[10px] uppercase tracking-wider text-gray-400 font-bold">
-                                                    {moduleApis.length} {moduleApis.length === 1 ? 'API' : 'APIs'} disponível(is)
+                                                    {moduleEndpoints.length} {moduleEndpoints.length === 1 ? 'Endpoint' : 'Endpoints'}
                                                 </p>
                                             </div>
                                         </div>
@@ -155,51 +197,43 @@ export const ApiPortal: React.FC = () => {
 
                                     {isExpanded && (
                                         <div className="mt-2 ml-14 space-y-2 animate-in slide-in-from-top-1 duration-200">
-                                            {moduleApis.length > 0 ? (
-                                                moduleApis.map((api: any) => (
+                                            {moduleEndpoints.length > 0 ? (
+                                                moduleEndpoints.map((endpoint: any) => (
                                                     <div
-                                                        key={api.id}
-                                                        className="group relative flex items-center bg-white border border-gray-100 rounded-lg p-3 hover:border-primary/50 hover:shadow-sm transition-all cursor-pointer overflow-hidden"
-                                                        onClick={() => navigate(`/apis/${api.id}`)}
+                                                        key={endpoint.id}
+                                                        className={`group flex items-center bg-[#1b1b1b] border-l-4 border-transparent hover:border-gray-600 transition-all cursor-pointer overflow-hidden rounded-md shadow-sm`}
+                                                        style={{ borderLeftColor: getMethodHex(endpoint.method) }}
+                                                        onClick={() => navigate(`/apis/${endpoint.parentApiId}`)}
                                                     >
-                                                        {/* Color bar based on type */}
-                                                        <div className={`absolute left-0 top-0 bottom-0 w-1.5 ${api.type === 'interna' ? 'bg-blue-400' : 'bg-amber-400'
-                                                            }`} />
+                                                        {/* Method Badge */}
+                                                        <div className={`${getMethodColor(endpoint.method)} w-20 flex items-center justify-center h-10 shrink-0`}>
+                                                            <span className="text-white text-[11px] font-black uppercase tracking-wider">
+                                                                {endpoint.method}
+                                                            </span>
+                                                        </div>
 
-                                                        <div className="flex-1 flex flex-col md:flex-row md:items-center justify-between gap-4 ml-2">
-                                                            <div className="space-y-1">
-                                                                <div className="flex items-center gap-2">
-                                                                    <span className="font-bold text-gray-900 group-hover:text-primary transition-colors">
-                                                                        {api.name}
+                                                        {/* Path Content */}
+                                                        <div className="flex-1 flex items-center justify-between px-4 h-10">
+                                                            <div className="flex items-center gap-3 overflow-hidden">
+                                                                <span className="text-gray-200 font-mono text-sm tracking-tight truncate">
+                                                                    {endpoint.path}
+                                                                </span>
+                                                                {endpoint.description && (
+                                                                    <span className="text-gray-500 text-xs hidden md:inline truncate italic opacity-60">
+                                                                        — {endpoint.description}
                                                                     </span>
-                                                                    <Badge variant={api.type === 'interna' ? 'info' : 'warning'} className="text-[9px] h-4 font-bold">
-                                                                        {api.type}
-                                                                    </Badge>
-                                                                </div>
-                                                                <p className="text-xs text-gray-500 line-clamp-1 italic">
-                                                                    {api.description || t('apis:portal.noDescription', 'Módulo de integração sem descrição detalhada.')}
-                                                                </p>
+                                                                )}
                                                             </div>
 
-                                                            <div className="flex items-center gap-6">
-                                                                <div className="hidden lg:flex flex-col items-end">
-                                                                    <span className="text-[10px] text-gray-400 font-mono scale-90 origin-right">{api.baseUrl}</span>
-                                                                    <span className="text-[10px] font-bold text-gray-300 uppercase">Versão {api.version}</span>
-                                                                </div>
-                                                                <Badge variant={api.status === 'ativa' ? 'success' : 'error'} className="h-6">
-                                                                    <div className={`w-1.5 h-1.5 rounded-full mr-1.5 ${api.status === 'ativa' ? 'bg-green-500' : 'bg-red-500 animate-pulse'}`} />
-                                                                    {api.status}
-                                                                </Badge>
-                                                                <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                                                                    <Eye className="w-4 h-4 text-gray-400 group-hover:text-primary" />
-                                                                </Button>
+                                                            <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                                <Eye className="w-3.5 h-3.5 text-gray-400" />
                                                             </div>
                                                         </div>
                                                     </div>
                                                 ))
                                             ) : (
                                                 <div className="p-4 border-2 border-dashed border-gray-100 rounded-lg text-center text-gray-400 text-xs italic">
-                                                    {t('apis:portal.noApis', 'Nenhuma API disponível para este módulo.')}
+                                                    {t('apis:portal.noApis', 'Nenhum endpoint disponível para este módulo.')}
                                                 </div>
                                             )}
                                         </div>
