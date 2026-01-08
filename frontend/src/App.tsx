@@ -17,6 +17,7 @@ import { NotificationsModule } from './modules/notifications/NotificationsModule
 import { SearchModule } from './modules/search/SearchModule';
 import { HierarchyModule } from './modules/hierarchy/HierarchyModule';
 import { PositionsModule } from './modules/positions/ui/PositionsModule';
+import { ApisModule } from './modules/apis/ApisModule';
 import { UIProvider } from './core/contexts/UIContext';
 
 function App() {
@@ -40,6 +41,7 @@ function App() {
                 <Route path="organizational-units" element={<OrganizationalUnitList />} />
                 <Route path="hierarchy/*" element={<HierarchyModule />} />
                 <Route path="positions/*" element={<PositionsModule />} />
+                <Route path="apis/*" element={<ApisModule />} />
 
                 <Route path="/admin/users" element={<UserList />} />
                 <Route path="/admin/users/new" element={<UserForm />} />

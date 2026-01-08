@@ -21,6 +21,7 @@ export class SystemSettings {
     mainTextColor?: string;
     secondaryTextColor?: string;
     logoUrl?: string; // Optional
+    allowedApiTestEnvironments?: string[];
     menuItems: MenuItem[];
 }
 
@@ -39,5 +40,6 @@ export class UpdateSettingsDto {
     mainTextColor?: string;
     secondaryTextColor?: string;
     logoUrl?: string;
+    allowedApiTestEnvironments?: string[];
     menuItems?: MenuItem[];
 }

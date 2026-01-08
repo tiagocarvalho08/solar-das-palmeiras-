@@ -79,14 +79,6 @@ export class AuditSubscriber implements EntitySubscriberInterface {
                 newValue = (event.entity as any)[key];
             }
 
-            // DEBUG: Log specific field resolution for 'status' to diagnose issue
-            if (key === 'status') {
-                if (event.entity) {
-                    console.log(`[AuditDebug] Resolving status: exists=${(event.entity as any)[key] !== undefined}, val=${(event.entity as any)[key]}, old=${oldValue}, newResolved=${newValue}`);
-                } else {
-                    console.log(`[AuditDebug] Resolving status: event.entity is undefined. old=${oldValue}, newResolved=${newValue}`);
-                }
-            }
 
             const field = new AuditEntryField();
             field.field_name = key;
@@ -159,7 +151,6 @@ export class AuditSubscriber implements EntitySubscriberInterface {
         }
 
         const user = this.cls.get('user');
-        console.log(`[AuditDebug] User context:`, user);
         entry.user_id = user?.id || 'system';
 
         return entry;

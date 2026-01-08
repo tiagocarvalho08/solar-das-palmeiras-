@@ -5,6 +5,7 @@ import { twMerge } from 'tailwind-merge';
 interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
     label?: string;
     error?: string;
+    placeholder?: string;
     options: { value: string; label: string }[];
 }
 
@@ -12,6 +13,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(({
     className,
     label,
     error,
+    placeholder,
     options,
     style,
     ...props
@@ -39,6 +41,11 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(({
                 }}
                 {...props}
             >
+                {placeholder && (
+                    <option value="" disabled>
+                        {placeholder}
+                    </option>
+                )}
                 {options.map((opt) => (
                     <option key={opt.value} value={opt.value}>
                         {opt.label}
