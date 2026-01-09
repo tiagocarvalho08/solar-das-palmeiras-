@@ -115,8 +115,21 @@ export class ApisService implements OnModuleInit {
     async syncApis(moduleId: string, apisDef: any[]) {
         this.logger.log(`Sincronizando APIs para o módulo ${moduleId}...`);
 
-        for (const def of apisDef) {
-            await this.dataSource.transaction(async (manager) => {
+        await this.dataSource.transaction(async (manager) => {
+            // 1. Fetch existing APIs for this module
+            const existingApis = await manager.find(ModuleApi, { where: { moduleId } });
+
+            // 2. Identify APIs to remove (those not in the new definition)
+            const newApiNames = apisDef.map(def => def.name);
+            const apisToRemove = existingApis.filter(api => !newApiNames.includes(api.name));
+
+            if (apisToRemove.length > 0) {
+                this.logger.log(`Removendo ${apisToRemove.length} APIs obsoletas do módulo ${moduleId}...`);
+                await manager.remove(apisToRemove);
+            }
+
+            // 3. Sync defined APIs
+            for (const def of apisDef) {
                 let api = await manager.findOne(ModuleApi, { where: { moduleId, name: def.name } });
 
                 if (!api) {
@@ -224,8 +237,8 @@ export class ApisService implements OnModuleInit {
                         }
                     }
                 }
-            });
-        }
+            }
+        });
     }
 
     private async parseOpenApi(url: string, retries = 5): Promise<any[]> {
