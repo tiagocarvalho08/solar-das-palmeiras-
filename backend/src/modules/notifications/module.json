@@ -9,13 +9,17 @@
             "id": "c5982845-f0d5-430c-99d9-693179294245",
             "title": "Notificações",
             "icon": "Bell",
-            "route": "/notifications"
+            "route": "/notifications",
+            "permission": "viewNotifications",
+            "permissionDescription": "Permite visualizar o histórico de notificações recebidas."
         },
         {
             "id": "c5982845-f0d5-430c-99d9-693179294246",
             "title": "Enviar Notificação",
             "icon": "Send",
-            "route": "/notifications/send"
+            "route": "/notifications/send",
+            "permission": "sendNotifications",
+            "permissionDescription": "Permite enviar notificações manuais e via CSV para outros usuários."
         }
     ],
     "dependencies": [
@@ -47,7 +51,9 @@
             "baseUrl": "http://localhost:3000/api/v1",
             "swaggerUrl": "http://localhost:3000/docs-json",
             "contextPath": "/api/v1/notifications",
-            "status": "ativa"
+            "status": "ativa",
+            "permission": "manageNotifications",
+            "permissionDescription": "Permite gerenciar fluxos e disparos automáticos de notificações."
         }
     ]
 }

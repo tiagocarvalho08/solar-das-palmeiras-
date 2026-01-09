@@ -9,7 +9,9 @@
             "id": "c5982845-f0d5-430c-99d9-69317929424b",
             "title": "Logs de Auditoria",
             "icon": "History",
-            "route": "/audit"
+            "route": "/audit",
+            "permission": "viewLogs",
+            "permissionDescription": "Permite visualizar os logs de auditoria e histórico de alterações."
         }
     ],
     "dependencies": [
@@ -36,7 +38,9 @@
             "baseUrl": "http://localhost:3000/api",
             "swaggerUrl": "http://localhost:3000/docs-json",
             "contextPath": "/api/v1/audit",
-            "status": "ativa"
+            "status": "ativa",
+            "permission": "queryLogs",
+            "permissionDescription": "Permite realizar buscas avançadas nos logs de auditoria via API."
         }
     ]
 }

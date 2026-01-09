@@ -18,6 +18,7 @@ import { SearchModule } from './modules/search/SearchModule';
 import { HierarchyModule } from './modules/hierarchy/HierarchyModule';
 import { PositionsModule } from './modules/positions/ui/PositionsModule';
 import { ApisModule } from './modules/apis/ApisModule';
+import { PermissionsPage } from './modules/permissions/ui/PermissionsPage';
 import { UIProvider } from './core/contexts/UIContext';
 
 function App() {
@@ -42,6 +43,7 @@ function App() {
                 <Route path="hierarchy/*" element={<HierarchyModule />} />
                 <Route path="positions/*" element={<PositionsModule />} />
                 <Route path="apis/*" element={<ApisModule />} />
+                <Route path="permissions" element={<PermissionsPage />} />
 
                 <Route path="/admin/users" element={<UserList />} />
                 <Route path="/admin/users/new" element={<UserForm />} />

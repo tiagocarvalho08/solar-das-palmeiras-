@@ -2,6 +2,7 @@
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
+import { ScheduleModule } from '@nestjs/schedule';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -34,6 +35,11 @@ import { Notification } from './modules/notifications/notification.entity';
 import { ModulesModule } from './modules/modules/modules.module';
 import { Module as ModuleEntity } from './modules/modules/entities/module.entity';
 import { PositionsModule } from './modules/positions/positions.module';
+import { PermissionsModule } from './modules/permissions/permissions.module';
+import { Permission } from './modules/permissions/entities/permission.entity';
+import { UserPermission } from './modules/permissions/entities/user-permission.entity';
+import { PermissionRequest } from './modules/permissions/entities/permission-request.entity';
+import { PermissionSetting } from './modules/permissions/entities/permission-setting.entity';
 
 @Module({
   imports: [
@@ -41,6 +47,7 @@ import { PositionsModule } from './modules/positions/positions.module';
       ttl: 60000,
       limit: 100,
     }]),
+    ScheduleModule.forRoot(),
     ClsModule.forRoot({
       global: true,
       middleware: { mount: true },
@@ -67,7 +74,11 @@ import { PositionsModule } from './modules/positions/positions.module';
         SettingsDefinition,
         ConfigurationValue,
         Notification,
-        ModuleEntity
+        ModuleEntity,
+        Permission,
+        UserPermission,
+        PermissionRequest,
+        PermissionSetting
       ],
       synchronize: process.env.DB_SYNCHRONIZE === 'true', // Auto-create tables (dev only)
       autoLoadEntities: true,
@@ -84,6 +95,7 @@ import { PositionsModule } from './modules/positions/positions.module';
     ModulesModule,
     SearchModule,
     PositionsModule,
+    PermissionsModule,
   ],
   controllers: [AppController],
   providers: [

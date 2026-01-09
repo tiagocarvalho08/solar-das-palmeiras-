@@ -9,7 +9,9 @@
             "id": "c5982845-f0d5-430c-99d9-693179294249",
             "title": "Centros de Custo",
             "icon": "Wallet",
-            "route": "/cost-centers"
+            "route": "/cost-centers",
+            "permission": "viewCostCenters",
+            "permissionDescription": "Permite visualizar a lista e saldo dos centros de custo."
         }
     ],
     "dependencies": [],
@@ -31,7 +33,9 @@
             "baseUrl": "http://localhost:3000/api",
             "swaggerUrl": "http://localhost:3000/docs-json",
             "contextPath": "/api/v1/cost-centers",
-            "status": "ativa"
+            "status": "ativa",
+            "permission": "manageCostCenters",
+            "permissionDescription": "Permite criar e gerenciar a estrutura financeira de centros de custo."
         }
     ]
 }
