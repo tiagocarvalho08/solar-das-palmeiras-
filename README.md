@@ -1,122 +1,290 @@
-# SquadForge Digital Platform
+# Modular Web Platform
 
-Una plataforma web modular y escalable construida con **React (Vite)** y **NestJS**.
+A scalable, modular web platform built with **React (Vite)** and **NestJS**.
 
-![Versão API_v1](https://img.shields.io/badge/version-API__v1-blue.svg) ![Docker](https://img.shields.io/badge/docker-ready-green.svg)
+## 🚀 Getting Started
 
-## 🚀 Visão Geral
+O projeto está configurado para rodar preferencialmente via **Docker**, garantindo que todas as dependências (Banco de Dados, Backend e Frontend) subam corretamente com uma única linha de comando.
 
-O **SquadForge** é uma plataforma SaaS modular desenhada para escalabilidade e manutenibilidade. A solução utiliza uma arquitetura baseada em domínios, permitindo que novos módulos sejam "plugados" ao sistema com facilidade, integrando-se automaticamente à navegação, busca global e sistema de permissões.
+### 🐳 Rodando com Docker (Recomendado)
 
-### Principais Funcionalidades
-
-*   **Modularidade Extrema**: Cada funcionalidade é um módulo isolado com suas próprias rotas, entidades e configurações.
-*   **Busca Global Inteligente (`Ctrl + K`)**: Navegue rapidamente por qualquer módulo, tela ou funcionalidade do sistema.
-*   **API Portal (`/apis`)**: Documentação interativa e agrupada de todas as APIs disponíveis, gerada automaticamente via Swagger.
-*   **Design System Premium**: Interface moderna, responsiva e consistente construída com TailwindCSS.
-*   **Sistema de Configuração Dinâmica**: Módulos podem registrar configurações que são renderizadas automaticamente na UI.
-
----
-
-## 🛠️ Módulos Disponíveis
-
-A plataforma na versão `API_v1` conta com os seguintes módulos:
-
-| Módulo | Descrição |
-| :--- | :--- |
-| **Users** | Gestão completa de usuários, autenticação e perfis. |
-| **Tasks** | Gerenciamento de tarefas (Kanban/Lista). |
-| **Audit** | Rastreabilidade total de ações no sistema (Quem, Quando, O Quê). |
-| **Notifications** | Sistema multicanal de notificações com importação via CSV. |
-| **DbEditor** | Visualizador e editor de tabelas do banco de dados (Admin). |
-| **Organizational Unit** | Gestão da hierarquia corporativa (Árvore de UOs). |
-| **Positions** | Cadastro de cargos e carreiras. |
-| **Cost Centers** | Gestão financeira de centros de custo. |
-| **Address** | Base de endereços e integração com CEP. |
-| **Customization** | Personalização visual (Cores, Logo) da plataforma. |
-| **Configuration** | Central de parâmetros do sistema. |
-
----
-
-## 🚀 Como Rodar
-
-O projeto foi desenhado para ser executado via **Docker**, garantindo ambiente consistente e setup zero.
-
-### Opção 1: Docker (Recomendado)
-
-1.  **Pré-requisitos**: Docker e Docker Compose instalados.
-2.  **Iniciar a aplicação**:
+1.  **Certifique-se de ter o Docker instalado.**
+2.  **Inicie a aplicação:**
     ```bash
     docker-compose up -d --build
     ```
-    > O comando acima sobe o Banco de Dados, Backend (com Migrations automáticas) e Frontend.
-
-3.  **Acessar a Plataforma**:
-    - **Frontend (App)**: `http://localhost:5173`
+3.  **Acessar a Plataforma:**
+    - **Frontend**: `http://localhost:5173`
     - **Backend (API)**: `http://localhost:3000`
-    - **API Docs (Swagger)**: `http://localhost:3000/docs`
-    - **Banco de Dados**: Porta `5432`
+    - **Banco de Dados (Postgres)**: Porta `5432`
 
-### Opção 2: Instalação Manual
+---
 
-Se precisar rodar os serviços individualmente para desenvolvimento específico:
+### 💻 Instalação Local (Sem Docker)
 
-**Backend:**
-```bash
-cd backend
-npm install
-npm run start:dev
+Se preferir rodar os serviços individualmente:
+
+1.  **Backend**
+    ```bash
+    cd backend
+    npm install
+    npm run start:dev
+    ```
+2.  **Frontend**
+    ```bash
+    cd frontend
+    npm install
+    npm run dev
+    ```
+
+## 🧪 Como Testar
+
+1.  Open your browser at the Frontend URL (e.g., `http://localhost:5173`).
+2.  **Dashboard**: Verify the layout and summary cards.
+3.  **Buscador**: Pressione `Ctrl + K` para testar a busca global revitalizada.
+
+1.  Open your browser at the Frontend URL (e.g., `http://localhost:5173`).
+2.  **Dashboard**: Verify the layout and summary cards.
+3.  **Tasks Module**:
+    - Go to "Tasks" in the sidebar.
+    - Click "New Task" to create a record.
+    - Verify it appears in the list.
+    - Try editing and deleting.
+
+## 📂 Arquitetura da Solução
+
+### 🏗️ Visão Geral
+A solução segue uma estrutura **Monorepo** (virtualmente organizada na raiz) dividida em:
+- **`backend/`**: API RESTful construída com NestJS.
+- **`frontend/`**: SPA (Single Page Application) construída com React e Vite.
+
+### 🎨 Design System
+Os componentes do Design System estão centralizados em **`frontend/src/core/ui`**. Esta pasta atua como a biblioteca de componentes reutilizáveis da aplicação.
+
+**Principais Componentes:**
+- `DataTable` (Tabelas avançadas), `Modal`, `ConfirmDialog`.
+- `Button`, `Input`, `Select`, `DatePicker`, `Badge`.
+- `Sidebar` (Atua como Drawer no mobile).
+
+### 🧩 Organização dos Módulos
+A aplicação utiliza uma **Arquitetura Modular baseada em Domínios (Feature-based)**. Existe um espelhamento entre os módulos do Frontend e do Backend (`src/modules` em ambos).
+
+**Módulos Principais:**
+- `users`: Gestão de usuários e acesso.
+- `tasks`: Gerenciamento de tarefas.
+- `audit`: Logs de auditoria.
+- `customization`: Configurações de sistema.
+- `address`, `cost-center`, `organizational-unit`: Cadastros auxiliares.
+
+## ⚙️ Configuration Module System
+
+O sistema possui um módulo centralizado de **Configuração** que permite que outros módulos registrem suas próprias configurações dinamicamente. Essas configurações são persistidas no banco e geram automaticamente formulários na UI.
+
+### Como usar (Backend)
+
+Para adicionar configurações a um módulo, injete o `ConfigurationService` e chame o método `registerModule` no hook `onModuleInit`.
+
+Exemplo:
+
+```typescript
+import { ConfigurationService, ConfigurationType } from '../configuration/configuration.service';
+
+// ... class definition
+constructor(private configService: ConfigurationService) {}
+
+onModuleInit() {
+    this.configService.registerModule({
+        key: 'meu-modulo',
+        labelI18nKey: 'meu-modulo:titulo',
+        items: [
+            {
+                key: 'limiteMaximo',
+                labelI18nKey: 'meu-modulo:config.limite',
+                type: ConfigurationType.NUMBER,
+                defaultValue: 10,
+            },
+            {
+                key: 'ativarRecurso',
+                labelI18nKey: 'meu-modulo:config.ativar',
+                type: ConfigurationType.BOOLEAN, // Gera um Toggle
+                defaultValue: true,
+            }
+        ]
+    });
+}
 ```
+
+### Tipos Suportados
+- `STRING`: Texto livre.
+- `NUMBER`: Números inteiros ou decimais.
+- `BOOLEAN`: Interruptor (Toggle).
+- `MONEY`: Valor monetário formatado.
+
+### Frontend
+O frontend descobre automaticamente as configurações registradas e cria as telas de edição. Apenas certifique-se de adicionar as **chaves de tradução** (`i18n`) nos arquivos de locale correspondentes.
+
+### 🛠️ Tech Stack Detalhada
 
 **Frontend:**
-```bash
-cd frontend
-npm install
-npm run dev
+- **Framework:** React 19 + Vite + TypeScript.
+- **Estilização:** Tailwind CSS v3.4 + Lucide React (Ícones).
+- **State/Logic:** React Router Dom v7, Axios, React Hook Form (inferido), i18next.
+
+**Backend:**
+- **Framework:** NestJS v11 (Node.js).
+- **Dados:** PostgreSQL + TypeORM.
+- **Utils:** Class-validator, NestJS CLS (Context).
+
+### ⚠️ Pontos de Atenção
+1.  **Sincronização de Banco de Dados**: O Backend NÃO usa mais `synchronize: true`. Agora utilizamos **TypeORM Migrations**.
+    - Em ambiente **local** (Docker), as migrations rodam automaticamente ao iniciar o container backend.
+    - Em **produção**, você deve executar `npm run migration:run` explicitamente.
+
+### 📚 API Portal & Documentation
+O sistema conta com um **Portal de APIs** integrado e documentação automática Swagger.
+
+1.  **Acesso Global**: Acesse `/apis` no frontend para visualizar todos os endpoints disponíveis na plataforma, agrupados por módulo.
+2.  **Swagger UI**: Acesse `/docs` no backend para a interface Swagger padrão.
+3.  **Grouping Strategy**: O agrupamento de APIs é controlado pelo arquivo `module.json` de cada módulo, utilizando a propriedade `apis.contextPath` para definir quais rotas pertencem a qual módulo.
+
+**Funcionalidades do Portal:**
+*   **Visualização Modular**: Endpoints separados por contexto de negócio (ex: Usuários, Auditoria, Custos).
+*   **Limpeza Automática**: O sistema remove automaticamente APIs obsoletas ("zumbis") do banco de dados na inicialização.
+*   **Documentação Rica**: Detalhes completos de Request/Response via decorators `@nestjs/swagger` (`@ApiTags`, `@ApiOperation`, `@ApiResponse`, etc) aplicados em todos os Controllers e DTOs.
+
+## 🐘 DataBase & Migrations
+
+O projeto utiliza **TypeORM Migrations** para gerenciar o schema do banco de dados de forma modular.
+
+> [!IMPORTANT]
+> **Automação**: Ao subir via Docker, as migrations são executadas **automaticamente** durante a inicialização do container backend via script `migration:run`. Não é necessário rodá-las manualmente no dia a dia.
+
+O projeto utiliza TypeORM Migrations para gerenciar o schema do banco de dados de forma modular.
+
+### Comandos Úteis (Backend)
+
+| Comando | Descrição |
+| :--- | :--- |
+| `npm run migration:run` | Aplica todas as migrations pendentes. |
+| `npm run migration:revert` | Reverte a última migration aplicada. |
+| `npm run migration:show` | Lista todas as migrations e seu status. |
+| `npm run migration:generate src/modules/[nome]/migrations/[NomeDaMudanca]` | Gera uma nova migration baseada nas alterações das entidades do módulo específico. |
+| `npm run migration:create src/modules/[nome]/migrations/[NomeDaVazia]` | Cria um arquivo de migration vazio para scripts manuais (ex: seeds). |
+
+> **Nota**: As migrations são geradas **por módulo** (`src/modules/[modulo]/migrations`) para manter a independência.
+
+### Seeding Inicial
+O sistema já vem com uma migration de seeding (`SeedDefaultMenu`) que popula os itens de menu padrões para a configuração inicial.
+
+---
+
+Para detalhes sobre como adicionar novos módulos, consulte o guia abaixo:
+
+## 📦 Como Criar um Novo Módulo
+
+Este guia explica como adicionar um novo módulo (ex: `Products`) à plataforma.
+
+### 1. Backend (`/backend`)
+
+1.  **Gerar Estrutura**: Na pasta `backend`, execute:
+    ```bash
+    npx nest g module modules/products
+    npx nest g controller modules/products
+    npx nest g service modules/products
+    ```
+
+2.  **Definir Modelo**: Crie `src/modules/products/product.model.ts` ou `.entity.ts` com suas classes/interfaces.
+    > **Dica**: Use classes para DTOs para garantir que as validações do NestJS funcionem com `class-validator`.
+
+3.  **Implementar Service**: Adicione a lógica de negócios (CRUD) no `products.service.ts`.
+
+4.  **Implementar Controller**: Exponha os endpoints no `products.controller.ts` usando `@Controller('products')`.
+
+5.  **Registrar Configuração (Opcional)**: Se o módulo precisar de configurações dinâmicas, registre-o no `onModuleInit` conforme detalhado na seção [Configuration Module System](#-configuration-module-system).
+
+### 6. 📜 Module Manifest (module.json)
+
+Cada módulo **backend** DEVE possuir um arquivo `module.json` na sua raiz (`src/modules/[nome]/module.json`). Este arquivo funciona como o manifesto do módulo, permitindo que o sistema o descubra, registre suas versões e indexe suas funcionalidades para a busca global.
+
+**Exemplo:**
+```json
+{
+  "id": "UUID-UNICO-GERADO",
+  "key": "nome-do-modulo",
+  "version": "1.0.0",
+  "name": "Nome Legível do Módulo",
+  "description": "Descrição detalhada que aparecerá na busca global.",
+  "menuItems": [
+    {
+      "key": "unique-key",
+      "labelI18nKey": "module:menu.label",
+      "path": "/module-path",
+      "icon": "IconName",
+      "description": "Descrição específica desta ação/link."
+    }
+  ],
+  "dependencies": [
+    { "id": "UUID-DEP", "name": "Módulo Dependente" }
+  ],
+  "releaseNotes": [
+    {
+      "version": "1.0.0",
+      "notes": ["Release inicial"]
+    },
+    {
+      "version": "1.0.2",
+      "notes": ["Correção de bugs", "Melhoria na UI"]
+    }
+  ]
+}
 ```
 
----
+*   **id**: UUID único.
+*   **version**: Versão atual do módulo (incrementar para forçar atualização no banco e criação de nota de lançamento).
+*   **menuItems**: Lista de links que o módulo expõe. Usado para popular a busca global e links rápidos.
+*   **releaseNotes**: Notas de lançamento que serão exibidas na página de detalhes do módulo.
+*   **Limpeza Automática (Auto-Cleanup)**: Se um módulo for removido do sistema de arquivos, o backend o removerá do banco de dados no próximo startup.
 
-## 🏗️ Arquitetura e Desenvolvimento
+> [!IMPORTANT]
+> **Busca Global**: Para que uma nova tela ou rota seja encontrada pela busca global (Ctrl+K), ela **DEVE** ser adicionada ao array `menuItems` no `module.json`. Se não estiver lá, o usuário não conseguirá encontrá-la. Sempre que criar uma nova rota navegável, atualize este arquivo e reinicie o backend.
 
-### Estrutura do Projeto (Monorepo Virtual)
+### 2. Frontend (`/frontend`)
 
-*   **`backend/`**: API NestJS modular.
-    *   `src/modules/`: Contém cada domínio de negócio.
-    *   `module.json`: Manifesto obrigatório para cada módulo (define rotas, versão e metadados).
-*   **`frontend/`**: SPA React + Vite.
-    *   `src/modules/`: Espelha a estrutura do backend.
-    *   `src/core/ui/`: Biblioteca de componentes (Design System).
+1.  **Criar Pasta do Módulo**: Em `src/modules/products`, crie a estrutura:
+    ```text
+    /products
+      /api
+        productsApi.ts  # Cliente API
+      /ui
+        ProductList.tsx # Tela de Listagem
+        ProductForm.tsx # Tela de Criação/Edição
+        ProductsModule.tsx # Roteador do Módulo
+    ```
 
-### Criando um Novo Módulo
+2.  **Implementar Cliente API**: Crie `productsApi.ts` para consumir a rota `/api/products`.
 
-1.  **Backend**:
-    *   Gere o módulo (`nest g module modules/nome`).
-    *   Crie o arquivo `module.json` na raiz do módulo (essencial para busca global).
-    *   Implemente Controller, Service e Entity.
-    *   Adicione decorators `@ApiTags` e `@ApiOperation` para documentação automática.
+3.  **Componentes UI**: Desenvolva suas telas em `ui/`. Utilize os componentes compartilhados de `src/core/ui` (ex: `DataTable`, `Button`).
 
-2.  **Frontend**:
-    *   Crie a pasta correspondente em `frontend/src/modules/nome`.
-    *   Implemente as telas e registre as rotas.
+4.  **Configurar Rotas Internas**: Em `ProductsModule.tsx`:
+    ```tsx
+    import { Routes, Route } from 'react-router-dom';
+    // imports...
 
-### Banco de Dados & Migrations
+    export const ProductsModule = () => (
+      <Routes>
+        <Route index element={<ProductList />} />
+        <Route path="new" element={<ProductForm />} />
+        <Route path=":id/edit" element={<ProductForm />} />
+      </Routes>
+    );
+    ```
 
-O projeto usa **TypeORM** com migrations automáticas no ambiente de desenvolvimento Docker.
+5.  **Registrar Rota Principal**: No `src/App.tsx`:
+    ```tsx
+    <Route path="products/*" element={<ProductsModule />} />
+    ```
 
-*   `npm run migration:generate src/modules/[nome]/migrations/[Descricao]` - Gera migration para um módulo.
-*   `npm run migration:run` - Aplica alterações pendentes.
-
----
-
-## 🧪 Testes e Validação
-
-1.  **Portal de APIs**: Acesse `/apis` no frontend para ver e testar todos os endpoints agrupados por módulo.
-2.  **Busca**: Use `Ctrl + K` para testar a indexação dos módulos.
-3.  **Responsividade**: O layout se adapta automaticamente para mobile (Sidebar vira Drawer).
-
----
-
-## 📄 Licença
-
-SquadForge Digital Platform - Todos os direitos reservados.
+6.  **Adicionar ao Menu**: Em `src/core/theme/ThemeContext.tsx` (ou nas configurações via banco de dados):
+    ```tsx
+    { icon: 'Box', label: 'Products', path: '/products' },
+    ```
