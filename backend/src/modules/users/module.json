@@ -12,6 +12,17 @@
             "route": "/admin/users"
         }
     ],
+    "apis": [
+        {
+            "name": "Users Core API",
+            "description": "API interna para gestão de identidades.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/users",
+            "status": "ativa"
+        }
+    ],
     "dependencies": [],
     "releaseNotes": [
         {

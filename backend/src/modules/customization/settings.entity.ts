@@ -48,6 +48,9 @@ export class Settings {
     @Column({ nullable: true })
     logoUrl: string;
 
+    @Column({ type: 'simple-array', nullable: true })
+    allowedApiTestEnvironments: string[];
+
     @OneToMany(() => MenuItem, (menuItem) => menuItem.settings, { cascade: true, eager: true, orphanedRowAction: 'delete' })
     menuItems: MenuItem[];
 }

@@ -22,5 +22,16 @@
                 "Configuração dinâmica de logos e favicons"
             ]
         }
+    ],
+    "apis": [
+        {
+            "name": "Customization API",
+            "description": "API para gestão de temas e configurações visuais.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/settings",
+            "status": "ativa"
+        }
     ]
 }

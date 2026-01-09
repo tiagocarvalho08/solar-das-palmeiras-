@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, ILike } from 'typeorm';
 import { Module } from './entities/module.entity';
 import { ModuleRelease } from './entities/module-release.entity';
+import { ApisService } from './apis.service';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -15,6 +16,7 @@ export class ModulesService implements OnModuleInit {
         private readonly moduleRepository: Repository<Module>,
         @InjectRepository(ModuleRelease)
         private readonly releaseRepository: Repository<ModuleRelease>,
+        private readonly apisService: ApisService,
     ) { }
 
     async onModuleInit() {
@@ -161,6 +163,16 @@ export class ModulesService implements OnModuleInit {
                     await this.releaseRepository.save(existingRelease);
                 }
             }
+        }
+
+        // Handle APIs synchronization
+        if (def.apis && Array.isArray(def.apis)) {
+            // Run in background after a delay to ensure server is listening for Swagger calls
+            setTimeout(() => {
+                this.apisService.syncApis(module.id, def.apis).catch(err => {
+                    this.logger.error(`Erro na sincronização de APIs em background: ${err.message}`);
+                });
+            }, 15000); // 15 seconds delay
         }
     }
 

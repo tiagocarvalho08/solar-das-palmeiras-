@@ -6,6 +6,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     variant?: 'primary' | 'secondary' | 'danger' | 'ghost';
     size?: 'sm' | 'md' | 'lg';
     icon?: React.ReactNode;
+    loading?: boolean;
 }
 
 export const Button: React.FC<ButtonProps> = ({
@@ -13,6 +14,7 @@ export const Button: React.FC<ButtonProps> = ({
     variant = 'primary',
     size = 'md',
     icon,
+    loading,
     children,
     style,
     ...props
@@ -41,9 +43,14 @@ export const Button: React.FC<ButtonProps> = ({
         <button
             className={twMerge(baseStyles, variants[variant], sizes[size], className)}
             style={dynamicStyle}
+            disabled={loading || props.disabled}
             {...props}
         >
-            {icon && <span className="flex-shrink-0 text-current">{icon}</span>}
+            {loading ? (
+                <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+            ) : (
+                icon && <span className="flex-shrink-0 text-current">{icon}</span>
+            )}
             {children}
         </button>
     );

@@ -21,5 +21,16 @@
                 "Interface administrativa simplificada"
             ]
         }
+    ],
+    "apis": [
+        {
+            "name": "Positions API",
+            "description": "API para gestão de cargos e competências.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/positions",
+            "status": "ativa"
+        }
     ]
 }

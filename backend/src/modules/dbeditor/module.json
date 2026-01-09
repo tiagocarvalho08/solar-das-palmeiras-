@@ -27,5 +27,16 @@
                 "Logs de auditoria em todas as operações"
             ]
         }
+    ],
+    "apis": [
+        {
+            "name": "DB Editor API",
+            "description": "API administrativa para manipulação direta de banco de dados.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/db-editor",
+            "status": "ativa"
+        }
     ]
 }

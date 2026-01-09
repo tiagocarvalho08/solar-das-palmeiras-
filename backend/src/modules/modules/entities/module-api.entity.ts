@@ -1,0 +1,71 @@
+import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn, ManyToOne, OneToMany, JoinColumn } from 'typeorm';
+import { Module } from './module.entity';
+import { ModuleApiEndpoint } from './module-api-endpoint.entity';
+
+export enum ApiType {
+    INTERNAL = 'interna',
+    EXTERNAL = 'externa',
+}
+
+export enum ApiEnvironment {
+    DEV = 'dev',
+    HOMOLOG = 'homolog',
+    PROD = 'prod',
+}
+
+export enum ApiStatus {
+    ACTIVE = 'ativa',
+    INACTIVE = 'desativada',
+}
+
+@Entity('module_apis')
+export class ModuleApi {
+    @PrimaryGeneratedColumn('uuid')
+    id: string;
+
+    @Column()
+    moduleId: string;
+
+    @ManyToOne(() => Module, { onDelete: 'CASCADE' })
+    @JoinColumn({ name: 'moduleId' })
+    module: Module;
+
+    @Column()
+    name: string;
+
+    @Column({ type: 'text', nullable: true })
+    description: string;
+
+    @Column({ nullable: true })
+    system: string;
+
+    @Column({ nullable: true, name: 'business_domain' })
+    businessDomain: string;
+
+    @Column({ type: 'enum', enum: ApiType, default: ApiType.INTERNAL })
+    type: ApiType;
+
+    @Column({ type: 'enum', enum: ApiEnvironment, default: ApiEnvironment.DEV })
+    environment: ApiEnvironment;
+
+    @Column({ name: 'base_url' })
+    baseUrl: string;
+
+    @Column({ name: 'swagger_url', nullable: true })
+    swaggerUrl: string;
+
+    @Column({ default: '1.0.0' })
+    version: string;
+
+    @Column({ type: 'enum', enum: ApiStatus, default: ApiStatus.ACTIVE })
+    status: ApiStatus;
+
+    @OneToMany(() => ModuleApiEndpoint, (endpoint) => endpoint.api, { cascade: true })
+    endpoints: ModuleApiEndpoint[];
+
+    @CreateDateColumn({ name: 'created_at' })
+    createdAt: Date;
+
+    @UpdateDateColumn({ name: 'updated_at' })
+    updatedAt: Date;
+}

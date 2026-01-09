@@ -1,0 +1,500 @@
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | [AuditDebug] User context: undefined
+tuhe2_backend  | npm error path /app
+tuhe2_backend  | npm error command failed
+tuhe2_backend  | npm error signal SIGTERM
+tuhe2_backend  | npm error command sh -c nest start --watch
+tuhe2_backend  | npm error A complete log of this run can be found in: /root/.npm/_logs/2026-01-08T17_29_55_202Z-debug-0.log
+tuhe2_backend  | 
+tuhe2_backend  | > backend@0.1.0 migration:run
+tuhe2_backend  | > typeorm-ts-node-commonjs migration:run -d src/data-source.ts
+tuhe2_backend  | 
+tuhe2_backend  | [dotenv@17.2.3] injecting env (0) from .env -- tip: ⚙️  enable debug logging with { debug: true }
+tuhe2_backend  | query: SELECT version()
+tuhe2_backend  | query: SELECT * FROM current_schema()
+tuhe2_backend  | query: CREATE EXTENSION IF NOT EXISTS "uuid-ossp"
+tuhe2_backend  | query: SELECT * FROM "information_schema"."tables" WHERE "table_schema" = 'public' AND "table_name" = 'migrations'
+tuhe2_backend  | query: SELECT * FROM "migrations" "migrations" ORDER BY "id" DESC
+tuhe2_backend  | No migrations are pending
+tuhe2_backend  | 
+tuhe2_backend  | > backend@0.1.0 start:dev
+tuhe2_backend  | > nest start --watch
+tuhe2_backend  | 
+tuhe2_backend  | [2J[3J[H[[90m5:35:03 PM[0m] Starting compilation in watch mode...
+tuhe2_backend  | 
+tuhe2_backend  | [[90m5:35:23 PM[0m] Found 0 errors. Watching for file changes.
+tuhe2_backend  | 
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:31 PM [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:31 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mClsModule dependencies initialized[39m[38;5;3m +113ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:31 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mClsCommonModule dependencies initialized[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:31 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:31 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:31 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDiscoveryModule dependencies initialized[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:31 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mAppModule dependencies initialized[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:31 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mClsRootModule dependencies initialized[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:31 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mClsPluginsModule dependencies initialized[39m[38;5;3m +2ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:31 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmCoreModule dependencies initialized[39m[38;5;3m +117ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:31 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:31 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +3ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:31 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +2ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:31 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +3ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:31 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:31 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:31 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:31 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:31 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:31 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:31 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mCostCenterModule dependencies initialized[39m[38;5;3m +12ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:31 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mOrganizationalUnitModule dependencies initialized[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:31 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mUsersModule dependencies initialized[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:31 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mConfigurationModule dependencies initialized[39m[38;5;3m +6ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:31 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mAuditModule dependencies initialized[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:31 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mCustomizationModule dependencies initialized[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:31 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPositionsModule dependencies initialized[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:31 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDbEditorModule dependencies initialized[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:31 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mModulesModule dependencies initialized[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:31 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mAddressModule dependencies initialized[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:31 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mSearchModule dependencies initialized[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:31 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mNotificationsModule dependencies initialized[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [95m[Nest] 51  - [39m01/08/2026, 5:35:31 PM [95m  DEBUG[39m [38;5;3m[ClsModule] [39m[95mMounting ClsMiddleware to /[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:31 PM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mAppController {/api}:[39m[38;5;3m +8ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api, GET} route[39m[38;5;3m +12ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mCustomizationController {/api/settings}:[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/settings, GET} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/settings, PUT} route[39m[38;5;3m +3ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mAuditController {/api/audit}:[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/audit, GET} route[39m[38;5;3m +5ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/audit/:id, GET} route[39m[38;5;3m +7ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mDbEditorController {/api/db-editor}:[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/db-editor/tables, GET} route[39m[38;5;3m +2ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/db-editor/tables/:tableName/records, GET} route[39m[38;5;3m +2ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/db-editor/tables/:tableName/records/:id, PUT} route[39m[38;5;3m +3ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mAddressMasterController {/api/address-master}:[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/address-master, GET} route[39m[38;5;3m +7ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/address-master/by-cep, GET} route[39m[38;5;3m +2ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/address-master/import/csv, POST} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mAddressController {/api/addresses}:[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/addresses, GET} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/addresses/:id, GET} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/addresses, POST} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/addresses/:id, PUT} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/addresses/:id/status, PATCH} route[39m[38;5;3m +4ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mCostCenterController {/api/v1/cost-centers}:[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/cost-centers, GET} route[39m[38;5;3m +7ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/cost-centers/:id, GET} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/cost-centers, POST} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/cost-centers/:id, PUT} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/cost-centers/:id/status, PATCH} route[39m[38;5;3m +2ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/cost-centers/:id/status, PUT} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mOrganizationalUnitController {/api/v1/organizational-units}:[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/organizational-units, GET} route[39m[38;5;3m +2ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/organizational-units/tree, GET} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/organizational-units/:id, GET} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/organizational-units, POST} route[39m[38;5;3m +11ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/organizational-units/:id, PUT} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/organizational-units/:id, DELETE} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/organizational-units/:id/manager, PUT} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/organizational-units/:id/users, GET} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/organizational-units/:id/users, POST} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/organizational-units/:id/users, DELETE} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mUsersController {/api/users}:[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/users, POST} route[39m[38;5;3m +4ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/users, GET} route[39m[38;5;3m +2ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/users/:id, GET} route[39m[38;5;3m +2ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/users/:id, PUT} route[39m[38;5;3m +2ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/users/:id/status, PATCH} route[39m[38;5;3m +2ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/users/:id/password, PATCH} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/users/:id, DELETE} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mConfigurationController {/api/configuration}:[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/configuration/modules, GET} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/configuration/modules/:moduleKey, GET} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/configuration/modules/:moduleKey, PUT} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mNotificationsController {/api/notifications}:[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/notifications/send, POST} route[39m[38;5;3m +2ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/notifications, POST} route[39m[38;5;3m +2ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/notifications, GET} route[39m[38;5;3m +2ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/notifications/unread-count, GET} route[39m[38;5;3m +6ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/notifications/:id/read, PATCH} route[39m[38;5;3m +2ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/notifications/mark-all-read, POST} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mModulesController {/api/modules}:[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/modules, GET} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/modules/recent, GET} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/modules/:key, GET} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mApisController {/api/apis}:[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/apis, GET} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/apis/sync, POST} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/apis/search, GET} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/apis/:id, GET} route[39m[38;5;3m +5ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/apis/:apiId/endpoints/:endpointId/test, POST} route[39m[38;5;3m +2ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mSearchController {/api/search}:[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/search, GET} route[39m[38;5;3m +3ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mPositionsController {/api/positions}:[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/positions, POST} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/positions, GET} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/positions/:id, GET} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/positions/:id, PATCH} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/positions/:id, DELETE} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[ConfigurationService] [39m[32mConfigurationService initialized[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[ConfigurationService] [39m[32mRegistering configuration for module: notifications[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[ModulesService] [39m[32mScanning for modules...[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[ModulesService] [39m[32mModule scanning complete.[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:32 PM [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +18ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:47 PM [32m    LOG[39m [38;5;3m[ApisService] [39m[32mSincronizando APIs para o módulo c5982845-f0d5-430c-99d9-69317929424e...[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:47 PM [32m    LOG[39m [38;5;3m[ApisService] [39m[32mImportando endpoints de http://localhost:3000/docs-json...[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 5:35:47 PM [32m    LOG[39m [38;5;3m[ApisService] [39m[32mTentativa 1 de baixar especificação de http://localhost:3000/docs-json...[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:01:07 PM [32m    LOG[39m [38;5;3m[ConfigurationService] [39m[32mOtel: Starting getModuleConfig for notifications user 00000000-0000-0000-0000-000000000000[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:01:07 PM [32m    LOG[39m [38;5;3m[ConfigurationService] [39m[32mOtel: Finished getModuleConfig for notifications[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:01:34 PM [32m    LOG[39m [38;5;3m[ApisService] [39m[32mConstructing URL - Base: http://localhost:3000/api, Path: /api/notifications[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:01:34 PM [32m    LOG[39m [38;5;3m[ApisService] [39m[32mBase URL Path: /api[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:01:34 PM [32m    LOG[39m [38;5;3m[ApisService] [39m[32mDeduplicating path prefix: /api[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:01:34 PM [32m    LOG[39m [38;5;3m[ApisService] [39m[32mFinal URL: http://localhost:3000/api/notifications[39m
+tuhe2_backend  | npm error path /app
+tuhe2_backend  | npm error command failed
+tuhe2_backend  | npm error signal SIGTERM
+tuhe2_backend  | npm error command sh -c nest start --watch
+tuhe2_backend  | npm error A complete log of this run can be found in: /root/.npm/_logs/2026-01-08T17_34_59_186Z-debug-0.log
+tuhe2_backend  | 
+tuhe2_backend  | > backend@0.1.0 migration:run
+tuhe2_backend  | > typeorm-ts-node-commonjs migration:run -d src/data-source.ts
+tuhe2_backend  | 
+tuhe2_backend  | [dotenv@17.2.3] injecting env (0) from .env -- tip: 🛠️  run anywhere with `dotenvx run -- yourcommand`
+tuhe2_backend  | query: SELECT version()
+tuhe2_backend  | query: SELECT * FROM current_schema()
+tuhe2_backend  | query: CREATE EXTENSION IF NOT EXISTS "uuid-ossp"
+tuhe2_backend  | query: SELECT * FROM "information_schema"."tables" WHERE "table_schema" = 'public' AND "table_name" = 'migrations'
+tuhe2_backend  | query: SELECT * FROM "migrations" "migrations" ORDER BY "id" DESC
+tuhe2_backend  | No migrations are pending
+tuhe2_backend  | 
+tuhe2_backend  | > backend@0.1.0 start:dev
+tuhe2_backend  | > nest start --watch
+tuhe2_backend  | 
+tuhe2_backend  | [2J[3J[H[[90m6:13:38 PM[0m] Starting compilation in watch mode...
+tuhe2_backend  | 
+tuhe2_backend  | [[90m6:13:53 PM[0m] Found 0 errors. Watching for file changes.
+tuhe2_backend  | 
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:13:59 PM [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mClsModule dependencies initialized[39m[38;5;3m +110ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mClsCommonModule dependencies initialized[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDiscoveryModule dependencies initialized[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mAppModule dependencies initialized[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mClsRootModule dependencies initialized[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mClsPluginsModule dependencies initialized[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmCoreModule dependencies initialized[39m[38;5;3m +114ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTypeOrmModule dependencies initialized[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mCostCenterModule dependencies initialized[39m[38;5;3m +11ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mOrganizationalUnitModule dependencies initialized[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mUsersModule dependencies initialized[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mConfigurationModule dependencies initialized[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mAuditModule dependencies initialized[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mCustomizationModule dependencies initialized[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPositionsModule dependencies initialized[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDbEditorModule dependencies initialized[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mModulesModule dependencies initialized[39m[38;5;3m +2ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mAddressModule dependencies initialized[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mSearchModule dependencies initialized[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mNotificationsModule dependencies initialized[39m[38;5;3m +2ms[39m
+tuhe2_backend  | [95m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [95m  DEBUG[39m [38;5;3m[ClsModule] [39m[95mMounting ClsMiddleware to /[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mAppController {/api}:[39m[38;5;3m +8ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api, GET} route[39m[38;5;3m +7ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mCustomizationController {/api/settings}:[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/settings, GET} route[39m[38;5;3m +2ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/settings, PUT} route[39m[38;5;3m +4ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mAuditController {/api/audit}:[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/audit, GET} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/audit/:id, GET} route[39m[38;5;3m +2ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mDbEditorController {/api/db-editor}:[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/db-editor/tables, GET} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/db-editor/tables/:tableName/records, GET} route[39m[38;5;3m +2ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/db-editor/tables/:tableName/records/:id, PUT} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mAddressMasterController {/api/address-master}:[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/address-master, GET} route[39m[38;5;3m +5ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/address-master/by-cep, GET} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/address-master/import/csv, POST} route[39m[38;5;3m +3ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mAddressController {/api/addresses}:[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/addresses, GET} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/addresses/:id, GET} route[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/addresses, POST} route[39m[38;5;3m +2ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/addresses/:id, PUT} route[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/addresses/:id/status, PATCH} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mCostCenterController {/api/v1/cost-centers}:[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/cost-centers, GET} route[39m[38;5;3m +2ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/cost-centers/:id, GET} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/cost-centers, POST} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/cost-centers/:id, PUT} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/cost-centers/:id/status, PATCH} route[39m[38;5;3m +2ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/cost-centers/:id/status, PUT} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mOrganizationalUnitController {/api/v1/organizational-units}:[39m[38;5;3m +3ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/organizational-units, GET} route[39m[38;5;3m +2ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/organizational-units/tree, GET} route[39m[38;5;3m +3ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/organizational-units/:id, GET} route[39m[38;5;3m +2ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/organizational-units, POST} route[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/organizational-units/:id, PUT} route[39m[38;5;3m +2ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/organizational-units/:id, DELETE} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/organizational-units/:id/manager, PUT} route[39m[38;5;3m +2ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/organizational-units/:id/users, GET} route[39m[38;5;3m +2ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/organizational-units/:id/users, POST} route[39m[38;5;3m +2ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/v1/organizational-units/:id/users, DELETE} route[39m[38;5;3m +2ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mUsersController {/api/users}:[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/users, POST} route[39m[38;5;3m +3ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/users, GET} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/users/:id, GET} route[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/users/:id, PUT} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/users/:id/status, PATCH} route[39m[38;5;3m +2ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/users/:id/password, PATCH} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/users/:id, DELETE} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mConfigurationController {/api/configuration}:[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/configuration/modules, GET} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/configuration/modules/:moduleKey, GET} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/configuration/modules/:moduleKey, PUT} route[39m[38;5;3m +7ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mNotificationsController {/api/notifications}:[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/notifications/send, POST} route[39m[38;5;3m +3ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/notifications, POST} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/notifications, GET} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/notifications/unread-count, GET} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/notifications/:id/read, PATCH} route[39m[38;5;3m +3ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/notifications/mark-all-read, POST} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mModulesController {/api/modules}:[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/modules, GET} route[39m[38;5;3m +2ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/modules/recent, GET} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/modules/:key, GET} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mApisController {/api/apis}:[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/apis, GET} route[39m[38;5;3m +4ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/apis/sync, POST} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/apis/search, GET} route[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/apis/:id, GET} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/apis/:apiId/endpoints/:endpointId/test, POST} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mSearchController {/api/search}:[39m[38;5;3m +0ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/search, GET} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mPositionsController {/api/positions}:[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/positions, POST} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/positions, GET} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/positions/:id, GET} route[39m[38;5;3m +1ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/positions/:id, PATCH} route[39m[38;5;3m +2ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/positions/:id, DELETE} route[39m[38;5;3m +2ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[ConfigurationService] [39m[32mConfigurationService initialized[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[ConfigurationService] [39m[32mRegistering configuration for module: notifications[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[ModulesService] [39m[32mScanning for modules...[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[ModulesService] [39m[32mModule scanning complete.[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:00 PM [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +6ms[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:15 PM [32m    LOG[39m [38;5;3m[ApisService] [39m[32mSincronizando APIs para o módulo c5982845-f0d5-430c-99d9-69317929424e...[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:15 PM [32m    LOG[39m [38;5;3m[ApisService] [39m[32mImportando endpoints de http://localhost:3000/docs-json...[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:14:15 PM [32m    LOG[39m [38;5;3m[ApisService] [39m[32mTentativa 1 de baixar especificação de http://localhost:3000/docs-json...[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:18:14 PM [32m    LOG[39m [38;5;3m[ConfigurationService] [39m[32mOtel: Starting getModuleConfig for notifications user 00000000-0000-0000-0000-000000000000[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:18:14 PM [32m    LOG[39m [38;5;3m[ConfigurationService] [39m[32mOtel: Finished getModuleConfig for notifications[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:18:16 PM [32m    LOG[39m [38;5;3m[ConfigurationService] [39m[32mOtel: Starting getModuleConfig for notifications user 00000000-0000-0000-0000-000000000000[39m
+tuhe2_backend  | [32m[Nest] 51  - [39m01/08/2026, 6:18:16 PM [32m    LOG[39m [38;5;3m[ConfigurationService] [39m[32mOtel: Finished getModuleConfig for notifications[39m
+tuhe2_backend  | [DEBUG] Constructing URL - Base: http://localhost:3000/api, Path: /api/notifications
+tuhe2_backend  | [DEBUG] Base URL Path: /api
+tuhe2_backend  | [DEBUG] Deduplicating path prefix: /api
+tuhe2_backend  | [DEBUG] Final URL: http://localhost:3000/api/notifications
+tuhe2_backend  | [DEBUG] Constructing URL - Base: http://localhost:3000/api, Path: /api/users
+tuhe2_backend  | [DEBUG] Base URL Path: /api
+tuhe2_backend  | [DEBUG] Deduplicating path prefix: /api
+tuhe2_backend  | [DEBUG] Final URL: http://localhost:3000/api/users
+tuhe2_backend  | [31m[Nest] 51  - [39m01/08/2026, 6:18:35 PM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mTypeError: Cannot destructure property 'password' of 'createUserDto' as it is undefined.
+tuhe2_backend  |     at UsersService.create [90m(/app/[39msrc/modules/users/users.service.ts:24:17[90m)[39m
+tuhe2_backend  |     at UsersController.create [90m(/app/[39msrc/modules/users/users.controller.ts:14:34[90m)[39m
+tuhe2_backend  |     at [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:38:29
+tuhe2_backend  | [DEBUG] Constructing URL - Base: http://localhost:3000/api, Path: /api/users
+tuhe2_backend  | [DEBUG] Base URL Path: /api
+tuhe2_backend  | [DEBUG] Deduplicating path prefix: /api
+tuhe2_backend  | [DEBUG] Final URL: http://localhost:3000/api/users
+tuhe2_backend  | [31m[Nest] 51  - [39m01/08/2026, 6:22:37 PM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mTypeError: Cannot destructure property 'password' of 'createUserDto' as it is undefined.
+tuhe2_backend  |     at UsersService.create [90m(/app/[39msrc/modules/users/users.service.ts:24:17[90m)[39m
+tuhe2_backend  |     at UsersController.create [90m(/app/[39msrc/modules/users/users.controller.ts:14:34[90m)[39m
+tuhe2_backend  |     at [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:38:29

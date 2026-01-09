@@ -22,5 +22,16 @@
                 "Componentes reutilizáveis de formulário de endereço"
             ]
         }
+    ],
+    "apis": [
+        {
+            "name": "Address API",
+            "description": "API para gestão de endereços e mestre de endereços.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/address",
+            "status": "ativa"
+        }
     ]
 }
