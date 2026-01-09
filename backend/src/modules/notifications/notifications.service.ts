@@ -8,20 +8,34 @@ import { OrganizationalUnitService } from '../organizational-unit/organizational
 import csv from 'csv-parser';
 import { Readable } from 'stream';
 
+import { ApiProperty } from '@nestjs/swagger';
+
 export class CreateNotificationDto {
+    @ApiProperty({ description: 'Título da notificação' })
     title: string;
+    @ApiProperty({ description: 'Corpo da mensagem' })
     message: string;
+    @ApiProperty({ description: 'Tipo da notificação', enum: NotificationType, required: false })
     type?: NotificationType;
+    @ApiProperty({ description: 'ID do usuário destinatário', required: false })
     userId?: string;
 }
 
 export class SendNotificationDto {
+    @ApiProperty({ description: 'Tipo de alvo', enum: ['USER', 'OU', 'CSV'] })
     targetType: 'USER' | 'OU' | 'CSV';
+    @ApiProperty({ description: 'ID do alvo (User ou OU)', required: false })
     targetId?: string; // userId or ouId
+    @ApiProperty({ description: 'Recurso recursivo para OU (árvore)', required: false })
     recursive?: boolean; // for OU
+    @ApiProperty({ description: 'Título da notificação' })
     title: string;
+    @ApiProperty({ description: 'Corpo da mensagem' })
     message: string;
+    @ApiProperty({ description: 'Tipo da notificação', enum: NotificationType, required: false })
     type?: NotificationType;
+    @ApiProperty({ type: 'string', format: 'binary', description: 'Arquivo CSV para envio em massa', required: false })
+    file?: any;
 }
 
 @Injectable()
