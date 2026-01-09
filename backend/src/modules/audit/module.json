@@ -27,5 +27,16 @@
                 "Rastreabilidade por ID de correlação"
             ]
         }
+    ],
+    "apis": [
+        {
+            "name": "Audit API",
+            "description": "API de consulta de logs de auditoria.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/audit",
+            "status": "ativa"
+        }
     ]
 }

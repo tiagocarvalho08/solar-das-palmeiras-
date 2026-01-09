@@ -34,5 +34,16 @@
                 "Correção de bugs na atribuição de gestores"
             ]
         }
+    ],
+    "apis": [
+        {
+            "name": "Org Units API",
+            "description": "API para gestão da estrutura organizacional.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/organizational-units",
+            "status": "ativa"
+        }
     ]
 }

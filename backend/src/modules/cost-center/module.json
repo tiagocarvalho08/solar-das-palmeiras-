@@ -22,5 +22,16 @@
                 "Relatórios de distribuição de custos"
             ]
         }
+    ],
+    "apis": [
+        {
+            "name": "Cost Center API",
+            "description": "API para gerenciamento de centros de custo.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/cost-centers",
+            "status": "ativa"
+        }
     ]
 }

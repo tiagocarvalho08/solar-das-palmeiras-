@@ -152,9 +152,15 @@ export class ApisService implements OnModuleInit {
                 // Se houver swaggerUrl, importar endpoints do Swagger
                 if (def.swaggerUrl) {
                     try {
-                        this.logger.log(`Importando endpoints de ${def.swaggerUrl}...`);
+                        this.logger.log(`Importando endpoints de ${def.swaggerUrl} com filtro: ${def.contextPath || 'Nenhum'}...`);
                         const swaggerEndpoints = await this.parseOpenApi(def.swaggerUrl);
-                        endpointsToSync = [...endpointsToSync, ...swaggerEndpoints];
+
+                        // Filter endpoints by contextPath if provided
+                        const filteredEndpoints = def.contextPath
+                            ? swaggerEndpoints.filter(e => e.path.startsWith(def.contextPath))
+                            : swaggerEndpoints;
+
+                        endpointsToSync = [...endpointsToSync, ...filteredEndpoints];
                     } catch (error) {
                         this.logger.error(`Erro ao importar Swagger de ${def.swaggerUrl}: ${error.message}`);
                     }

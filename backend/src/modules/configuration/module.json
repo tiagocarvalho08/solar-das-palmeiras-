@@ -22,5 +22,16 @@
                 "Suporte a tipos: STRING, NUMBER, BOOLEAN, MONEY"
             ]
         }
+    ],
+    "apis": [
+        {
+            "name": "Configuration API",
+            "description": "API para gestão centralizada de configurações do sistema.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/configuration",
+            "status": "ativa"
+        }
     ]
 }

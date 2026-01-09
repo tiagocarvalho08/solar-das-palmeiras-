@@ -69,18 +69,14 @@ export const ApiPortal: React.FC = () => {
     const groupedData = modules.map(m => {
         // Find endpoints that start with /api/<module_key> OR belong to an API associated with this module
         // But the user strictly said /api/<modulo>/
-        const prefix = `/api/${m.key}`;
-
         const moduleEndpoints = apis.reduce((acc: any[], api) => {
-            const matchesByPath = api.endpoints?.filter((e: any) => {
-                const path = e.path.toLowerCase();
-                const p = prefix.toLowerCase();
-                // Match strictly: either the path is exactly the prefix, or starts with prefix followed by /
-                return path === p || path.startsWith(p + '/');
-            }) || [];
+            // Filter APIs that explicitly belong to this module
+            if (api.moduleId !== m.id) return acc;
+
+            const relevantEndpoints = api.endpoints || [];
 
             // Map endpoints to include their parent API ID for navigation
-            return [...acc, ...matchesByPath.map((e: any) => ({ ...e, parentApiId: api.id }))];
+            return [...acc, ...relevantEndpoints.map((e: any) => ({ ...e, parentApiId: api.id }))];
         }, []);
 
         return {
