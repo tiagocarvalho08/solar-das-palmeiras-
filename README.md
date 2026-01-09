@@ -235,7 +235,10 @@ Cada módulo **backend** DEVE possuir um arquivo `module.json` na sua raiz (`src
       "version": "1.0.2",
       "notes": ["Correção de bugs", "Melhoria na UI"]
     }
-  ]
+  ],
+  "apis": {
+    "contextPath": "/api/products"
+  }
 }
 ```
 
@@ -243,6 +246,8 @@ Cada módulo **backend** DEVE possuir um arquivo `module.json` na sua raiz (`src
 *   **version**: Versão atual do módulo (incrementar para forçar atualização no banco e criação de nota de lançamento).
 *   **menuItems**: Lista de links que o módulo expõe. Usado para popular a busca global e links rápidos.
 *   **releaseNotes**: Notas de lançamento que serão exibidas na página de detalhes do módulo.
+*   **apis**: Configuração de integração com o Portal de APIs.
+    *   **contextPath**: Prefixo da rota da API (ex: `/api/products`). O sistema usa isso para filtrar quais endpoints do Swagger pertencem a este módulo.
 *   **Limpeza Automática (Auto-Cleanup)**: Se um módulo for removido do sistema de arquivos, o backend o removerá do banco de dados no próximo startup.
 
 > [!IMPORTANT]
