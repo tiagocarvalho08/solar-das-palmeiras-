@@ -35,7 +35,7 @@ export const RecordList: React.FC = () => {
         try {
             const res = await dbEditorApi.getRecords(tableName, page);
             setData(res.data);
-            setTotal(res.total);
+            setTotal(res.meta.total);
             setColumns(res.columns);
         } catch (err) {
             console.error(err);

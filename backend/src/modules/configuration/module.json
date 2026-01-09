@@ -30,7 +30,7 @@
             "type": "interna",
             "baseUrl": "http://localhost:3000/api",
             "swaggerUrl": "http://localhost:3000/docs-json",
-            "contextPath": "/api/configuration",
+            "contextPath": "/api/v1/configuration",
             "status": "ativa"
         }
     ]

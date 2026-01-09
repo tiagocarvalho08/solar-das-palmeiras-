@@ -21,8 +21,8 @@ export const SearchResults = () => {
             }
             setLoading(true);
             try {
-                const data = await searchModules(query);
-                setResults(data);
+                const response = await searchModules(query);
+                setResults(response.data);
             } catch (error) {
                 console.error("Search failed", error);
             } finally {

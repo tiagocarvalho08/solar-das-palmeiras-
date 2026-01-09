@@ -2,9 +2,10 @@ import { Controller, Get, Post, Body, Query, Param, Patch, ParseUUIDPipe, UseInt
 import { FileInterceptor } from '@nestjs/platform-express';
 import { NotificationsService, CreateNotificationDto, SendNotificationDto } from './notifications.service';
 import { ApiTags, ApiOperation, ApiResponse, ApiQuery, ApiParam, ApiBody, ApiConsumes } from '@nestjs/swagger';
+import { PaginationDto } from '../../common/dto/pagination.dto';
 
 @ApiTags('Notificações')
-@Controller('notifications')
+@Controller({ path: 'notifications', version: '1' })
 export class NotificationsController {
     constructor(private readonly notificationsService: NotificationsService) { }
 
@@ -31,23 +32,15 @@ export class NotificationsController {
     }
 
     @Get()
-    @ApiOperation({ summary: 'Listar notificações', description: 'Retorna o histórico de notificações de um usuário.' })
-    @ApiQuery({ name: 'userId', required: false, description: 'Filtrar por ID do usuário' })
-    @ApiQuery({ name: 'read', required: false, description: 'Filtrar por status de leitura (true/false)' })
-    @ApiQuery({ name: 'limit', required: false, description: 'Limite de itens' })
+    @ApiOperation({ summary: 'Listar notificações', description: 'Retorna o histórico de notificações.' })
     @ApiResponse({ status: 200, description: 'Lista de notificações.' })
     findAll(
-        @Query('userId') userId?: string,
-        @Query('read') read?: string, // 'true' or 'false'
-        @Query('limit') limit?: number,
+        @Query() paginationDto: PaginationDto,
+        @Query('userId') userId?: string, // Allow overriding/forcing userId context manually if needed, or extract from JWT in real app
     ) {
-        let isRead: boolean | undefined;
-        if (read === 'true') isRead = true;
-        if (read === 'false') isRead = false;
-
-        // In a real app we would get userId from the Request (JWT)
-        // For now allowing it as a query param for simplicity
-        return this.notificationsService.findAll(userId, isRead, limit);
+        // In real app, extracting user from Request is better. 
+        // For standard refactor, we keep parameters compatible or clean them.
+        return this.notificationsService.findAll(paginationDto, userId);
     }
 
     @Get('unread-count')

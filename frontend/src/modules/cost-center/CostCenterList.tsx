@@ -39,7 +39,7 @@ export const CostCenterList: React.FC = () => {
         setLoading(true);
         try {
             const res = await CostCenterApi.findAll(page, limit, search, statusFilter);
-            setItems(res.items);
+            setItems(res.data);
             setTotal(res.meta.total);
         } catch (err) {
             console.error(err);

@@ -19,7 +19,7 @@ export interface UpdateCostCenterDto extends Partial<CreateCostCenterDto> {
 }
 
 export interface CostCenterListResponse {
-    items: CostCenter[];
+    data: CostCenter[];
     meta: {
         total: number;
         page: number;

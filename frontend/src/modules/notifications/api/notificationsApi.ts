@@ -18,12 +18,27 @@ export interface Notification {
     createdAt: string;
 }
 
-const API_URL = 'http://localhost:3000/api/notifications';
+const API_URL = '/api/v1/notifications';
+
+export interface PaginatedResponse<T> {
+    data: T[];
+    meta: {
+        total: number;
+        page: number;
+        limit: number;
+        lastPage: number;
+    };
+}
 
 export const notificationsApi = {
-    findAll: async (params?: { userId?: string, read?: boolean, limit?: number }) => {
-        const response = await axios.get<Notification[]>(API_URL, { params });
-        return response.data;
+    findAll: async (userId?: string, read?: boolean, limit?: number): Promise<PaginatedResponse<Notification>> => {
+        const params = new URLSearchParams();
+        if (userId) params.append('userId', userId);
+        if (read !== undefined) params.append('read', String(read));
+        if (limit) params.append('limit', String(limit));
+
+        const response = await fetch(`${API_URL}?${params.toString()}`);
+        return response.json();
     },
 
     getUnreadCount: async (userId?: string) => {

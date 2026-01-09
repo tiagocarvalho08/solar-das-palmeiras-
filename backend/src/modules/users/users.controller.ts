@@ -1,5 +1,7 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Put, Query } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Put, Query, Res, HttpCode } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery, ApiHeader } from '@nestjs/swagger';
+import type { Response } from 'express';
+import { PaginationDto } from '../../common/dto/pagination.dto';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -12,18 +14,19 @@ export class UsersController {
     constructor(private readonly usersService: UsersService) { }
 
     @Post()
-    @ApiOperation({ summary: 'Criar novo usuário', description: 'Registra um novo usuário completo na plataforma, incluindo dados pessoais, organizacionais e sociais.' })
+    @ApiOperation({ summary: 'Criar novo usuário', description: 'Registra um novo usuário completo na plataforma.' })
     @ApiResponse({ status: 201, description: 'Usuário criado com sucesso.' })
-    @ApiResponse({ status: 400, description: 'Dados de entrada inválidos.' })
-    create(@Body() createUserDto: CreateUserDto) {
-        return this.usersService.create(createUserDto);
+    @ApiHeader({ name: 'Location', description: 'URI do novo recurso' })
+    async create(@Body() createUserDto: CreateUserDto, @Res({ passthrough: true }) res: Response) {
+        const user = await this.usersService.create(createUserDto);
+        res.header('Location', `/api/v1/users/${user.id}`);
+        return user;
     }
 
     @Get()
-    @ApiOperation({ summary: 'Listar usuários', description: 'Retorna uma lista paginada e filtrável de todos os usuários cadastrados.' })
-    @ApiQuery({ name: 'query', required: false, description: 'Termo de busca para filtrar por nome ou email' })
-    findAll(@Query() query: any) {
-        return this.usersService.findAll(query);
+    @ApiOperation({ summary: 'Listar usuários', description: 'Retorna uma lista paginada e filtrável.' })
+    findAll(@Query() paginationDto: PaginationDto) {
+        return this.usersService.findAll(paginationDto);
     }
 
     @Get(':id')
@@ -58,9 +61,10 @@ export class UsersController {
     }
 
     @Delete(':id')
-    @ApiOperation({ summary: 'Remover usuário', description: 'Remove permanentemente um usuário do sistema (hard delete).' })
+    @HttpCode(204)
+    @ApiOperation({ summary: 'Remover usuário', description: 'Remove permanentemente um usuário (hard delete).' })
     @ApiParam({ name: 'id', description: 'UUID único do usuário' })
-    @ApiResponse({ status: 200, description: 'Usuário removido com sucesso.' })
+    @ApiResponse({ status: 204, description: 'Usuário removido com sucesso.' })
     remove(@Param('id') id: string) {
         return this.usersService.remove(id);
     }

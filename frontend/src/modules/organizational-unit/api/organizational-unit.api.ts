@@ -3,17 +3,19 @@ import type { CreateOrganizationalUnitDto, OrganizationalUnit, OrganizationalUni
 const API_URL = '/api/v1/organizational-units';
 
 export const OrganizationalUnitApi = {
-    findAll: async (page = 1, limit = 10, search = '', parentId = '', validAt = ''): Promise<OrganizationalUnitListResponse> => {
-        const params = new URLSearchParams({
-            page: page.toString(),
-            limit: limit.toString(),
-            search,
-            ...(parentId && { parentId }),
-            ...(validAt && { validAt }),
-        });
-        const res = await fetch(`${API_URL}?${params}`);
-        if (!res.ok) throw new Error('Failed to fetch organizational units');
-        return res.json();
+    findAll: async (page = 1, limit = 10, search?: string, parentId?: string, validAt?: string): Promise<OrganizationalUnitListResponse> => {
+        // Map params to API standard
+        const params = new URLSearchParams();
+        params.append('page', page.toString());
+        params.append('limit', limit.toString());
+
+        if (search) params.append('q', search);
+        if (parentId) params.append('filters[parentId]', parentId);
+        if (validAt) params.append('filters[validAt]', validAt);
+
+        const response = await fetch(`${API_URL}?${params.toString()}`);
+        if (!response.ok) throw new Error('Failed to fetch organizational units');
+        return response.json();
     },
 
     getTree: async (): Promise<OrganizationalUnit[]> => {

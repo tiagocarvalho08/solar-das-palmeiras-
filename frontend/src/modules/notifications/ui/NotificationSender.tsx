@@ -43,7 +43,7 @@ export const NotificationSender: React.FC = () => {
                     setUsers(res.data);
                 } else if (targetType === 'OU') {
                     const res = await OrganizationalUnitApi.findAll(1, 1000);
-                    setOus(res.items);
+                    setOus(res.data);
                 }
             } catch (err) {
                 console.error(err);

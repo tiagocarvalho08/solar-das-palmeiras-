@@ -61,11 +61,11 @@ export const OrganizationalUnitForm: React.FC<OrganizationalUnitFormProps> = ({
         try {
             // Load Cost Centers (fetching all for now, assuming valid list size)
             const ccRes = await CostCenterApi.findAll(1, 100);
-            setCostCenters(ccRes.items);
+            setCostCenters(ccRes.data);
 
             // Load Potential Parents (all OUs)
             const ouRes = await OrganizationalUnitApi.findAll(1, 100);
-            setPotentialParents(ouRes.items.filter(i => i.id !== orgUnitId)); // Exclude self
+            setPotentialParents(ouRes.data.filter(i => i.id !== orgUnitId)); // Exclude self
         } catch (err) {
             console.error('Failed to load options', err);
         }

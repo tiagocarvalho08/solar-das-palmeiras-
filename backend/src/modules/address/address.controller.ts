@@ -1,6 +1,8 @@
-import { Body, Controller, Get, Param, Patch, Post, Put, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Put, Query, Res, HttpCode } from '@nestjs/common';
 import { AddressService } from './address.service';
-import { ApiTags, ApiOperation, ApiResponse, ApiQuery, ApiParam, ApiBody } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiQuery, ApiParam, ApiBody, ApiHeader } from '@nestjs/swagger';
+import { PaginationDto } from '../../common/dto/pagination.dto';
+import type { Response } from 'express';
 
 @ApiTags('Endereços')
 @Controller('addresses')
@@ -9,16 +11,9 @@ export class AddressController {
 
     @Get()
     @ApiOperation({ summary: 'Listar endereços', description: 'Retorna uma lista paginada de endereços cadastrados.' })
-    @ApiQuery({ name: 'page', required: false, description: 'Número da página (padrão: 1)' })
-    @ApiQuery({ name: 'limit', required: false, description: 'Itens por página (padrão: 10)' })
-    @ApiQuery({ name: 'active', required: false, description: 'Filtrar por status ativo (true/false)' })
     @ApiResponse({ status: 200, description: 'Lista de endereços recuperada com sucesso.' })
-    async findAll(
-        @Query('page') page: number,
-        @Query('limit') limit: number,
-        @Query('active') active: string,
-    ) {
-        return this.addressService.findAll(page, limit, active);
+    async findAll(@Query() paginationDto: PaginationDto) {
+        return this.addressService.findAll(paginationDto);
     }
 
     @Get(':id')
@@ -45,8 +40,11 @@ export class AddressController {
         }
     })
     @ApiResponse({ status: 201, description: 'Endereço criado com sucesso.' })
-    async create(@Body() body: { addressMasterId: string; numero: string; complemento?: string; apelido?: string }) {
-        return this.addressService.create(body);
+    @ApiHeader({ name: 'Location', description: 'URI do novo recurso' })
+    async create(@Body() body: { addressMasterId: string; numero: string; complemento?: string; apelido?: string }, @Res({ passthrough: true }) res: Response) {
+        const result = await this.addressService.create(body);
+        res.header('Location', `/api/v1/addresses/${result.id}`);
+        return result;
     }
 
     @Put(':id')

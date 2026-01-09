@@ -7,6 +7,7 @@ import { Section } from '../../core/ui/Section';
 import { AuditDetails } from './AuditDetails';
 import { Button } from '../../core/ui/Button';
 import { Eye } from 'lucide-react';
+import { auditApi } from './api/auditApi';
 
 interface AuditLog {
     id: string;
@@ -29,15 +30,14 @@ export const AuditList: React.FC = () => {
         console.log('AuditList: Fetching logs...');
         setLoading(true);
         try {
-            const response = await fetch('/api/audit');
-            const data = await response.json();
-            console.log('AuditList: Fetched data', data);
-            if (data && Array.isArray(data.data)) {
-                setLogs(data.data);
-            } else if (Array.isArray(data)) {
-                setLogs(data); // Handle if API returns direct array
+            const response = await auditApi.findAll();
+            // Default findAll gets page 1, we should implement pagination controls in UI later, 
+            // for now maintaining existing behavior of fetching default.
+
+            console.log('AuditList: Fetched data', response);
+            if (response && response.data) {
+                setLogs(response.data);
             } else {
-                console.warn('AuditList: Unexpected API response format', data);
                 setLogs([]);
             }
         } catch (error) {

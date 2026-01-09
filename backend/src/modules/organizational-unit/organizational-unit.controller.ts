@@ -1,29 +1,20 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, Query } from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Body, Param, Query, Res, HttpCode } from '@nestjs/common';
 import { OrganizationalUnitService } from './organizational-unit.service';
 import { OrganizationalUnit } from './organizational-unit.entity';
-import { ApiTags, ApiOperation, ApiResponse, ApiQuery, ApiParam, ApiBody } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiQuery, ApiParam, ApiBody, ApiHeader } from '@nestjs/swagger';
+import { PaginationDto } from '../../common/dto/pagination.dto';
+import type { Response } from 'express';
 
 @ApiTags('Unidades Organizacionais')
-@Controller('v1/organizational-units')
+@Controller('organizational-units')
 export class OrganizationalUnitController {
     constructor(private readonly ouService: OrganizationalUnitService) { }
 
     @Get()
-    @ApiOperation({ summary: 'Listar UOs', description: 'Retorna uma lista paginada de unidades organizacionais, com filtros de busca e data de validade.' })
-    @ApiQuery({ name: 'page', required: false, description: 'Número da página' })
-    @ApiQuery({ name: 'limit', required: false, description: 'Itens por página' })
-    @ApiQuery({ name: 'search', required: false, description: 'Busca por nome' })
-    @ApiQuery({ name: 'parentId', required: false, description: 'Filtrar por ID da unidade pai' })
-    @ApiQuery({ name: 'validAt', required: false, description: 'Data de referência para validade (ISO String)' })
+    @ApiOperation({ summary: 'Listar UOs', description: 'Retorna uma lista paginada de unidades organizacionais.' })
     @ApiResponse({ status: 200, description: 'Lista recuperada.' })
-    findAll(
-        @Query('page') page: number,
-        @Query('limit') limit: number,
-        @Query('search') search: string,
-        @Query('parentId') parentId: string,
-        @Query('validAt') validAt: string,
-    ) {
-        return this.ouService.findAll(page, limit, search, parentId, validAt);
+    findAll(@Query() paginationDto: PaginationDto) {
+        return this.ouService.findAll(paginationDto);
     }
 
     @Get('tree')
@@ -45,8 +36,11 @@ export class OrganizationalUnitController {
     @ApiOperation({ summary: 'Criar UO', description: 'Cadastra uma nova unidade organizacional.' })
     @ApiBody({ type: OrganizationalUnit })
     @ApiResponse({ status: 201, description: 'Unidade criada.' })
-    create(@Body() body: Partial<OrganizationalUnit>) {
-        return this.ouService.create(body);
+    @ApiHeader({ name: 'Location', description: 'URI do novo recurso' })
+    async create(@Body() body: Partial<OrganizationalUnit>, @Res({ passthrough: true }) res: Response) {
+        const result = await this.ouService.create(body);
+        res.header('Location', `/api/v1/organizational-units/${result.id}`);
+        return result;
     }
 
     @Put(':id')
@@ -59,9 +53,10 @@ export class OrganizationalUnitController {
     }
 
     @Delete(':id')
+    @HttpCode(204)
     @ApiOperation({ summary: 'Remover UO', description: 'Remove uma unidade organizacional (soft delete se aplicável).' })
     @ApiParam({ name: 'id', description: 'ID da unidade' })
-    @ApiResponse({ status: 200, description: 'Removida com sucesso.' })
+    @ApiResponse({ status: 204, description: 'Removida com sucesso.' })
     remove(@Param('id') id: string) {
         return this.ouService.remove(id);
     }

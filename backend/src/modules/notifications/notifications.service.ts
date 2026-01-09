@@ -9,6 +9,9 @@ import csv from 'csv-parser';
 import { Readable } from 'stream';
 
 import { ApiProperty } from '@nestjs/swagger';
+import { PaginationDto, Order } from '../../common/dto/pagination.dto';
+import { PaginatedResult } from '../../common/interfaces/paginated-result.interface';
+import { TypeORMQueryBuilder } from '../../common/utils/typeorm-query-builder';
 
 export class CreateNotificationDto {
     @ApiProperty({ description: 'Título da notificação' })
@@ -109,9 +112,9 @@ export class NotificationsService implements OnModuleInit {
                 };
 
                 // Fallback: Fetch all flat and filter in memory
-                const allFlat = await this.ouService.findAll(1, 10000);
+                const allFlat = await this.ouService.findAll({ page: 1, limit: 10000 });
                 const findDescendants = (parentId: string): string[] => {
-                    const children = allFlat.items.filter(ou => {
+                    const children = allFlat.data.filter(ou => {
                         const pId = ou.parentId || (ou.parent ? ou.parent.id : null);
                         return pId === parentId;
                     });
@@ -236,24 +239,48 @@ export class NotificationsService implements OnModuleInit {
         });
     }
 
-    async findAll(userId?: string, read?: boolean, limit?: number): Promise<Notification[]> {
+    async findAll(paginationDto: PaginationDto, userId?: string): Promise<PaginatedResult<Notification>> {
+        const { page = 1, limit = 10, q, filters, sort, order = Order.DESC } = paginationDto;
+
         const query = this.notificationRepo.createQueryBuilder('notification');
 
+        // Apply automatic filters
+        TypeORMQueryBuilder.applyFilters(query, filters);
+
+        // Security override: if userId is provided (system/context level), force it.
+        // Or if it is passed in filters, we rely on filter?
+        // Usually userId comes from Auth Context (passed as arg here).
         if (userId) {
             query.andWhere('(notification.userId = :userId OR notification.userId IS NULL)', { userId });
+        } else if (filters?.userId) {
+            // Admin filtering by user?
+            query.andWhere('(notification.userId = :userId OR notification.userId IS NULL)', { userId: filters.userId });
         }
 
-        if (read !== undefined) {
-            query.andWhere('notification.read = :read', { read });
+        if (q) {
+            query.andWhere('(notification.title ILIKE :q OR notification.message ILIKE :q)', { q: `%${q}%` });
         }
 
-        query.orderBy('notification.createdAt', 'DESC');
-
-        if (limit) {
-            query.take(limit);
+        if (sort) {
+            query.orderBy(`notification.${sort}`, order);
+        } else {
+            query.orderBy('notification.createdAt', 'DESC');
         }
 
-        return query.getMany();
+        query.skip((page - 1) * limit)
+            .take(limit);
+
+        const [data, total] = await query.getManyAndCount();
+
+        return {
+            data,
+            meta: {
+                total,
+                page: Number(page),
+                limit: Number(limit),
+                lastPage: Math.ceil(total / limit),
+            }
+        };
     }
 
     async getUnreadCount(userId?: string): Promise<number> {

@@ -1,16 +1,33 @@
 import type { Address } from '../types';
 
-const API_URL = '/api/addresses';
+const API_URL = '/api/v1/addresses';
+
+export interface PaginatedResponse<T> {
+    data: T[];
+    meta: {
+        total: number;
+        page: number;
+        limit: number;
+        lastPage: number;
+    };
+}
 
 export const AddressApi = {
-    findAll: async (page = 1, limit = 20): Promise<{ items: Address[]; meta: any }> => {
-        const response = await fetch(`${API_URL}?page=${page}&limit=${limit}`);
+    findAll: async (page = 1, limit = 10, active?: string): Promise<PaginatedResponse<Address>> => {
+        const params = new URLSearchParams({
+            page: page.toString(),
+            limit: limit.toString(),
+        });
+        if (active && active !== 'all') params.append('filters[active]', active);
+
+        const response = await fetch(`${API_URL}?${params.toString()}`);
+        if (!response.ok) throw new Error('Failed to fetch addresses');
         return response.json();
     },
 
     findOne: async (id: string): Promise<Address> => {
         const response = await fetch(`${API_URL}/${id}`);
-        if (!response.ok) throw new Error('Address not found');
+        if (!response.ok) throw new Error('Failed to fetch address');
         return response.json();
     },
 

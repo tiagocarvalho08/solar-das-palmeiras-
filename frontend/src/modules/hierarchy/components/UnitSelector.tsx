@@ -13,7 +13,7 @@ export function UnitSelector({ onSelect, label = "Buscar Unidade", placeholder =
     const fetchUnits = async (query: string) => {
         try {
             const res = await OrganizationalUnitApi.findAll(1, 100, query);
-            return res.items;
+            return res.data;
         } catch (error) {
             return [];
         }

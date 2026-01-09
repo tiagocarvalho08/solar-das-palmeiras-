@@ -30,7 +30,7 @@ export const UserList: React.FC = () => {
         try {
             const res = await usersApi.getAll({ page, limit: LIMIT, q: search });
             setData(res.data);
-            setTotal(res.total);
+            setTotal(res.meta.total);
         } catch (error) {
             console.error(error);
             addToast({ type: 'error', message: 'Error loading users' });

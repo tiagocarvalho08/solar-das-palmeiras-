@@ -8,8 +8,8 @@ export const CostCenterApi = {
             page: page.toString(),
             limit: limit.toString(),
         });
-        if (search) params.append('search', search);
-        if (isActive && isActive !== 'all') params.append('isActive', isActive);
+        if (search) params.append('q', search);
+        if (isActive && isActive !== 'all') params.append('filters[isActive]', isActive);
 
         const response = await fetch(`${API_URL}?${params.toString()}`);
         if (!response.ok) throw new Error('Failed to fetch cost centers');

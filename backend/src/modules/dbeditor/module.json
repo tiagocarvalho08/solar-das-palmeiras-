@@ -33,9 +33,9 @@
             "name": "DB Editor API",
             "description": "API administrativa para manipulação direta de banco de dados.",
             "type": "interna",
-            "baseUrl": "http://localhost:3000/api",
+            "baseUrl": "http://localhost:3000/api/v1",
             "swaggerUrl": "http://localhost:3000/docs-json",
-            "contextPath": "/api/db-editor",
+            "contextPath": "/api/v1/db-editor",
             "status": "ativa"
         }
     ]

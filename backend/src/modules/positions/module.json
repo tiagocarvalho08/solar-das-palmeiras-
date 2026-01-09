@@ -27,9 +27,9 @@
             "name": "Positions API",
             "description": "API para gestão de cargos e competências.",
             "type": "interna",
-            "baseUrl": "http://localhost:3000/api",
+            "baseUrl": "http://localhost:3000/api/v1",
             "swaggerUrl": "http://localhost:3000/docs-json",
-            "contextPath": "/api/positions",
+            "contextPath": "/api/v1/positions",
             "status": "ativa"
         }
     ]

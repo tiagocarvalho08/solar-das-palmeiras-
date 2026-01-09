@@ -2,6 +2,7 @@ import { Controller, Get, Post, Query, UploadedFile, UseInterceptors, BadRequest
 import { FileInterceptor } from '@nestjs/platform-express';
 import { AddressMasterService } from './address-master.service';
 import { ApiTags, ApiOperation, ApiResponse, ApiQuery, ApiConsumes, ApiBody } from '@nestjs/swagger';
+import { PaginationDto } from '../../common/dto/pagination.dto';
 
 @ApiTags('Mestre de Endereços')
 @Controller('address-master')
@@ -9,21 +10,10 @@ export class AddressMasterController {
     constructor(private readonly addressMasterService: AddressMasterService) { }
 
     @Get()
-    @ApiOperation({ summary: 'Pesquisar endereços mestre', description: 'Busca endereços na base mestre (CEP, Logradouro) com paginação.' })
-    @ApiQuery({ name: 'page', required: false, description: 'Número da página' })
-    @ApiQuery({ name: 'limit', required: false, description: 'Itens por página' })
-    @ApiQuery({ name: 'search', required: false, description: 'Termo de busca (logradouro, bairro, etc)' })
-    @ApiQuery({ name: 'cep', required: false, description: 'Filtrar por CEP exato' })
-    @ApiQuery({ name: 'active', required: false, description: 'Status ativo' })
+    @ApiOperation({ summary: 'Pesquisar endereços mestre', description: 'Busca endereços na base mestre com paginação (filtros avançados disponíveis).' })
     @ApiResponse({ status: 200, description: 'Lista retornada com sucesso.' })
-    async findAll(
-        @Query('page') page: number,
-        @Query('limit') limit: number,
-        @Query('search') search: string,
-        @Query('cep') cep: string,
-        @Query('active') active: string,
-    ) {
-        return this.addressMasterService.findAll(page, limit, search, cep, active);
+    async findAll(@Query() paginationDto: PaginationDto) {
+        return this.addressMasterService.findAll(paginationDto);
     }
 
     @Get('by-cep')

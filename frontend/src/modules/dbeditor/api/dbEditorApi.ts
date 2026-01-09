@@ -12,14 +12,17 @@ export interface TableRecord {
 
 export interface TableRecordsResponse {
     data: TableRecord[];
-    total: number;
-    page: number;
-    limit: number;
+    meta: {
+        total: number;
+        page: number;
+        limit: number;
+        lastPage: number;
+    };
     columns: { column_name: string; data_type: string }[];
 }
 
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
+const API_URL = '/api/v1';
 
 export const dbEditorApi = {
     getTables: async (): Promise<TableMetadata[]> => {

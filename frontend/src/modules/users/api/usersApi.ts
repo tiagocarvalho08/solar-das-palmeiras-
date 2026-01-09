@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_URL = '/api/users';
+const API_URL = '/api/v1/users';
 
 export const UserStatus = {
     ACTIVE: 'ACTIVE',
@@ -40,10 +40,20 @@ export interface User {
     updatedAt?: string;
 }
 
+export interface PaginatedResponse<T> {
+    data: T[];
+    meta: {
+        total: number;
+        page: number;
+        limit: number;
+        lastPage: number;
+    };
+}
+
 export const usersApi = {
-    getAll: async (params?: any) => {
+    getAll: async (params?: any): Promise<PaginatedResponse<User>> => {
         const response = await axios.get(API_URL, { params });
-        return response.data; // { data: User[], total: number }
+        return response.data;
     },
     getById: async (id: string) => {
         const response = await axios.get(`${API_URL}/${id}`);

@@ -21,7 +21,7 @@ export function HomePage() {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        fetch('http://localhost:3000/api/modules/recent') // Adjust URL if needed or use environment variable
+        fetch('http://localhost:3000/api/v1/modules/recent') // Adjust URL if needed or use environment variable
             .then(res => res.json())
             .then(data => {
                 setRecentModules(data);

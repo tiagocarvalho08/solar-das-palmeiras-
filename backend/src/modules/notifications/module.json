@@ -44,9 +44,9 @@
             "name": "Notifications API",
             "description": "API para envio e gestão de notificações multicanal.",
             "type": "interna",
-            "baseUrl": "http://localhost:3000/api",
+            "baseUrl": "http://localhost:3000/api/v1",
             "swaggerUrl": "http://localhost:3000/docs-json",
-            "contextPath": "/api/notifications",
+            "contextPath": "/api/v1/notifications",
             "status": "ativa"
         }
     ]
