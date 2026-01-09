@@ -83,9 +83,12 @@ export class DbEditorService {
 
             return {
                 data: rows,
-                total,
-                page,
-                limit,
+                meta: {
+                    total,
+                    page,
+                    limit,
+                    lastPage: Math.ceil(total / limit),
+                },
                 columns
             };
         } catch (error) {

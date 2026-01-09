@@ -69,7 +69,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     const fetchSettings = async () => {
         try {
-            const response = await fetch('http://localhost:3000/api/settings');
+            const response = await fetch('http://localhost:3000/api/v1/settings');
             if (response.ok) {
                 const data = await response.json();
                 setSettings(data);
@@ -184,7 +184,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const updateSettings = async (newSettings: Partial<SystemSettings>) => {
         try {
             const merged = { ...settings, ...newSettings };
-            const response = await fetch('http://localhost:3000/api/settings', {
+            const response = await fetch('http://localhost:3000/api/v1/settings', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(merged),

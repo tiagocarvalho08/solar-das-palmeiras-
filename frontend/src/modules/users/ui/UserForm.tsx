@@ -74,7 +74,7 @@ export const UserForm: React.FC = () => {
     const loadUnits = async () => {
         try {
             const res = await OrganizationalUnitApi.findAll(1, 1000);
-            setUnits(res.items);
+            setUnits(res.data);
         } catch (err) {
             console.error(err);
         }
@@ -229,9 +229,9 @@ export const UserForm: React.FC = () => {
             // Given I implemented `PositionsService`, it uses `find` without `Like` on `name` in `findActive`.
             // I'll grab all active positions and filter here.
             const res = await positionsApi.getActive();
-            // res.data is the array
-            if (!query) return res.data;
-            return res.data.filter((p: any) => p.name.toLowerCase().includes(query.toLowerCase()));
+            // res.data is the body (PaginatedResult)
+            if (!query) return res.data.data;
+            return res.data.data.filter((p: any) => p.name.toLowerCase().includes(query.toLowerCase()));
         } catch (e) {
             console.error(e);
             return [];

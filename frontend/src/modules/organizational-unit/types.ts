@@ -39,7 +39,7 @@ export interface CreateOrganizationalUnitDto {
 export interface UpdateOrganizationalUnitDto extends Partial<CreateOrganizationalUnitDto> { }
 
 export interface OrganizationalUnitListResponse {
-    items: OrganizationalUnit[];
+    data: OrganizationalUnit[];
     meta: {
         total: number;
         page: number;

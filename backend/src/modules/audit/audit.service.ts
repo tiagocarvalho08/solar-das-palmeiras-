@@ -4,6 +4,9 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { AuditEntry, AuditEntryType } from './audit-entry.entity';
 import { AuditSubscriber } from './audit.subscriber';
+import { PaginationDto, Order } from '../../common/dto/pagination.dto';
+import { PaginatedResult } from '../../common/interfaces/paginated-result.interface';
+import { TypeORMQueryBuilder } from '../../common/utils/typeorm-query-builder';
 
 export interface AuditEventData {
     operation: string;
@@ -50,6 +53,46 @@ export class AuditService {
      */
     async createEntry(entry: AuditEntry): Promise<AuditEntry> {
         return this.auditEntryRepository.save(entry);
+    }
+
+    async findAll(paginationDto: PaginationDto): Promise<PaginatedResult<AuditEntry>> {
+        const { page = 1, limit = 20, q, filters, sort, order = Order.DESC } = paginationDto;
+
+        const qb = this.auditEntryRepository.createQueryBuilder('audit');
+
+        TypeORMQueryBuilder.applyFilters(qb, filters);
+
+        // Map q to generic search if needed (operation or user_name or detail?)
+        // Audit is specific, maybe q isn't best. But let's map q to operation or user_name.
+        if (q) {
+            qb.andWhere('(audit.operation ILIKE :q OR audit.user_name ILIKE :q OR audit.table_name ILIKE :q)', { q: `%${q}%` });
+        }
+
+        // Previous controller logic had filters: operation, table_name, user_id, entry_type.
+        // These can be passed via generic 'filters' now, e.g. filters[operation]=X.
+        // We can ALSO keep specific mapping if we want to ensure backward compatibility or ease.
+        // The applyFilters handles exact matches. for 'like', use filters[field][like]=val.
+
+        // Ensure default sort
+        if (sort) {
+            qb.orderBy(`audit.${sort}`, order);
+        } else {
+            qb.orderBy('audit.timestamp_utc', 'DESC');
+        }
+
+        qb.skip((page - 1) * limit).take(limit);
+
+        const [data, total] = await qb.getManyAndCount();
+
+        return {
+            data,
+            meta: {
+                total,
+                page: Number(page),
+                limit: Number(limit),
+                lastPage: Math.ceil(total / limit),
+            },
+        };
     }
 
     /**

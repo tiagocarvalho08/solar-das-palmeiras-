@@ -1,3 +1,6 @@
+import { PaginationDto, Order } from '../../common/dto/pagination.dto';
+import { PaginatedResult } from '../../common/interfaces/paginated-result.interface';
+import { TypeORMQueryBuilder } from '../../common/utils/typeorm-query-builder';
 import { Injectable, Logger, ConflictException, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -22,33 +25,38 @@ export class CostCenterService {
         };
     }
 
-    async findAll(page = 1, limit = 20, search?: string, isActive?: string) {
-        const endTrace = this.trace('findAll', { page, limit, search, isActive });
+    async findAll(paginationDto: PaginationDto): Promise<PaginatedResult<CostCenter>> {
+        const { page = 1, limit = 20, sort, order = Order.ASC, q, filters } = paginationDto;
+        const endTrace = this.trace('findAll', { page, limit, q, filters });
 
         const qb = this.costCenterRepository.createQueryBuilder('cc');
 
-        if (search) {
-            qb.andWhere('(cc.code ILIKE :search OR cc.name ILIKE :search)', { search: `%${search}%` });
+        // Apply Advanced Filters
+        TypeORMQueryBuilder.applyFilters(qb, filters);
+
+        if (q) {
+            qb.andWhere('(cc.code ILIKE :q OR cc.name ILIKE :q)', { q: `%${q}%` });
         }
 
-        if (isActive !== undefined && isActive !== 'all') {
-            qb.andWhere('cc.isActive = :isActive', { isActive: isActive === 'true' });
+        if (sort) {
+            qb.orderBy(`cc.${sort}`, order);
+        } else {
+            qb.orderBy('cc.code', 'ASC');
         }
 
-        qb.orderBy('cc.code', 'ASC');
         qb.skip((page - 1) * limit).take(limit);
 
-        const [items, total] = await qb.getManyAndCount();
+        const [data, total] = await qb.getManyAndCount();
 
         endTrace();
 
         return {
-            items,
+            data,
             meta: {
                 total,
-                page,
-                limit,
-                pages: Math.ceil(total / limit),
+                page: Number(page),
+                limit: Number(limit),
+                lastPage: Math.ceil(total / limit),
             },
         };
     }

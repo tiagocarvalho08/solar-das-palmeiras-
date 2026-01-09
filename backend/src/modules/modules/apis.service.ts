@@ -309,8 +309,8 @@ export class ApisService implements OnModuleInit {
                                     const body = op.requestBody as any;
                                     const content = body.content['application/json'];
                                     if (content) {
-                                        endpoint.requestPayloadSchema = JSON.stringify(content.schema || {}, null, 2);
-                                        endpoint.requestExample = JSON.stringify(content.example || {}, null, 2);
+                                        endpoint.requestPayloadSchema = this.safeStringify(content.schema || {});
+                                        endpoint.requestExample = this.safeStringify(content.example || {});
                                     }
                                 }
 
@@ -330,6 +330,20 @@ export class ApisService implements OnModuleInit {
         }
 
         throw lastError || new Error(`Falha ao importar Swagger de ${url} após ${retries} tentativas.`);
+    }
+
+    private safeStringify(obj: any): string {
+        const cache = new Set();
+        return JSON.stringify(obj, (key, value) => {
+            if (typeof value === 'object' && value !== null) {
+                if (cache.has(value)) {
+                    // Circular reference found
+                    return '[Circular]';
+                }
+                cache.add(value);
+            }
+            return value;
+        }, 2);
     }
 
     async execute(apiId: string, endpointId: string, payload: { parameters: any, headers: any, body: any }) {

@@ -14,9 +14,19 @@ export interface SearchResult {
     }>;
 }
 
-export const searchModules = async (query: string): Promise<SearchResult[]> => {
-    const response = await axios.get<SearchResult[]>(`http://localhost:3000/api/search`, {
-        params: { q: query },
+export interface PaginatedSearchResponse {
+    data: SearchResult[];
+    meta: {
+        total: number;
+        page: number;
+        limit: number;
+        lastPage: number;
+    };
+}
+
+export const searchModules = async (query: string, page = 1): Promise<PaginatedSearchResponse> => {
+    const response = await axios.get<PaginatedSearchResponse>(`/api/v1/search`, {
+        params: { q: query, page },
     });
     return response.data;
 };

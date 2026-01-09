@@ -4,6 +4,8 @@ import { Repository, ILike } from 'typeorm';
 import { Module } from './entities/module.entity';
 import { ModuleRelease } from './entities/module-release.entity';
 import { ApisService } from './apis.service';
+import { PaginationDto } from '../../common/dto/pagination.dto';
+import { PaginatedResult } from '../../common/interfaces/paginated-result.interface';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -23,8 +25,26 @@ export class ModulesService implements OnModuleInit {
         await this.scanAndRegisterModules();
     }
 
-    async findAll() {
-        return this.moduleRepository.find();
+    async findAll(paginationDto: PaginationDto = {}): Promise<PaginatedResult<Module>> {
+        const { page = 1, limit = 100, q } = paginationDto; // Default limit high for modules if used in dropdowns, or standard 20
+        const queryBuilder = this.moduleRepository.createQueryBuilder('module');
+
+        if (q) {
+            queryBuilder.where('module.name ILIKE :q OR module.description ILIKE :q', { q: `%${q}%` });
+        }
+
+        queryBuilder.skip((Number(page) - 1) * Number(limit)).take(Number(limit));
+        const [data, total] = await queryBuilder.getManyAndCount();
+
+        return {
+            data,
+            meta: {
+                total,
+                page: Number(page),
+                limit: Number(limit),
+                lastPage: Math.ceil(total / limit),
+            }
+        };
     }
 
     async findOneByKey(key: string) {
@@ -34,12 +54,30 @@ export class ModulesService implements OnModuleInit {
         });
     }
 
-    async search(query: string) {
-        return this.moduleRepository.createQueryBuilder('module')
-            .where('module.name ILIKE :query', { query: `%${query}%` })
-            .orWhere('module.description ILIKE :query', { query: `%${query}%` })
-            .orWhere('CAST(module.menuItems AS TEXT) ILIKE :query', { query: `%${query}%` })
-            .getMany();
+    async search(paginationDto: PaginationDto): Promise<PaginatedResult<Module>> {
+        const { q, page = 1, limit = 10 } = paginationDto;
+        const queryBuilder = this.moduleRepository.createQueryBuilder('module');
+
+        if (q) {
+            queryBuilder.where('module.name ILIKE :query', { query: `%${q}%` })
+                .orWhere('module.description ILIKE :query', { query: `%${q}%` })
+                // .orWhere('CAST(module.menuItems AS TEXT) ILIKE :query', { query: `%${q}%` }) // Can be slow, keeping if desired
+                ;
+        }
+
+        queryBuilder.skip((Number(page) - 1) * Number(limit)).take(Number(limit));
+
+        const [data, total] = await queryBuilder.getManyAndCount();
+
+        return {
+            data,
+            meta: {
+                total,
+                page: Number(page),
+                limit: Number(limit),
+                lastPage: Math.ceil(total / limit),
+            }
+        };
     }
 
     async findRecent() {

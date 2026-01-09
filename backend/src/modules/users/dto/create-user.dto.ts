@@ -1,5 +1,5 @@
 import { IsString, IsEmail, IsNotEmpty, IsOptional, IsEnum, IsBoolean, IsDateString, IsUUID, IsArray, ValidateNested } from 'class-validator';
-import { Type } from 'class-transformer';
+import { Type, Transform } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
 import { UserStatus } from '../user.entity';
 
@@ -103,9 +103,16 @@ export class CreateUserDto {
     @IsOptional()
     jobTitle?: string;
 
+    @ApiProperty({ description: 'ID do cargo', example: 'd290f1ee-6c54-4b01-90e6-d701748f0851', required: false })
+    @IsUUID()
+    @IsOptional()
+    @Transform(({ value }) => value === "" ? null : value)
+    positionId?: string;
+
     @ApiProperty({ description: 'ID do gestor direto (outro usuário)', example: 'a123b456-c78d-90ef-g123-h456i789j000', required: false })
     @IsUUID()
     @IsOptional()
+    @Transform(({ value }) => value === "" ? null : value)
     managerUserId?: string;
 
     @ApiProperty({ description: 'Status atual do usuário', enum: UserStatus, example: UserStatus.ACTIVE })

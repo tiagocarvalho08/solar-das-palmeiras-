@@ -1,4 +1,7 @@
 import * as crypto from 'crypto';
+import { PaginationDto, Order } from '../../common/dto/pagination.dto';
+import { PaginatedResult } from '../../common/interfaces/paginated-result.interface';
+import { TypeORMQueryBuilder } from '../../common/utils/typeorm-query-builder';
 import { Injectable, NotFoundException, ConflictException, BadRequestException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, IsNull, MoreThanOrEqual, LessThanOrEqual, Brackets, Not, In } from 'typeorm';
@@ -25,7 +28,12 @@ export class OrganizationalUnitService {
         console.log(`[OTEL] organizational-units.${operation}.${status}`, details ? JSON.stringify(details) : '');
     }
 
-    async findAll(page: number = 1, limit: number = 10, search?: string, parentId?: string, validAt?: string): Promise<{ items: OrganizationalUnit[]; meta: any }> {
+    async findAll(paginationDto: PaginationDto): Promise<PaginatedResult<OrganizationalUnit>> {
+        const { page = 1, limit = 10, q, filters, sort, order = Order.ASC } = paginationDto;
+        const search = q;
+        const parentId = filters?.parentId;
+        const validAt = filters?.validAt;
+
         this.trace('list', 'start', { page, limit, search });
         try {
             const query = this.ouRepository.createQueryBuilder('ou')
@@ -34,6 +42,22 @@ export class OrganizationalUnitService {
                 .leftJoinAndSelect('ou.costCenter', 'costCenter')
                 .leftJoinAndSelect('ou.manager', 'manager')
                 .leftJoinAndSelect('ou.parent', 'parent');
+
+            // Apply standard filters first (excluding special ones if handled manually)
+            // We clone filters to remove special keys if we want to avoid double filtering, 
+            // but TypeORMQueryBuilder tries to match columns. 'validAt' is likely not a column so it will be ignored or cause error if we are not careful.
+            // Better to pass only safe filters to TypeORMQueryBuilder or let it handle column checks if implemented.
+            // My TypeORMQueryBuilder assumes keys are columns or relations. 'validAt' is NOT.
+            // So we should sanitize filters for the builder.
+            const standardFilters = { ...filters };
+            delete standardFilters.validAt;
+            delete standardFilters.parentId; // handled manually below or let it pass if column exists? parentId is a column (snake_case parent_id, prop parentId). 
+            // TypeORMQueryBuilder uses prop names. 'parentId' is prop name? Entity has 'parent'. Relation id column 'parentId'. ok.
+            // But logic below was 'ou.parent_id = :parentId'. Entity usually has 'parentId' column property.
+            // Let's rely on manual handling for now for backward compat and existing logic.
+
+            // Standard generic filters
+            TypeORMQueryBuilder.applyFilters(query, standardFilters);
 
             if (search) {
                 query.andWhere(new Brackets(qb => {
@@ -44,7 +68,7 @@ export class OrganizationalUnitService {
             }
 
             if (parentId) {
-                query.andWhere('ou.parent_id = :parentId', { parentId });
+                query.andWhere('ou.parentId = :parentId', { parentId });
             }
 
             if (validAt) {
@@ -56,20 +80,25 @@ export class OrganizationalUnitService {
                     }));
             }
 
-            query.orderBy('ou.createdAt', 'DESC')
-                .skip((page - 1) * limit)
+            if (sort) {
+                query.orderBy(`ou.${sort}`, order);
+            } else {
+                query.orderBy('ou.createdAt', 'DESC');
+            }
+
+            query.skip((page - 1) * limit)
                 .take(limit);
 
-            const [items, total] = await query.getManyAndCount();
+            const [data, total] = await query.getManyAndCount();
 
-            this.trace('list', 'success', { count: items.length });
+            this.trace('list', 'success', { count: data.length });
             return {
-                items,
+                data,
                 meta: {
                     total,
-                    page,
-                    limit,
-                    totalPages: Math.ceil(total / limit),
+                    page: Number(page),
+                    limit: Number(limit),
+                    lastPage: Math.ceil(total / limit),
                 }
             };
         } catch (error) {

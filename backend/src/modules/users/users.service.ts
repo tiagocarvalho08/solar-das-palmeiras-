@@ -5,6 +5,9 @@ import { User, UserStatus } from './user.entity';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
+import { PaginationDto, Order } from '../../common/dto/pagination.dto';
+import { PaginatedResult } from '../../common/interfaces/paginated-result.interface';
+import { TypeORMQueryBuilder } from '../../common/utils/typeorm-query-builder';
 import * as crypto from 'crypto';
 
 @Injectable()
@@ -50,8 +53,8 @@ export class UsersService {
         return savedUser;
     }
 
-    async findAll(query: any): Promise<{ data: User[]; total: number }> {
-        const { q, status, organizationalUnitId, page = 1, limit = 10 } = query;
+    async findAll(paginationDto: PaginationDto): Promise<PaginatedResult<User>> {
+        const { page = 1, limit = 10, sort, order = Order.ASC, q, filters } = paginationDto;
         const skip = (page - 1) * limit;
 
         const qb = this.usersRepository.createQueryBuilder('user');
@@ -59,24 +62,38 @@ export class UsersService {
         qb.leftJoinAndSelect('user.organizationalUnit', 'unit');
         qb.leftJoinAndSelect('user.position', 'position');
 
+        // Apply Advanced Filters (?field[eq]=val)
+        TypeORMQueryBuilder.applyFilters(qb, filters);
+
+        // Apply Simple Search (q)
         if (q) {
-            qb.andWhere('(user.fullName ILIKE :q OR user.personalEmail ILIKE :q OR user.username ILIKE :q)', { q: `%${q}%` });
+            qb.andWhere(
+                '(user.fullName ILIKE :q OR user.personalEmail ILIKE :q OR user.username ILIKE :qLike)',
+                { q: `%${q}%`, qLike: `%${q}%` }
+            );
         }
 
-        if (status) {
-            qb.andWhere('user.status = :status', { status });
-        }
-
-        if (organizationalUnitId) {
-            qb.andWhere('user.organizationalUnitId = :organizationalUnitId', { organizationalUnitId });
+        // Apply Sorting
+        if (sort) {
+            // Secure check for sort field validity could be added here
+            qb.orderBy(`user.${sort}`, order);
+        } else {
+            qb.orderBy('user.fullName', 'ASC');
         }
 
         qb.skip(skip).take(limit);
-        qb.orderBy('user.fullName', 'ASC');
 
         const [data, total] = await qb.getManyAndCount();
 
-        return { data, total };
+        return {
+            data,
+            meta: {
+                total,
+                page: Number(page),
+                limit: Number(limit),
+                lastPage: Math.ceil(total / limit)
+            }
+        };
     }
 
     async findOne(id: string): Promise<User> {

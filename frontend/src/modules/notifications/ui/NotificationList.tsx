@@ -20,8 +20,8 @@ export const NotificationList: React.FC = () => {
         setLoading(true);
         try {
             const read = filter === 'unread' ? false : undefined;
-            const data = await notificationsApi.findAll({ read, limit: 100 });
-            setNotifications(data);
+            const data = await notificationsApi.findAll(undefined, read, 100);
+            setNotifications(data.data);
         } catch (error) {
             console.error(error);
         } finally {

@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_URL = '/api/positions';
+const API_URL = '/api/v1/positions';
 
 export const positionsApi = {
     getAll: (params?: any) => axios.get(API_URL, { params }),

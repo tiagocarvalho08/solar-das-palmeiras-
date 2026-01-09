@@ -3,7 +3,7 @@ import { DbEditorService } from './dbeditor.service';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery, ApiBody } from '@nestjs/swagger';
 
 @ApiTags('Editor de Dados')
-@Controller('db-editor')
+@Controller({ path: 'db-editor', version: '1' })
 export class DbEditorController {
     private readonly logger = new Logger(DbEditorController.name);
 

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import type { ConfigModule, ConfigItem } from "./types";
 
-const API_URL = "http://localhost:3000/api/configuration/modules"; // Should be env var
+const API_URL = "/api/v1/configuration/modules";
 
 export function useConfigurationModules() {
     const [modules, setModules] = useState<ConfigModule[]>([]);

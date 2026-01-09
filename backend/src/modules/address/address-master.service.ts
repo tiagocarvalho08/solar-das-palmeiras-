@@ -2,6 +2,9 @@ import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { AddressMaster } from './address-master.entity';
+import { PaginationDto, Order } from '../../common/dto/pagination.dto';
+import { PaginatedResult } from '../../common/interfaces/paginated-result.interface';
+import { TypeORMQueryBuilder } from '../../common/utils/typeorm-query-builder';
 
 @Injectable()
 export class AddressMasterService {
@@ -25,32 +28,47 @@ export class AddressMasterService {
         return address;
     }
 
-    async findAll(page = 1, limit = 20, search?: string, cep?: string, active?: string) {
+    async findAll(paginationDto: PaginationDto): Promise<PaginatedResult<AddressMaster>> {
+        const { page = 1, limit = 20, q, filters, sort, order = Order.ASC } = paginationDto;
+
         const qb = this.addressMasterRepository.createQueryBuilder('master');
+
+        // Manual generic search mapping
+        // Previous logic: search -> logradouro, bairro, cidade
+        // cep -> cep
+        // active -> ativo
+
+        const search = q;
+        const cep = filters?.cep;
+
+        TypeORMQueryBuilder.applyFilters(qb, filters);
 
         if (search) {
             qb.andWhere('(master.logradouro ILIKE :search OR master.bairro ILIKE :search OR master.cidade ILIKE :search)', { search: `%${search}%` });
         }
 
         if (cep) {
+            // If cep passed as filter, specific handling (normalization)
             qb.andWhere('master.cep = :cep', { cep: this.normalizeCep(cep) });
         }
 
-        if (active !== undefined && active !== 'all') {
-            qb.andWhere('master.ativo = :active', { active: active === 'true' });
+        if (sort) {
+            qb.orderBy(`master.${sort}`, order);
+        } else {
+            qb.orderBy('master.logradouro', 'ASC'); // Default sort usually by street name for Address Master
         }
 
         qb.skip((page - 1) * limit).take(limit);
 
-        const [items, total] = await qb.getManyAndCount();
+        const [data, total] = await qb.getManyAndCount();
 
         return {
-            items,
+            data,
             meta: {
                 total,
-                page,
-                limit,
-                pages: Math.ceil(total / limit),
+                page: Number(page),
+                limit: Number(limit),
+                lastPage: Math.ceil(total / limit),
             },
         };
     }

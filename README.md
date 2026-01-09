@@ -237,7 +237,7 @@ Cada módulo **backend** DEVE possuir um arquivo `module.json` na sua raiz (`src
     }
   ],
   "apis": {
-    "contextPath": "/api/products"
+    "contextPath": "/api/v1/products"
   }
 }
 ```
@@ -247,7 +247,7 @@ Cada módulo **backend** DEVE possuir um arquivo `module.json` na sua raiz (`src
 *   **menuItems**: Lista de links que o módulo expõe. Usado para popular a busca global e links rápidos.
 *   **releaseNotes**: Notas de lançamento que serão exibidas na página de detalhes do módulo.
 *   **apis**: Configuração de integração com o Portal de APIs.
-    *   **contextPath**: Prefixo da rota da API (ex: `/api/products`). O sistema usa isso para filtrar quais endpoints do Swagger pertencem a este módulo.
+    *   **contextPath**: Prefixo da rota da API (ex: `/api/v1/products`). O sistema usa isso para filtrar quais endpoints do Swagger pertencem a este módulo.
 *   **Limpeza Automática (Auto-Cleanup)**: Se um módulo for removido do sistema de arquivos, o backend o removerá do banco de dados no próximo startup.
 
 > [!IMPORTANT]
@@ -266,7 +266,7 @@ Cada módulo **backend** DEVE possuir um arquivo `module.json` na sua raiz (`src
         ProductsModule.tsx # Roteador do Módulo
     ```
 
-2.  **Implementar Cliente API**: Crie `productsApi.ts` para consumir a rota `/api/products`.
+2.  **Implementar Cliente API**: Crie `productsApi.ts` para consumir a rota `/api/v1/products`.
 
 3.  **Componentes UI**: Desenvolva suas telas em `ui/`. Utilize os componentes compartilhados de `src/core/ui` (ex: `DataTable`, `Button`).
 

@@ -1,26 +1,19 @@
-import { Body, Controller, Get, Param, Patch, Post, Put, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Put, Query, Res, HttpCode } from '@nestjs/common';
 import { CostCenterService } from './cost-center.service';
-import { ApiTags, ApiOperation, ApiResponse, ApiQuery, ApiParam, ApiBody } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiQuery, ApiParam, ApiBody, ApiHeader } from '@nestjs/swagger';
+import { PaginationDto } from '../../common/dto/pagination.dto';
+import type { Response } from 'express';
 
 @ApiTags('Centros de Custo')
-@Controller('v1/cost-centers')
+@Controller('cost-centers')
 export class CostCenterController {
     constructor(private readonly costCenterService: CostCenterService) { }
 
     @Get()
     @ApiOperation({ summary: 'Listar centros de custo', description: 'Retorna uma lista paginada de centros de custo.' })
-    @ApiQuery({ name: 'page', required: false, description: 'Número da página' })
-    @ApiQuery({ name: 'limit', required: false, description: 'Itens por página' })
-    @ApiQuery({ name: 'search', required: false, description: 'Termo de busca' })
-    @ApiQuery({ name: 'isActive', required: false, description: 'Filtrar por status ativo' })
     @ApiResponse({ status: 200, description: 'Lista recuperada com sucesso.' })
-    async findAll(
-        @Query('page') page: number,
-        @Query('limit') limit: number,
-        @Query('search') search: string,
-        @Query('isActive') isActive: string,
-    ) {
-        return this.costCenterService.findAll(page, limit, search, isActive);
+    async findAll(@Query() paginationDto: PaginationDto) {
+        return this.costCenterService.findAll(paginationDto);
     }
 
     @Get(':id')
@@ -46,8 +39,11 @@ export class CostCenterController {
         }
     })
     @ApiResponse({ status: 201, description: 'Centro de custo criado.' })
-    async create(@Body() body: { code: string; name: string; description?: string }) {
-        return this.costCenterService.create(body);
+    @ApiHeader({ name: 'Location', description: 'URI do novo recurso' })
+    async create(@Body() body: { code: string; name: string; description?: string }, @Res({ passthrough: true }) res: Response) {
+        const result = await this.costCenterService.create(body);
+        res.header('Location', `/api/v1/cost-centers/${result.id}`);
+        return result;
     }
 
     @Put(':id')

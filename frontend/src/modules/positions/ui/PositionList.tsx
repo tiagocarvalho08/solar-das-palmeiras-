@@ -17,27 +17,11 @@ export const PositionList = () => {
     const loadData = async () => {
         setLoading(true);
         try {
-            const res = await positionsApi.getAll({ page, limit });
-            // API returns data array directly or {data, total}?
-            // Based on PositionsService findAll: returns array directly? 
-            // Implementation uses typeorm find options...
-            // Wait, PositionsService.findAll(query) uses `find` with where options. 
-            // It might return just an array.
-            // But UsersService returns { data, total }.
-            // Let's check PositionsService.findAll in backend quickly? I can't.
-            // Assuming array for now, or check response structure.
-            // If it returns array, total is length. Pagination might not be server-side implemented fully yet?
-            // PositionsService: `async findAll(query: any) ... return this.repo.find(...)`. 
-            // So it returns just an array. Pagination is likely not implemented in backend service yet.
-            // So client-side pagination or just load all?
-            // Let's assume load all.
-            if (Array.isArray(res.data)) {
-                setData(res.data);
-                setTotal(res.data.length);
-            } else if (res.data && res.data.data) {
-                setData(res.data.data);
-                setTotal(res.data.total);
-            }
+
+            const response = await positionsApi.getAll({ page, limit });
+            const payload = response.data;
+            setData(payload.data);
+            setTotal(payload.meta.total);
         } catch (error) {
             console.error(error);
         } finally {

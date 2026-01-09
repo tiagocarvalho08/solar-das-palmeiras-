@@ -2,6 +2,9 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Address } from './address.entity';
+import { PaginationDto, Order } from '../../common/dto/pagination.dto';
+import { PaginatedResult } from '../../common/interfaces/paginated-result.interface';
+import { TypeORMQueryBuilder } from '../../common/utils/typeorm-query-builder';
 import { AddressMaster } from './address-master.entity';
 
 @Injectable()
@@ -13,26 +16,35 @@ export class AddressService {
         private addressMasterRepository: Repository<AddressMaster>,
     ) { }
 
-    async findAll(page = 1, limit = 20, active?: string) {
+    async findAll(paginationDto: PaginationDto): Promise<PaginatedResult<Address>> {
+        const { page = 1, limit = 20, q, filters, sort, order = Order.ASC } = paginationDto;
+
         const qb = this.addressRepository.createQueryBuilder('address');
         qb.leftJoinAndSelect('address.master', 'master');
 
-        if (active !== undefined && active !== 'all') {
-            qb.andWhere('address.ativo = :active', { active: active === 'true' });
+        TypeORMQueryBuilder.applyFilters(qb, filters);
+
+        if (q) {
+            qb.andWhere('(address.numero ILIKE :q OR address.complemento ILIKE :q OR address.apelido ILIKE :q)', { q: `%${q}%` });
         }
 
-        qb.orderBy('address.created_at', 'DESC');
+        if (sort) {
+            qb.orderBy(`address.${sort}`, order);
+        } else {
+            qb.orderBy('address.created_at', 'DESC');
+        }
+
         qb.skip((page - 1) * limit).take(limit);
 
-        const [items, total] = await qb.getManyAndCount();
+        const [data, total] = await qb.getManyAndCount();
 
         return {
-            items,
+            data,
             meta: {
                 total,
-                page,
-                limit,
-                pages: Math.ceil(total / limit),
+                page: Number(page),
+                limit: Number(limit),
+                lastPage: Math.ceil(total / limit),
             },
         };
     }

@@ -23,10 +23,10 @@ export const NotificationPopover: React.FC = () => {
     const fetchNotifications = async () => {
         try {
             const [data, count] = await Promise.all([
-                notificationsApi.findAll({ limit: latestCount }),
+                notificationsApi.findAll(undefined, undefined, latestCount),
                 notificationsApi.getUnreadCount()
             ]);
-            setNotifications(data);
+            setNotifications(data.data);
             setUnreadCount(count);
         } catch (error) {
             console.error('Failed to fetch notifications', error);

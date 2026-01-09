@@ -6,6 +6,9 @@ import { Position, PositionStatus } from './entities/position.entity';
 import { CreatePositionDto } from './dto/create-position.dto';
 import { UpdatePositionDto } from './dto/update-position.dto';
 import { PositionItem } from './entities/position-item.entity';
+import { PaginationDto, Order } from '../../common/dto/pagination.dto';
+import { PaginatedResult } from '../../common/interfaces/paginated-result.interface';
+import { TypeORMQueryBuilder } from '../../common/utils/typeorm-query-builder';
 import { AuditService } from '../audit/audit.service'; // Importando AuditService
 
 @Injectable()
@@ -54,10 +57,38 @@ export class PositionsService {
         return await this.positionsRepository.save(position);
     }
 
-    async findAll() {
-        return this.positionsRepository.find({
-            relations: ['items', 'organizationalUnit']
-        });
+    async findAll(paginationDto: PaginationDto): Promise<PaginatedResult<Position>> {
+        const { page = 1, limit = 10, q, filters, sort, order = Order.ASC } = paginationDto;
+
+        const qb = this.positionsRepository.createQueryBuilder('position')
+            .leftJoinAndSelect('position.items', 'items')
+            .leftJoinAndSelect('position.organizationalUnit', 'organizationalUnit');
+
+        TypeORMQueryBuilder.applyFilters(qb, filters);
+
+        if (q) {
+            qb.andWhere('position.name ILIKE :q', { q: `%${q}%` });
+        }
+
+        if (sort) {
+            qb.orderBy(`position.${sort}`, order);
+        } else {
+            qb.orderBy('position.name', 'ASC');
+        }
+
+        qb.skip((page - 1) * limit).take(limit);
+
+        const [data, total] = await qb.getManyAndCount();
+
+        return {
+            data,
+            meta: {
+                total,
+                page: Number(page),
+                limit: Number(limit),
+                lastPage: Math.ceil(total / limit),
+            }
+        };
     }
 
     async findActive() {

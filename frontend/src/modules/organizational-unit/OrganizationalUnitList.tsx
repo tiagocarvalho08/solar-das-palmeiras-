@@ -36,7 +36,7 @@ export const OrganizationalUnitList: React.FC = () => {
         setLoading(true);
         try {
             const res = await OrganizationalUnitApi.findAll(page, limit, search);
-            setItems(res.items);
+            setItems(res.data);
             setTotal(res.meta.total);
         } catch (err) {
             console.error(err);
