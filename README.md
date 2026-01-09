@@ -180,6 +180,62 @@ O sistema já vem com uma migration de seeding (`SeedDefaultMenu`) que popula os
 
 Para detalhes sobre como adicionar novos módulos, consulte o guia abaixo:
 
+## 📡 Diretrizes de Desenvolvimento de APIs
+A consistência e a compatibilidade das APIs são pilares fundamentais da plataforma. Siga rigorosamente estas regras ao criar ou alterar endpoints.
+
+### 1. Versionamento (URI Versioning)
+Todas as APIs **DEVEM** ser versionadas via URI.
+*   **Padrão**: `/api/v{N}/[recurso]`
+*   **Exemplo**: `/api/v1/users`
+*   **Implementação**: Utilize a estrutura de diretórios e configurações do NestJS para garantir o prefixo correto. Em Controllers, use `@Controller({ path: 'recurso', version: '1' })`.
+
+### 2. Estabilidade e Retrocompatibilidade (Deprecation Policy)
+> [!IMPORTANT]
+> **NUNCA quebre contratos de API existentes (Breaking Changes).**
+
+Se for necessário alterar drasticamente a assinatura de um endpoint (mudança de tipo de dado, remoção de campo obrigatório, alteração radical de lógica):
+1.  **NÃO altere** a versão atual (`v1`).
+2.  **CRIE** uma nova versão (`v2`) com a nova assinatura.
+3.  Mantenha a versão anterior (`v1`) funcional por um período de tempo razoável para permitir a migração dos clientes.
+4.  Marque a versão antiga como depreciada na documentação (`@ApiDeprecated()`).
+
+### 3. Paginação Padronizada
+Endpoints de listagem (`findAll`, `search`) **DEVEM** retornar a estrutura padrão `PaginatedResult<T>`:
+```typescript
+interface PaginatedResult<T> {
+  data: T[];
+  meta: {
+    total: number;
+    page: number;
+    limit: number;
+    lastPage: number;
+  }
+}
+```
+**Nunca** retorne arrays puros (`T[]`) para endpoints paginados.
+
+### 4. Validação e Transformação (DTOs)
+*   Use **DTOs** (Data Transfer Objects) para todos os payloads de entrada.
+*   Utilize `class-validator` (`@IsString`, `@IsUUID`, etc.) para validação.
+*   Utilize `class-transformer` (`@Transform`, `@Type`) para sanitização de dados.
+    *   **Exemplo Importante**: Campos opcionais de relacionamento (FKs) devem transformar strings vazias `""` em `null` para evitar erros de banco de dados (`invalid input syntax for type uuid`).
+    ```typescript
+    @IsUUID()
+    @IsOptional()
+    @Transform(({ value }) => value === "" ? null : value)
+    managerUserId?: string;
+    ```
+*   O sistema possui `ValidationPipe` global configurado com `transform: true` e `whitelist: true`.
+
+### 5. Documentação Automática (Swagger)
+Todo Controller e DTO deve ser documentado para aparecer corretamente no Portal de APIs.
+*   Adicione `@ApiTags('Nome do Modulo')` no Controller.
+*   Adicione `@ApiOperation({ summary: '...' })` em cada método.
+*   Adicione `@ApiResponse({ status: 200, type: ... })` para descrever retornos.
+*   Configure corretamente o arquivo `module.json` com o `contextPath` apontando para a versão correta (ex: `/api/v1/users`) para que a API seja indexada no Portal.
+
+---
+
 ## 📦 Como Criar um Novo Módulo
 
 Este guia explica como adicionar um novo módulo (ex: `Products`) à plataforma.
