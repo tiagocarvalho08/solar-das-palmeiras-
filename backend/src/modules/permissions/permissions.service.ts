@@ -103,27 +103,49 @@ export class PermissionsService {
 
         const approverId = await this.getApproverForUser(userId, permission);
 
+        // Critical Logic: Check for Root Manager Auto-Approval
+        let status = PermissionRequestStatus.PENDING;
+
+        // If no approver found, check if it's because the user is the Root Manager
+        if (!approverId) {
+            const isRoot = await this.isRootManager(userId);
+            if (isRoot) {
+                status = PermissionRequestStatus.APPROVED;
+            }
+        }
+
         const request = this.requestRepo.create({
             userId,
             permissionId,
             justification: justification || null,
             requestedExpiresAt: expiresAt || null,
-            approverUserId: approverId || null,
-            status: PermissionRequestStatus.PENDING,
+            approverUserId: status === PermissionRequestStatus.APPROVED ? userId : (approverId || null), // Self-approve if root
+            status: status,
         });
 
         const savedRequest = await this.requestRepo.save(request);
 
         // Audit
         await this.auditService.registerEvent({
-            operation: 'PERMISSION_REQUESTED',
+            operation: status === PermissionRequestStatus.APPROVED ? 'PERMISSION_AUTO_APPROVED_ROOT' : 'PERMISSION_REQUESTED',
             user: { id: userId, name: user.fullName },
             moduleName: 'permissions',
             detail: { requestId: savedRequest.id, permissionId },
         });
 
-        // Notify Approver
-        if (approverId) {
+        // Use appropriate flow based on status
+        if (status === PermissionRequestStatus.APPROVED) {
+            // Grant Permission Immediately
+            await this.grantPermission(userId, permissionId, userId, expiresAt || undefined); // Helper method to avoid duplication
+
+            // Notify Self
+            await this.notificationsService.create({
+                title: 'Permissão Auto-Aprovada',
+                message: `Sua solicitação para ${permission.name} foi aprovada automaticamente (Gestor Raiz).`,
+                userId: userId,
+            });
+        } else if (approverId) {
+            // Notify Approver
             await this.notificationsService.create({
                 title: 'Nova Solicitação de Permissão',
                 message: `O colaborador ${user.fullName} solicitou a permissão ${permission.name}.`,
@@ -132,6 +154,40 @@ export class PermissionsService {
         }
 
         return savedRequest;
+    }
+
+    // Extracted helper to reuse logic
+    private async grantPermission(userId: string, permissionId: string, grantorId: string, expiresAt?: Date) {
+        let userPerm = await this.userPermissionRepo.findOne({
+            where: { userId, permissionId }
+        });
+
+        if (!userPerm) {
+            userPerm = this.userPermissionRepo.create({
+                userId,
+                permissionId,
+                grantedAt: new Date(),
+                expiresAt: expiresAt || undefined,
+                grantedByUserId: grantorId,
+            });
+        } else {
+            userPerm.grantedAt = new Date();
+            userPerm.expiresAt = expiresAt || null;
+            userPerm.grantedByUserId = grantorId;
+        }
+
+        await this.userPermissionRepo.save(userPerm);
+    }
+
+    private async isRootManager(userId: string): Promise<boolean> {
+        const user = await this.usersService.findOne(userId);
+        const unitId = user.organizationalUnitId || user.organizationalUnit?.id;
+
+        if (!unitId) return false;
+
+        const unit = await this.ouService.findOne(unitId);
+        // User is manager of current unit AND unit has no parent (Root)
+        return unit.managerId === userId && !unit.parentId;
     }
 
     async approveRequest(requestId: string, approverId: string, expiresAt?: Date): Promise<UserPermission> {
