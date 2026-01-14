@@ -37,7 +37,25 @@ Se preferir rodar os serviços individualmente:
     npm run dev
     ```
 
+
+## 🔄 Changelog Recente (2026-01-14)
+
+### Correções e Melhorias
+1.  **Módulo Users**:
+    - Adicionada validação de campos obrigatórios no frontend.
+    - Melhorado tratamento de erros com exibição de mensagens detalhadas da API.
+2.  **Módulo Customization**:
+    - Corrigido bug na edição de itens de menu (tabela).
+3.  **UI/UX**:
+    - Ajustado Z-Index dos Toasts para aparecerem acima de Modais.
+    - Reposicionamento dos Toasts para o canto superior esquerdo.
+4.  **Internacionalização (i18n)**:
+    - Implementado sistema de tradução de erros da API.
+    - Adicionado suporte a mensagens de erro personalizadas por módulo.
+    - Tradução completa para Português de erros genéricos e específicos (ex: Permissões).
+
 ## 🧪 Como Testar
+
 
 1.  Open your browser at the Frontend URL (e.g., `http://localhost:5173`).
 2.  **Dashboard**: Verify the layout and summary cards.
@@ -122,6 +140,30 @@ onModuleInit() {
 
 ### Frontend
 O frontend descobre automaticamente as configurações registradas e cria as telas de edição. Apenas certifique-se de adicionar as **chaves de tradução** (`i18n`) nos arquivos de locale correspondentes.
+
+### 7. Tratamento de Erros e i18n (Frontend)
+
+O sistema utiliza um padrão centralizado para exibição e internacionalização de mensagens de erro provindas da API.
+
+**Utilitário Central:** `src/core/utils/error.ts` -> `extractErrorMessage(error, t, customMappings)`
+
+1.  **Erros Genéricos**: O utilitário intercepta erros comuns HTTP (ex: 400 Bad Request, 401 Unauthorized) e os traduz automaticamente usando o namespace `common` (`errors.unauthorized`, `errors.validationFailed`, etc.).
+2.  **Erros de Negócio**: Para erros específicos do domínio (ex: "Justification should not be empty"), o componente deve passar um objeto `customMappings` mapeando a mensagem do backend para uma chave de tradução do módulo.
+
+**Exemplo de Uso:**
+```typescript
+import { extractErrorMessage } from '../../../core/utils/error';
+
+// ...
+catch (error: any) {
+    const errorMap = {
+        'Backend Logic Error': t('myModule:errors.specificLogic')
+    };
+    // Se o erro for genérico, o utilitário resolve.
+    // Se for 'Backend Logic Error', ele usa a tradução fornecida.
+    toast.error(extractErrorMessage(error, t, errorMap));
+}
+```
 
 ### 🛠️ Tech Stack Detalhada
 
