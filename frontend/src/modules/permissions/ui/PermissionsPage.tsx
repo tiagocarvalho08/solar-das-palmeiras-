@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { PageHeader, Tabs, Card, Button, DataTable, Modal, TextArea, Badge, useToast, DatePicker } from '../../../core/ui';
+import { PageHeader, Tabs, Card, Button, DataTable, Modal, TextArea, Badge, useToast, DatePicker, Input } from '../../../core/ui';
 import { permissionsApi } from '../api/permissionsApi';
 import type { Permission, PermissionRequest, UserPermission } from '../api/permissionsApi';
 import { TeamPermissions } from './TeamPermissions';
-import { Plus, Check, X, History, ShieldCheck, Users, Trash } from 'lucide-react';
+import { Plus, Check, X, History, ShieldCheck, Users, Trash, Search } from 'lucide-react';
 
 export const PermissionsPage: React.FC = () => {
     const { t } = useTranslation(['permissions', 'common']);
@@ -15,6 +15,7 @@ export const PermissionsPage: React.FC = () => {
     const [pendingApprovals, setPendingApprovals] = useState<PermissionRequest[]>([]);
     const [myActivePermissions, setMyActivePermissions] = useState<UserPermission[]>([]);
     const [loading, setLoading] = useState(false);
+    const [searchQuery, setSearchQuery] = useState('');
 
     // Modals
     const [isRequestModalOpen, setIsRequestModalOpen] = useState(false);
@@ -35,6 +36,7 @@ export const PermissionsPage: React.FC = () => {
 
     useEffect(() => {
         loadData();
+        setSearchQuery(''); // Reset search on tab change
     }, [activeTab]);
 
     const loadData = async () => {
@@ -50,7 +52,6 @@ export const PermissionsPage: React.FC = () => {
                 const res = await permissionsApi.getPendingApprovals();
                 setPendingApprovals(res || []);
             } else if (activeTab === 'myPermissions') {
-                // Example userId - in real app get from auth context
                 const res = await permissionsApi.getUserPermissions('current');
                 setMyActivePermissions(res || []);
             }
@@ -79,9 +80,8 @@ export const PermissionsPage: React.FC = () => {
 
     const openApproveModal = (request: PermissionRequest) => {
         setSelectedRequest(request);
-        // Pre-fill with requested expiration if present
         if (request.requestedExpiresAt) {
-            setApproveExpiresAt(request.requestedExpiresAt.split('T')[0]); // Simple YYYY-MM-DD extraction
+            setApproveExpiresAt(request.requestedExpiresAt.split('T')[0]);
             setIsApprovePermanent(false);
         } else {
             setApproveExpiresAt('');
@@ -121,25 +121,34 @@ export const PermissionsPage: React.FC = () => {
         if (!selectedPermission) return;
         try {
             await permissionsApi.revokeMyPermission(selectedPermission.id);
-            toast.success('Permissão revogada com sucesso');
+            toast.success(t('selfRevoke.success'));
             setIsRevokeModalOpen(false);
             setSelectedPermission(null);
             loadData();
         } catch (error: any) {
-            toast.error(error.response?.data?.message || 'Erro ao revogar permissão');
+            toast.error(error.response?.data?.message || t('selfRevoke.error'));
         }
     };
 
+    const filteredPermissions = permissions.filter(p =>
+        p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        p.module.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        p.description?.toLowerCase().includes(searchQuery.toLowerCase())
+    );
 
+    const filteredMyPermissions = myActivePermissions.filter(p =>
+        p.permission.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        p.permission.module.toLowerCase().includes(searchQuery.toLowerCase())
+    );
 
-    // ... (in component)
+    const showSearch = ['request', 'myPermissions'].includes(activeTab);
 
     const tabs = [
         { id: 'request', label: t('tabs.request'), icon: <Plus size={18} /> },
         { id: 'myRequests', label: t('tabs.myRequests'), icon: <History size={18} /> },
         { id: 'pending', label: t('tabs.pending'), icon: <ShieldCheck size={18} /> },
         { id: 'myPermissions', label: t('tabs.myPermissions'), icon: <ShieldCheck size={18} /> },
-        { id: 'team', label: 'Gestão de Equipe', icon: <Users size={18} /> },
+        { id: 'team', label: t('tabs.teamManagement'), icon: <Users size={18} /> },
     ];
 
     return (
@@ -152,6 +161,17 @@ export const PermissionsPage: React.FC = () => {
             <Tabs tabs={tabs} activeTab={activeTab} onChange={setActiveTab} />
 
             <Card>
+                {showSearch && (
+                    <div className="p-4 border-b border-gray-100">
+                        <Input
+                            placeholder={t('table.searchPlaceholder')}
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            rightIcon={<Search size={18} />}
+                        />
+                    </div>
+                )}
+
                 {activeTab === 'request' && (
                     <DataTable
                         keyExtractor={(item) => item.id}
@@ -175,7 +195,7 @@ export const PermissionsPage: React.FC = () => {
                                 )
                             }
                         ]}
-                        data={permissions}
+                        data={filteredPermissions}
                         loading={loading}
                     />
                 )}
@@ -254,14 +274,14 @@ export const PermissionsPage: React.FC = () => {
                                             setSelectedPermission(row.permission);
                                             setIsRevokeModalOpen(true);
                                         }}
-                                        title="Revogar minha permissão"
+                                        title={t('selfRevoke.buttonTitle')}
                                     >
                                         <Trash size={16} />
                                     </Button>
                                 )
                             }
                         ]}
-                        data={myActivePermissions}
+                        data={filteredMyPermissions}
                         loading={loading}
                     />
                 )}
@@ -378,7 +398,7 @@ export const PermissionsPage: React.FC = () => {
 
             {/* Revoke My Permission Modal */}
             <Modal
-                title="Revogar Permissão"
+                title={t('selfRevoke.modalTitle')}
                 isOpen={isRevokeModalOpen}
                 onClose={() => setIsRevokeModalOpen(false)}
                 footer={
@@ -388,7 +408,7 @@ export const PermissionsPage: React.FC = () => {
                     </div>
                 }
             >
-                <p>Tem certeza que deseja revogar sua própria permissão <strong>{selectedPermission?.name}</strong>? Esta ação é irreversível.</p>
+                <p>{t('selfRevoke.message', { permission: selectedPermission?.name })}</p>
             </Modal>
         </div>
     );
