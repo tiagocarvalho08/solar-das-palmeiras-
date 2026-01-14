@@ -75,5 +75,8 @@ export const permissionsApi = {
         api.patch(`/user/${userId}/permission/${permissionId}`, { expiresAt }).then(res => res.data),
 
     revokeUserPermission: (userId: string, permissionId: string) =>
-        api.delete(`/user/${userId}/permission/${permissionId}`).then(res => res.data)
+        api.delete(`/user/${userId}/permission/${permissionId}`).then(res => res.data),
+
+    revokeMyPermission: (permissionId: string) =>
+        api.delete(`/my/${permissionId}`).then(res => res.data)
 };

@@ -90,4 +90,13 @@ export class PermissionsController {
     ) {
         return this.permissionsService.revokeUserPermission(req.user.id, userId, permissionId);
     }
+    @Delete('my/:permissionId')
+    @HttpCode(204)
+    @ApiOperation({ summary: 'Revogar minha própria permissão' })
+    async revokeMyPermission(
+        @Param('permissionId') permissionId: string,
+        @Request() req: any
+    ) {
+        return this.permissionsService.revokeMyPermission(req.user.id, permissionId);
+    }
 }

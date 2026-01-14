@@ -4,7 +4,7 @@ import { PageHeader, Tabs, Card, Button, DataTable, Modal, TextArea, Badge, useT
 import { permissionsApi } from '../api/permissionsApi';
 import type { Permission, PermissionRequest, UserPermission } from '../api/permissionsApi';
 import { TeamPermissions } from './TeamPermissions';
-import { Plus, Check, X, History, ShieldCheck, Users } from 'lucide-react';
+import { Plus, Check, X, History, ShieldCheck, Users, Trash } from 'lucide-react';
 
 export const PermissionsPage: React.FC = () => {
     const { t } = useTranslation(['permissions', 'common']);
@@ -19,6 +19,7 @@ export const PermissionsPage: React.FC = () => {
     // Modals
     const [isRequestModalOpen, setIsRequestModalOpen] = useState(false);
     const [isDenyModalOpen, setIsDenyModalOpen] = useState(false);
+    const [isRevokeModalOpen, setIsRevokeModalOpen] = useState(false);
     const [selectedPermission, setSelectedPermission] = useState<Permission | null>(null);
     const [selectedRequest, setSelectedRequest] = useState<PermissionRequest | null>(null);
     const [justification, setJustification] = useState('');
@@ -113,6 +114,19 @@ export const PermissionsPage: React.FC = () => {
             loadData();
         } catch (error: any) {
             toast.error(error.response?.data?.message || 'Error');
+        }
+    };
+
+    const handleRevokeMyPermission = async () => {
+        if (!selectedPermission) return;
+        try {
+            await permissionsApi.revokeMyPermission(selectedPermission.id);
+            toast.success('Permissão revogada com sucesso');
+            setIsRevokeModalOpen(false);
+            setSelectedPermission(null);
+            loadData();
+        } catch (error: any) {
+            toast.error(error.response?.data?.message || 'Erro ao revogar permissão');
         }
     };
 
@@ -230,6 +244,22 @@ export const PermissionsPage: React.FC = () => {
                             { header: t('table.name'), cell: (row) => row.permission?.name },
                             { header: t('table.module'), cell: (row) => row.permission?.module },
                             { header: t('table.expiresAt'), cell: (row) => row.expiresAt ? new Date(row.expiresAt).toLocaleDateString() : 'Permanente' },
+                            {
+                                header: t('table.actions'),
+                                cell: (row) => (
+                                    <Button
+                                        variant="danger"
+                                        size="sm"
+                                        onClick={() => {
+                                            setSelectedPermission(row.permission);
+                                            setIsRevokeModalOpen(true);
+                                        }}
+                                        title="Revogar minha permissão"
+                                    >
+                                        <Trash size={16} />
+                                    </Button>
+                                )
+                            }
                         ]}
                         data={myActivePermissions}
                         loading={loading}
@@ -344,6 +374,21 @@ export const PermissionsPage: React.FC = () => {
                         required
                     />
                 </div>
+            </Modal>
+
+            {/* Revoke My Permission Modal */}
+            <Modal
+                title="Revogar Permissão"
+                isOpen={isRevokeModalOpen}
+                onClose={() => setIsRevokeModalOpen(false)}
+                footer={
+                    <div className="flex justify-end gap-2">
+                        <Button variant="secondary" onClick={() => setIsRevokeModalOpen(false)}>{t('common:cancel')}</Button>
+                        <Button variant="danger" onClick={handleRevokeMyPermission}>{t('common:confirm')}</Button>
+                    </div>
+                }
+            >
+                <p>Tem certeza que deseja revogar sua própria permissão <strong>{selectedPermission?.name}</strong>? Esta ação é irreversível.</p>
             </Modal>
         </div>
     );

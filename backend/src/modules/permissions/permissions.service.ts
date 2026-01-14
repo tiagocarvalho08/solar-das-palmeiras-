@@ -481,6 +481,28 @@ export class PermissionsService {
         });
     }
 
+    async revokeMyPermission(userId: string, permissionId: string): Promise<void> {
+        const permission = await this.userPermissionRepo.findOne({ where: { userId, permissionId } });
+        if (!permission) throw new NotFoundException('Permission not found');
+
+        await this.userPermissionRepo.remove(permission);
+
+        // Audit
+        await this.auditService.registerEvent({
+            operation: 'PERMISSION_REVOKED_BY_SELF',
+            user: { id: userId },
+            moduleName: 'permissions',
+            detail: { permissionId }
+        });
+
+        // Notify (Confirmation)
+        await this.notificationsService.create({
+            title: 'Permissão Revogada',
+            message: `Você revogou sua própria permissão: ${permissionId}.`,
+            userId
+        });
+    }
+
     private async validateManagerAuthority(managerId: string, userId: string): Promise<void> {
         // User cannot manage themselves via this flow (optional rule, but safer)
         if (managerId === userId) throw new ForbiddenException('Cannot manage own permissions via this flow');
