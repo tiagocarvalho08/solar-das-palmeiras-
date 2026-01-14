@@ -1,5 +1,6 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Put, Query, Res, HttpCode } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery, ApiHeader } from '@nestjs/swagger';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Put, Query, Res, HttpCode, UseGuards, Request } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery, ApiHeader, ApiBearerAuth } from '@nestjs/swagger';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import type { Response } from 'express';
 import { PaginationDto } from '../../common/dto/pagination.dto';
 import { UsersService } from './users.service';
@@ -12,6 +13,13 @@ import { UserStatus } from './user.entity';
 @Controller('users')
 export class UsersController {
     constructor(private readonly usersService: UsersService) { }
+
+    @Get('subordinates')
+    @ApiOperation({ summary: 'Listar subordinados', description: 'Lista usuários que pertencem à unidade gerida pelo usuário atual ou suas descendentes.' })
+    @UseGuards(JwtAuthGuard)
+    async getSubordinates(@Request() req: any, @Query() paginationDto: PaginationDto) {
+        return this.usersService.findSubordinates(req.user.id, paginationDto);
+    }
 
     @Post()
     @ApiOperation({ summary: 'Criar novo usuário', description: 'Registra um novo usuário completo na plataforma.' })
@@ -68,4 +76,5 @@ export class UsersController {
     remove(@Param('id') id: string) {
         return this.usersService.remove(id);
     }
+
 }

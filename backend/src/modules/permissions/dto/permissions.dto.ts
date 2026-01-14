@@ -19,15 +19,20 @@ export class RequestPermissionDto {
 }
 
 export class ApprovalDto {
-    @ApiProperty({ description: 'ID do aprovador' })
+    @ApiProperty({ description: 'ID do aprovador', required: false })
+    @IsOptional()
     @IsUUID()
-    @IsNotEmpty()
-    approverId: string;
+    approverId?: string;
 
     @ApiProperty({ description: 'Senha do aprovador (se configurado para exigir)', required: false })
     @IsOptional()
     @IsString()
     password?: string;
+
+    @ApiProperty({ description: 'Data de expiração definida pelo aprovador', required: false })
+    @IsOptional()
+    @IsDateString()
+    expiresAt?: Date;
 }
 
 export class DenialDto extends ApprovalDto {

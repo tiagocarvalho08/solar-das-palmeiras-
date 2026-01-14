@@ -20,40 +20,53 @@ import { PositionsModule } from './modules/positions/ui/PositionsModule';
 import { ApisModule } from './modules/apis/ApisModule';
 import { PermissionsPage } from './modules/permissions/ui/PermissionsPage';
 import { UIProvider } from './core/contexts/UIContext';
+import { AuthProvider, useAuth } from './modules/auth/context/AuthContext';
+import { LoginPage } from './modules/auth/ui/LoginPage';
+
+const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { isAuthenticated, loading } = useAuth();
+  if (loading) return <div>Carregando...</div>;
+  if (!isAuthenticated) return <Navigate to="/login" replace />;
+  return <>{children}</>;
+};
 
 function App() {
   return (
     <ThemeProvider>
-      <UIProvider>
-        <ToastProvider>
-          <BrowserRouter>
-            <Routes>
-              <Route path="/" element={<MainLayout />}>
-                <Route index element={<HomePage />} />
-                <Route path="modules/:key" element={<ModuleDetailsPage />} />
-                <Route path="search/*" element={<SearchModule />} />
-                <Route path="notifications/*" element={<NotificationsModule />} />
-                <Route path="configuration/*" element={<ConfigurationModule />} />
-                <Route path="settings/*" element={<CustomizationModule />} />
-                <Route path="db-editor/*" element={<DbEditorModule />} />
-                <Route path="audit" element={<AuditList />} />
-                <Route path="address-master" element={<AddressMasterPage />} />
-                <Route path="cost-centers" element={<CostCenterList />} />
-                <Route path="organizational-units" element={<OrganizationalUnitList />} />
-                <Route path="hierarchy/*" element={<HierarchyModule />} />
-                <Route path="positions/*" element={<PositionsModule />} />
-                <Route path="apis/*" element={<ApisModule />} />
-                <Route path="permissions" element={<PermissionsPage />} />
+      <AuthProvider>
+        <UIProvider>
+          <ToastProvider>
+            <BrowserRouter>
+              <Routes>
+                <Route path="/login" element={<LoginPage />} />
 
-                <Route path="/admin/users" element={<UserList />} />
-                <Route path="/admin/users/new" element={<UserForm />} />
-                <Route path="/admin/users/:id" element={<UserForm />} />
-                <Route path="*" element={<Navigate to="/" replace />} />
-              </Route>
-            </Routes>
-          </BrowserRouter>
-        </ToastProvider>
-      </UIProvider>
+                <Route path="/" element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
+                  <Route index element={<HomePage />} />
+                  <Route path="modules/:key" element={<ModuleDetailsPage />} />
+                  <Route path="search/*" element={<SearchModule />} />
+                  <Route path="notifications/*" element={<NotificationsModule />} />
+                  <Route path="configuration/*" element={<ConfigurationModule />} />
+                  <Route path="settings/*" element={<CustomizationModule />} />
+                  <Route path="db-editor/*" element={<DbEditorModule />} />
+                  <Route path="audit" element={<AuditList />} />
+                  <Route path="address-master" element={<AddressMasterPage />} />
+                  <Route path="cost-centers" element={<CostCenterList />} />
+                  <Route path="organizational-units" element={<OrganizationalUnitList />} />
+                  <Route path="hierarchy/*" element={<HierarchyModule />} />
+                  <Route path="positions/*" element={<PositionsModule />} />
+                  <Route path="apis/*" element={<ApisModule />} />
+                  <Route path="permissions" element={<PermissionsPage />} />
+
+                  <Route path="/admin/users" element={<UserList />} />
+                  <Route path="/admin/users/new" element={<UserForm />} />
+                  <Route path="/admin/users/:id" element={<UserForm />} />
+                  <Route path="*" element={<Navigate to="/" replace />} />
+                </Route>
+              </Routes>
+            </BrowserRouter>
+          </ToastProvider>
+        </UIProvider>
+      </AuthProvider>
     </ThemeProvider>
   );
 }

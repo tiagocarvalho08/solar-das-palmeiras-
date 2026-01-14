@@ -20,7 +20,7 @@ services:
     volumes:
       - ./backend:/app
       - /app/node_modules
-    command: sh -c "npm run migration:run && npm run start:dev"
+    command: sh -c "npm install && npm run migration:run && npm run start:dev"
     environment:
       DB_HOST: postgres
       DB_USER: admin
@@ -38,7 +38,10 @@ services:
     build: ./frontend
     container_name: tuhe2_frontend
     ports:
-      - "5173:80"
+      - "8080:80"
+      - "8443:443"
+    volumes:
+      - ./frontend/ssl:/etc/nginx/ssl
     depends_on:
       - backend
     restart: always

@@ -1,9 +1,9 @@
-
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Menu, Search, User } from 'lucide-react';
 import { useTheme } from '../theme/ThemeContext';
 import { NotificationPopover } from '../../modules/notifications/ui/NotificationPopover';
+import { useAuth } from '../../modules/auth/context/AuthContext';
 
 interface TopBarProps {
     onMenuClick: () => void;
@@ -11,6 +11,7 @@ interface TopBarProps {
 
 export const TopBar: React.FC<TopBarProps> = ({ onMenuClick }) => {
     const { settings } = useTheme();
+    const { user, logout } = useAuth();
     const navigate = useNavigate();
     const [searchTerm, setSearchTerm] = useState('');
 
@@ -61,13 +62,21 @@ export const TopBar: React.FC<TopBarProps> = ({ onMenuClick }) => {
             <div className="flex items-center gap-2">
                 <NotificationPopover />
                 <div className="h-8 w-px bg-gray-200 mx-2 hidden sm:block"></div>
-                <button className="flex items-center gap-2 p-1 hover:bg-gray-100 rounded-lg transition-colors">
+                <button
+                    onClick={() => {
+                        if (window.confirm('Deseja realmente sair?')) {
+                            logout();
+                            navigate('/login');
+                        }
+                    }}
+                    className="flex items-center gap-2 p-1 hover:bg-gray-100 rounded-lg transition-colors"
+                >
                     <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center text-gray-600">
                         <User size={18} />
                     </div>
                     <div className="text-left hidden md:block">
-                        <p className="text-sm font-medium text-gray-700">John Doe</p>
-                        <p className="text-xs text-gray-500">Admin</p>
+                        <p className="text-sm font-medium text-gray-700">{user?.fullName || user?.username || 'Usuário'}</p>
+                        <p className="text-xs text-gray-500">Logado</p>
                     </div>
                 </button>
             </div>

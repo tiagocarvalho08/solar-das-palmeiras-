@@ -428,4 +428,19 @@ export class OrganizationalUnitService {
     async getUsers(unitId: string): Promise<User[]> {
         return this.userRepository.find({ where: { organizationalUnitId: unitId } });
     }
+
+    async findDescendantIds(rootId: string): Promise<string[]> {
+        // Recursive CTE to find all descendant IDs
+        const result = await this.ouRepository.query(`
+            WITH RECURSIVE subordinates AS (
+                SELECT id FROM organizational_units WHERE id = $1
+                UNION
+                SELECT ou.id FROM organizational_units ou
+                INNER JOIN subordinates s ON s.id = ou.parent_id
+            )
+            SELECT id FROM subordinates
+        `, [rootId]);
+
+        return result.map((row: any) => row.id);
+    }
 }

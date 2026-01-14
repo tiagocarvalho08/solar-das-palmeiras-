@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { PageHeader, Tabs, Card, Button, DataTable, Modal, TextArea, Badge, useToast } from '../../../core/ui';
+import { PageHeader, Tabs, Card, Button, DataTable, Modal, TextArea, Badge, useToast, DatePicker } from '../../../core/ui';
 import { permissionsApi } from '../api/permissionsApi';
 import type { Permission, PermissionRequest, UserPermission } from '../api/permissionsApi';
-import { Plus, Check, X, History, ShieldCheck } from 'lucide-react';
+import { TeamPermissions } from './TeamPermissions';
+import { Plus, Check, X, History, ShieldCheck, Users } from 'lucide-react';
 
 export const PermissionsPage: React.FC = () => {
     const { t } = useTranslation(['permissions', 'common']);
@@ -23,6 +24,14 @@ export const PermissionsPage: React.FC = () => {
     const [justification, setJustification] = useState('');
     const [denialReason, setDenialReason] = useState('');
 
+    // Expiration State
+    const [requestExpiresAt, setRequestExpiresAt] = useState<string>('');
+    const [isRequestPermanent, setIsRequestPermanent] = useState(true);
+
+    const [isApproveModalOpen, setIsApproveModalOpen] = useState(false);
+    const [approveExpiresAt, setApproveExpiresAt] = useState<string>('');
+    const [isApprovePermanent, setIsApprovePermanent] = useState(true);
+
     useEffect(() => {
         loadData();
     }, [activeTab]);
@@ -34,8 +43,8 @@ export const PermissionsPage: React.FC = () => {
                 const res = await permissionsApi.getPermissions();
                 setPermissions(res.data || []);
             } else if (activeTab === 'myRequests') {
-                const res = await permissionsApi.getPermissions();
-                setMyRequests(res.data || []);
+                const res = await permissionsApi.getMyRequests();
+                setMyRequests(res || []);
             } else if (activeTab === 'pending') {
                 const res = await permissionsApi.getPendingApprovals();
                 setPendingApprovals(res || []);
@@ -56,7 +65,8 @@ export const PermissionsPage: React.FC = () => {
         try {
             await permissionsApi.requestPermission({
                 permissionId: selectedPermission.id,
-                justification
+                justification,
+                expiresAt: isRequestPermanent ? undefined : requestExpiresAt
             });
             toast.success(t('messages.requestSuccess'));
             setIsRequestModalOpen(false);
@@ -66,10 +76,27 @@ export const PermissionsPage: React.FC = () => {
         }
     };
 
-    const handleApprove = async (request: PermissionRequest) => {
+    const openApproveModal = (request: PermissionRequest) => {
+        setSelectedRequest(request);
+        // Pre-fill with requested expiration if present
+        if (request.requestedExpiresAt) {
+            setApproveExpiresAt(request.requestedExpiresAt.split('T')[0]); // Simple YYYY-MM-DD extraction
+            setIsApprovePermanent(false);
+        } else {
+            setApproveExpiresAt('');
+            setIsApprovePermanent(true);
+        }
+        setIsApproveModalOpen(true);
+    };
+
+    const handleApprove = async () => {
+        if (!selectedRequest) return;
         try {
-            await permissionsApi.approveRequest(request.id, { approverId: 'current' });
+            await permissionsApi.approveRequest(selectedRequest.id, {
+                expiresAt: isApprovePermanent ? undefined : approveExpiresAt
+            });
             toast.success(t('messages.approveSuccess'));
+            setIsApproveModalOpen(false);
             loadData();
         } catch (error: any) {
             toast.error(error.response?.data?.message || 'Error');
@@ -89,11 +116,16 @@ export const PermissionsPage: React.FC = () => {
         }
     };
 
+
+
+    // ... (in component)
+
     const tabs = [
         { id: 'request', label: t('tabs.request'), icon: <Plus size={18} /> },
         { id: 'myRequests', label: t('tabs.myRequests'), icon: <History size={18} /> },
         { id: 'pending', label: t('tabs.pending'), icon: <ShieldCheck size={18} /> },
         { id: 'myPermissions', label: t('tabs.myPermissions'), icon: <ShieldCheck size={18} /> },
+        { id: 'team', label: 'Gestão de Equipe', icon: <Users size={18} /> },
     ];
 
     return (
@@ -101,15 +133,6 @@ export const PermissionsPage: React.FC = () => {
             <PageHeader
                 title={t('moduleName')}
                 subtitle="Gerencie suas solicitações e aprovações de acesso"
-                action={
-                    <Button
-                        onClick={() => setActiveTab('request')}
-                        className="flex items-center gap-2"
-                    >
-                        <Plus size={18} />
-                        {t('actions.request')}
-                    </Button>
-                }
             />
 
             <Tabs tabs={tabs} activeTab={activeTab} onChange={setActiveTab} />
@@ -158,7 +181,7 @@ export const PermissionsPage: React.FC = () => {
                                             variant="secondary"
                                             size="sm"
                                             className="bg-green-600 hover:bg-green-700 text-white"
-                                            onClick={() => handleApprove(row)}
+                                            onClick={() => openApproveModal(row)}
                                         >
                                             <Check size={16} />
                                         </Button>
@@ -212,6 +235,12 @@ export const PermissionsPage: React.FC = () => {
                         loading={loading}
                     />
                 )}
+
+                {activeTab === 'team' && (
+                    <div className="p-2">
+                        <TeamPermissions />
+                    </div>
+                )}
             </Card>
 
             {/* Request Modal */}
@@ -238,6 +267,59 @@ export const PermissionsPage: React.FC = () => {
                         onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setJustification(e.target.value)}
                         required
                     />
+                    <div className="flex items-center gap-2">
+                        <input
+                            type="checkbox"
+                            id="req-permanent"
+                            checked={isRequestPermanent}
+                            onChange={(e) => setIsRequestPermanent(e.target.checked)}
+                        />
+                        <label htmlFor="req-permanent" className="text-sm">Acesso Permanente</label>
+                    </div>
+                    {!isRequestPermanent && (
+                        <DatePicker
+                            label="Data de Expiração"
+                            value={requestExpiresAt}
+                            onChange={(date) => setRequestExpiresAt(date)}
+                            minDate={new Date()}
+                        />
+                    )}
+                </div>
+            </Modal>
+
+            {/* Approve Modal */}
+            <Modal
+                title="Aprovar Solicitação"
+                isOpen={isApproveModalOpen}
+                onClose={() => setIsApproveModalOpen(false)}
+                footer={
+                    <div className="flex justify-end gap-2">
+                        <Button variant="secondary" onClick={() => setIsApproveModalOpen(false)}>{t('common:cancel')}</Button>
+                        <Button className="bg-green-600 hover:bg-green-700 text-white" onClick={handleApprove}>Confirmar Aprovação</Button>
+                    </div>
+                }
+            >
+                <div className="space-y-4">
+                    <p className="text-sm text-gray-400">
+                        Defina a validade para esta permissão.
+                    </p>
+                    <div className="flex items-center gap-2">
+                        <input
+                            type="checkbox"
+                            id="approve-permanent"
+                            checked={isApprovePermanent}
+                            onChange={(e) => setIsApprovePermanent(e.target.checked)}
+                        />
+                        <label htmlFor="approve-permanent" className="text-sm">Acesso Permanente</label>
+                    </div>
+                    {!isApprovePermanent && (
+                        <DatePicker
+                            label="Data de Expiração"
+                            value={approveExpiresAt}
+                            onChange={(date) => setApproveExpiresAt(date)}
+                            minDate={new Date()}
+                        />
+                    )}
                 </div>
             </Modal>
 

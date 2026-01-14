@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { DayPicker } from 'react-day-picker';
 import { format, isValid, parseISO } from 'date-fns';
 import { Calendar as CalendarIcon } from 'lucide-react';
@@ -15,6 +16,7 @@ interface DatePickerProps {
     className?: string;
     placeholder?: string;
     disabled?: boolean;
+    minDate?: Date;
 }
 
 export const DatePicker: React.FC<DatePickerProps> = ({
@@ -24,10 +26,12 @@ export const DatePicker: React.FC<DatePickerProps> = ({
     error,
     className,
     placeholder = 'Select date...',
-    disabled
+    disabled,
+    minDate
 }) => {
     const { i18n } = useTranslation();
     const [isOpen, setIsOpen] = useState(false);
+    const [dropdownStyle, setDropdownStyle] = useState({ top: 0, left: 0, minWidth: 0 });
 
     // Parse value to Date object for DayPicker
     const selectedDate = typeof value === 'string' && value
@@ -37,11 +41,17 @@ export const DatePicker: React.FC<DatePickerProps> = ({
             : undefined;
 
     const wrapperRef = useRef<HTMLDivElement>(null);
+    const dropdownRef = useRef<HTMLDivElement>(null);
 
     // Click outside to close
     useEffect(() => {
         function handleClickOutside(event: MouseEvent) {
-            if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) {
+            if (
+                wrapperRef.current &&
+                !wrapperRef.current.contains(event.target as Node) &&
+                dropdownRef.current &&
+                !dropdownRef.current.contains(event.target as Node)
+            ) {
                 setIsOpen(false);
             }
         }
@@ -73,7 +83,19 @@ export const DatePicker: React.FC<DatePickerProps> = ({
             <div className="relative">
                 <button
                     type="button"
-                    onClick={() => !disabled && setIsOpen(!isOpen)}
+                    onClick={() => {
+                        if (!disabled) {
+                            if (!isOpen && wrapperRef.current) {
+                                const rect = wrapperRef.current.getBoundingClientRect();
+                                setDropdownStyle({
+                                    top: rect.bottom + 5,
+                                    left: rect.left,
+                                    minWidth: rect.width
+                                });
+                            }
+                            setIsOpen(!isOpen);
+                        }
+                    }}
                     disabled={disabled}
                     className={twMerge(
                         "w-full px-3 py-2 text-left border rounded-lg flex items-center justify-between transition-all bg-white",
@@ -89,8 +111,15 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                     <CalendarIcon className="w-4 h-4 text-gray-500 ml-2 flex-shrink-0" />
                 </button>
 
-                {isOpen && (
-                    <div className="absolute z-50 left-0 mt-2 p-2 bg-white rounded-lg shadow-xl border border-gray-200">
+                {isOpen && createPortal(
+                    <div
+                        ref={dropdownRef}
+                        className="fixed z-[9999] p-2 bg-white rounded-lg shadow-xl border border-gray-200 animate-in fade-in zoom-in-95 duration-200"
+                        style={{
+                            top: dropdownStyle.top,
+                            left: dropdownStyle.left,
+                        }}
+                    >
                         <DayPicker
                             mode="single"
                             selected={selectedDate}
@@ -103,8 +132,11 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                             styles={{
                                 caption: { textTransform: 'capitalize' }
                             }}
+                            disabled={minDate ? { before: minDate } : undefined}
+                            fromDate={minDate}
                         />
-                    </div>
+                    </div>,
+                    document.body
                 )}
             </div>
             {error && (

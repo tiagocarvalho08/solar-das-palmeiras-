@@ -57,6 +57,21 @@ export class User extends BaseEntity {
     @Column({ name: 'force_password_reset', default: false })
     forcePasswordReset: boolean;
 
+    @Column({ name: 'mfa_enabled', default: false })
+    mfaEnabled: boolean;
+
+    @Column({ name: 'mfa_secret', nullable: true, select: false })
+    mfaSecret?: string;
+
+    @Column({ name: 'email_verified', default: false })
+    emailVerified: boolean;
+
+    @Column({ name: 'email_verification_token', nullable: true, select: false })
+    emailVerificationToken?: string;
+
+    @Column({ name: 'password_updated_at', type: 'timestamp', nullable: true })
+    passwordUpdatedAt?: Date;
+
     // --- Privacy ---
     @Column({ name: 'allow_profile_visibility', default: true })
     allowProfileVisibility: boolean;
