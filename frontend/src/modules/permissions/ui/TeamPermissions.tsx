@@ -114,10 +114,11 @@ export const TeamPermissions: React.FC = () => {
             <div className="flex gap-4 items-end">
                 <div className="flex-1">
                     <Input
-                        label="Buscar Colaborador"
-                        placeholder="Nome, email..."
+                        label={t('team.searchLabel', 'Buscar Colaborador')}
+                        placeholder={t('team.searchPlaceholder', 'Nome, email...')}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
+                        onKeyDown={(e) => e.key === 'Enter' && loadSubordinates()}
                         rightIcon={<Search size={18} />}
                     />
                 </div>
@@ -128,7 +129,7 @@ export const TeamPermissions: React.FC = () => {
                 {/* List of Subordinates */}
                 <div className="col-span-1">
                     <Card>
-                        <h3 className="text-lg font-medium mb-4">Minha Equipe</h3>
+                        <h3 className="text-lg font-medium mb-4">{t('team.myTeam', 'Minha Equipe')}</h3>
                         <div className="space-y-2 max-h-[500px] overflow-y-auto">
                             {subordinates.map(user => (
                                 <div
@@ -137,11 +138,11 @@ export const TeamPermissions: React.FC = () => {
                                     className={`p-3 rounded-md cursor-pointer border ${selectedSubordinate?.id === user.id ? 'bg-primary-50 border-primary-500' : 'bg-white border-gray-200 hover:bg-gray-50'}`}
                                 >
                                     <p className="font-medium">{user.fullName}</p>
-                                    <p className="text-sm text-gray-500">{user.jobTitle || 'Sem cargo'}</p>
+                                    <p className="text-sm text-gray-500">{user.jobTitle || t('team.noJobTitle', 'Sem cargo')}</p>
                                 </div>
                             ))}
                             {subordinates.length === 0 && !loading && (
-                                <p className="text-gray-500 text-sm">Nenhum subordinado encontrado.</p>
+                                <p className="text-gray-500 text-sm">{t('team.noSubordinates', 'Nenhum subordinado encontrado.')}</p>
                             )}
                         </div>
                     </Card>
@@ -151,12 +152,14 @@ export const TeamPermissions: React.FC = () => {
                 <div className="col-span-2">
                     {selectedSubordinate ? (
                         <Card>
-                            <h3 className="text-lg font-medium mb-4">Permissões de {selectedSubordinate.fullName}</h3>
+                            <h3 className="text-lg font-medium mb-4">
+                                {t('team.permissionsOf', 'Permissões de {{name}}', { name: selectedSubordinate.fullName })}
+                            </h3>
                             <DataTable
                                 keyExtractor={(item) => item.id}
                                 columns={[
                                     { header: t('table.name'), cell: (row) => row.permission?.name },
-                                    { header: t('table.expiresAt'), cell: (row) => row.expiresAt ? new Date(row.expiresAt).toLocaleDateString() : 'Permanente' },
+                                    { header: t('table.expiresAt'), cell: (row) => row.expiresAt ? new Date(row.expiresAt).toLocaleDateString() : t('common:permanent', 'Permanente') },
                                     {
                                         header: t('table.actions'),
                                         cell: (row) => (
@@ -177,7 +180,7 @@ export const TeamPermissions: React.FC = () => {
                         </Card>
                     ) : (
                         <div className="h-full flex items-center justify-center text-gray-400 border-2 border-dashed border-gray-200 rounded-lg p-10">
-                            Selecione um colaborador para gerenciar suas permissões
+                            {t('team.selectSubordinate', 'Selecione um colaborador para gerenciar suas permissões')}
                         </div>
                     )}
                 </div>
@@ -185,7 +188,7 @@ export const TeamPermissions: React.FC = () => {
 
             {/* Edit Modal */}
             <Modal
-                title="Editar Validade da Permissão"
+                title={t('team.editModalTitle', 'Editar Validade da Permissão')}
                 isOpen={isEditModalOpen}
                 onClose={() => setIsEditModalOpen(false)}
                 footer={
@@ -196,7 +199,7 @@ export const TeamPermissions: React.FC = () => {
                 }
             >
                 <div className="space-y-4">
-                    <p>Editando: <strong>{editingPermission?.permission?.name}</strong></p>
+                    <p>{t('team.editing', 'Editando')}: <strong>{editingPermission?.permission?.name}</strong></p>
                     <div className="flex items-center gap-2">
                         <input
                             type="checkbox"
@@ -204,11 +207,11 @@ export const TeamPermissions: React.FC = () => {
                             checked={isPermanent}
                             onChange={(e) => setIsPermanent(e.target.checked)}
                         />
-                        <label htmlFor="edit-permanent" className="text-sm">Acesso Permanente</label>
+                        <label htmlFor="edit-permanent" className="text-sm">{t('team.permanentAccess', 'Acesso Permanente')}</label>
                     </div>
                     {!isPermanent && (
                         <DatePicker
-                            label="Nova Data de Expiração"
+                            label={t('team.newExpirationDate', 'Nova Data de Expiração')}
                             value={editExpiresAt}
                             onChange={setEditExpiresAt}
                             minDate={new Date()}
@@ -219,19 +222,24 @@ export const TeamPermissions: React.FC = () => {
 
             {/* Revoke Confirmation Modal */}
             <Modal
-                title="Confirmar Revogação"
+                title={t('team.revokeModalTitle', 'Confirmar Revogação')}
                 isOpen={isRevokeModalOpen}
                 onClose={() => setIsRevokeModalOpen(false)}
                 footer={
                     <div className="flex justify-end gap-2">
                         <Button variant="secondary" onClick={() => setIsRevokeModalOpen(false)}>{t('common:cancel')}</Button>
-                        <Button variant="danger" onClick={handleConfirmRevoke}>Confirmar Revogação</Button>
+                        <Button variant="danger" onClick={handleConfirmRevoke}>{t('team.confirmRevoke', 'Confirmar Revogação')}</Button>
                     </div>
                 }
             >
                 <div className="space-y-4">
-                    <p>Tem certeza que deseja revogar a permissão <strong>{permissionToRevoke?.permission?.name}</strong> de <strong>{selectedSubordinate?.fullName}</strong>?</p>
-                    <p className="text-sm text-gray-500">Esta ação removerá o acesso imediatamente.</p>
+                    <p>
+                        {t('team.revokeMessage', 'Tem certeza que deseja revogar a permissão {{permission}} de {{user}}?', {
+                            permission: permissionToRevoke?.permission?.name,
+                            user: selectedSubordinate?.fullName
+                        })}
+                    </p>
+                    <p className="text-sm text-gray-500">{t('team.revokeWarning', 'Esta ação removerá o acesso imediatamente.')}</p>
                 </div>
             </Modal>
         </div>

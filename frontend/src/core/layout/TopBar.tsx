@@ -1,24 +1,34 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Menu, Search, User } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../theme/ThemeContext';
 import { NotificationPopover } from '../../modules/notifications/ui/NotificationPopover';
 import { useAuth } from '../../modules/auth/context/AuthContext';
+import { Modal, Button } from '../../core/ui';
 
 interface TopBarProps {
     onMenuClick: () => void;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({ onMenuClick }) => {
+    const { t } = useTranslation(['common']);
     const { settings } = useTheme();
     const { user, logout } = useAuth();
     const navigate = useNavigate();
     const [searchTerm, setSearchTerm] = useState('');
+    const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
 
     const handleSearch = (e: React.KeyboardEvent<HTMLInputElement>) => {
         if (e.key === 'Enter' && searchTerm.trim()) {
             navigate(`/search?q=${encodeURIComponent(searchTerm)}`);
         }
+    };
+
+    const handleLogout = () => {
+        logout();
+        navigate('/login');
+        setIsLogoutModalOpen(false);
     };
 
     return (
@@ -63,12 +73,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onMenuClick }) => {
                 <NotificationPopover />
                 <div className="h-8 w-px bg-gray-200 mx-2 hidden sm:block"></div>
                 <button
-                    onClick={() => {
-                        if (window.confirm('Deseja realmente sair?')) {
-                            logout();
-                            navigate('/login');
-                        }
-                    }}
+                    onClick={() => setIsLogoutModalOpen(true)}
                     className="flex items-center gap-2 p-1 hover:bg-gray-100 rounded-lg transition-colors"
                 >
                     <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center text-gray-600">
@@ -80,6 +85,26 @@ export const TopBar: React.FC<TopBarProps> = ({ onMenuClick }) => {
                     </div>
                 </button>
             </div>
+
+            <Modal
+                title={t('logoutConfirmTitle', 'Confirmar Saída')}
+                isOpen={isLogoutModalOpen}
+                onClose={() => setIsLogoutModalOpen(false)}
+                footer={
+                    <div className="flex justify-end gap-2">
+                        <Button variant="secondary" onClick={() => setIsLogoutModalOpen(false)}>
+                            {t('cancel', 'Cancelar')}
+                        </Button>
+                        <Button variant="danger" onClick={handleLogout}>
+                            {t('logout', 'Sair')}
+                        </Button>
+                    </div>
+                }
+            >
+                <div className="space-y-4">
+                    <p>{t('logoutConfirmMessage', 'Deseja realmente sair do sistema?')}</p>
+                </div>
+            </Modal>
         </header>
     );
 };
