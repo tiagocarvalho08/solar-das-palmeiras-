@@ -9,7 +9,9 @@
             "id": "c5982845-f0d5-430c-99d9-693179294248",
             "title": "Customização",
             "icon": "Palette",
-            "route": "/settings"
+            "route": "/settings",
+            "permission": "viewCustomization",
+            "permissionDescription": "Permite visualizar as configurações de tema e identidade visual."
         }
     ],
     "dependencies": [],
@@ -31,7 +33,9 @@
             "baseUrl": "http://localhost:3000/api",
             "swaggerUrl": "http://localhost:3000/docs-json",
             "contextPath": "/api/v1/settings",
-            "status": "ativa"
+            "status": "ativa",
+            "permission": "manageCustomization",
+            "permissionDescription": "Permite alterar cores, logos e temas da plataforma."
         }
     ]
 }

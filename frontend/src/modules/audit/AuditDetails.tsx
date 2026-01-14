@@ -36,7 +36,7 @@ export const AuditDetails: React.FC<AuditDetailsProps> = ({ auditId, onClose }) 
     useEffect(() => {
         if (!auditId) return;
         setLoading(true);
-        fetch(`/api/v1audit/${auditId}`)
+        fetch(`/api/v1/audit/${auditId}`)
             .then(res => res.json())
             .then(setData)
             .catch(console.error)

@@ -9,7 +9,9 @@
             "id": "c5982845-f0d5-430c-99d9-693179294242",
             "title": "Cargos",
             "icon": "Briefcase",
-            "route": "/positions"
+            "route": "/positions",
+            "permission": "viewPositions",
+            "permissionDescription": "Permite visualizar a árvore de cargos e competências da organização."
         }
     ],
     "releaseNotes": [
@@ -30,7 +32,9 @@
             "baseUrl": "http://localhost:3000/api/v1",
             "swaggerUrl": "http://localhost:3000/docs-json",
             "contextPath": "/api/v1/positions",
-            "status": "ativa"
+            "status": "ativa",
+            "permission": "managePositions",
+            "permissionDescription": "Permite alterar a estrutura de cargos e requisitos de competência."
         }
     ]
 }

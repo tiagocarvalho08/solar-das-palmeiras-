@@ -9,7 +9,9 @@
             "id": "c5982845-f0d5-430c-99d9-69317929424a",
             "title": "Configurações",
             "icon": "Settings",
-            "route": "/configuration"
+            "route": "/configuration",
+            "permission": "viewConfigurations",
+            "permissionDescription": "Permite visualizar as configurações globais do sistema."
         }
     ],
     "dependencies": [],
@@ -31,7 +33,9 @@
             "baseUrl": "http://localhost:3000/api",
             "swaggerUrl": "http://localhost:3000/docs-json",
             "contextPath": "/api/v1/configuration",
-            "status": "ativa"
+            "status": "ativa",
+            "permission": "manageConfigurations",
+            "permissionDescription": "Permite alterar parâmetros técnicos e funcionais do sistema."
         }
     ]
 }
