@@ -29,6 +29,7 @@ export const resources = {
         organizationalUnit: organizationalUnitEn,
         users: usersEn,
         configuration: configurationLocales.en,
+        auth: configurationLocales.en, // Map auth namespace to configuration
         notifications: notificationsEn,
         search: searchEn,
         home: homeEn,
@@ -45,6 +46,7 @@ export const resources = {
         organizationalUnit: organizationalUnitPt,
         users: usersPt,
         configuration: configurationLocales.pt,
+        auth: configurationLocales.pt, // Map auth namespace to configuration
         notifications: notificationsPt,
         search: searchPt,
         home: homePt,

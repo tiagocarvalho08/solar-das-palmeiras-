@@ -14,7 +14,8 @@ export const permissionsEn = {
         status: 'Status',
         requestedAt: 'Requested at',
         expiresAt: 'Expires at',
-        actions: 'Actions'
+        actions: 'Actions',
+        searchPlaceholder: 'Search by name, module...'
     },
     status: {
         PENDING: 'Pending',
@@ -36,7 +37,34 @@ export const permissionsEn = {
         approve: 'Approve',
         deny: 'Deny',
         resubmit: 'Resubmit',
-        details: 'Details'
+        details: 'Details',
+        cancel: 'Cancel',
+        save: 'Save',
+        confirm: 'Confirm'
+    },
+    team: {
+        searchLabel: 'Search Collaborator',
+        searchPlaceholder: 'Name, email...',
+        myTeam: 'My Team',
+        noJobTitle: 'No Job Title',
+        noSubordinates: 'No subordinates found.',
+        permissionsOf: 'Permissions of {{name}}',
+        selectSubordinate: 'Select a collaborator to manage their permissions',
+        editModalTitle: 'Edit Permission Validity',
+        editing: 'Editing',
+        permanentAccess: 'Permanent Access',
+        newExpirationDate: 'New Expiration Date',
+        revokeModalTitle: 'Confirm Revocation',
+        confirmRevoke: 'Confirm Revocation',
+        revokeMessage: 'Are you sure you want to revoke permission {{permission}} from {{user}}?',
+        revokeWarning: 'This action will remove access immediately.'
+    },
+    selfRevoke: {
+        buttonTitle: 'Revoke my permission',
+        modalTitle: 'Revoke Permission',
+        message: 'Are you sure you want to revoke your own permission {{permission}}? This action is irreversible.',
+        success: 'Permission revoked successfully',
+        error: 'Error revoking permission'
     }
 };
 
@@ -46,7 +74,8 @@ export const permissionsPt = {
         request: 'Solicitar',
         myRequests: 'Minhas Solicitações',
         pending: 'Aprovações Pendentes',
-        myPermissions: 'Minhas Permissões'
+        myPermissions: 'Minhas Permissões',
+        teamManagement: 'Gestão de Equipe'
     },
     table: {
         id: 'ID',
@@ -56,7 +85,8 @@ export const permissionsPt = {
         status: 'Status',
         requestedAt: 'Solicitado em',
         expiresAt: 'Expira em',
-        actions: 'Ações'
+        actions: 'Ações',
+        searchPlaceholder: 'Buscar por nome, módulo...'
     },
     status: {
         PENDING: 'Pendente',
@@ -78,6 +108,33 @@ export const permissionsPt = {
         approve: 'Aprovar',
         deny: 'Negar',
         resubmit: 'Reenviar',
-        details: 'Detalhes'
+        details: 'Detalhes',
+        cancel: 'Cancelar',
+        save: 'Salvar',
+        confirm: 'Confirmar'
+    },
+    team: {
+        searchLabel: 'Buscar Colaborador',
+        searchPlaceholder: 'Nome, email...',
+        myTeam: 'Minha Equipe',
+        noJobTitle: 'Sem cargo',
+        noSubordinates: 'Nenhum subordinado encontrado.',
+        permissionsOf: 'Permissões de {{name}}',
+        selectSubordinate: 'Selecione um colaborador para gerenciar suas permissões',
+        editModalTitle: 'Editar Validade da Permissão',
+        editing: 'Editando',
+        permanentAccess: 'Acesso Permanente',
+        newExpirationDate: 'Nova Data de Expiração',
+        revokeModalTitle: 'Confirmar Revogação',
+        confirmRevoke: 'Confirmar Revogação',
+        revokeMessage: 'Tem certeza que deseja revogar a permissão {{permission}} de {{user}}?',
+        revokeWarning: 'Esta ação removerá o acesso imediatamente.'
+    },
+    selfRevoke: {
+        buttonTitle: 'Revogar minha permissão',
+        modalTitle: 'Revogar Permissão',
+        message: 'Tem certeza que deseja revogar sua própria permissão {{permission}}? Esta ação é irreversível.',
+        success: 'Permissão revogada com sucesso',
+        error: 'Erro ao revogar permissão'
     }
 };

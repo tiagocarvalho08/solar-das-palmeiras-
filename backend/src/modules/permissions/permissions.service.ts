@@ -103,27 +103,49 @@ export class PermissionsService {
 
         const approverId = await this.getApproverForUser(userId, permission);
 
+        // Critical Logic: Check for Root Manager Auto-Approval
+        let status = PermissionRequestStatus.PENDING;
+
+        // If no approver found, check if it's because the user is the Root Manager
+        if (!approverId) {
+            const isRoot = await this.isRootManager(userId);
+            if (isRoot) {
+                status = PermissionRequestStatus.APPROVED;
+            }
+        }
+
         const request = this.requestRepo.create({
             userId,
             permissionId,
             justification: justification || null,
             requestedExpiresAt: expiresAt || null,
-            approverUserId: approverId || null,
-            status: PermissionRequestStatus.PENDING,
+            approverUserId: status === PermissionRequestStatus.APPROVED ? userId : (approverId || null), // Self-approve if root
+            status: status,
         });
 
         const savedRequest = await this.requestRepo.save(request);
 
         // Audit
         await this.auditService.registerEvent({
-            operation: 'PERMISSION_REQUESTED',
+            operation: status === PermissionRequestStatus.APPROVED ? 'PERMISSION_AUTO_APPROVED_ROOT' : 'PERMISSION_REQUESTED',
             user: { id: userId, name: user.fullName },
             moduleName: 'permissions',
             detail: { requestId: savedRequest.id, permissionId },
         });
 
-        // Notify Approver
-        if (approverId) {
+        // Use appropriate flow based on status
+        if (status === PermissionRequestStatus.APPROVED) {
+            // Grant Permission Immediately
+            await this.grantPermission(userId, permissionId, userId, expiresAt || undefined); // Helper method to avoid duplication
+
+            // Notify Self
+            await this.notificationsService.create({
+                title: 'Permissão Auto-Aprovada',
+                message: `Sua solicitação para ${permission.name} foi aprovada automaticamente (Gestor Raiz).`,
+                userId: userId,
+            });
+        } else if (approverId) {
+            // Notify Approver
             await this.notificationsService.create({
                 title: 'Nova Solicitação de Permissão',
                 message: `O colaborador ${user.fullName} solicitou a permissão ${permission.name}.`,
@@ -134,7 +156,41 @@ export class PermissionsService {
         return savedRequest;
     }
 
-    async approveRequest(requestId: string, approverId: string): Promise<UserPermission> {
+    // Extracted helper to reuse logic
+    private async grantPermission(userId: string, permissionId: string, grantorId: string, expiresAt?: Date) {
+        let userPerm = await this.userPermissionRepo.findOne({
+            where: { userId, permissionId }
+        });
+
+        if (!userPerm) {
+            userPerm = this.userPermissionRepo.create({
+                userId,
+                permissionId,
+                grantedAt: new Date(),
+                expiresAt: expiresAt || undefined,
+                grantedByUserId: grantorId,
+            });
+        } else {
+            userPerm.grantedAt = new Date();
+            userPerm.expiresAt = expiresAt || null;
+            userPerm.grantedByUserId = grantorId;
+        }
+
+        await this.userPermissionRepo.save(userPerm);
+    }
+
+    private async isRootManager(userId: string): Promise<boolean> {
+        const user = await this.usersService.findOne(userId);
+        const unitId = user.organizationalUnitId || user.organizationalUnit?.id;
+
+        if (!unitId) return false;
+
+        const unit = await this.ouService.findOne(unitId);
+        // User is manager of current unit AND unit has no parent (Root)
+        return unit.managerId === userId && !unit.parentId;
+    }
+
+    async approveRequest(requestId: string, approverId: string, expiresAt?: Date): Promise<UserPermission> {
         const request = await this.requestRepo.findOne({
             where: { id: requestId },
             relations: ['user', 'permission']
@@ -146,6 +202,9 @@ export class PermissionsService {
         // Logic check: approach to hierarchy
         // In some cases we might allow system admin to approve anything.
         // But per requirement, it's specific.
+
+        // Final expiration date: Approver's choice overrides request's preference
+        const finalExpiresAt = expiresAt || request.requestedExpiresAt;
 
         request.status = PermissionRequestStatus.APPROVED;
         request.approverUserId = approverId;
@@ -161,12 +220,12 @@ export class PermissionsService {
                 userId: request.userId,
                 permissionId: request.permissionId,
                 grantedAt: new Date(),
-                expiresAt: request.requestedExpiresAt,
+                expiresAt: finalExpiresAt || undefined, // undefined for permanent (if column allows null)
                 grantedByUserId: approverId,
             });
         } else {
             userPerm.grantedAt = new Date();
-            userPerm.expiresAt = request.requestedExpiresAt;
+            userPerm.expiresAt = finalExpiresAt || null; // null/undefined handling depends on entity definition
             userPerm.grantedByUserId = approverId;
         }
 
@@ -300,6 +359,14 @@ export class PermissionsService {
         });
     }
 
+    async findMyRequests(userId: string): Promise<PermissionRequest[]> {
+        return this.requestRepo.find({
+            where: { userId },
+            relations: ['permission'],
+            order: { requestedAt: 'DESC' }
+        });
+    }
+
     // --- Expìration Cron Logic ---
 
     @Cron(CronExpression.EVERY_MINUTE)
@@ -354,6 +421,118 @@ export class PermissionsService {
                 moduleName: 'permissions',
                 detail: { requestId: req.id, userId: req.userId },
             });
+        }
+    }
+
+
+    // --- Manager Actions ---
+
+    async updateUserPermission(managerId: string, userId: string, permissionId: string, expiresAt: string): Promise<UserPermission> {
+        // Validate Manager Authority
+        await this.validateManagerAuthority(managerId, userId);
+
+        const permission = await this.userPermissionRepo.findOne({ where: { userId, permissionId } });
+        if (!permission) throw new NotFoundException('Permission not active for this user');
+
+        const oldDate = permission.expiresAt;
+        permission.expiresAt = expiresAt ? new Date(expiresAt) : null;
+        const saved = await this.userPermissionRepo.save(permission);
+
+        // Audit
+        await this.auditService.registerEvent({
+            operation: 'PERMISSION_UPDATED_BY_MANAGER',
+            user: { id: managerId },
+            moduleName: 'permissions',
+            detail: { userId, permissionId, oldDate, newDate: permission.expiresAt }
+        });
+
+        // Notify
+        await this.notificationsService.create({
+            title: 'Permissão Atualizada',
+            message: `A validade da sua permissão ${permissionId} foi alterada pelo seu gestor.`,
+            userId
+        });
+
+        return saved;
+    }
+
+    async revokeUserPermission(managerId: string, userId: string, permissionId: string): Promise<void> {
+        // Validate Manager Authority
+        await this.validateManagerAuthority(managerId, userId);
+
+        const permission = await this.userPermissionRepo.findOne({ where: { userId, permissionId } });
+        if (!permission) throw new NotFoundException('Permission not active for this user');
+
+        await this.userPermissionRepo.remove(permission);
+
+        // Audit
+        await this.auditService.registerEvent({
+            operation: 'PERMISSION_REVOKED_BY_MANAGER',
+            user: { id: managerId },
+            moduleName: 'permissions',
+            detail: { userId, permissionId }
+        });
+
+        // Notify
+        await this.notificationsService.create({
+            title: 'Permissão Removida',
+            message: `Sua permissão ${permissionId} foi removida pelo seu gestor.`,
+            userId
+        });
+    }
+
+    async revokeMyPermission(userId: string, permissionId: string): Promise<void> {
+        const permission = await this.userPermissionRepo.findOne({ where: { userId, permissionId } });
+        if (!permission) throw new NotFoundException('Permission not found');
+
+        await this.userPermissionRepo.remove(permission);
+
+        // Audit
+        await this.auditService.registerEvent({
+            operation: 'PERMISSION_REVOKED_BY_SELF',
+            user: { id: userId },
+            moduleName: 'permissions',
+            detail: { permissionId }
+        });
+
+        // Notify (Confirmation)
+        await this.notificationsService.create({
+            title: 'Permissão Revogada',
+            message: `Você revogou sua própria permissão: ${permissionId}.`,
+            userId
+        });
+    }
+
+    private async validateManagerAuthority(managerId: string, userId: string): Promise<void> {
+        // User cannot manage themselves via this flow (optional rule, but safer)
+        if (managerId === userId) throw new ForbiddenException('Cannot manage own permissions via this flow');
+
+        const manager = await this.usersService.findOne(managerId);
+        const user = await this.usersService.findOne(userId);
+
+        if (!manager.organizationalUnitId && !manager.organizationalUnit?.id) throw new ForbiddenException('You need to be a manager of a unit');
+
+        // Check if user is in hierarchy
+        // Implementation: Check if user's unit is descendant of manager's unit
+        const managerUnitId = (manager.organizationalUnitId || manager.organizationalUnit?.id)!;
+
+        // Simply use OU Service to check descendant
+        const descendants = await this.ouService.findDescendantIds(managerUnitId);
+        const userUnitId = user.organizationalUnitId || user.organizationalUnit?.id;
+
+        if (!userUnitId || (!descendants.includes(userUnitId as string) && userUnitId !== managerUnitId)) {
+            // Check if userUnitId IS managerUnitId (direct report in same unit?)
+            // Usually manager manages the unit they are IN.
+            // If user is also in that unit, they are managed by manager.
+            if (userUnitId !== managerUnitId) {
+                throw new ForbiddenException('User is not in your hierarchy');
+            }
+        }
+
+        // Double check: is manager actually the MANAGER of the unit?
+        const managerUnit = await this.ouService.findOne(managerUnitId);
+        if (managerUnit.managerId !== managerId) {
+            throw new ForbiddenException('You are not the manager of your unit');
         }
     }
 }

@@ -1,7 +1,15 @@
 import axios from 'axios';
 
 const api = axios.create({
-    baseURL: '/api/permissions',
+    baseURL: '/api/v1/permissions',
+});
+
+api.interceptors.request.use((config) => {
+    const token = localStorage.getItem('access_token');
+    if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
 });
 
 // Set default auth header if token exists (assuming it is stored in localStorage or handled by interceptor elsewhere)
@@ -50,7 +58,9 @@ export const permissionsApi = {
 
     getPendingApprovals: () => api.get('/pending-approvals').then(res => res.data),
 
-    approveRequest: (id: string, data: { approverId: string; password?: string }) =>
+    getMyRequests: () => api.get('/requests/my').then(res => res.data),
+
+    approveRequest: (id: string, data: { approverId?: string; password?: string; expiresAt?: string }) =>
         api.patch(`/request/${id}/approve`, data).then(res => res.data),
 
     denyRequest: (id: string, data: { approverId: string; reason: string }) =>
@@ -59,5 +69,14 @@ export const permissionsApi = {
     resubmitRequest: (id: string, data: { justification: string; expiresAt?: string }) =>
         api.patch(`/request/${id}/resubmit`, data).then(res => res.data),
 
-    getUserPermissions: (userId: string) => api.get(`/user/${userId}`).then(res => res.data)
+    getUserPermissions: (userId: string) => api.get(`/user/${userId}`).then(res => res.data),
+
+    updateUserPermission: (userId: string, permissionId: string, expiresAt: string) =>
+        api.patch(`/user/${userId}/permission/${permissionId}`, { expiresAt }).then(res => res.data),
+
+    revokeUserPermission: (userId: string, permissionId: string) =>
+        api.delete(`/user/${userId}/permission/${permissionId}`).then(res => res.data),
+
+    revokeMyPermission: (permissionId: string) =>
+        api.delete(`/my/${permissionId}`).then(res => res.data)
 };

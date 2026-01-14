@@ -1,6 +1,16 @@
 import axios from 'axios';
 
-const API_URL = '/api/v1/users';
+const api = axios.create({
+    baseURL: '/api/v1/users',
+});
+
+api.interceptors.request.use((config) => {
+    const token = localStorage.getItem('access_token');
+    if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+});
 
 export const UserStatus = {
     ACTIVE: 'ACTIVE',
@@ -52,23 +62,27 @@ export interface PaginatedResponse<T> {
 
 export const usersApi = {
     getAll: async (params?: any): Promise<PaginatedResponse<User>> => {
-        const response = await axios.get(API_URL, { params });
+        const response = await api.get('/', { params });
         return response.data;
     },
     getById: async (id: string) => {
-        const response = await axios.get(`${API_URL}/${id}`);
+        const response = await api.get(`/${id}`);
         return response.data;
     },
     create: async (data: any) => {
-        const response = await axios.post(API_URL, data);
+        const response = await api.post('/', data);
         return response.data;
     },
     update: async (id: string, data: any) => {
-        const response = await axios.put(`${API_URL}/${id}`, data);
+        const response = await api.put(`/${id}`, data);
         return response.data;
     },
     updateStatus: async (id: string, status: UserStatus) => {
-        const response = await axios.patch(`${API_URL}/${id}/status`, { status });
+        const response = await api.patch(`/${id}/status`, { status });
+        return response.data;
+    },
+    getSubordinates: async (params?: any) => {
+        const response = await api.get(`/subordinates`, { params });
         return response.data;
     }
 };

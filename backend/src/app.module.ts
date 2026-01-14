@@ -40,6 +40,7 @@ import { Permission } from './modules/permissions/entities/permission.entity';
 import { UserPermission } from './modules/permissions/entities/user-permission.entity';
 import { PermissionRequest } from './modules/permissions/entities/permission-request.entity';
 import { PermissionSetting } from './modules/permissions/entities/permission-setting.entity';
+import { AuthModule } from './modules/auth/auth.module';
 
 @Module({
   imports: [
@@ -96,6 +97,7 @@ import { PermissionSetting } from './modules/permissions/entities/permission-set
     SearchModule,
     PositionsModule,
     PermissionsModule,
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [

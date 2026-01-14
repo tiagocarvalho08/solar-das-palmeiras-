@@ -20,7 +20,12 @@ export class PermissionsSyncService implements OnApplicationBootstrap {
     }
 
     async syncPermissions() {
-        const modulesPath = path.join(__dirname, '..');
+        const modulesPath = path.join(process.cwd(), 'src', 'modules');
+        this.logger.log(`Scanning for permissions in: ${modulesPath}`);
+        if (!fs.existsSync(modulesPath)) {
+            this.logger.error(`Modules path does not exist: ${modulesPath}`);
+            return;
+        }
         const modules = fs.readdirSync(modulesPath);
 
         const foundPermissions: string[] = [];

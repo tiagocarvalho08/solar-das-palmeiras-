@@ -1,12 +1,14 @@
-import { Controller, Get, Post, Patch, Body, Param, Query, UseGuards, Request } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Body, Param, Query, UseGuards, Request, Delete, HttpCode } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { PermissionsService } from './permissions.service';
 import { RequestPermissionDto, ApprovalDto, DenialDto } from './dto/permissions.dto';
 import { PaginationDto } from '../../common/dto/pagination.dto';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
 @ApiTags('permissions')
 @Controller('permissions')
 @ApiBearerAuth()
+@UseGuards(JwtAuthGuard)
 export class PermissionsController {
     constructor(private readonly permissionsService: PermissionsService) { }
 
@@ -30,12 +32,19 @@ export class PermissionsController {
         return this.permissionsService.getPendingRequests(approverId);
     }
 
+    @Get('requests/my')
+    @ApiOperation({ summary: 'Listar minhas solicitações de permissão' })
+    async getMyRequests(@Request() req: any) {
+        const userId = req.user.id;
+        return this.permissionsService.findMyRequests(userId);
+    }
+
     @Patch('request/:id/approve')
     @ApiOperation({ summary: 'Aprovar uma solicitação de permissão' })
     async approve(@Param('id') id: string, @Body() dto: ApprovalDto, @Request() req: any) {
         const approverId = req.user.id;
         // In a real scenario, verify password if settings require it
-        return this.permissionsService.approveRequest(id, approverId);
+        return this.permissionsService.approveRequest(id, approverId, dto.expiresAt);
     }
 
     @Patch('request/:id/deny')
@@ -55,7 +64,39 @@ export class PermissionsController {
 
     @Get('user/:userId')
     @ApiOperation({ summary: 'Listar permissões ativas de um usuário específico' })
-    async getUserPermissions(@Param('userId') userId: string) {
-        return this.permissionsService.findActiveByUser(userId);
+    async getUserPermissions(@Param('userId') userId: string, @Request() req: any) {
+        const targetId = userId === 'current' ? req.user.id : userId;
+        return this.permissionsService.findActiveByUser(targetId);
+    }
+
+    @Patch('user/:userId/permission/:permissionId')
+    @ApiOperation({ summary: 'Atualizar data de expiração de uma permissão de usuário (Gestor)' })
+    async updateUserPermission(
+        @Param('userId') userId: string,
+        @Param('permissionId') permissionId: string,
+        @Body() body: { expiresAt: string }, // DTO usually better but inline for speed if simple
+        @Request() req: any
+    ) {
+        return this.permissionsService.updateUserPermission(req.user.id, userId, permissionId, body.expiresAt);
+    }
+
+    @Delete('user/:userId/permission/:permissionId')
+    @HttpCode(204)
+    @ApiOperation({ summary: 'Revogar permissão de usuário (Gestor)' })
+    async revokeUserPermission(
+        @Param('userId') userId: string,
+        @Param('permissionId') permissionId: string,
+        @Request() req: any
+    ) {
+        return this.permissionsService.revokeUserPermission(req.user.id, userId, permissionId);
+    }
+    @Delete('my/:permissionId')
+    @HttpCode(204)
+    @ApiOperation({ summary: 'Revogar minha própria permissão' })
+    async revokeMyPermission(
+        @Param('permissionId') permissionId: string,
+        @Request() req: any
+    ) {
+        return this.permissionsService.revokeMyPermission(req.user.id, permissionId);
     }
 }

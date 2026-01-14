@@ -1,0 +1,248 @@
+import { Injectable, OnModuleInit, Logger, BadRequestException, UnauthorizedException, forwardRef, Inject } from '@nestjs/common';
+import { ConfigurationService } from '../configuration/configuration.service';
+import { UsersService } from '../users/users.service';
+import { AuditService } from '../audit/audit.service';
+import * as bcrypt from 'bcryptjs';
+import * as jwt from 'jsonwebtoken';
+
+@Injectable()
+export class AuthService implements OnModuleInit {
+    private readonly logger = new Logger(AuthService.name);
+    private readonly jwtSecret = process.env.JWT_SECRET || 'super-secret-key';
+
+    constructor(
+        private readonly configService: ConfigurationService,
+        @Inject(forwardRef(() => UsersService))
+        private readonly usersService: UsersService,
+        private readonly auditService: AuditService,
+    ) { }
+
+    onModuleInit() {
+        this.configService.registerModule({
+            key: 'auth',
+            labelI18nKey: 'configuration:config.title',
+            items: [
+                {
+                    key: 'mfa_enabled',
+                    labelI18nKey: 'configuration:config.mfa_enabled',
+                    type: 'boolean',
+                    defaultValue: 'false',
+                    scope: 'GLOBAL',
+                },
+                {
+                    key: 'min_password_length',
+                    labelI18nKey: 'configuration:config.min_password_length',
+                    type: 'number',
+                    defaultValue: '8',
+                    scope: 'GLOBAL',
+                },
+                {
+                    key: 'min_special_chars',
+                    labelI18nKey: 'configuration:config.min_special_chars',
+                    type: 'number',
+                    defaultValue: '1',
+                    scope: 'GLOBAL',
+                },
+                {
+                    key: 'min_uppercase',
+                    labelI18nKey: 'configuration:config.min_uppercase',
+                    type: 'number',
+                    defaultValue: '1',
+                    scope: 'GLOBAL',
+                },
+                {
+                    key: 'min_numbers',
+                    labelI18nKey: 'configuration:config.min_numbers',
+                    type: 'number',
+                    defaultValue: '1',
+                    scope: 'GLOBAL',
+                },
+                {
+                    key: 'forbid_sequence',
+                    labelI18nKey: 'configuration:config.forbid_sequence',
+                    type: 'boolean',
+                    defaultValue: 'true',
+                    scope: 'GLOBAL',
+                },
+                {
+                    key: 'session_timeout',
+                    labelI18nKey: 'configuration:config.session_timeout',
+                    type: 'number',
+                    defaultValue: '60', // minutos
+                    scope: 'GLOBAL',
+                },
+                {
+                    key: 'remember_me_validity',
+                    labelI18nKey: 'configuration:config.remember_me_validity',
+                    type: 'number',
+                    defaultValue: '30', // dias
+                    scope: 'GLOBAL',
+                }
+            ]
+        });
+    }
+
+    async validatePasswordComplexity(password: string): Promise<{ isValid: boolean; errors: string[] }> {
+        const config = await this.configService.getModuleConfig('auth', 'SYSTEM');
+
+        if (!config) {
+            return { isValid: true, errors: [] };
+        }
+
+        const getVal = (key: string) => config.find(item => item.key === key)?.value;
+
+        const minLength = parseInt(getVal('min_password_length') || '8');
+        const minSpecial = parseInt(getVal('min_special_chars') || '1');
+        const minUpper = parseInt(getVal('min_uppercase') || '1');
+        const minNumbers = parseInt(getVal('min_numbers') || '1');
+        const forbidSequence = getVal('forbid_sequence') === 'true';
+
+        const errors: string[] = [];
+
+        if (password.length < minLength) {
+            errors.push(`Password must be at least ${minLength} characters long`);
+        }
+
+        const specialChars = (password.match(/[^a-zA-Z0-9]/g) || []).length;
+        if (specialChars < minSpecial) {
+            errors.push(`Password must contain at least ${minSpecial} special characters`);
+        }
+
+        const uppercaseChars = (password.match(/[A-Z]/g) || []).length;
+        if (uppercaseChars < minUpper) {
+            errors.push(`Password must contain at least ${minUpper} uppercase letters`);
+        }
+
+        const numbers = (password.match(/[0-9]/g) || []).length;
+        if (numbers < minNumbers) {
+            errors.push(`Password must contain at least ${minNumbers} numbers`);
+        }
+
+        if (forbidSequence) {
+            if (/(.)\1\1/.test(password)) {
+                errors.push('Password cannot contain sequences of 3 repeated characters');
+            }
+        }
+
+        return {
+            isValid: errors.length === 0,
+            errors,
+        };
+    }
+
+    async generateMfaSecret(username: string) {
+        const speakeasy = require('speakeasy');
+        const secret = speakeasy.generateSecret({
+            name: `Portal Modular (${username})`,
+        });
+        return {
+            otpauthUrl: secret.otpauth_url,
+            base32: secret.base32,
+        };
+    }
+
+    async verifyMfaToken(secret: string, token: string): Promise<boolean> {
+        const speakeasy = require('speakeasy');
+        return speakeasy.totp.verify({
+            secret,
+            encoding: 'base32',
+            token,
+            window: 1,
+        });
+    }
+
+    async login(loginDto: any) {
+        const { username, password } = loginDto;
+        const user = await this.usersService.findOneByUsernameWithPassword(username);
+
+        if (!user || !user.passwordHash) {
+            await this.auditService.registerEvent({
+                operation: 'LOGIN_FAILED',
+                detail: { username, reason: 'User not found' },
+                moduleName: 'auth',
+            });
+            throw new UnauthorizedException('Invalid credentials');
+        }
+
+        const isMatch = await bcrypt.compare(password, user.passwordHash);
+        if (!isMatch) {
+            await this.auditService.registerEvent({
+                operation: 'LOGIN_FAILED',
+                user: { id: user.id, name: user.fullName, email: user.corporateEmail || user.personalEmail },
+                detail: { username, reason: 'Wrong password' },
+                moduleName: 'auth',
+            });
+            throw new UnauthorizedException('Invalid credentials');
+        }
+
+        const config = await this.configService.getModuleConfig('auth', 'SYSTEM');
+        const mfaEnabledGlobal = config?.find(i => i.key === 'mfa_enabled')?.value === 'true';
+
+        if (mfaEnabledGlobal && user.mfaEnabled) {
+            await this.auditService.registerEvent({
+                operation: 'LOGIN_MFA_CHALLENGE',
+                user: { id: user.id, name: user.fullName, email: user.corporateEmail || user.personalEmail },
+                moduleName: 'auth',
+            });
+            return {
+                mfaRequired: true,
+                tempToken: jwt.sign({ userId: user.id, mfaPending: true }, this.jwtSecret, { expiresIn: '5m' }),
+            };
+        }
+
+        await this.auditService.registerEvent({
+            operation: 'LOGIN_SUCCESS',
+            user: { id: user.id, name: user.fullName, email: user.corporateEmail || user.personalEmail },
+            moduleName: 'auth',
+        });
+        return this.generateTokens(user);
+    }
+
+    async verifyMfa(mfaDto: any) {
+        const { tempToken, token } = mfaDto;
+        try {
+            const decoded: any = jwt.verify(tempToken, this.jwtSecret);
+            if (!decoded.mfaPending) throw new BadRequestException('Invalid token');
+
+            const user = await this.usersService.findOne(decoded.userId);
+            if (!user.mfaSecret) throw new BadRequestException('MFA not configured');
+
+            const isValid = await this.verifyMfaToken(user.mfaSecret, token);
+            if (!isValid) {
+                await this.auditService.registerEvent({
+                    operation: 'MFA_VERIFY_FAILED',
+                    user: { id: user.id, name: user.fullName, email: user.corporateEmail || user.personalEmail },
+                    moduleName: 'auth',
+                });
+                throw new UnauthorizedException('Invalid MFA token');
+            }
+
+            await this.auditService.registerEvent({
+                operation: 'LOGIN_SUCCESS_MFA',
+                user: { id: user.id, name: user.fullName, email: user.corporateEmail || user.personalEmail },
+                moduleName: 'auth',
+            });
+            return this.generateTokens(user);
+        } catch (e) {
+            throw new UnauthorizedException('Invalid or expired MFA session');
+        }
+    }
+
+    async socialLogin(profile: any, provider: string) {
+        const email = profile.emails?.[0]?.value;
+        if (!email) throw new BadRequestException('Email not provided by social provider');
+        return { message: 'Social login successful', profile };
+    }
+
+    private generateTokens(user: any) {
+        const payload = { sub: user.id, username: user.username };
+        return {
+            access_token: jwt.sign(payload, this.jwtSecret, { expiresIn: '1h' }),
+            user: {
+                id: user.id,
+                username: user.username,
+                fullName: user.fullName,
+            }
+        };
+    }
+}
