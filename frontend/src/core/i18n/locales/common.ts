@@ -27,6 +27,12 @@ export const commonEn = {
     textColors: 'Text Colors',
     mainText: 'Main Text',
     secondaryText: 'Secondary Text',
+    errors: {
+        validationFailed: 'Validation Failed',
+        unauthorized: 'Unauthorized',
+        forbidden: 'Access Denied',
+        badRequest: 'Bad Request'
+    }
 };
 
 export const commonPt = {
@@ -58,4 +64,10 @@ export const commonPt = {
     textColors: 'Cores do Texto',
     mainText: 'Texto Principal',
     secondaryText: 'Texto Secundário',
+    errors: {
+        validationFailed: 'Falha na validação',
+        unauthorized: 'Acesso não autorizado',
+        forbidden: 'Acesso negado',
+        badRequest: 'Requisição inválida'
+    }
 };

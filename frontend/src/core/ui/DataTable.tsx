@@ -4,7 +4,7 @@ import { Button } from './Button';
 export interface ColumnDef<T> {
     header: string;
     accessorKey?: keyof T;
-    cell?: (item: T) => React.ReactNode;
+    cell?: (item: T, index: number) => React.ReactNode;
     className?: string; // For alignment etc.
     stickyRight?: boolean;
 }
@@ -38,8 +38,8 @@ export function DataTable<T>({
 }: DataTableProps<T>) {
 
     // Simple default cell renderer
-    const renderCell = (item: T, col: ColumnDef<T>) => {
-        if (col.cell) return col.cell(item);
+    const renderCell = (item: T, col: ColumnDef<T>, index: number) => {
+        if (col.cell) return col.cell(item, index);
         if (col.accessorKey) return String(item[col.accessorKey]);
         return null;
     };
@@ -116,7 +116,7 @@ export function DataTable<T>({
                                                     ...(isSticky ? { backgroundColor: 'var(--secondary-color)' } : {})
                                                 }}
                                             >
-                                                {renderCell(item, col)}
+                                                {renderCell(item, col, rowIdx)}
                                             </td>
                                         );
                                     })}

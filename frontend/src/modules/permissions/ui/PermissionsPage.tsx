@@ -5,6 +5,7 @@ import { permissionsApi } from '../api/permissionsApi';
 import type { Permission, PermissionRequest, UserPermission } from '../api/permissionsApi';
 import { TeamPermissions } from './TeamPermissions';
 import { Plus, Check, X, History, ShieldCheck, Users, Trash, Search } from 'lucide-react';
+import { extractErrorMessage } from '../../../core/utils/error';
 
 export const PermissionsPage: React.FC = () => {
     const { t } = useTranslation(['permissions', 'common']);
@@ -74,7 +75,14 @@ export const PermissionsPage: React.FC = () => {
             setIsRequestModalOpen(false);
             setJustification('');
         } catch (error: any) {
-            toast.error(error.response?.data?.message || 'Error');
+            const errorMap: Record<string, string> = {
+                'Justification should not be empty': t('permissions:errors.justificationNotEmpty'),
+                'justification should not be empty': t('permissions:errors.justificationNotEmpty'),
+                'justification must be a string': t('permissions:errors.justificationRequired'),
+                'User already has this active permission': t('permissions:errors.userAlreadyHasPermission'),
+                'Bad Request': t('common:errors.badRequest'),
+            };
+            toast.error(extractErrorMessage(error, t, errorMap));
         }
     };
 
