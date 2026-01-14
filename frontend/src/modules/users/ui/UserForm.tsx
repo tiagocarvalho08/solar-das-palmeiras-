@@ -12,6 +12,7 @@ import { Plus, Info } from 'lucide-react';
 import { useMask } from '@react-input/mask';
 import { AsyncSelect } from '../../../core/ui/AsyncSelect'; // Import AsyncSelect
 import { positionsApi } from '../../positions/api/positionsApi'; // Import Positions API needed
+import { extractErrorMessage } from '../../../core/utils/error';
 
 export const UserForm: React.FC = () => {
     const { t } = useTranslation('users');
@@ -119,7 +120,12 @@ export const UserForm: React.FC = () => {
     };
 
     const handleSubmit = async () => {
-        if (!formData.fullName || !formData.personalEmail || !formData.username || !formData.organizationalUnitId) {
+        if (!formData.fullName ||
+            !formData.preferredName ||
+            !formData.personalEmail ||
+            !formData.primaryPhone ||
+            !formData.username ||
+            !formData.organizationalUnitId) {
             addToast({ type: 'error', message: 'Please fill required fields' });
             return;
         }
@@ -184,7 +190,7 @@ export const UserForm: React.FC = () => {
             navigate('/admin/users');
         } catch (err: any) {
             console.error(err);
-            addToast({ type: 'error', message: err.response?.data?.message || 'Error saving user' });
+            addToast({ type: 'error', message: extractErrorMessage(err, t) });
         } finally {
             setLoading(false);
         }

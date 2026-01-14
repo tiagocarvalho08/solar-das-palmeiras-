@@ -65,6 +65,11 @@ export const permissionsEn = {
         message: 'Are you sure you want to revoke your own permission {{permission}}? This action is irreversible.',
         success: 'Permission revoked successfully',
         error: 'Error revoking permission'
+    },
+    errors: {
+        justificationRequired: 'Justification is required',
+        justificationNotEmpty: 'Justification should not be empty',
+        userAlreadyHasPermission: 'User already has this active permission'
     }
 };
 
@@ -136,5 +141,10 @@ export const permissionsPt = {
         message: 'Tem certeza que deseja revogar sua própria permissão {{permission}}? Esta ação é irreversível.',
         success: 'Permissão revogada com sucesso',
         error: 'Erro ao revogar permissão'
+    },
+    errors: {
+        justificationRequired: 'A justificativa é obrigatória',
+        justificationNotEmpty: 'A justificativa não pode estar vazia',
+        userAlreadyHasPermission: 'O usuário já possui esta permissão ativa'
     }
 };

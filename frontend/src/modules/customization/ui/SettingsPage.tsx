@@ -83,70 +83,55 @@ export const SettingsPage: React.FC = () => {
     const columns: ColumnDef<MenuItem>[] = [
         {
             header: t('customization:label'),
-            cell: (item) => {
-                const idx = menuItems.indexOf(item);
-                return (
-                    <Input
-                        value={item.label}
-                        onChange={e => updateMenuItem(idx, 'label', e.target.value)}
-                    />
-                );
-            }
+            cell: (item, index) => (
+                <Input
+                    value={item.label}
+                    onChange={e => updateMenuItem(index, 'label', e.target.value)}
+                />
+            )
         },
         {
             header: t('customization:path'),
-            cell: (item) => {
-                const idx = menuItems.indexOf(item);
-                return (
-                    <Input
-                        value={item.path}
-                        onChange={e => updateMenuItem(idx, 'path', e.target.value)}
-                    />
-                );
-            }
+            cell: (item, index) => (
+                <Input
+                    value={item.path}
+                    onChange={e => updateMenuItem(index, 'path', e.target.value)}
+                />
+            )
         },
         {
             header: t('customization:icon'),
-            cell: (item) => {
-                const idx = menuItems.indexOf(item);
-                return (
-                    <IconSelector
-                        value={item.icon}
-                        onChange={val => updateMenuItem(idx, 'icon', val)}
-                    />
-                );
-            }
+            cell: (item, index) => (
+                <IconSelector
+                    value={item.icon}
+                    onChange={val => updateMenuItem(index, 'icon', val)}
+                />
+            )
         },
         {
             header: t('customization:order'),
-            cell: (item) => {
-                const idx = menuItems.indexOf(item);
-                return (
-                    <Input
-                        type="number"
-                        value={item.order || 0}
-                        onChange={e => updateMenuItem(idx, 'order', parseInt(e.target.value))}
-                        className="w-20"
-                    />
-                );
-            }
+            cell: (item, index) => (
+                <Input
+                    type="number"
+                    value={item.order || 0}
+                    onChange={e => updateMenuItem(index, 'order', parseInt(e.target.value))}
+                    className="w-20"
+                />
+            )
         },
         {
             header: t('customization:action'),
             className: 'text-right',
-            cell: (item) => {
-                const idx = menuItems.indexOf(item);
-                return (
-                    <button
-                        type="button"
-                        className="text-red-500 hover:text-red-700 transition-colors"
-                        onClick={() => removeMenuItem(idx)}
-                        title={t('common:remove')}
-                    >
-                        <Trash2 size={18} />
-                    </button>
-                );
-            }
+            cell: (_, index) => (
+                <button
+                    type="button"
+                    className="text-red-500 hover:text-red-700 transition-colors"
+                    onClick={() => removeMenuItem(index)}
+                    title={t('common:remove')}
+                >
+                    <Trash2 size={18} />
+                </button>
+            )
         }
     ];
 
