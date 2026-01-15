@@ -67,6 +67,7 @@ export const usersEn = {
         successUpdate: 'User updated successfully',
         successStatus: 'Status updated successfully',
         passwordMismatch: 'Passwords do not match',
+        fillRequiredFields: 'Please fill required fields',
     }
 };
 
@@ -139,5 +140,6 @@ export const usersPt = {
         successUpdate: 'Usuário atualizado com sucesso',
         successStatus: 'Status atualizado com sucesso',
         passwordMismatch: 'As senhas não conferem',
+        fillRequiredFields: 'Por favor, preencha os campos obrigatórios',
     }
 };

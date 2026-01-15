@@ -48,15 +48,25 @@ export class ApiExceptionFilter implements ExceptionFilter {
             );
         }
 
-        // Customize handling for specific codes if needed
+        // Customize handling for specific codes
         if (status === HttpStatus.BAD_REQUEST) {
             code = 'BAD_REQUEST';
+            // If the message is exactly 'Bad Request' (NestJS default), try to make it more specific or keep it generic for front to translate
+            if (message === 'Bad Request') {
+                // message is already "Bad Request", front maps this to generic error. 
+                // If validation failed logic above didn't catch it (e.g. manual BadRequestException), details might be missing.
+            }
         } else if (status === HttpStatus.NOT_FOUND) {
             code = 'RESOURCE_NOT_FOUND';
+            if (message.startsWith('Cannot ')) {
+                message = 'Resource not found'; // Normalize default nest cannot get message
+            }
         } else if (status === HttpStatus.UNAUTHORIZED) {
             code = 'UNAUTHORIZED';
+            message = 'Unauthorized'; // Force consistent message key
         } else if (status === HttpStatus.FORBIDDEN) {
             code = 'FORBIDDEN';
+            message = 'Forbidden'; // Force consistent message key
         } else if (status === HttpStatus.CONFLICT) {
             code = 'CONFLICT';
         }

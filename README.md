@@ -269,7 +269,23 @@ interface PaginatedResult<T> {
     ```
 *   O sistema possui `ValidationPipe` global configurado com `transform: true` e `whitelist: true`.
 
-### 5. Documentação Automática (Swagger)
+### 5. Padrão de Resposta de Erro (Obrigatório)
+Todas as APIs devem, em caso de exceção, retornar o seguinte formato JSON (garantido globalmente pelo `ApiExceptionFilter`):
+
+```json
+{
+  "code": "BAD_REQUEST",               // Código legível por máquina (UpperSnakeCase)
+  "message": "Validation failed",      // Mensagem chave padrão (em Inglês) ou mensagem direta
+  "details": ["Campo x é obrigatório"], // Detalhes do erro (string ou array de strings)
+  "timestamp": "2023-10-27T10:00:00Z",
+  "path": "/api/v1/resource"
+}
+```
+
+*   **Validação (`class-validator`)**: O filtro converte automaticamente erros de validação para `message: "Validation failed"` e coloca os erros de campo em `details`.
+*   **Erros Personalizados**: Ao lançar `BadRequestException` ou similar, prefira passar uma mensagem curta em inglês que possa ser usada como chave de tradução no frontend.
+
+### 6. Documentação Automática (Swagger)
 Todo Controller e DTO deve ser documentado para aparecer corretamente no Portal de APIs.
 *   Adicione `@ApiTags('Nome do Modulo')` no Controller.
 *   Adicione `@ApiOperation({ summary: '...' })` em cada método.
