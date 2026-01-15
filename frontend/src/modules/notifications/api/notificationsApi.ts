@@ -9,6 +9,20 @@ export const NotificationType = {
 
 export type NotificationType = typeof NotificationType[keyof typeof NotificationType];
 
+const API_URL = '/api/v1/notifications';
+
+const api = axios.create({
+    baseURL: API_URL,
+});
+
+api.interceptors.request.use((config) => {
+    const token = localStorage.getItem('access_token');
+    if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+});
+
 export interface Notification {
     id: string;
     title: string;
@@ -18,7 +32,7 @@ export interface Notification {
     createdAt: string;
 }
 
-const API_URL = '/api/v1/notifications';
+
 
 export interface PaginatedResponse<T> {
     data: T[];
@@ -32,30 +46,30 @@ export interface PaginatedResponse<T> {
 
 export const notificationsApi = {
     findAll: async (userId?: string, read?: boolean, limit?: number): Promise<PaginatedResponse<Notification>> => {
-        const params = new URLSearchParams();
-        if (userId) params.append('userId', userId);
-        if (read !== undefined) params.append('read', String(read));
-        if (limit) params.append('limit', String(limit));
+        const params: any = {};
+        if (userId) params.userId = userId;
+        if (read !== undefined) params.read = read;
+        if (limit) params.limit = limit;
 
-        const response = await fetch(`${API_URL}?${params.toString()}`);
-        return response.json();
+        const response = await api.get<PaginatedResponse<Notification>>('/', { params });
+        return response.data;
     },
 
     getUnreadCount: async (userId?: string) => {
-        const response = await axios.get<number>(`${API_URL}/unread-count`, { params: { userId } });
+        const response = await api.get<number>(`/unread-count`, { params: { userId } });
         return response.data;
     },
 
     markAsRead: async (id: string) => {
-        await axios.patch(`${API_URL}/${id}/read`);
+        await api.patch(`/${id}/read`);
     },
 
     markAllAsRead: async (userId?: string) => {
-        await axios.post(`${API_URL}/mark-all-read`, { userId });
+        await api.post(`/mark-all-read`, { userId });
     },
 
     send: async (data: FormData) => {
-        const response = await axios.post(`${API_URL}/send`, data, {
+        const response = await api.post(`/send`, data, {
             headers: {
                 'Content-Type': 'multipart/form-data',
             },

@@ -151,6 +151,13 @@ export class PermissionsService {
                 message: `O colaborador ${user.fullName} solicitou a permissão ${permission.name}.`,
                 userId: approverId,
             });
+
+            // Notify Requester (Solicitante) - [NEW]
+            await this.notificationsService.create({
+                title: 'Solicitação Enviada',
+                message: `Sua solicitação para ${permission.name} foi enviada para análise.`,
+                userId: userId,
+            });
         }
 
         return savedRequest;
@@ -318,6 +325,23 @@ export class PermissionsService {
             user: { id: oldRequest.userId },
             moduleName: 'permissions',
             detail: { oldRequestId: requestId, newRequestId: savedRequest.id },
+        });
+
+        // Notify Approver (Gestor) - [NEW]
+        if (newRequest.approverUserId && newRequest.approverUserId !== oldRequest.userId) {
+            const user = await this.usersService.findOne(oldRequest.userId);
+            await this.notificationsService.create({
+                title: 'Nova Solicitação de Permissão (Reenvio)',
+                message: `O colaborador ${user.fullName} reenviou a solicitação para a permissão ${permission!.name}.`,
+                userId: newRequest.approverUserId,
+            });
+        }
+
+        // Notify Requester (Solicitante) - [NEW]
+        await this.notificationsService.create({
+            title: 'Solicitação Reenviada',
+            message: `Sua solicitação para ${permission!.name} foi reenviada para análise.`,
+            userId: oldRequest.userId,
         });
 
         return savedRequest;
