@@ -7,12 +7,14 @@ import { Button, PageHeader, Section, Select } from '../../../core/ui';
 import { DataTable } from '../../../core/ui/DataTable';
 import type { ColumnDef } from '../../../core/ui/DataTable';
 import { Check, Info, AlertTriangle, XCircle, CheckCircle } from 'lucide-react';
+import { NotificationDetailsModal } from './NotificationDetailsModal';
 import { useToast } from '../../../core/ui/toast';
 
 export const NotificationList: React.FC = () => {
     const { t } = useTranslation(['notifications', 'common']);
     const { success } = useToast();
     const [notifications, setNotifications] = useState<Notification[]>([]);
+    const [selectedNotification, setSelectedNotification] = useState<Notification | null>(null);
     const [loading, setLoading] = useState(false);
     const [filter, setFilter] = useState('all'); // all, unread
 
@@ -125,8 +127,18 @@ export const NotificationList: React.FC = () => {
                     loading={loading}
                     keyExtractor={item => item.id}
                     emptyMessage={t('list.empty', 'No notifications found')}
+                    onRowClick={(row) => {
+                        if (!row.read) handleMarkAsRead(row.id);
+                        setSelectedNotification(row);
+                    }}
                 />
             </Section>
+
+            <NotificationDetailsModal
+                isOpen={!!selectedNotification}
+                onClose={() => setSelectedNotification(null)}
+                notification={selectedNotification}
+            />
         </div>
     );
 };
