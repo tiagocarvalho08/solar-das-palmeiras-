@@ -1,7 +1,7 @@
 {
     "id": "a1f9e8d7-c6b5-4a43-9210-8f7e6d5c4b3a",
     "key": "permissions",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "name": "Gestão de Permissões",
     "description": "Controle de solicitações, aprovações e expiração de permissões de acesso.",
     "menuItems": [
@@ -38,6 +38,13 @@
                 "Lançamento inicial do módulo de permissões",
                 "Fluxo de aprovação hierárquica",
                 "Expiração automática via Cron Job"
+            ]
+        },
+        {
+            "version": "1.0.1",
+            "notes": [
+                "Implementação de notificações para solicitante na criação da solicitação",
+                "Correção e implementação de notificações para solicitante e aprovador no reenvio (resubmit)"
             ]
         }
     ]

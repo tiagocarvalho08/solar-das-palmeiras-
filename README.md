@@ -38,6 +38,17 @@ Se preferir rodar os serviços individualmente:
     ```
 
 
+## 🔄 Changelog Recente (2026-01-15)
+
+### Correções e Melhorias
+1.  **Módulo Notifications**:
+    - Implementada abertura de modal de detalhes ao clicar na lista de notificações.
+    - Corrigido problema de autenticação (Erro 401) na listagem de notificações (troca de `fetch` por `axios`).
+    - **Segurança**: Endpoint de listagem agora força filtragem pelo usuário logado, impedindo visualização de notificações de terceiros.
+2.  **Módulo Permissions**:
+    - Incluído envio de notificação para o **Solicitante** ao pedir permissão.
+    - Incluído envio de notificação para **Solicitante** e **Aprovador** ao reenviar (resubmit) solicitações.
+
 ## 🔄 Changelog Recente (2026-01-14)
 
 ### Correções e Melhorias

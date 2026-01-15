@@ -1,7 +1,7 @@
 {
     "id": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
     "key": "notifications",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "name": "Notificações",
     "description": "Central de comunicações multicanal e gestão de alertas do sistema.",
     "menuItems": [
@@ -40,6 +40,14 @@
             "notes": [
                 "Suporte a envio em massa via CSV",
                 "Histórico de visualização para o usuário"
+            ]
+        },
+        {
+            "version": "1.0.3",
+            "notes": [
+                "Correção de segurança na visualização de notificações (filtro por usuário logado)",
+                "Melhoria na UI: modal de detalhes funcional na listagem",
+                "Correção de erro 401 na API frontend"
             ]
         }
     ],

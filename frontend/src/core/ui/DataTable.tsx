@@ -25,6 +25,7 @@ interface DataTableProps<T> {
     emptyMessage?: string;
     pagination?: PaginationProps;
     containerStyle?: React.CSSProperties;
+    onRowClick?: (item: T) => void;
 }
 
 export function DataTable<T>({
@@ -34,7 +35,8 @@ export function DataTable<T>({
     loading = false,
     emptyMessage = 'No data found',
     pagination,
-    containerStyle
+    containerStyle,
+    onRowClick
 }: DataTableProps<T>) {
 
     // Simple default cell renderer
@@ -102,8 +104,9 @@ export function DataTable<T>({
                             data.map((item, rowIdx) => (
                                 <tr
                                     key={keyExtractor(item, rowIdx)}
-                                    className="transition-colors hover:opacity-90"
+                                    className={`transition-colors hover:opacity-90 ${onRowClick ? 'cursor-pointer hover:bg-gray-50' : ''}`}
                                     style={{ backgroundColor: 'var(--secondary-color)' }}
+                                    onClick={() => onRowClick && onRowClick(item)}
                                 >
                                     {columns.map((col, colIdx) => {
                                         const isSticky = col.stickyRight;

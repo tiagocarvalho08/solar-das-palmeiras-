@@ -1,11 +1,14 @@
-import { Controller, Get, Post, Body, Query, Param, Patch, ParseUUIDPipe, UseInterceptors, UploadedFile } from '@nestjs/common';
+import { Controller, Get, Post, Body, Query, Param, Patch, ParseUUIDPipe, UseInterceptors, UploadedFile, UseGuards, Request } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { NotificationsService, CreateNotificationDto, SendNotificationDto } from './notifications.service';
-import { ApiTags, ApiOperation, ApiResponse, ApiQuery, ApiParam, ApiBody, ApiConsumes } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiQuery, ApiParam, ApiBody, ApiConsumes, ApiBearerAuth } from '@nestjs/swagger';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { PaginationDto } from '../../common/dto/pagination.dto';
 
 @ApiTags('Notificações')
 @Controller({ path: 'notifications', version: '1' })
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard)
 export class NotificationsController {
     constructor(private readonly notificationsService: NotificationsService) { }
 
@@ -32,23 +35,20 @@ export class NotificationsController {
     }
 
     @Get()
-    @ApiOperation({ summary: 'Listar notificações', description: 'Retorna o histórico de notificações.' })
+    @ApiOperation({ summary: 'Listar notificações', description: 'Retorna o histórico de notificações do usuário autenticado.' })
     @ApiResponse({ status: 200, description: 'Lista de notificações.' })
     findAll(
         @Query() paginationDto: PaginationDto,
-        @Query('userId') userId?: string, // Allow overriding/forcing userId context manually if needed, or extract from JWT in real app
+        @Request() req: any
     ) {
-        // In real app, extracting user from Request is better. 
-        // For standard refactor, we keep parameters compatible or clean them.
-        return this.notificationsService.findAll(paginationDto, userId);
+        return this.notificationsService.findAll(paginationDto, req.user.id);
     }
 
     @Get('unread-count')
-    @ApiOperation({ summary: 'Contar não lidas', description: 'Retorna a quantidade de notificações não lidas de um usuário.' })
-    @ApiQuery({ name: 'userId', required: false })
+    @ApiOperation({ summary: 'Contar não lidas', description: 'Retorna a quantidade de notificações não lidas do usuário autenticado.' })
     @ApiResponse({ status: 200, description: 'Contagem retornada.' })
-    getUnreadCount(@Query('userId') userId?: string) {
-        return this.notificationsService.getUnreadCount(userId);
+    getUnreadCount(@Request() req: any) {
+        return this.notificationsService.getUnreadCount(req.user.id);
     }
 
     @Patch(':id/read')
@@ -60,10 +60,9 @@ export class NotificationsController {
     }
 
     @Post('mark-all-read')
-    @ApiOperation({ summary: 'Marcar todas como lidas', description: 'Marca todas as notificações de um usuário como lidas.' })
-    @ApiBody({ schema: { type: 'object', properties: { userId: { type: 'string' } } } })
+    @ApiOperation({ summary: 'Marcar todas como lidas', description: 'Marca todas as notificações do usuário autenticado como lidas.' })
     @ApiResponse({ status: 200, description: 'Todas marcadas como lidas.' })
-    markAllAsRead(@Body('userId') userId?: string) {
-        return this.notificationsService.markAllAsRead(userId);
+    markAllAsRead(@Request() req: any) {
+        return this.notificationsService.markAllAsRead(req.user.id);
     }
 }
