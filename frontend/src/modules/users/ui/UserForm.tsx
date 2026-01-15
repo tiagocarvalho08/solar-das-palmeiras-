@@ -126,7 +126,7 @@ export const UserForm: React.FC = () => {
             !formData.primaryPhone ||
             !formData.username ||
             !formData.organizationalUnitId) {
-            addToast({ type: 'error', message: 'Please fill required fields' });
+            addToast({ type: 'error', message: t('messages.fillRequiredFields') });
             return;
         }
 

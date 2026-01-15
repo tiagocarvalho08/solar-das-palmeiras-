@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card, Button, DataTable, useToast, Input, Modal, DatePicker } from '../../../core/ui';
 import { usersApi } from '../../users/api/usersApi';
+import { extractErrorMessage } from '../../../core/utils/error'; // Import extractErrorMessage
 import { permissionsApi } from '../api/permissionsApi';
 import { Search, Edit, Trash2 } from 'lucide-react';
 import type { User } from '../../users/api/usersApi';
@@ -86,7 +87,7 @@ export const TeamPermissions: React.FC = () => {
             // Refresh
             handleSelectSubordinate(selectedSubordinate);
         } catch (error: any) {
-            toast.error(error.response?.data?.message || 'Erro ao atualizar');
+            toast.error(extractErrorMessage(error, t));
         }
     };
 
@@ -105,7 +106,7 @@ export const TeamPermissions: React.FC = () => {
             // Refresh
             handleSelectSubordinate(selectedSubordinate);
         } catch (error: any) {
-            toast.error(error.response?.data?.message || 'Erro ao revogar');
+            toast.error(extractErrorMessage(error, t));
         }
     };
 

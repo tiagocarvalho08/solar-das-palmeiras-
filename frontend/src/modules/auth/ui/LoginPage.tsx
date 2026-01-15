@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next'; // Import useTranslation
 import { Card, Input, Button, useToast } from '../../../core/ui';
 import { useAuth } from '../context/AuthContext';
 import { authApi } from '../api/authApi';
+import { extractErrorMessage } from '../../../core/utils/error'; // Import extractErrorMessage
 import { LogIn, ShieldCheck, Mail, Globe } from 'lucide-react';
 
 export const LoginPage: React.FC = () => {
+    const { t } = useTranslation(['common']); // Use generic translations for errors
     const [step, setStep] = useState<'LOGIN' | 'MFA'>('LOGIN');
     const [credentials, setCredentials] = useState({ username: '', password: '' });
     const [mfaToken, setMfaToken] = useState('');
@@ -26,11 +29,11 @@ export const LoginPage: React.FC = () => {
                 setStep('MFA');
             } else {
                 login(data);
-                success('Login realizado com sucesso!');
+                // success('Login realizado com sucesso!'); // Optional: login usually doesn't need success toast if it redirects
                 navigate('/');
             }
         } catch (err: any) {
-            error(err.response?.data?.message || 'Erro ao realizar login');
+            error(extractErrorMessage(err, t));
         } finally {
             setLoading(false);
         }
@@ -42,10 +45,9 @@ export const LoginPage: React.FC = () => {
         try {
             const { data } = await authApi.verifyMfa({ tempToken, token: mfaToken });
             login(data);
-            success('MFA verificado com sucesso!');
             navigate('/');
         } catch (err: any) {
-            error(err.response?.data?.message || 'Token MFA inválido');
+            error(extractErrorMessage(err, t));
         } finally {
             setLoading(false);
         }
