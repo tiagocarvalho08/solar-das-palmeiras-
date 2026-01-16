@@ -180,7 +180,19 @@ export class CustomizationService implements OnModuleInit {
             );
         }
 
-        return saved as unknown as SystemSettings;
+        // Reload from DB to ensure we have the full object with all relations and IDs
+        // This is crucial for the frontend to update immediately without a refresh
+        const refreshedSettings = await this.settingsRepository.findOne({
+            where: { id: saved.id },
+            relations: ['menuItems'],
+            order: {
+                menuItems: {
+                    order: 'ASC'
+                }
+            }
+        });
+
+        return refreshedSettings as unknown as SystemSettings;
     }
 }
 

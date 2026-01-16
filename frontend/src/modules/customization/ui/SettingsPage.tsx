@@ -56,14 +56,22 @@ export const SettingsPage: React.FC = () => {
 
     const handleSave = async (e?: React.FormEvent) => {
         if (e) e.preventDefault();
-        await updateSettings({
-            ...formData,
-            menuItems
-        });
-        await alert({
-            title: t('common:success', 'Success'),
-            message: t('messages.settingsSaved', 'Settings saved successfully!'),
-        });
+        try {
+            await updateSettings({
+                ...formData,
+                menuItems
+            });
+            await alert({
+                title: t('common:success', 'Success'),
+                message: t('messages.settingsSaved', 'Settings saved successfully!'),
+            });
+        } catch (error) {
+            console.error('Error saving settings:', error);
+            await alert({
+                title: t('common:error', 'Error'),
+                message: t('messages.settingsSaveError', 'Failed to save settings. Please try again.'),
+            });
+        }
     };
 
     const addMenuItem = () => {
