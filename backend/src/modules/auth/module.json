@@ -1,7 +1,7 @@
 {
     "id": "7f8e9d0c-1b2a-43c5-86d9-0e1f2a3b4c5d",
     "key": "auth",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "name": "Autenticação e Segurança",
     "description": "Gestão de identidade, login, MFA e políticas de senha.",
     "menuItems": [],
@@ -29,6 +29,13 @@
                 "Implementação básica de login (JWT)",
                 "Suporte a MFA (TOTP)",
                 "Políticas de senha configuráveis"
+            ]
+        },
+        {
+            "version": "1.0.1",
+            "notes": [
+                "Funcionalidade 'Lembrar-me' no login",
+                "Tempo de sessão configurável"
             ]
         }
     ]

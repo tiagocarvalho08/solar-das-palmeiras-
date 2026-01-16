@@ -1,4 +1,4 @@
-import axios from 'axios';
+import { apiClient } from '../../../core/api/apiClient';
 
 export const NotificationType = {
     INFO: 'INFO',
@@ -9,20 +9,6 @@ export const NotificationType = {
 
 export type NotificationType = typeof NotificationType[keyof typeof NotificationType];
 
-const API_URL = '/api/v1/notifications';
-
-const api = axios.create({
-    baseURL: API_URL,
-});
-
-api.interceptors.request.use((config) => {
-    const token = localStorage.getItem('access_token');
-    if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-});
-
 export interface Notification {
     id: string;
     title: string;
@@ -31,8 +17,6 @@ export interface Notification {
     read: boolean;
     createdAt: string;
 }
-
-
 
 export interface PaginatedResponse<T> {
     data: T[];
@@ -51,25 +35,25 @@ export const notificationsApi = {
         if (read !== undefined) params.read = read;
         if (limit) params.limit = limit;
 
-        const response = await api.get<PaginatedResponse<Notification>>('/', { params });
+        const response = await apiClient.get<PaginatedResponse<Notification>>('/notifications', { params });
         return response.data;
     },
 
     getUnreadCount: async (userId?: string) => {
-        const response = await api.get<number>(`/unread-count`, { params: { userId } });
+        const response = await apiClient.get<number>(`/notifications/unread-count`, { params: { userId } });
         return response.data;
     },
 
     markAsRead: async (id: string) => {
-        await api.patch(`/${id}/read`);
+        await apiClient.patch(`/notifications/${id}/read`);
     },
 
     markAllAsRead: async (userId?: string) => {
-        await api.post(`/mark-all-read`, { userId });
+        await apiClient.post(`/notifications/mark-all-read`, { userId });
     },
 
     send: async (data: FormData) => {
-        const response = await api.post(`/send`, data, {
+        const response = await apiClient.post(`/notifications/send`, data, {
             headers: {
                 'Content-Type': 'multipart/form-data',
             },

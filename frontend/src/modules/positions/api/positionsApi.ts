@@ -1,12 +1,12 @@
-import axios from 'axios';
+import { apiClient } from '../../../core/api/apiClient';
 
-const API_URL = '/api/v1/positions';
+const BASE_URL = '/positions';
 
 export const positionsApi = {
-    getAll: (params?: any) => axios.get(API_URL, { params }),
-    getById: (id: string) => axios.get(`${API_URL}/${id}`),
-    getActive: () => axios.get(API_URL, { params: { status: 'ACTIVE' } }),
-    create: (data: any) => axios.post(API_URL, data),
-    update: (id: string, data: any) => axios.patch(`${API_URL}/${id}`, data),
-    delete: (id: string) => axios.delete(`${API_URL}/${id}`),
+    getAll: (params?: any) => apiClient.get(BASE_URL, { params }),
+    getById: (id: string) => apiClient.get(`${BASE_URL}/${id}`),
+    getActive: () => apiClient.get(BASE_URL, { params: { status: 'ACTIVE' } }),
+    create: (data: any) => apiClient.post(BASE_URL, data),
+    update: (id: string, data: any) => apiClient.patch(`${BASE_URL}/${id}`, data),
+    delete: (id: string) => apiClient.delete(`${BASE_URL}/${id}`),
 };

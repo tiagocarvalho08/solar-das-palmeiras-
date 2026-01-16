@@ -10,6 +10,7 @@ export const authLocales = {
         'config.forbid_sequence': 'Proibir Sequências (123, abc)',
         'config.session_timeout': 'Tempo Limite da Sessão (min)',
         'config.remember_me_validity': 'Validade "Lembrar-me" (dias)',
+        'login.remember_me': 'Lembrar meu login',
     },
     en: {
         'config.title': 'Security',
@@ -22,5 +23,6 @@ export const authLocales = {
         'config.forbid_sequence': 'Forbid Sequences (123, abc)',
         'config.session_timeout': 'Session Timeout (min)',
         'config.remember_me_validity': '"Remember Me" Validity (days)',
+        'login.remember_me': 'Remember me',
     }
 };

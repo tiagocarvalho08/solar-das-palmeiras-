@@ -1,16 +1,17 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next'; // Import useTranslation
-import { Card, Input, Button, useToast } from '../../../core/ui';
+import { Card, Input, Button, useToast, Checkbox } from '../../../core/ui';
 import { useAuth } from '../context/AuthContext';
 import { authApi } from '../api/authApi';
 import { extractErrorMessage } from '../../../core/utils/error'; // Import extractErrorMessage
 import { LogIn, ShieldCheck, Mail, Globe } from 'lucide-react';
 
 export const LoginPage: React.FC = () => {
-    const { t } = useTranslation(['common']); // Use generic translations for errors
+    const { t } = useTranslation(['common', 'auth']); // Use generic translations for errors
     const [step, setStep] = useState<'LOGIN' | 'MFA'>('LOGIN');
     const [credentials, setCredentials] = useState({ username: '', password: '' });
+    const [rememberMe, setRememberMe] = useState(false);
     const [mfaToken, setMfaToken] = useState('');
     const [tempToken, setTempToken] = useState('');
     const [loading, setLoading] = useState(false);
@@ -23,7 +24,7 @@ export const LoginPage: React.FC = () => {
         e.preventDefault();
         setLoading(true);
         try {
-            const { data } = await authApi.login(credentials);
+            const { data } = await authApi.login({ ...credentials, rememberMe });
             if (data.mfaRequired) {
                 setTempToken(data.tempToken);
                 setStep('MFA');
@@ -87,6 +88,13 @@ export const LoginPage: React.FC = () => {
                             placeholder="Sua senha"
                             required
                         />
+                        <div className="flex items-center justify-between">
+                            <Checkbox
+                                label={t('auth:login.remember_me')}
+                                checked={rememberMe}
+                                onChange={(e) => setRememberMe(e.target.checked)}
+                            />
+                        </div>
                         <Button
                             type="submit"
                             variant="primary"
