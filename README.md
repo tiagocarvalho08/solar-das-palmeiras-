@@ -48,6 +48,8 @@ Se preferir rodar os serviços individualmente:
 2.  **Módulo Permissions**:
     - Incluído envio de notificação para o **Solicitante** ao pedir permissão.
     - Incluído envio de notificação para **Solicitante** e **Aprovador** ao reenviar (resubmit) solicitações.
+3.  **Módulo Configuration (v1.0.1)**:
+    - Adicionada chave de tradução faltante para "Configurações Gerais" (`config.title`).
 
 ## 🔄 Changelog Recente (2026-01-14)
 

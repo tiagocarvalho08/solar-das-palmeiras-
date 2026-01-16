@@ -18,6 +18,7 @@ export const configurationLocales = {
         'config.forbid_sequence': 'Proibir Sequências (123, abc)',
         'config.session_timeout': 'Tempo Limite da Sessão (min)',
         'config.remember_me_validity': 'Validade "Lembrar-me" (dias)',
+        'config.title': 'Segurança',
 
         // Auth Configs (Standard: Nested Keys)
         config: {
@@ -50,6 +51,7 @@ export const configurationLocales = {
         'config.forbid_sequence': 'Forbid Sequences (123, abc)',
         'config.session_timeout': 'Session Timeout (min)',
         'config.remember_me_validity': '"Remember Me" Validity (days)',
+        'config.title': 'General Settings',
 
         // Auth Configs (Standard: Nested Keys)
         config: {

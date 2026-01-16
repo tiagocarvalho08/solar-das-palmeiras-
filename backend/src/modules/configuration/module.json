@@ -1,7 +1,7 @@
 {
     "id": "2e3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d",
     "key": "configuration",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "name": "Configurações",
     "description": "Parâmetros técnicos e configurações globais do sistema.",
     "menuItems": [
@@ -22,6 +22,12 @@
                 "Motor de configurações dinâmicas por módulo",
                 "Persistência em banco de dados centralizada",
                 "Suporte a tipos: STRING, NUMBER, BOOLEAN, MONEY"
+            ]
+        },
+        {
+            "version": "1.0.1",
+            "notes": [
+                "Correção de internacionalização (i18n) na listagem de módulos."
             ]
         }
     ],
