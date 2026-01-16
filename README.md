@@ -60,7 +60,11 @@ Se preferir rodar os serviços individualmente:
 3.  **UI/UX**:
     - Ajustado Z-Index dos Toasts para aparecerem acima de Modais.
     - Reposicionamento dos Toasts para o canto superior esquerdo.
-4.  **Internacionalização (i18n)**:
+4.  **Módulo Audit**:
+    - **Paginação**: Implementada paginação na listagem de logs.
+    - **Filtros Avançados**: Adicionados filtros por Data (início/fim), Operação, Módulo, Tabela e Usuário.
+    - **Correção**: Implementada validação correta de filtros dinâmicos no backend.
+5.  **Internacionalização (i18n)**:
     - Implementado sistema de tradução de erros da API.
     - Adicionado suporte a mensagens de erro personalizadas por módulo.
     - Tradução completa para Português de erros genéricos e específicos (ex: Permissões).

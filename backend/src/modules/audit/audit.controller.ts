@@ -22,6 +22,7 @@ export class AuditController {
     @ApiOperation({ summary: 'Listar logs de auditoria', description: 'Retorna o histórico completo de operações.' })
     @ApiResponse({ status: 200, description: 'Lista de logs recuperada com sucesso.' })
     async findAll(@Query() paginationDto: PaginationDto) {
+        console.log('AuditController: filters received?', paginationDto.filters ? JSON.stringify(paginationDto.filters) : 'undefined');
         return this.auditService.findAll(paginationDto);
     }
 

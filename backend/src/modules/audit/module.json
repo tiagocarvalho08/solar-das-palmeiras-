@@ -1,7 +1,7 @@
 {
     "id": "123e4567-e89b-12d3-a456-426614174000",
     "key": "audit",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "name": "Auditoria",
     "description": "Rastreabilidade total e logs de atividades e alterações no sistema.",
     "menuItems": [
@@ -21,6 +21,13 @@
         }
     ],
     "releaseNotes": [
+        {
+            "version": "1.0.3",
+            "notes": [
+                "Inclusão de paginação na listagem de logs",
+                "Filtros avançados por data, operação, módulo e usuário"
+            ]
+        },
         {
             "version": "1.0.2",
             "notes": [

@@ -95,7 +95,7 @@ export const AuditDetails: React.FC<AuditDetailsProps> = ({ auditId, onClose }) 
                         {data.entry_type === 'EVENT' && data.detail && (
                             <div>
                                 <h3 className="font-semibold mb-2">{t('eventDetails')}</h3>
-                                <pre className="bg-gray-100 dark:bg-gray-900 p-4 rounded text-xs overflow-auto">
+                                <pre className="bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-200 p-4 rounded text-xs overflow-auto">
                                     {JSON.stringify(sortKeys(data.detail), null, 2)}
                                 </pre>
                             </div>
