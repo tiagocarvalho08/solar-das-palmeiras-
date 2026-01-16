@@ -8,5 +8,9 @@ export const customizationApi = {
     updateSettings: async (settings: any) => {
         const response = await apiClient.put('/settings', settings);
         return response.data;
+    },
+    getModuleConfig: async (module: string) => {
+        const response = await apiClient.get(`/settings/modules/${module}`);
+        return response.data;
     }
 };

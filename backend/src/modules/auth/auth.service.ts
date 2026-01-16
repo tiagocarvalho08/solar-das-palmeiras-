@@ -84,6 +84,13 @@ export class AuthService implements OnModuleInit {
                     type: 'number',
                     defaultValue: '30', // dias
                     scope: 'GLOBAL',
+                },
+                {
+                    key: 'inactivity_timeout',
+                    labelI18nKey: 'auth:config.inactivity_timeout',
+                    type: 'number',
+                    defaultValue: '15', // minutos
+                    scope: 'GLOBAL',
                 }
             ]
         });
