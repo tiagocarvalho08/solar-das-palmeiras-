@@ -60,7 +60,8 @@ export class AuditService {
 
         const qb = this.auditEntryRepository.createQueryBuilder('audit');
 
-        TypeORMQueryBuilder.applyFilters(qb, filters);
+        const allowedFields = ['operation', 'table_name', 'module_name', 'user_name', 'timestamp_utc', 'entry_type', 'user_id'];
+        TypeORMQueryBuilder.applyFilters(qb, filters, allowedFields);
 
         // Map q to generic search if needed (operation or user_name or detail?)
         // Audit is specific, maybe q isn't best. But let's map q to operation or user_name.

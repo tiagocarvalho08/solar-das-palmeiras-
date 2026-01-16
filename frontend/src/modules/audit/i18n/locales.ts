@@ -16,6 +16,10 @@ export const auditEn = {
     oldValue: 'Old Value',
     newValue: 'New Value',
     noChanges: 'No specific field changes recorded.',
+    start_date: 'Start Date',
+    end_date: 'End Date',
+    clear: 'Clear',
+    search: 'Search',
 };
 
 export const auditPt = {
@@ -36,4 +40,8 @@ export const auditPt = {
     oldValue: 'Valor Antigo',
     newValue: 'Valor Novo',
     noChanges: 'Nenhuma alteração registrada.',
+    start_date: 'Data Início',
+    end_date: 'Data Fim',
+    clear: 'Limpar',
+    search: 'Buscar',
 };

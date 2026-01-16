@@ -1,6 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
-import { IsEnum, IsInt, IsOptional, IsString, Min } from 'class-validator';
+import { Type, Transform } from 'class-transformer';
+import { IsEnum, IsInt, IsOptional, IsString, Min, Allow } from 'class-validator';
 
 export enum Order {
     ASC = 'ASC',
@@ -41,5 +41,14 @@ export class PaginationDto {
      * Captures flexible filters like ?age[gte]=18&name[contains]=Silva
      * Not decorated with validator because it's dynamic
      */
+    @IsOptional()
+    @Allow()
+    @Transform(({ value }) => {
+        try {
+            return typeof value === 'string' ? JSON.parse(value) : value;
+        } catch (e) {
+            return value;
+        }
+    })
     filters?: Record<string, any>;
 }

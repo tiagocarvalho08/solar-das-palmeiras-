@@ -26,11 +26,7 @@ export const auditApi = {
         });
 
         if (filters) {
-            // Map simple filters for backward compatibility with List component if it sends key/value
-            // Or List sends exact query object
-            Object.entries(filters).forEach(([key, value]) => {
-                if (value) params.append(key, String(value));
-            });
+            params.append('filters', JSON.stringify(filters));
         }
 
         const response = await fetch(`${API_URL}?${params.toString()}`);
