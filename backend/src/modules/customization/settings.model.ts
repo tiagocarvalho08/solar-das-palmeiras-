@@ -1,15 +1,28 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { IsString, IsOptional, IsNumber, IsHexColor, IsUrl, IsArray, ValidateNested } from 'class-validator';
+import { Type } from 'class-transformer';
 
 export class MenuItem {
     @ApiProperty({ description: 'ID único do item de menu' })
+    @IsOptional()
+    @IsString()
     id?: string;
+
     @ApiProperty({ description: 'Rótulo exibido no menu' })
+    @IsString()
     label: string;
+
     @ApiProperty({ description: 'Rota de navegação' })
+    @IsString()
     path: string;
+
     @ApiProperty({ description: 'Nome do ícone (Lucide)' })
+    @IsString()
     icon: string;
+
     @ApiProperty({ description: 'Ordem de exibição' })
+    @IsOptional()
+    @IsNumber()
     order?: number;
 }
 
@@ -50,35 +63,85 @@ export class SystemSettings {
 
 export class UpdateSettingsDto {
     @ApiProperty({ description: 'Título da aplicação', required: false })
+    @IsOptional()
+    @IsString()
     title?: string;
+
     @ApiProperty({ description: 'Cor primária (Hex)', required: false })
+    @IsOptional()
+    @IsString()
     primaryColor?: string;
+
     @ApiProperty({ description: 'Cor de fundo de inputs', required: false })
+    @IsOptional()
+    @IsString()
     inputBackgroundColor?: string;
+
     @ApiProperty({ description: 'Cor terciária', required: false })
+    @IsOptional()
+    @IsString()
     tertiaryColor?: string;
+
     @ApiProperty({ description: 'Cor secundária', required: false })
-    secondaryColor?: string; // New field
+    @IsOptional()
+    @IsString()
+    secondaryColor?: string;
+
     @ApiProperty({ description: 'Fonte do título', required: false })
+    @IsOptional()
+    @IsString()
     titleFontFamily?: string;
+
     @ApiProperty({ description: 'Tamanho da fonte do título', required: false })
+    @IsOptional()
+    @IsString()
     titleFontSize?: string;
+
     @ApiProperty({ description: 'Fonte do subtítulo', required: false })
+    @IsOptional()
+    @IsString()
     subtitleFontFamily?: string;
+
     @ApiProperty({ description: 'Tamanho da fonte do subtítulo', required: false })
+    @IsOptional()
+    @IsString()
     subtitleFontSize?: string;
+
     @ApiProperty({ description: 'Fonte geral', required: false })
-    generalFontFamily?: string; // New field
+    @IsOptional()
+    @IsString()
+    generalFontFamily?: string;
+
     @ApiProperty({ description: 'Tamanho da fonte geral', required: false })
-    generalFontSize?: string;   // New field
+    @IsOptional()
+    @IsString()
+    generalFontSize?: string;
+
     @ApiProperty({ description: 'Cor do texto principal', required: false })
+    @IsOptional()
+    @IsString()
     mainTextColor?: string;
+
     @ApiProperty({ description: 'Cor do texto secundário', required: false })
+    @IsOptional()
+    @IsString()
     secondaryTextColor?: string;
+
     @ApiProperty({ description: 'URL do logotipo', required: false })
+    @IsOptional()
+    @IsString()
     logoUrl?: string;
+
     @ApiProperty({ description: 'Ambientes permitidos para teste de API', required: false })
+    @IsOptional()
+    @IsArray()
+    @IsString({ each: true })
     allowedApiTestEnvironments?: string[];
+
     @ApiProperty({ description: 'Itens de menu personalizados', type: [MenuItem], required: false })
+    @IsOptional()
+    @IsArray()
+    @ValidateNested({ each: true })
+    @Type(() => MenuItem)
     menuItems?: MenuItem[];
 }
