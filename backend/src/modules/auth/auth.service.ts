@@ -88,6 +88,7 @@ export class AuthService implements OnModuleInit {
                 {
                     key: 'inactivity_timeout',
                     labelI18nKey: 'auth:config.inactivity_timeout',
+                    descriptionI18nKey: 'auth:config.inactivity_help',
                     type: 'number',
                     defaultValue: '15', // minutos
                     scope: 'GLOBAL',
