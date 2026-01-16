@@ -22,16 +22,19 @@ export function Toggle({ label, checked, onChange, disabled = false, description
                 checked={checked}
                 onChange={onChange}
                 disabled={disabled}
+                style={{ borderColor: 'var(--tertiary-color, #10b981)' }}
                 className={clsx(
                     checked ? "bg-primary-600" : "bg-gray-200",
                     disabled && "opacity-50 cursor-not-allowed",
-                    "relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                    "relative inline-flex h-6 w-11 items-center rounded-full border-2 transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                 )}
             >
                 <span
+                    aria-hidden="true"
+                    style={{ borderColor: 'var(--tertiary-color, #10b981)' }}
                     className={clsx(
-                        checked ? "translate-x-6" : "translate-x-1",
-                        "inline-block h-4 w-4 transform rounded-full bg-white transition-transform"
+                        checked ? 'translate-x-5' : 'translate-x-0.5',
+                        'pointer-events-none inline-block h-4 w-4 transform rounded-full !bg-white shadow ring-0 border-2 transition duration-200 ease-in-out'
                     )}
                 />
             </Switch>

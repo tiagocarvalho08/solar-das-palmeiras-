@@ -11,6 +11,7 @@ import { costCenterEn, costCenterPt } from '../../modules/cost-center/i18n/local
 import { organizationalUnitEn, organizationalUnitPt } from '../../modules/organizational-unit/i18n/locales';
 import { usersEn, usersPt } from '../../modules/users/i18n/locales';
 import { configurationLocales } from '../../modules/configuration/i18n/locales';
+import { authLocales } from '../../modules/auth/i18n/locales';
 import { notificationsEn, notificationsPt } from '../../modules/notifications/i18n/locales';
 import { searchEn, searchPt } from '../../modules/search/i18n/locales';
 import { homeEn, homePt } from '../../modules/home/i18n/locales';
@@ -29,7 +30,7 @@ export const resources = {
         organizationalUnit: organizationalUnitEn,
         users: usersEn,
         configuration: configurationLocales.en,
-        auth: configurationLocales.en, // Map auth namespace to configuration
+        auth: authLocales.en,
         notifications: notificationsEn,
         search: searchEn,
         home: homeEn,
@@ -46,7 +47,7 @@ export const resources = {
         organizationalUnit: organizationalUnitPt,
         users: usersPt,
         configuration: configurationLocales.pt,
-        auth: configurationLocales.pt, // Map auth namespace to configuration
+        auth: authLocales.pt,
         notifications: notificationsPt,
         search: searchPt,
         home: homePt,

@@ -1,6 +1,7 @@
 import { Controller, Post, Body, Get, UseGuards, Req, BadRequestException, UnauthorizedException } from '@nestjs/common';
 import { AuthService } from './auth.service';
-import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import { JwtAuthGuard } from './jwt-auth.guard';
 
 @ApiTags('Authentication')
 @Controller({ path: 'auth', version: '1' })
@@ -39,5 +40,21 @@ export class AuthController {
     @Get('microsoft/callback')
     async microsoftAuthCallback(@Req() req: any) {
         return this.authService.socialLogin(req.user, 'microsoft');
+    }
+
+    @Get('mfa/setup')
+    @UseGuards(JwtAuthGuard) // Requires login
+    @ApiOperation({ summary: 'Gerar segredo MFA', description: 'Gera um segredo MFA para o usuário logado.' })
+    @ApiBearerAuth()
+    async setupMfa(@Req() req: any) {
+        return this.authService.generateMfaSecret(req.user.username);
+    }
+
+    @Post('mfa/enable')
+    @UseGuards(JwtAuthGuard)
+    @ApiOperation({ summary: 'Ativar MFA', description: 'Valida o token e ativa o MFA para o usuário.' })
+    @ApiBearerAuth()
+    async enableMfa(@Req() req: any, @Body() body: { secret: string; token: string }) {
+        return this.authService.enableMfa(req.user.id, body);
     }
 }

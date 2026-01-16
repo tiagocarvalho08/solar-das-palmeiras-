@@ -216,6 +216,13 @@ export class UsersService {
             .getOne();
     }
 
+    async findByIdWithMfa(id: string): Promise<User | null> {
+        return this.usersRepository.createQueryBuilder('user')
+            .addSelect('user.mfaSecret')
+            .where('user.id = :id', { id })
+            .getOne();
+    }
+
     async findOne(id: string): Promise<User> {
         const user = await this.usersRepository.findOne({
             where: { id },
@@ -289,6 +296,13 @@ export class UsersService {
         user.passwordUpdatedAt = new Date();
         user.forcePasswordReset = false;
         await this.usersRepository.save(user);
+    }
+
+    async enableMfa(userId: string, secret: string): Promise<void> {
+        await this.usersRepository.update(userId, {
+            mfaEnabled: true,
+            mfaSecret: secret,
+        });
     }
 
     async remove(id: string): Promise<void> {

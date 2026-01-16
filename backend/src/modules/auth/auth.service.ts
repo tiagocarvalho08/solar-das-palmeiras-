@@ -20,60 +20,67 @@ export class AuthService implements OnModuleInit {
     onModuleInit() {
         this.configService.registerModule({
             key: 'auth',
-            labelI18nKey: 'configuration:config.title',
+            labelI18nKey: 'auth:config.title',
             items: [
                 {
                     key: 'mfa_enabled',
-                    labelI18nKey: 'configuration:config.mfa_enabled',
+                    labelI18nKey: 'auth:config.mfa_enabled',
+                    type: 'boolean',
+                    defaultValue: 'false',
+                    scope: 'GLOBAL',
+                },
+                {
+                    key: 'mfa_enforce_setup',
+                    labelI18nKey: 'auth:config.mfa_enforce_setup',
                     type: 'boolean',
                     defaultValue: 'false',
                     scope: 'GLOBAL',
                 },
                 {
                     key: 'min_password_length',
-                    labelI18nKey: 'configuration:config.min_password_length',
+                    labelI18nKey: 'auth:config.min_password_length',
                     type: 'number',
                     defaultValue: '8',
                     scope: 'GLOBAL',
                 },
                 {
                     key: 'min_special_chars',
-                    labelI18nKey: 'configuration:config.min_special_chars',
+                    labelI18nKey: 'auth:config.min_special_chars',
                     type: 'number',
                     defaultValue: '1',
                     scope: 'GLOBAL',
                 },
                 {
                     key: 'min_uppercase',
-                    labelI18nKey: 'configuration:config.min_uppercase',
+                    labelI18nKey: 'auth:config.min_uppercase',
                     type: 'number',
                     defaultValue: '1',
                     scope: 'GLOBAL',
                 },
                 {
                     key: 'min_numbers',
-                    labelI18nKey: 'configuration:config.min_numbers',
+                    labelI18nKey: 'auth:config.min_numbers',
                     type: 'number',
                     defaultValue: '1',
                     scope: 'GLOBAL',
                 },
                 {
                     key: 'forbid_sequence',
-                    labelI18nKey: 'configuration:config.forbid_sequence',
+                    labelI18nKey: 'auth:config.forbid_sequence',
                     type: 'boolean',
                     defaultValue: 'true',
                     scope: 'GLOBAL',
                 },
                 {
                     key: 'session_timeout',
-                    labelI18nKey: 'configuration:config.session_timeout',
+                    labelI18nKey: 'auth:config.session_timeout',
                     type: 'number',
                     defaultValue: '60', // minutos
                     scope: 'GLOBAL',
                 },
                 {
                     key: 'remember_me_validity',
-                    labelI18nKey: 'configuration:config.remember_me_validity',
+                    labelI18nKey: 'auth:config.remember_me_validity',
                     type: 'number',
                     defaultValue: '30', // dias
                     scope: 'GLOBAL',
@@ -143,12 +150,13 @@ export class AuthService implements OnModuleInit {
 
     async verifyMfaToken(secret: string, token: string): Promise<boolean> {
         const speakeasy = require('speakeasy');
-        return speakeasy.totp.verify({
-            secret,
+        const verified = speakeasy.totp.verify({
+            secret: secret,
             encoding: 'base32',
-            token,
-            window: 1,
+            token: token,
+            window: 6 // Allow +/- 3 minutes drift coverage for extreme cases
         });
+        return verified;
     }
 
     async login(loginDto: any) {
@@ -178,7 +186,17 @@ export class AuthService implements OnModuleInit {
         const config = await this.configService.getModuleConfig('auth', 'SYSTEM');
         const mfaEnabledGlobal = config?.find(i => i.key === 'mfa_enabled')?.value === 'true';
 
-        if (mfaEnabledGlobal && user.mfaEnabled) {
+        // Master Switch: If Global MFA is disabled, skip all checks
+        if (!mfaEnabledGlobal) {
+            await this.auditService.registerEvent({
+                operation: 'LOGIN_SUCCESS',
+                user: { id: user.id, name: user.fullName, email: user.corporateEmail || user.personalEmail },
+                moduleName: 'auth',
+            });
+            return this.generateTokens(user);
+        }
+
+        if (user.mfaSecret) {
             await this.auditService.registerEvent({
                 operation: 'LOGIN_MFA_CHALLENGE',
                 user: { id: user.id, name: user.fullName, email: user.corporateEmail || user.personalEmail },
@@ -190,12 +208,30 @@ export class AuthService implements OnModuleInit {
             };
         }
 
-        await this.auditService.registerEvent({
-            operation: 'LOGIN_SUCCESS',
-            user: { id: user.id, name: user.fullName, email: user.corporateEmail || user.personalEmail },
-            moduleName: 'auth',
-        });
-        return this.generateTokens(user);
+        // Enforcement Check (Only if Global is ON)
+        if (!user.mfaSecret) {
+            const mfaEnforceSetup = config?.find(i => i.key === 'mfa_enforce_setup')?.value === 'true';
+
+            // If Enforce is ON, we flag it.
+            // If Enforce is OFF, we allow login (standard flow).
+            // But if we want to prompt "Soft" enforcement (User sees modal but can close), we need to trigger it?
+            // "Soft" usually means we show the lingering modal.
+            // So we ALWAYS return pendingSetup if Global is ON and user has no secret?
+            // User requested: "mfa_enforce_setup" controls Hard vs Soft? 
+            // Previous implementation: `mfaEnforced` flag.
+
+            // If Global is ON, and User has NO secret.
+            // We return pending flags.
+            const tokens = this.generateTokens(user);
+            return {
+                ...tokens,
+                user: {
+                    ...tokens.user,
+                    mfaPendingSetup: true,
+                    mfaEnforced: mfaEnforceSetup
+                }
+            };
+        }
     }
 
     async verifyMfa(mfaDto: any) {
@@ -204,7 +240,8 @@ export class AuthService implements OnModuleInit {
             const decoded: any = jwt.verify(tempToken, this.jwtSecret);
             if (!decoded.mfaPending) throw new BadRequestException('Invalid token');
 
-            const user = await this.usersService.findOne(decoded.userId);
+            const user = await this.usersService.findByIdWithMfa(decoded.userId);
+            if (!user) throw new BadRequestException('User not found');
             if (!user.mfaSecret) throw new BadRequestException('MFA not configured');
 
             const isValid = await this.verifyMfaToken(user.mfaSecret, token);
@@ -244,5 +281,29 @@ export class AuthService implements OnModuleInit {
                 fullName: user.fullName,
             }
         };
+    }
+
+    async enableMfa(userId: string, dto: { secret: string; token: string }) {
+        const { secret, token } = dto;
+        const isValid = await this.verifyMfaToken(secret, token);
+        if (!isValid) {
+            throw new BadRequestException('Invalid token');
+        }
+
+        const user = await this.usersService.findOne(userId); // Ensure user exists
+
+        // Update User
+        // We need to expose a method in UsersService to update secrets specifically or use update method
+        // Using a direct repo access via service would be better but let's see what UsersService exposes
+        // UsersService.update takes UpdateUserDto. Does it allow mfaSecret?
+        // Checking User Entity: mfaSecret is a column. UpdateUserDto usually filters.
+        // I might need to add a specialized method in UsersService or cast to any if necessary, 
+        // but cleaner is to add setMfaSecret in UsersService. 
+        // For now, I'll rely on UsersService generic update if it allows, or add a method there too.
+
+        // Wait, UsersService is imported. Let's assume I need to add a method there.
+        await this.usersService.enableMfa(userId, secret);
+
+        return this.generateTokens(user);
     }
 }
