@@ -1,4 +1,4 @@
-import axios from 'axios';
+import { apiClient } from '../../../core/api/apiClient';
 
 export interface SearchResult {
     id: string;
@@ -25,7 +25,7 @@ export interface PaginatedSearchResponse {
 }
 
 export const searchModules = async (query: string, page = 1): Promise<PaginatedSearchResponse> => {
-    const response = await axios.get<PaginatedSearchResponse>(`/api/v1/search`, {
+    const response = await apiClient.get<PaginatedSearchResponse>(`/search`, {
         params: { q: query, page },
     });
     return response.data;

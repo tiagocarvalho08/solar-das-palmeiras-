@@ -4,6 +4,7 @@ import { twMerge } from 'tailwind-merge';
 
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
     label?: string;
+    description?: string;
     error?: string;
     leftIcon?: React.ReactNode;
     rightIcon?: React.ReactNode;
@@ -12,6 +13,7 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
 export const Input = forwardRef<HTMLInputElement, InputProps>(({
     className,
     label,
+    description,
     error,
     style,
     leftIcon,
@@ -24,6 +26,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                     {label}
                 </label>
+            )}
+            {description && (
+                <p className="text-sm text-gray-500 mb-2">{description}</p>
             )}
             <div className="relative">
                 {leftIcon && (

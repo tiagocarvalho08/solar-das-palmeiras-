@@ -1,6 +1,6 @@
 import type { Address } from '../types';
 
-const API_URL = '/api/v1/addresses';
+import { apiClient } from '../../../core/api/apiClient';
 
 export interface PaginatedResponse<T> {
     data: T[];
@@ -14,40 +14,25 @@ export interface PaginatedResponse<T> {
 
 export const AddressApi = {
     findAll: async (page = 1, limit = 10, active?: string): Promise<PaginatedResponse<Address>> => {
-        const params = new URLSearchParams({
-            page: page.toString(),
-            limit: limit.toString(),
-        });
-        if (active && active !== 'all') params.append('filters[active]', active);
+        const params: any = { page, limit };
+        if (active && active !== 'all') params['filters[active]'] = active;
 
-        const response = await fetch(`${API_URL}?${params.toString()}`);
-        if (!response.ok) throw new Error('Failed to fetch addresses');
-        return response.json();
+        const response = await apiClient.get<PaginatedResponse<Address>>('/addresses', { params });
+        return response.data;
     },
 
     findOne: async (id: string): Promise<Address> => {
-        const response = await fetch(`${API_URL}/${id}`);
-        if (!response.ok) throw new Error('Failed to fetch address');
-        return response.json();
+        const response = await apiClient.get<Address>(`/addresses/${id}`);
+        return response.data;
     },
 
     create: async (data: { addressMasterId: string; numero: string; complemento?: string; apelido?: string }): Promise<Address> => {
-        const response = await fetch(API_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(data),
-        });
-        if (!response.ok) throw new Error('Failed to create address');
-        return response.json();
+        const response = await apiClient.post<Address>('/addresses', data);
+        return response.data;
     },
 
     update: async (id: string, data: { numero?: string; complemento?: string; apelido?: string }): Promise<Address> => {
-        const response = await fetch(`${API_URL}/${id}`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(data),
-        });
-        if (!response.ok) throw new Error('Failed to update address');
-        return response.json();
+        const response = await apiClient.put<Address>(`/addresses/${id}`, data);
+        return response.data;
     }
 };

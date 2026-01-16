@@ -10,6 +10,9 @@ export const authLocales = {
         'config.forbid_sequence': 'Proibir Sequências (123, abc)',
         'config.session_timeout': 'Tempo Limite da Sessão (min)',
         'config.remember_me_validity': 'Validade "Lembrar-me" (dias)',
+        'config.inactivity_timeout': 'Tempo Máximo de Inatividade (min)',
+        'config.inactivity_help': 'Se fechar o navegador, o contador de inatividade é zerado. Ao reabrir: se marcou "Lembrar-me", o login segue válido (Ex.: 30d). Se não, vale o "Tempo de Sessão" (Ex.: 60min). O timeout de inatividade protege apenas o PC ligado com a tela aberta.',
+        'login.remember_me': 'Lembrar meu login',
     },
     en: {
         'config.title': 'Security',
@@ -22,5 +25,8 @@ export const authLocales = {
         'config.forbid_sequence': 'Forbid Sequences (123, abc)',
         'config.session_timeout': 'Session Timeout (min)',
         'config.remember_me_validity': '"Remember Me" Validity (days)',
+        'config.inactivity_timeout': 'Max Inactivity Timeout (min)',
+        'config.inactivity_help': 'Closing the browser kills the inactivity timer. Upon reopening: if "Remember Me" was checked, login remains valid (e.g, 30d). If not, "Session Timeout" applies (e.g, 60min). Inactivity timeout protects only unattended open screens.',
+        'login.remember_me': 'Remember me',
     }
 };

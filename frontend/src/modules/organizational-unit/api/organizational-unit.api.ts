@@ -1,112 +1,59 @@
 import type { CreateOrganizationalUnitDto, OrganizationalUnit, OrganizationalUnitListResponse, UpdateOrganizationalUnitDto } from '../types';
 
-const API_URL = '/api/v1/organizational-units';
+import { apiClient } from '../../../core/api/apiClient';
 
 export const OrganizationalUnitApi = {
     findAll: async (page = 1, limit = 10, search?: string, parentId?: string, validAt?: string): Promise<OrganizationalUnitListResponse> => {
-        // Map params to API standard
-        const params = new URLSearchParams();
-        params.append('page', page.toString());
-        params.append('limit', limit.toString());
+        const params: any = { page, limit };
 
-        if (search) params.append('q', search);
-        if (parentId) params.append('filters[parentId]', parentId);
-        if (validAt) params.append('filters[validAt]', validAt);
+        if (search) params.q = search;
+        if (parentId) params['filters[parentId]'] = parentId;
+        if (validAt) params['filters[validAt]'] = validAt;
 
-        const response = await fetch(`${API_URL}?${params.toString()}`);
-        if (!response.ok) throw new Error('Failed to fetch organizational units');
-        return response.json();
+        const response = await apiClient.get<OrganizationalUnitListResponse>('/organizational-units', { params });
+        return response.data;
     },
 
     getTree: async (): Promise<OrganizationalUnit[]> => {
-        const res = await fetch(`${API_URL}/tree`);
-        if (!res.ok) throw new Error('Failed to fetch tree');
-        return res.json();
+        const response = await apiClient.get<OrganizationalUnit[]>('/organizational-units/tree');
+        return response.data;
     },
 
     findOne: async (id: string): Promise<OrganizationalUnit> => {
-        const res = await fetch(`${API_URL}/${id}`);
-        if (!res.ok) throw new Error('Failed to fetch organizational unit');
-        return res.json();
+        const response = await apiClient.get<OrganizationalUnit>(`/organizational-units/${id}`);
+        return response.data;
     },
 
     create: async (data: CreateOrganizationalUnitDto): Promise<OrganizationalUnit> => {
-        const res = await fetch(API_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(data),
-        });
-        if (!res.ok) {
-            const err = await res.json();
-            throw new Error(err.message || 'Failed to create organizational unit');
-        }
-        return res.json();
+        const response = await apiClient.post<OrganizationalUnit>('/organizational-units', data);
+        return response.data;
     },
 
     update: async (id: string, data: UpdateOrganizationalUnitDto): Promise<OrganizationalUnit> => {
-        const res = await fetch(`${API_URL}/${id}`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(data),
-        });
-        if (!res.ok) {
-            const err = await res.json();
-            throw new Error(err.message || 'Failed to update organizational unit');
-        }
-        return res.json();
+        const response = await apiClient.put<OrganizationalUnit>(`/organizational-units/${id}`, data);
+        return response.data;
     },
 
     remove: async (id: string): Promise<void> => {
-        const res = await fetch(`${API_URL}/${id}`, {
-            method: 'DELETE',
-        });
-        if (!res.ok) {
-            const err = await res.json();
-            throw new Error(err.message || 'Failed to delete organizational unit');
-        }
+        await apiClient.delete(`/organizational-units/${id}`);
     },
 
     // --- Hierarchy ---
 
     setManager: async (id: string, managerId: string): Promise<void> => {
-        const res = await fetch(`${API_URL}/${id}/manager`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ managerId }),
-        });
-        if (!res.ok) {
-            const err = await res.json();
-            throw new Error(err.message || 'Failed to set manager');
-        }
+        await apiClient.put(`/organizational-units/${id}/manager`, { managerId });
     },
 
     getUsers: async (id: string): Promise<any[]> => {
-        const res = await fetch(`${API_URL}/${id}/users`);
-        if (!res.ok) throw new Error('Failed to fetch unit users');
-        return res.json();
+        const response = await apiClient.get<any[]>(`/organizational-units/${id}/users`);
+        return response.data;
     },
 
     addUsers: async (id: string, userIds: string[]): Promise<void> => {
-        const res = await fetch(`${API_URL}/${id}/users`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ userIds }),
-        });
-        if (!res.ok) {
-            const err = await res.json();
-            throw new Error(err.message || 'Failed to add users');
-        }
+        await apiClient.post(`/organizational-units/${id}/users`, { userIds });
     },
 
     removeUsers: async (id: string, userIds: string[]): Promise<void> => {
-        const res = await fetch(`${API_URL}/${id}/users`, {
-            method: 'DELETE',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ userIds }),
-        });
-        if (!res.ok) {
-            const err = await res.json();
-            throw new Error(err.message || 'Failed to remove users');
-        }
+        await apiClient.delete(`/organizational-units/${id}/users`, { data: { userIds } });
     },
 };

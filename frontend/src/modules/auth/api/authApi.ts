@@ -1,11 +1,7 @@
-import axios from 'axios';
-
-const api = axios.create({
-    baseURL: '/api/v1',
-});
+import { apiClient } from '../../../core/api/apiClient';
 
 export const authApi = {
-    login: (credentials: any) => api.post('/auth/login', credentials),
-    verifyMfa: (data: any) => api.post('/auth/mfa/verify', data),
+    login: (credentials: any) => apiClient.post('/auth/login', credentials),
+    verifyMfa: (data: any) => apiClient.post('/auth/mfa/verify', data),
     // Callbacks de social auth redirecionam o navegador, não são chamadas de API diretas aqui geralmente
 };

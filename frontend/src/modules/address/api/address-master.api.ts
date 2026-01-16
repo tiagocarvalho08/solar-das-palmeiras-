@@ -1,38 +1,30 @@
 import type { AddressMaster } from '../types';
 
-const API_URL = '/api/v1/address-master';
+import { apiClient } from '../../../core/api/apiClient';
 import type { PaginatedResponse } from './address.api';
 
 export const AddressMasterApi = {
     findAll: async (page = 1, limit = 10, search?: string, cep?: string, active?: string): Promise<PaginatedResponse<AddressMaster>> => {
-        const params = new URLSearchParams({
-            page: page.toString(),
-            limit: limit.toString(),
-        });
-        if (search) params.append('q', search);
-        if (cep) params.append('filters[cep]', cep);
-        if (active && active !== 'all') params.append('filters[active]', active);
+        const params: any = { page, limit };
+        if (search) params.q = search;
+        if (cep) params['filters[cep]'] = cep;
+        if (active && active !== 'all') params['filters[active]'] = active;
 
-        const response = await fetch(`${API_URL}?${params.toString()}`);
-        if (!response.ok) throw new Error('Failed to fetch address masters');
-        return response.json();
+        const response = await apiClient.get<PaginatedResponse<AddressMaster>>('/address-master', { params });
+        return response.data;
     },
     findByCep: async (cep: string): Promise<AddressMaster> => {
-        const response = await fetch(`${API_URL}/by-cep?cep=${cep}`);
-        if (!response.ok) throw new Error('CEP not found or error fetching data');
-        return response.json();
+        const response = await apiClient.get<AddressMaster>(`/address-master/by-cep`, { params: { cep } });
+        return response.data;
     },
 
     importCsv: async (file: File): Promise<{ totalRows: number; importedRows: number; errors: any[] }> => {
         const formData = new FormData();
         formData.append('file', file);
 
-        const response = await fetch(`${API_URL}/import/csv`, {
-            method: 'POST',
-            body: formData,
+        const response = await apiClient.post('/address-master/import/csv', formData, {
+            headers: { 'Content-Type': 'multipart/form-data' },
         });
-
-        if (!response.ok) throw new Error('Failed to import CSV');
-        return response.json();
+        return response.data;
     }
 };

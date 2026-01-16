@@ -1,4 +1,6 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { jwtDecode } from 'jwt-decode';
+import { authEvents } from '../../../core/api/apiClient';
 
 interface AuthContextType {
     user: any | null;
@@ -15,11 +17,41 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        const storedUser = localStorage.getItem('user');
-        if (storedUser) {
-            setUser(JSON.parse(storedUser));
-        }
-        setLoading(false);
+        const checkAuth = () => {
+            const storedUser = localStorage.getItem('user');
+            const token = localStorage.getItem('access_token');
+
+            if (storedUser && token) {
+                try {
+                    const decoded: any = jwtDecode(token);
+                    const currentTime = Date.now() / 1000;
+
+                    if (decoded.exp < currentTime) {
+                        // Token expired
+                        logout();
+                    } else {
+                        setUser(JSON.parse(storedUser));
+                    }
+                } catch (e) {
+                    // Invalid token
+                    logout();
+                }
+            }
+            setLoading(false);
+        };
+
+        checkAuth();
+
+        // Listen for unauthorized events from apiClient
+        const handleUnauthorized = () => {
+            logout();
+        };
+
+        authEvents.addEventListener('auth:unauthorized', handleUnauthorized);
+
+        return () => {
+            authEvents.removeEventListener('auth:unauthorized', handleUnauthorized);
+        };
     }, []);
 
     const login = (data: any) => {
@@ -28,11 +60,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setUser(data.user);
     };
 
-    const logout = () => {
+    const logout = useCallback(() => {
         localStorage.removeItem('access_token');
         localStorage.removeItem('user');
         setUser(null);
-    };
+    }, []);
 
     return (
         <AuthContext.Provider value={{ user, isAuthenticated: !!user, login, logout, loading }}>

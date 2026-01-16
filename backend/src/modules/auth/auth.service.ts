@@ -84,6 +84,14 @@ export class AuthService implements OnModuleInit {
                     type: 'number',
                     defaultValue: '30', // dias
                     scope: 'GLOBAL',
+                },
+                {
+                    key: 'inactivity_timeout',
+                    labelI18nKey: 'auth:config.inactivity_timeout',
+                    descriptionI18nKey: 'auth:config.inactivity_help',
+                    type: 'number',
+                    defaultValue: '15', // minutos
+                    scope: 'GLOBAL',
                 }
             ]
         });
@@ -160,7 +168,7 @@ export class AuthService implements OnModuleInit {
     }
 
     async login(loginDto: any) {
-        const { username, password } = loginDto;
+        const { username, password, rememberMe } = loginDto;
         const user = await this.usersService.findOneByUsernameWithPassword(username);
 
         if (!user || !user.passwordHash) {
@@ -191,9 +199,10 @@ export class AuthService implements OnModuleInit {
             await this.auditService.registerEvent({
                 operation: 'LOGIN_SUCCESS',
                 user: { id: user.id, name: user.fullName, email: user.corporateEmail || user.personalEmail },
+                detail: { rememberMe },
                 moduleName: 'auth',
             });
-            return this.generateTokens(user);
+            return this.generateTokens(user, rememberMe, config || []);
         }
 
         if (user.mfaSecret) {
@@ -204,7 +213,7 @@ export class AuthService implements OnModuleInit {
             });
             return {
                 mfaRequired: true,
-                tempToken: jwt.sign({ userId: user.id, mfaPending: true }, this.jwtSecret, { expiresIn: '5m' }),
+                tempToken: jwt.sign({ userId: user.id, mfaPending: true, rememberMe }, this.jwtSecret, { expiresIn: '5m' }),
             };
         }
 
@@ -222,7 +231,7 @@ export class AuthService implements OnModuleInit {
 
             // If Global is ON, and User has NO secret.
             // We return pending flags.
-            const tokens = this.generateTokens(user);
+            const tokens = this.generateTokens(user, rememberMe, config || []);
             return {
                 ...tokens,
                 user: {
@@ -259,7 +268,10 @@ export class AuthService implements OnModuleInit {
                 user: { id: user.id, name: user.fullName, email: user.corporateEmail || user.personalEmail },
                 moduleName: 'auth',
             });
-            return this.generateTokens(user);
+
+            // Fetch config again to calculate expiration
+            const config = await this.configService.getModuleConfig('auth', 'SYSTEM');
+            return this.generateTokens(user, decoded.rememberMe, config || []);
         } catch (e) {
             throw new UnauthorizedException('Invalid or expired MFA session');
         }
@@ -271,10 +283,17 @@ export class AuthService implements OnModuleInit {
         return { message: 'Social login successful', profile };
     }
 
-    private generateTokens(user: any) {
+    private generateTokens(user: any, rememberMe: boolean = false, config: any[] = []) {
         const payload = { sub: user.id, username: user.username };
+
+        const getVal = (key: string) => config.find(item => item.key === key)?.value;
+        const sessionTimeout = parseInt(getVal('session_timeout') || '60');
+        const rememberValidity = parseInt(getVal('remember_me_validity') || '30');
+
+        const expiresIn = rememberMe ? `${rememberValidity}d` : `${sessionTimeout}m`;
+
         return {
-            access_token: jwt.sign(payload, this.jwtSecret, { expiresIn: '1h' }),
+            access_token: jwt.sign(payload, this.jwtSecret, { expiresIn: expiresIn as any }),
             user: {
                 id: user.id,
                 username: user.username,
@@ -304,6 +323,6 @@ export class AuthService implements OnModuleInit {
         // Wait, UsersService is imported. Let's assume I need to add a method there.
         await this.usersService.enableMfa(userId, secret);
 
-        return this.generateTokens(user);
+        return this.generateTokens(user, false); // Enable MFA doesn't usually remember me, default false
     }
 }

@@ -30,10 +30,19 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
   return <>{children}</>;
 };
 
+import { useInactivity } from './core/hooks/useInactivity';
+
+// Componente wrapper para usar o hook dentro do AuthProvider
+const InactivityHandler = () => {
+  useInactivity();
+  return null;
+};
+
 function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
+        <InactivityHandler />
         <UIProvider>
           <ToastProvider>
             <BrowserRouter>

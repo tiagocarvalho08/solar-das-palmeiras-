@@ -79,6 +79,7 @@ export function ConfigurationDetail() {
                                             return (
                                                 <Input
                                                     label={t(item.labelI18nKey)}
+                                                    description={item.descriptionI18nKey ? t(item.descriptionI18nKey) : undefined}
                                                     {...field}
                                                     type={item.type === 'number' ? 'number' : 'text'}
                                                 />
