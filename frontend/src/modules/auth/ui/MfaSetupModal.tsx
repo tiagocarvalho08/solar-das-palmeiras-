@@ -4,14 +4,19 @@ import { QRCodeSVG } from 'qrcode.react';
 import { Button } from '../../../core/ui/Button';
 import { Input } from '../../../core/ui/Input';
 import axios from 'axios';
-import { X, CheckCircle } from 'lucide-react';
+import { X, CheckCircle, LogOut } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+
+
 
 interface MfaSetupModalProps {
     isOpen: boolean;
     onClose: () => void;
+    enforced?: boolean;
 }
 
-export function MfaSetupModal({ isOpen, onClose }: MfaSetupModalProps) {
+export function MfaSetupModal({ isOpen, onClose, enforced = false }: MfaSetupModalProps) {
+    const { login, logout } = useAuth();
     const [step, setStep] = useState<'generate' | 'verify' | 'success'>('generate');
     const [secret, setSecret] = useState<string>('');
     const [qrUrl, setQrUrl] = useState<string>('');
@@ -43,7 +48,8 @@ export function MfaSetupModal({ isOpen, onClose }: MfaSetupModalProps) {
         setLoading(true);
         setError('');
         try {
-            await axios.post('/api/v1/auth/mfa/enable', { secret, token }, { headers: getAuthHeader() });
+            const res = await axios.post('/api/v1/auth/mfa/enable', { secret, token }, { headers: getAuthHeader() });
+            login(res.data);
             setStep('success');
         } catch (err) {
             console.error(err);
@@ -53,17 +59,30 @@ export function MfaSetupModal({ isOpen, onClose }: MfaSetupModalProps) {
         }
     };
 
+    const handleClose = () => {
+        if (!enforced) {
+            onClose();
+        }
+    };
+
     return (
-        <Dialog open={isOpen} onClose={onClose} className="relative z-50">
+        <Dialog open={isOpen} onClose={handleClose} className="relative z-50">
             <div className="fixed inset-0 bg-black/30" aria-hidden="true" />
 
             <div className="fixed inset-0 flex items-center justify-center p-4">
                 <Dialog.Panel className="w-full max-w-md rounded bg-white p-6 shadow-xl">
                     <div className="flex justify-between items-center mb-4">
-                        <Dialog.Title className="text-lg font-bold">Configurar MFA</Dialog.Title>
-                        <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
-                            <X className="w-5 h-5" />
-                        </button>
+                        <Dialog.Title className="text-lg font-bold">Configurar MFA {enforced && '(Obrigatório)'}</Dialog.Title>
+                        {!enforced && (
+                            <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
+                                <X className="w-5 h-5" />
+                            </button>
+                        )}
+                        {enforced && (
+                            <button onClick={logout} className="text-red-500 hover:text-red-700 flex items-center text-sm">
+                                <LogOut className="w-4 h-4 mr-1" /> Sair
+                            </button>
+                        )}
                     </div>
 
                     {step === 'generate' && (

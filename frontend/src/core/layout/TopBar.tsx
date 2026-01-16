@@ -29,6 +29,12 @@ export const TopBar: React.FC<TopBarProps> = ({ onMenuClick }) => {
         }
     };
 
+    React.useEffect(() => {
+        if (user?.mfaPendingSetup) {
+            setIsMfaModalOpen(true);
+        }
+    }, [user]);
+
     const handleLogout = () => {
         logout();
         navigate('/login');
@@ -160,7 +166,11 @@ export const TopBar: React.FC<TopBarProps> = ({ onMenuClick }) => {
                 </div>
             </Modal>
 
-            <MfaSetupModal isOpen={isMfaModalOpen} onClose={() => setIsMfaModalOpen(false)} />
+            <MfaSetupModal
+                isOpen={isMfaModalOpen}
+                onClose={() => setIsMfaModalOpen(false)}
+                enforced={user?.mfaEnforced}
+            />
         </header>
     );
 };

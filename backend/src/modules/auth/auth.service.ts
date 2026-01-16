@@ -30,6 +30,13 @@ export class AuthService implements OnModuleInit {
                     scope: 'GLOBAL',
                 },
                 {
+                    key: 'mfa_enforce_setup',
+                    labelI18nKey: 'configuration:config.mfa_enforce_setup',
+                    type: 'boolean',
+                    defaultValue: 'false',
+                    scope: 'GLOBAL',
+                },
+                {
                     key: 'min_password_length',
                     labelI18nKey: 'configuration:config.min_password_length',
                     type: 'number',
@@ -191,6 +198,19 @@ export class AuthService implements OnModuleInit {
             };
         }
 
+        if ((mfaEnabledGlobal || user.mfaEnabled) && !user.mfaSecret) {
+            const mfaEnforceSetup = config?.find(i => i.key === 'mfa_enforce_setup')?.value === 'true';
+            const tokens = this.generateTokens(user);
+            return {
+                ...tokens,
+                user: {
+                    ...tokens.user,
+                    mfaPendingSetup: true,
+                    mfaEnforced: mfaEnforceSetup
+                }
+            };
+        }
+
         await this.auditService.registerEvent({
             operation: 'LOGIN_SUCCESS',
             user: { id: user.id, name: user.fullName, email: user.corporateEmail || user.personalEmail },
@@ -269,6 +289,6 @@ export class AuthService implements OnModuleInit {
         // Wait, UsersService is imported. Let's assume I need to add a method there.
         await this.usersService.enableMfa(userId, secret);
 
-        return { success: true };
+        return this.generateTokens(user);
     }
 }
