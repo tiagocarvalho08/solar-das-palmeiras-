@@ -1,0 +1,35 @@
+{
+    "id": "7f8e9d0c-1b2a-43c5-86d9-0e1f2a3b4c5d",
+    "key": "auth",
+    "version": "1.0.0",
+    "name": "Autenticação e Segurança",
+    "description": "Gestão de identidade, login, MFA e políticas de senha.",
+    "menuItems": [],
+    "apis": [
+        {
+            "name": "Auth API",
+            "description": "API para autenticação, login e gestão de sessão.",
+            "type": "publica",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/auth",
+            "status": "ativa",
+            "permission": "login",
+            "permissionDescription": "Permite realizar login no sistema."
+        }
+    ],
+    "dependencies": [
+        "users",
+        "configuration"
+    ],
+    "releaseNotes": [
+        {
+            "version": "1.0.0",
+            "notes": [
+                "Implementação básica de login (JWT)",
+                "Suporte a MFA (TOTP)",
+                "Políticas de senha configuráveis"
+            ]
+        }
+    ]
+}

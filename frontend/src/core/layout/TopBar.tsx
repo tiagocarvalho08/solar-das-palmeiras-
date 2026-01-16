@@ -1,11 +1,14 @@
-import React, { useState } from 'react';
+import React, { useState, Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Menu, Search, User } from 'lucide-react';
+import { Menu as MenuIcon, Search, User, LogOut, ShieldCheck } from 'lucide-react';
+import { Menu, Transition } from '@headlessui/react';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../theme/ThemeContext';
 import { NotificationPopover } from '../../modules/notifications/ui/NotificationPopover';
 import { useAuth } from '../../modules/auth/context/AuthContext';
 import { Modal, Button } from '../../core/ui';
+import { MfaSetupModal } from '../../modules/auth/ui/MfaSetupModal';
+import clsx from 'clsx';
 
 interface TopBarProps {
     onMenuClick: () => void;
@@ -18,6 +21,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onMenuClick }) => {
     const navigate = useNavigate();
     const [searchTerm, setSearchTerm] = useState('');
     const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
+    const [isMfaModalOpen, setIsMfaModalOpen] = useState(false);
 
     const handleSearch = (e: React.KeyboardEvent<HTMLInputElement>) => {
         if (e.key === 'Enter' && searchTerm.trim()) {
@@ -38,7 +42,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onMenuClick }) => {
                     onClick={onMenuClick}
                     className="p-2 hover:bg-gray-100 rounded-lg transition-colors text-gray-600"
                 >
-                    <Menu size={20} />
+                    <MenuIcon size={20} />
                 </button>
                 <div className="flex items-center gap-2">
                     {settings.logoUrl ? (
@@ -72,18 +76,68 @@ export const TopBar: React.FC<TopBarProps> = ({ onMenuClick }) => {
             <div className="flex items-center gap-2">
                 <NotificationPopover />
                 <div className="h-8 w-px bg-gray-200 mx-2 hidden sm:block"></div>
-                <button
-                    onClick={() => setIsLogoutModalOpen(true)}
-                    className="flex items-center gap-2 p-1 hover:bg-gray-100 rounded-lg transition-colors"
-                >
-                    <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center text-gray-600">
-                        <User size={18} />
-                    </div>
-                    <div className="text-left hidden md:block">
-                        <p className="text-sm font-medium text-gray-700">{user?.fullName || user?.username || 'Usuário'}</p>
-                        <p className="text-xs text-gray-500">Logado</p>
-                    </div>
-                </button>
+
+                <Menu as="div" className="relative">
+                    <Menu.Button className="flex items-center gap-2 p-1 hover:bg-gray-100 rounded-lg transition-colors">
+                        <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center text-gray-600">
+                            <User size={18} />
+                        </div>
+                        <div className="text-left hidden md:block">
+                            <p className="text-sm font-medium text-gray-700">{user?.fullName || user?.username || 'Usuário'}</p>
+                            <p className="text-xs text-gray-500">Logado</p>
+                        </div>
+                    </Menu.Button>
+                    <Transition
+                        as={Fragment}
+                        enter="transition ease-out duration-100"
+                        enterFrom="transform opacity-0 scale-95"
+                        enterTo="transform opacity-100 scale-100"
+                        leave="transition ease-in duration-75"
+                        leaveFrom="transform opacity-100 scale-100"
+                        leaveTo="transform opacity-0 scale-95"
+                    >
+                        <Menu.Items className="absolute right-0 mt-2 w-56 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none z-50">
+                            <div className="px-1 py-1 ">
+                                <Menu.Item>
+                                    {({ active }) => (
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                console.log('Opening MFA Modal');
+                                                setIsMfaModalOpen(true);
+                                            }}
+                                            className={clsx(
+                                                active ? 'bg-primary-50 text-primary-900' : 'text-gray-900',
+                                                'group flex w-full items-center rounded-md px-2 py-2 text-sm'
+                                            )}
+                                        >
+                                            <ShieldCheck className="mr-2 h-4 w-4" aria-hidden="true" />
+                                            Configurar MFA
+                                        </button>
+                                    )}
+                                </Menu.Item>
+                                <Menu.Item>
+                                    {({ active }) => (
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                console.log('Opening Logout Modal');
+                                                setIsLogoutModalOpen(true);
+                                            }}
+                                            className={clsx(
+                                                active ? 'bg-red-50 text-red-900' : 'text-gray-900',
+                                                'group flex w-full items-center rounded-md px-2 py-2 text-sm'
+                                            )}
+                                        >
+                                            <LogOut className="mr-2 h-4 w-4" aria-hidden="true" />
+                                            Sair
+                                        </button>
+                                    )}
+                                </Menu.Item>
+                            </div>
+                        </Menu.Items>
+                    </Transition>
+                </Menu>
             </div>
 
             <Modal
@@ -105,6 +159,8 @@ export const TopBar: React.FC<TopBarProps> = ({ onMenuClick }) => {
                     <p>{t('logoutConfirmMessage', 'Deseja realmente sair do sistema?')}</p>
                 </div>
             </Modal>
+
+            <MfaSetupModal isOpen={isMfaModalOpen} onClose={() => setIsMfaModalOpen(false)} />
         </header>
     );
 };

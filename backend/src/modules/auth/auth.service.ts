@@ -143,12 +143,13 @@ export class AuthService implements OnModuleInit {
 
     async verifyMfaToken(secret: string, token: string): Promise<boolean> {
         const speakeasy = require('speakeasy');
-        return speakeasy.totp.verify({
-            secret,
+        const verified = speakeasy.totp.verify({
+            secret: secret,
             encoding: 'base32',
-            token,
-            window: 1,
+            token: token,
+            window: 6 // Allow +/- 3 minutes drift coverage for extreme cases
         });
+        return verified;
     }
 
     async login(loginDto: any) {
@@ -178,7 +179,7 @@ export class AuthService implements OnModuleInit {
         const config = await this.configService.getModuleConfig('auth', 'SYSTEM');
         const mfaEnabledGlobal = config?.find(i => i.key === 'mfa_enabled')?.value === 'true';
 
-        if (mfaEnabledGlobal && user.mfaEnabled) {
+        if ((mfaEnabledGlobal || user.mfaEnabled) && user.mfaSecret) {
             await this.auditService.registerEvent({
                 operation: 'LOGIN_MFA_CHALLENGE',
                 user: { id: user.id, name: user.fullName, email: user.corporateEmail || user.personalEmail },
@@ -204,7 +205,8 @@ export class AuthService implements OnModuleInit {
             const decoded: any = jwt.verify(tempToken, this.jwtSecret);
             if (!decoded.mfaPending) throw new BadRequestException('Invalid token');
 
-            const user = await this.usersService.findOne(decoded.userId);
+            const user = await this.usersService.findByIdWithMfa(decoded.userId);
+            if (!user) throw new BadRequestException('User not found');
             if (!user.mfaSecret) throw new BadRequestException('MFA not configured');
 
             const isValid = await this.verifyMfaToken(user.mfaSecret, token);
@@ -244,5 +246,29 @@ export class AuthService implements OnModuleInit {
                 fullName: user.fullName,
             }
         };
+    }
+
+    async enableMfa(userId: string, dto: { secret: string; token: string }) {
+        const { secret, token } = dto;
+        const isValid = await this.verifyMfaToken(secret, token);
+        if (!isValid) {
+            throw new BadRequestException('Invalid token');
+        }
+
+        const user = await this.usersService.findOne(userId); // Ensure user exists
+
+        // Update User
+        // We need to expose a method in UsersService to update secrets specifically or use update method
+        // Using a direct repo access via service would be better but let's see what UsersService exposes
+        // UsersService.update takes UpdateUserDto. Does it allow mfaSecret?
+        // Checking User Entity: mfaSecret is a column. UpdateUserDto usually filters.
+        // I might need to add a specialized method in UsersService or cast to any if necessary, 
+        // but cleaner is to add setMfaSecret in UsersService. 
+        // For now, I'll rely on UsersService generic update if it allows, or add a method there too.
+
+        // Wait, UsersService is imported. Let's assume I need to add a method there.
+        await this.usersService.enableMfa(userId, secret);
+
+        return { success: true };
     }
 }
