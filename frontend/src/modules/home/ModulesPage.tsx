@@ -21,7 +21,7 @@ export function ModulesPage() {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        fetch('http://localhost:3000/api/v1/modules') // Fetching ALL modules for the catalog, or keep recent? Request said "home da aplicação" which usually implies the full list or dashboard. But the previous code was /recent. Let's use /modules (findAll) to show all available modules in the catalog.
+        fetch('http://localhost:3000/api/v1/modules?limit=100') // Fetching ALL modules for the catalog
             .then(res => res.json())
             .then(data => {
                 setRecentModules(data.data || []); // Handle paginated result

@@ -96,6 +96,24 @@ export class CustomizationService implements OnModuleInit {
                     (settings.menuItems as any[]).push(hierarchyItem);
                     await this.settingsRepository.save(settings);
                 }
+
+                // Check if Notifications exists (NEW)
+                const hasNotifications = settings.menuItems?.some(item => item.path === '/notifications');
+                if (!hasNotifications) {
+                    const notifItem = { label: 'Notificações', path: '/notifications', icon: 'Bell', order: 10 };
+                    if (!settings.menuItems) settings.menuItems = [];
+                    (settings.menuItems as any[]).push(notifItem);
+                    await this.settingsRepository.save(settings);
+                }
+
+                // Check if Positions exists (NEW)
+                const hasPositions = settings.menuItems?.some(item => item.path === '/positions');
+                if (!hasPositions) {
+                    const posItem = { label: 'Cargos', path: '/positions', icon: 'Briefcase', order: 11 };
+                    if (!settings.menuItems) settings.menuItems = [];
+                    (settings.menuItems as any[]).push(posItem);
+                    await this.settingsRepository.save(settings);
+                }
             }
         }
     }

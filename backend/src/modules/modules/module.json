@@ -1,0 +1,37 @@
+{
+    "id": "0192e21c-8b8a-7234-93e1-56781234a9b7",
+    "key": "modules",
+    "version": "1.0.0",
+    "name": "Registro de Módulos",
+    "description": "Catálogo central e registro de todos os módulos do sistema.",
+    "menuItems": [
+        {
+            "id": "0192e21d-2345-6789-abcd-ef0123456789",
+            "title": "Módulos",
+            "icon": "Box",
+            "route": "/modules",
+            "permission": "viewModules",
+            "permissionDescription": "Permite visualizar o catálogo de módulos."
+        }
+    ],
+    "dependencies": [],
+    "releaseNotes": [
+        {
+            "version": "1.0.0",
+            "notes": "Sistema de registro e descoberta de módulos"
+        }
+    ],
+    "apis": [
+        {
+            "name": "Modules API",
+            "description": "API para listagem e descoberta de módulos.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/modules",
+            "status": "ativa",
+            "permission": "viewModules",
+            "permissionDescription": "Permite listar módulos instalados."
+        }
+    ]
+}

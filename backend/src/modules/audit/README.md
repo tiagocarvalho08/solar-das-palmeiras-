@@ -1,20 +1,20 @@
 # Módulo de Auditoria
 
-O módulo de **Auditoria** centraliza o registro de atividades críticas do sistema, garantindo rastreabilidade e conformidade com normas de segurança.
+## Objetivo
+O módulo de **Auditoria** é o mecanismo central de rastreabilidade do sistema. Ele registra eventos críticos, operações sensíveis e alterações de dados, garantindo conformidade e segurança. Seu design foca na imutabilidade e detalhamento granular das ações.
 
 ## Funcionalidades Principais
+*   **Log de Eventos**: Registro de ações como Login, Logout, Erros, Tentativas de Acesso.
+*   **Log de Dados (Data Change)**: Rastreamento detalhado de alterações em registros (INSERT, UPDATE, DELETE), capturando valores "Antes" e "Depois" (Old/New Value).
+*   **Visualização**: Interface para consulta de logs com filtros avançados (por módulo, usuário, operação).
 
-*   **Log Automático**: Intercepta operações de escrita (Create, Update, Delete) via Subscribers do TypeORM.
-*   **Rastreabilidade**: Armazena quem fez, o quê, quando e o IP de origem.
-*   **Comparação de Mudanças**: Registra o estado anterior e o novo estado dos dados (diff).
-*   **Visualização Detalhada**: Interface para consulta de logs com filtros avançados por módulo, usuário e data.
-
-## Integrações
-
-*   **Global**: Todos os módulos persistentes do sistema são automaticamente auditados se utilizarem o repositório padrão.
-
-## Detalhes Técnicos
-
-*   **Entidade**: `AuditLog`
-*   **Tabela**: `audit_logs`
-*   **Dependências**: Nenhuma (Módulo Core).
+## Regras de Negócio
+1.  **Imutabilidade**: Registros de auditoria são criados para serem definitivos; o sistema não expõe rotas para editar ou excluir logs (exceto via acesso direto ao banco por admin DB).
+2.  **Rastreamento Completo**:
+    *   Todo evento deve conter: Usuário (Autor), Módulo de Origem, Tipo de Operação e Detalhes (JSON).
+    *   Para alterações de dados (`Data Change`), o sistema salva o campo específico que mudou.
+3.  **Performance**:
+    *   Logs são indexados por data e operação.
+    *   A listagem padrão ordena do mais recente para o mais antigo.
+4.  **Segurança**:
+    *   As senhas e dados sensíveis (como segredos MFA) **nunca** devem ser logados em texto plano.
