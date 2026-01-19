@@ -41,6 +41,7 @@ import { UserPermission } from './modules/permissions/entities/user-permission.e
 import { PermissionRequest } from './modules/permissions/entities/permission-request.entity';
 import { PermissionSetting } from './modules/permissions/entities/permission-setting.entity';
 import { AuthModule } from './modules/auth/auth.module';
+import { EmailModule } from './modules/email/email.module';
 
 @Module({
   imports: [
@@ -98,6 +99,7 @@ import { AuthModule } from './modules/auth/auth.module';
     PositionsModule,
     PermissionsModule,
     AuthModule,
+    EmailModule,
   ],
   controllers: [AppController],
   providers: [

@@ -19,6 +19,7 @@ import { HierarchyModule } from './modules/hierarchy/HierarchyModule';
 import { PositionsModule } from './modules/positions/ui/PositionsModule';
 import { ApisModule } from './modules/apis/ApisModule';
 import { PermissionsPage } from './modules/permissions/ui/PermissionsPage';
+import { EmailModule } from './modules/email/EmailModule';
 import { UIProvider } from './core/contexts/UIContext';
 import { AuthProvider, useAuth } from './modules/auth/context/AuthContext';
 import { LoginPage } from './modules/auth/ui/LoginPage';
@@ -65,6 +66,7 @@ function App() {
                   <Route path="positions/*" element={<PositionsModule />} />
                   <Route path="apis/*" element={<ApisModule />} />
                   <Route path="permissions" element={<PermissionsPage />} />
+                  <Route path="email/*" element={<EmailModule />} />
 
                   <Route path="/admin/users" element={<UserList />} />
                   <Route path="/admin/users/new" element={<UserForm />} />
