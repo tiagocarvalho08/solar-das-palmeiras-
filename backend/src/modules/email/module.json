@@ -1,0 +1,50 @@
+{
+    "id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+    "key": "email",
+    "version": "1.0.0",
+    "name": "E-mail Manager",
+    "description": "Gerenciamento de templates, envios e logs de e-mail.",
+    "category": "system",
+    "menuItems": [
+        {
+            "key": "email-dashboard",
+            "labelI18nKey": "email:menu.dashboard",
+            "path": "/email",
+            "icon": "Mail",
+            "description": "Visão geral e logs de envios"
+        },
+        {
+            "key": "email-templates",
+            "labelI18nKey": "email:menu.templates",
+            "path": "/email/templates",
+            "icon": "FileText",
+            "description": "Gerenciar templates de e-mail"
+        },
+        {
+            "key": "email-styles",
+            "labelI18nKey": "email:menu.styles",
+            "path": "/email/styles",
+            "icon": "Layout",
+            "description": "Gerenciar headers e footers"
+        },
+        {
+            "key": "email-blocklist",
+            "labelI18nKey": "email:menu.blocklist",
+            "path": "/email/blocklist",
+            "icon": "ShieldAlert",
+            "description": "Lista de e-mails bloqueados"
+        }
+    ],
+    "dependencies": [],
+    "releaseNotes": [
+        {
+            "version": "1.0.0",
+            "notes": [
+                "Módulo inicial de gestão de e-mails"
+            ]
+        }
+    ],
+    "apis": {
+        "contextPath": "/api/v1/email"
+    }
+}

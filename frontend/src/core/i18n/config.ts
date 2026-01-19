@@ -17,6 +17,7 @@ import { searchEn, searchPt } from '../../modules/search/i18n/locales';
 import { homeEn, homePt } from '../../modules/home/i18n/locales';
 import { apisEn, apisPt } from '../../modules/apis/i18n/locales';
 import { permissionsEn, permissionsPt } from '../../modules/permissions/i18n/permissions';
+import { emailLocales } from '../../modules/email/i18n/locales';
 
 // Module translations will be added here
 export const resources = {
@@ -36,6 +37,7 @@ export const resources = {
         home: homeEn,
         apis: apisEn,
         permissions: permissionsEn,
+        email: emailLocales.en,
     },
     pt: {
         common: commonPt,
@@ -53,6 +55,7 @@ export const resources = {
         home: homePt,
         apis: apisPt,
         permissions: permissionsPt,
+        email: emailLocales.pt,
     },
 } as const;
 

@@ -13,7 +13,7 @@ export class SettingsDefinition {
     settingKey: string;
 
     @Column()
-    type: string; // 'boolean', 'date', 'color', 'email', 'money', 'text', 'number', 'select'
+    type: string; // 'boolean', 'date', 'color', 'email', 'money', 'text', 'number', 'select', 'password'
 
     @Column({ name: 'label_i18n_key' })
     labelI18nKey: string;

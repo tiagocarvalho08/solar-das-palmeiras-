@@ -75,13 +75,14 @@ export function ConfigurationDetail() {
                                             );
                                         case 'text':
                                         case 'email':
+                                        case 'password':
                                         case 'number': // Simplification: using standard input
                                             return (
                                                 <Input
                                                     label={t(item.labelI18nKey)}
                                                     description={item.descriptionI18nKey ? t(item.descriptionI18nKey) : undefined}
                                                     {...field}
-                                                    type={item.type === 'number' ? 'number' : 'text'}
+                                                    type={item.type === 'number' ? 'number' : item.type === 'password' ? 'password' : 'text'}
                                                 />
                                             );
                                         case 'money':
