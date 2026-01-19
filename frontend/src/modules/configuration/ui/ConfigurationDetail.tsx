@@ -19,7 +19,8 @@ export function ConfigurationDetail() {
     const { moduleKey } = useParams<{ moduleKey: string }>();
     const { config, loading, error, saveConfig } = useModuleConfig(moduleKey);
 
-    const { control, handleSubmit, reset } = useForm();
+    const { control, handleSubmit, reset, watch } = useForm();
+    const currentValues = watch();
 
     useEffect(() => {
         if (config.length > 0) {
@@ -44,6 +45,20 @@ export function ConfigurationDetail() {
         await saveConfig(payload);
     };
 
+    const shouldShowItem = (item: any) => {
+        if (!item.condition) return true;
+        const dependentValue = currentValues[item.condition.key];
+
+        // Logica simples de igualdade/diferença
+        if (item.condition.operator === 'eq') {
+            return dependentValue === item.condition.value;
+        }
+        if (item.condition.operator === 'neq') {
+            return dependentValue !== item.condition.value;
+        }
+        return true;
+    };
+
     if (loading) return <div className="p-6">Carregando...</div>;
     if (error) return <div className="p-6 text-red-600">Erro: {error}</div>;
 
@@ -57,82 +72,86 @@ export function ConfigurationDetail() {
 
             <Card className="p-6">
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 max-w-3xl">
-                    {config.map((item) => (
-                        <div key={item.key} className={clsx("pb-4 border-b border-gray-100 last:border-0")}>
-                            <Controller
-                                name={item.key}
-                                control={control}
-                                render={({ field }) => {
-                                    switch (item.type) {
-                                        case 'boolean':
-                                            return (
-                                                <Toggle
-                                                    label={t(item.labelI18nKey)}
-                                                    description={item.descriptionI18nKey ? t(item.descriptionI18nKey) : undefined}
-                                                    checked={!!field.value}
-                                                    onChange={field.onChange}
-                                                />
-                                            );
-                                        case 'text':
-                                        case 'email':
-                                        case 'password':
-                                        case 'number': // Simplification: using standard input
-                                            return (
-                                                <Input
-                                                    label={t(item.labelI18nKey)}
-                                                    description={item.descriptionI18nKey ? t(item.descriptionI18nKey) : undefined}
-                                                    {...field}
-                                                    type={item.type === 'number' ? 'number' : item.type === 'password' ? 'password' : 'text'}
-                                                />
-                                            );
-                                        case 'money':
-                                            return (
-                                                <MoneyInput
-                                                    label={t(item.labelI18nKey)}
-                                                    value={field.value}
-                                                    onChange={(val) => field.onChange(val)}
-                                                />
-                                            );
-                                        case 'color':
-                                            return (
-                                                <ColorPicker
-                                                    label={t(item.labelI18nKey)}
-                                                    value={field.value}
-                                                    onChange={field.onChange}
-                                                />
-                                            );
-                                        case 'select':
-                                        case 'multiselect':
-                                            {
-                                                const selectOptions = (item.options || []).map(opt => ({ label: opt, value: opt }));
-                                                if (item.type === 'multiselect') {
+                    {config.map((item) => {
+                        if (!shouldShowItem(item)) return null;
+
+                        return (
+                            <div key={item.key} className={clsx("pb-4 border-b border-gray-100 last:border-0")}>
+                                <Controller
+                                    name={item.key}
+                                    control={control}
+                                    render={({ field }) => {
+                                        switch (item.type) {
+                                            case 'boolean':
+                                                return (
+                                                    <Toggle
+                                                        label={t(item.labelI18nKey)}
+                                                        description={item.descriptionI18nKey ? t(item.descriptionI18nKey) : undefined}
+                                                        checked={!!field.value}
+                                                        onChange={field.onChange}
+                                                    />
+                                                );
+                                            case 'text':
+                                            case 'email':
+                                            case 'password':
+                                            case 'number': // Simplification: using standard input
+                                                return (
+                                                    <Input
+                                                        label={t(item.labelI18nKey)}
+                                                        description={item.descriptionI18nKey ? t(item.descriptionI18nKey) : undefined}
+                                                        {...field}
+                                                        type={item.type === 'number' ? 'number' : item.type === 'password' ? 'password' : 'text'}
+                                                    />
+                                                );
+                                            case 'money':
+                                                return (
+                                                    <MoneyInput
+                                                        label={t(item.labelI18nKey)}
+                                                        value={field.value}
+                                                        onChange={(val) => field.onChange(val)}
+                                                    />
+                                                );
+                                            case 'color':
+                                                return (
+                                                    <ColorPicker
+                                                        label={t(item.labelI18nKey)}
+                                                        value={field.value}
+                                                        onChange={field.onChange}
+                                                    />
+                                                );
+                                            case 'select':
+                                            case 'multiselect':
+                                                {
+                                                    const selectOptions = (item.options || []).map(opt => ({ label: opt, value: opt }));
+                                                    if (item.type === 'multiselect') {
+                                                        return (
+                                                            <MultiSelect
+                                                                label={t(item.labelI18nKey)}
+                                                                description={item.descriptionI18nKey ? t(item.descriptionI18nKey) : undefined}
+                                                                options={selectOptions}
+                                                                value={field.value || []}
+                                                                onChange={field.onChange}
+                                                            />
+                                                        );
+                                                    }
                                                     return (
-                                                        <MultiSelect
+                                                        <Select
                                                             label={t(item.labelI18nKey)}
-                                                            description={item.descriptionI18nKey ? t(item.descriptionI18nKey) : undefined}
+                                                            value={field.value}
+                                                            onChange={(e) => field.onChange(e.target.value)}
                                                             options={selectOptions}
-                                                            value={field.value || []}
-                                                            onChange={field.onChange}
                                                         />
                                                     );
                                                 }
-                                                return (
-                                                    <Select
-                                                        label={t(item.labelI18nKey)}
-                                                        value={field.value}
-                                                        onChange={(e) => field.onChange(e.target.value)}
-                                                        options={selectOptions}
-                                                    />
-                                                );
-                                            }
-                                        // Add DatePicker case if needed
-                                        default:
-                                            return <div>Unsupported type: {item.type}</div>;
-                                    }
-                                }}
-                            />
-                        </div>
-                    ))}
+                                            // Add DatePicker case if needed
+                                            default:
+                                                return <div>Unsupported type: {item.type}</div>;
+                                        }
+                                    }}
+                                />
+                            </div>
+                        )
+                    })}
                 </form>
             </Card>
         </div>

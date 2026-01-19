@@ -12,6 +12,13 @@ export interface ConfigItem {
     defaultValue?: string;
     scope?: 'GLOBAL' | 'USER';
     options?: string[]; // For select and multiselect
+    condition?: ConfigCondition;
+}
+
+export interface ConfigCondition {
+    key: string;
+    operator: 'eq' | 'neq';
+    value: any;
 }
 
 export interface ConfigModule {

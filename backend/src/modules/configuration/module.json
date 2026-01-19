@@ -25,7 +25,7 @@
             ]
         },
         {
-            "version": "1.0.1",
+            "version": "1.0.2",
             "notes": [
                 "Correção de internacionalização (i18n) na listagem de módulos."
             ]

@@ -38,6 +38,14 @@ Se preferir rodar os serviços individualmente:
     ```
 
 
+## 🔄 Changelog Recente (2026-01-19)
+
+### Correções e Melhorias
+1.  **Módulo Configuration & Email**:
+    - **Back/Front**: Implementada lógica de campos condicionais nas configurações.
+    - **Email**: Campos de SMTP e Sendgrid agora são exibidos dinamicamente conforme o provedor selecionado.
+    - **Dev**: Adicionado suporte a `condition` na interface `ConfigItem`.
+
 ## 🔄 Changelog Recente (2026-01-15)
 
 ### Correções e Melhorias
