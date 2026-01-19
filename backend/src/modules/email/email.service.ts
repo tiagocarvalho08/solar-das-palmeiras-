@@ -41,12 +41,16 @@ export class EmailService implements OnModuleInit {
                 { key: 'provider', type: 'select', labelI18nKey: 'email:config.provider', options: ['SMTP', 'SENDGRID'], defaultValue: 'SMTP', scope: 'GLOBAL' },
                 { key: 'sender_name', type: 'text', labelI18nKey: 'email:config.sender_name', scope: 'GLOBAL' },
                 { key: 'sender_email', type: 'email', labelI18nKey: 'email:config.sender_email', scope: 'GLOBAL' },
-                { key: 'smtp_host', type: 'text', labelI18nKey: 'email:config.smtp_host', scope: 'GLOBAL' },
-                { key: 'smtp_port', type: 'number', labelI18nKey: 'email:config.smtp_port', defaultValue: '587', scope: 'GLOBAL' },
-                { key: 'smtp_user', type: 'text', labelI18nKey: 'email:config.smtp_user', scope: 'GLOBAL' },
-                { key: 'smtp_pass', type: 'password', labelI18nKey: 'email:config.smtp_pass', scope: 'GLOBAL' },
-                { key: 'smtp_secure', type: 'boolean', labelI18nKey: 'email:config.smtp_secure', descriptionI18nKey: 'email:config.smtp_secure_help', defaultValue: 'true', scope: 'GLOBAL' },
-                { key: 'sendgrid_apikey', type: 'password', labelI18nKey: 'email:config.sendgrid_apikey', scope: 'GLOBAL' },
+
+                // SMTP Settings
+                { key: 'smtp_host', type: 'text', labelI18nKey: 'email:config.smtp_host', scope: 'GLOBAL', condition: { key: 'provider', operator: 'eq', value: 'SMTP' } },
+                { key: 'smtp_port', type: 'number', labelI18nKey: 'email:config.smtp_port', defaultValue: '587', scope: 'GLOBAL', condition: { key: 'provider', operator: 'eq', value: 'SMTP' } },
+                { key: 'smtp_user', type: 'text', labelI18nKey: 'email:config.smtp_user', scope: 'GLOBAL', condition: { key: 'provider', operator: 'eq', value: 'SMTP' } },
+                { key: 'smtp_pass', type: 'password', labelI18nKey: 'email:config.smtp_pass', scope: 'GLOBAL', condition: { key: 'provider', operator: 'eq', value: 'SMTP' } },
+                { key: 'smtp_secure', type: 'boolean', labelI18nKey: 'email:config.smtp_secure', descriptionI18nKey: 'email:config.smtp_secure_help', defaultValue: 'true', scope: 'GLOBAL', condition: { key: 'provider', operator: 'eq', value: 'SMTP' } },
+
+                // Sendgrid Settings
+                { key: 'sendgrid_apikey', type: 'password', labelI18nKey: 'email:config.sendgrid_apikey', scope: 'GLOBAL', condition: { key: 'provider', operator: 'eq', value: 'SENDGRID' } },
             ]
         });
         this.logger.log('Email configuration registered.');

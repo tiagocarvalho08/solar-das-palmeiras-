@@ -9,6 +9,13 @@ export interface ConfigItem {
     options?: string[];
     value?: string; // Effective value from backend
     scope?: 'GLOBAL' | 'USER';
+    condition?: ConfigCondition;
+}
+
+export interface ConfigCondition {
+    key: string;
+    operator: 'eq' | 'neq';
+    value: any;
 }
 
 export interface ConfigModule {

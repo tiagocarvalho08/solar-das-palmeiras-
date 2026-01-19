@@ -1,7 +1,7 @@
 {
     "id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
     "key": "email",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "name": "E-mail Manager",
     "description": "Gerenciamento de templates, envios e logs de e-mail.",
     "category": "system",
