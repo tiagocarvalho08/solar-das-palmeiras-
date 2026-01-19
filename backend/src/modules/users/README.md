@@ -1,13 +1,23 @@
-# Users Module
+# Módulo de Gestão de Usuários
 
-## ID
-`c5982845-f0d5-430c-99d9-69317929424e`
+O módulo de **Usuários** é responsável pelo gerenciamento de identidades, acesso e segurança da plataforma. Ele fornece funcionalidades para cadastro, edição, desativação e controle de permissões de usuários.
 
-## Description
-This module is responsible for user management within the platform. It handles user creation, updating, and retrieval, along with social links associations.
+## Funcionalidades Principais
 
-## Dependencies
-None.
+*   **Listagem de Usuários**: Visualização tabular com suporte a filtros, ordenação e paginação.
+*   **Cadastro Simplificado**: Formulário intuitivo com validação em tempo real.
+*   **Controle de Acesso**: Associação de usuários a **Perfis (Roles)** e **Unidades Organizacionais**.
+*   **Status do Usuário**: Controle de ativação/desativação de contas.
+*   **Avatar**: Suporte a upload de avatar ou geração automática de iniciais.
 
-## Configuration
-No specific configuration registered yet.
+## Integrações
+
+*   **Audit**: Todas as operações de criação e edição geram logs de auditoria automáticos.
+*   **Auth**: Integração direta com o sistema de autenticação via JWT.
+*   **Permissions**: Utiliza o guard de permissões globais (ex: `viewUsers`, `manageUsers`).
+
+## Detalhes Técnicos
+
+*   **Entidade**: `User`
+*   **Tabela**: `users`
+*   **Dependências**: `auth`, `organizational-unit`, `permissions`.

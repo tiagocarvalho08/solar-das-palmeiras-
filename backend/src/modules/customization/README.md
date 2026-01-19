@@ -1,13 +1,19 @@
-# Customization Module
+# Módulo de Customização
 
-## ID
-`99887766-5544-3322-1100-aaabbbcccddd`
+O módulo de **Customização** permite adaptar a aparência e identidade visual da plataforma para atender aos requisitos corporativos da empresa.
 
-## Description
-This module handles the visual and functional customization of the platform. It manages settings such as themes, layout configurations, and dynamic menu items.
+## Funcionalidades Principais
 
-## Dependencies
-None.
+*   **Temas**: Editor visual para cores primárias, secundárias e texto.
+*   **Identidade**: Configuração de Título da Aplicação.
+*   **Menu**: Gestão (futura) da ordem dos itens de menu.
 
-## Configuration
-Allows configuring system themes and default behaviors.
+## Integrações
+
+*   **Frontend**: A `ThemeProvider` consome essas configurações no load da aplicação para injetar variáveis CSS CSS (`:root`).
+
+## Detalhes Técnicos
+
+*   **Entidade**: `Settings`, `MenuItem`
+*   **Tabela**: `settings`, `menu_items`
+*   **Dependências**: Nenhuma.

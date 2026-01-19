@@ -1,7 +1,7 @@
 {
     "id": "c5982845-f0d5-430c-99d9-69317929424e",
     "key": "users",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "name": "Gestão de Usuários",
     "description": "Gerenciamento completo de usuários, perfis e permissões de acesso.",
     "menuItems": [
@@ -41,6 +41,12 @@
             "notes": [
                 "Integração com o sistema de auditoria global",
                 "Melhorias na performance de busca"
+            ]
+        },
+        {
+            "version": "1.0.3",
+            "notes": [
+                "Adicionada documentação detalhada (README)"
             ]
         }
     ]

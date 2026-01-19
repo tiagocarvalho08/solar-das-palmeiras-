@@ -1,10 +1,21 @@
-# Configuration Module
+# Módulo de Configuração
 
-## ID
-`2e3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d`
+O módulo de **Configuração** fornece uma infraestrutura unificada para gestão de parâmetros do sistema, permitindo que cada módulo registre suas próprias chaves de configuração sem necessidade de alterar o schema do banco.
 
-## Description
-This module provides the infrastructure for other modules to register and manage their specific configurations dynamically. It doesn't typically have a direct UI for itself (except maybe for admins) but powers the configuration screens of other modules.
+## Funcionalidades Principais
 
-## Dependencies
-None. Core module.
+*   **Registro Dinâmico**: Módulos registram suas configurações no startup (`onModuleInit`).
+*   **Tipagem Forte**: Suporte a tipos `STRING`, `NUMBER`, `BOOLEAN`, `MONEY`.
+*   **UI Automática**: Geração automática de formulários de configuração no frontend.
+*   **Persistência**: Armazenamento centralizado na tabela `configurations`.
+
+## Integrações
+
+*   **Usage**: Injetar `ConfigurationService` em qualquer módulo para ler ou registrar configs.
+*   **Emails**: Armazena configurações de SMTP/Sendgrid.
+
+## Detalhes Técnicos
+
+*   **Entidade**: `ConfigurationValue`
+*   **Tabela**: `configuration_values`
+*   **Dependências**: Nenhuma (Módulo Core).

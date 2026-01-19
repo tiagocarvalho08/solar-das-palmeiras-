@@ -1,7 +1,7 @@
 {
     "id": "99887766-5544-3322-1100-aaabbbcccddd",
     "key": "customization",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "name": "Customização",
     "description": "Configurações visuais, temas e identidade corporativa da plataforma.",
     "menuItems": [
@@ -12,6 +12,14 @@
             "route": "/settings",
             "permission": "viewCustomization",
             "permissionDescription": "Permite visualizar as configurações de tema e identidade visual."
+        },
+        {
+            "id": "c5982845-f0d5-430c-99d9-693179294299",
+            "title": "Módulos",
+            "icon": "Box",
+            "route": "/modules",
+            "permission": "viewModules",
+            "permissionDescription": "Visualizar catálogo de módulos e documentação."
         }
     ],
     "dependencies": [],

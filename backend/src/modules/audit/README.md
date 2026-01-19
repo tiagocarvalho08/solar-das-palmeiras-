@@ -1,13 +1,20 @@
-# Audit Module
+# Módulo de Auditoria
 
-## ID
-`123e4567-e89b-12d3-a456-426614174000`
+O módulo de **Auditoria** centraliza o registro de atividades críticas do sistema, garantindo rastreabilidade e conformidade com normas de segurança.
 
-## Description
-This module records audit logs for operations performed within the system. It tracks who did what and when, ensuring accountability and traceability.
+## Funcionalidades Principais
 
-## Dependencies
-- `users`: Logs are associated with the user who performed the action.
+*   **Log Automático**: Intercepta operações de escrita (Create, Update, Delete) via Subscribers do TypeORM.
+*   **Rastreabilidade**: Armazena quem fez, o quê, quando e o IP de origem.
+*   **Comparação de Mudanças**: Registra o estado anterior e o novo estado dos dados (diff).
+*   **Visualização Detalhada**: Interface para consulta de logs com filtros avançados por módulo, usuário e data.
 
-## Configuration
-No specific configuration registered yet.
+## Integrações
+
+*   **Global**: Todos os módulos persistentes do sistema são automaticamente auditados se utilizarem o repositório padrão.
+
+## Detalhes Técnicos
+
+*   **Entidade**: `AuditLog`
+*   **Tabela**: `audit_logs`
+*   **Dependências**: Nenhuma (Módulo Core).

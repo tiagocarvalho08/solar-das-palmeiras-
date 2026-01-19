@@ -15,6 +15,9 @@ export class Module {
     @Column({ type: 'text', nullable: true })
     description: string;
 
+    @Column({ type: 'text', nullable: true })
+    readme: string;
+
     @Column({ default: '1.0.0' })
     version: string;
 
