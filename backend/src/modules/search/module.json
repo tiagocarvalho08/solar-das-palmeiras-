@@ -1,0 +1,16 @@
+{
+    "id": "0192e21b-4d4b-70c8-89c5-84956346b9a8",
+    "key": "search",
+    "version": "1.0.0",
+    "name": "Busca Global",
+    "description": "Ferramenta de busca centralizada para localização de módulos e recursos.",
+    "menuItems": [],
+    "dependencies": [],
+    "releaseNotes": [
+        {
+            "version": "1.0.0",
+            "notes": "Módulo de busca gloBal"
+        }
+    ],
+    "apis": []
+}

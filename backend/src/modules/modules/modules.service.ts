@@ -48,10 +48,55 @@ export class ModulesService implements OnModuleInit {
     }
 
     async findOneByKey(key: string) {
-        return this.moduleRepository.findOne({
+        const module = await this.moduleRepository.findOne({
             where: { key },
             relations: ['releases'],
         });
+
+        if (module && module.dependencies && Array.isArray(module.dependencies) && module.dependencies.length > 0) {
+            const ids: string[] = [];
+            const keys: string[] = [];
+
+            module.dependencies.forEach((d: any) => {
+                if (typeof d === 'string') {
+                    keys.push(d);
+                } else if (d.id) {
+                    ids.push(d.id);
+                } else if (d.key) {
+                    keys.push(d.key);
+                }
+            });
+
+            let deps: any[] = [];
+
+            if (ids.length > 0) {
+                const idDeps = await this.moduleRepository.createQueryBuilder('m')
+                    .select(['m.id', 'm.key', 'm.name', 'm.version'])
+                    .where('m.id IN (:...ids)', { ids })
+                    .getMany();
+                deps = [...deps, ...idDeps];
+            }
+
+            if (keys.length > 0) {
+                const keyDeps = await this.moduleRepository.createQueryBuilder('m')
+                    .select(['m.id', 'm.key', 'm.name', 'm.version'])
+                    .where('m.key IN (:...keys)', { keys })
+                    .getMany();
+
+                // Avoid duplicates
+                keyDeps.forEach(kd => {
+                    if (!deps.find(d => d.id === kd.id)) {
+                        deps.push(kd);
+                    }
+                });
+            }
+
+            if (deps.length > 0) {
+                (module as any).dependencies = deps;
+            }
+        }
+
+        return module;
     }
 
     async search(paginationDto: PaginationDto): Promise<PaginatedResult<Module>> {
@@ -108,8 +153,20 @@ export class ModulesService implements OnModuleInit {
             if (fs.existsSync(moduleJsonPath)) {
                 try {
                     const moduleDef = JSON.parse(fs.readFileSync(moduleJsonPath, 'utf8'));
+
+                    // Try to read README.md
+                    const readmePath = path.join(modulesDir, dir, 'README.md');
+                    let readmeContent: string | null = null;
+                    if (fs.existsSync(readmePath)) {
+                        try {
+                            readmeContent = fs.readFileSync(readmePath, 'utf8');
+                        } catch (err) {
+                            this.logger.warn(`Failed to read README.md for ${dir}: ${err.message}`);
+                        }
+                    }
+
                     if (moduleDef.id && moduleDef.key) {
-                        await this.registerModule(moduleDef);
+                        await this.registerModule(moduleDef, readmeContent);
                         scannedKeys.push(moduleDef.key);
                     } else {
                         this.logger.warn(`Invalid module.json in ${dir}: missing id or key`);
@@ -140,7 +197,7 @@ export class ModulesService implements OnModuleInit {
         }
     }
 
-    private async registerModule(def: any) {
+    private async registerModule(def: any, readmeContent: string | null = null) {
         const existing = await this.moduleRepository.findOne({
             where: { key: def.key },
             relations: ['releases']
@@ -152,6 +209,7 @@ export class ModulesService implements OnModuleInit {
             name: def.name,
             version: def.version || '1.0.0',
             description: def.description,
+            readme: readmeContent || undefined,
             menuItems: def.menuItems,
             dependencies: def.dependencies, // Now an array of objects
         };
@@ -163,8 +221,11 @@ export class ModulesService implements OnModuleInit {
             module = await this.moduleRepository.save(this.moduleRepository.create(moduleData));
         } else {
             // Update module info if version changed or other fields modified
-            if (this.compareVersions(def.version, existing.version) > 0 || existing.name !== def.name || existing.description !== def.description) {
-                this.logger.log(`Updating module: ${def.name} (${def.key}) to version ${def.version}`);
+            if (this.compareVersions(def.version, existing.version) > 0 ||
+                existing.name !== def.name ||
+                existing.description !== def.description ||
+                existing.readme !== readmeContent) {
+                this.logger.log(`Updating module: ${def.name} (${def.key})`);
                 Object.assign(existing, moduleData);
                 module = await this.moduleRepository.save(existing);
             } else {

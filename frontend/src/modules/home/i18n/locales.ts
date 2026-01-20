@@ -16,7 +16,8 @@ export const homeEn = {
         noNotes: 'No release notes available for this version.',
         history: 'Release History',
         dependencies: 'Dependencies',
-        noDependencies: 'No dependencies'
+        noDependencies: 'No dependencies',
+        documentation: 'Documentation'
     }
 };
 
@@ -38,6 +39,7 @@ export const homePt = {
         noNotes: 'Nenhuma nota de lançamento disponível para esta versão.',
         history: 'Histórico de Lançamentos',
         dependencies: 'Dependências',
-        noDependencies: 'Sem dependências'
+        noDependencies: 'Sem dependências',
+        documentation: 'Documentação'
     }
 };

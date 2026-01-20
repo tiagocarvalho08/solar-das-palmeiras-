@@ -1,53 +1,37 @@
 {
-    "id": "2e3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d",
+    "id": "77665544-3322-1100-9988-aabbccddeeff",
     "key": "configuration",
     "version": "1.0.2",
-    "name": "Configurações",
-    "description": "Parâmetros técnicos e configurações globais do sistema.",
+    "name": "Configurações Gerais",
+    "description": "Gestão centralizada de configurações do sistema.",
     "menuItems": [
         {
-            "id": "c5982845-f0d5-430c-99d9-69317929424a",
+            "id": "77665544-3322-1100-9988-aabbccddeef1",
             "title": "Configurações",
             "icon": "Settings",
             "route": "/configuration",
-            "permission": "viewConfigurations",
-            "permissionDescription": "Permite visualizar as configurações globais do sistema."
+            "permission": "manageConfiguration",
+            "permissionDescription": "Permite alterar configurações globais do sistema."
         }
     ],
     "dependencies": [],
     "releaseNotes": [
         {
-            "version": "1.0.0",
-            "notes": [
-                "Motor de configurações dinâmicas por módulo",
-                "Persistência em banco de dados centralizada",
-                "Suporte a tipos: STRING, NUMBER, BOOLEAN, MONEY"
-            ]
-        },
-        {
             "version": "1.0.2",
-            "notes": [
-                "Correção de internacionalização (i18n) na listagem de módulos."
-            ]
-        },
-        {
-            "version": "1.0.2",
-            "notes": [
-                "Correção na atualização imediata do menu após salvar configurações."
-            ]
+            "notes": "Adicionada documentação detalhada (README)"
         }
     ],
     "apis": [
         {
             "name": "Configuration API",
-            "description": "API para gestão centralizada de configurações do sistema.",
+            "description": "API para gestão de configurações dinâmicas.",
             "type": "interna",
             "baseUrl": "http://localhost:3000/api",
             "swaggerUrl": "http://localhost:3000/docs-json",
             "contextPath": "/api/v1/configuration",
             "status": "ativa",
-            "permission": "manageConfigurations",
-            "permissionDescription": "Permite alterar parâmetros técnicos e funcionais do sistema."
+            "permission": "manageConfiguration",
+            "permissionDescription": "Permite gerenciar chaves de configuração."
         }
     ]
 }

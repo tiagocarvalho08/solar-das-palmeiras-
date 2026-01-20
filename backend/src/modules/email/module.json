@@ -1,7 +1,7 @@
 {
     "id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
     "key": "email",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "name": "E-mail Manager",
     "description": "Gerenciamento de templates, envios e logs de e-mail.",
     "category": "system",
@@ -35,13 +35,22 @@
             "description": "Lista de e-mails bloqueados"
         }
     ],
-    "dependencies": [],
+    "dependencies": [
+        {
+            "id": "77665544-3322-1100-9988-aabbccddeeff",
+            "key": "configuration"
+        }
+    ],
     "releaseNotes": [
         {
             "version": "1.0.0",
             "notes": [
                 "Módulo inicial de gestão de e-mails"
             ]
+        },
+        {
+            "version": "1.0.2",
+            "notes": "Declaração de dependência do módulo de configuração"
         }
     ],
     "apis": {

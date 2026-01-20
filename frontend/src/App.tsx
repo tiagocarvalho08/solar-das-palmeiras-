@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { MainLayout } from './core/layout/MainLayout';
-import { HomePage } from './modules/home/HomePage';
+import { ModulesPage } from './modules/home/ModulesPage';
 import { ModuleDetailsPage } from './modules/home/ModuleDetailsPage';
 import { ThemeProvider } from './core/theme/ThemeContext';
 import { ConfigurationModule } from './modules/configuration/ui/ConfigurationModule';
@@ -23,6 +23,7 @@ import { EmailModule } from './modules/email/EmailModule';
 import { UIProvider } from './core/contexts/UIContext';
 import { AuthProvider, useAuth } from './modules/auth/context/AuthContext';
 import { LoginPage } from './modules/auth/ui/LoginPage';
+import { useInactivity } from './core/hooks/useInactivity';
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { isAuthenticated, loading } = useAuth();
@@ -30,8 +31,6 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
   if (!isAuthenticated) return <Navigate to="/login" replace />;
   return <>{children}</>;
 };
-
-import { useInactivity } from './core/hooks/useInactivity';
 
 // Componente wrapper para usar o hook dentro do AuthProvider
 const InactivityHandler = () => {
@@ -51,7 +50,8 @@ function App() {
                 <Route path="/login" element={<LoginPage />} />
 
                 <Route path="/" element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
-                  <Route index element={<HomePage />} />
+                  <Route index element={<Navigate to="/modules" replace />} />
+                  <Route path="modules" element={<ModulesPage />} />
                   <Route path="modules/:key" element={<ModuleDetailsPage />} />
                   <Route path="search/*" element={<SearchModule />} />
                   <Route path="notifications/*" element={<NotificationsModule />} />

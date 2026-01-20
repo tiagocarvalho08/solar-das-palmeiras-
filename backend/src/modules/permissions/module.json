@@ -1,7 +1,7 @@
 {
     "id": "a1f9e8d7-c6b5-4a43-9210-8f7e6d5c4b3a",
     "key": "permissions",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "name": "Gestão de Permissões",
     "description": "Controle de solicitações, aprovações e expiração de permissões de acesso.",
     "menuItems": [
@@ -28,8 +28,14 @@
         }
     ],
     "dependencies": [
-        "users",
-        "organizational-unit"
+        {
+            "id": "c5982845-f0d5-430c-99d9-69317929424e",
+            "key": "users"
+        },
+        {
+            "id": "33445566-7788-9900-1122-ccddeeff0011",
+            "key": "organizational-unit"
+        }
     ],
     "releaseNotes": [
         {
@@ -46,6 +52,10 @@
                 "Implementação de notificações para solicitante na criação da solicitação",
                 "Correção e implementação de notificações para solicitante e aprovador no reenvio (resubmit)"
             ]
+        },
+        {
+            "version": "1.0.2",
+            "notes": "Atualização de dependências e metadados"
         }
     ]
 }
