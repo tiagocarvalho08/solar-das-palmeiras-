@@ -2,8 +2,11 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../core/ui/Card';
 import { Badge } from '../../core/ui/Badge';
-import { LayoutGrid, Download, ExternalLink } from 'lucide-react';
+import { Button } from '../../core/ui/Button';
+import { Input } from '../../core/ui/Input';
+import { LayoutGrid, Download, ExternalLink, Search, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useDebounce } from '../../core/hooks/useDebounce';
 
 interface Module {
     id: string;
@@ -14,28 +17,56 @@ interface Module {
     createdAt: string;
 }
 
+interface Meta {
+    total: number;
+    page: number;
+    limit: number;
+    lastPage: number;
+}
+
 export function ModulesPage() {
-    const { t } = useTranslation(['home']); // Keeping 'home' namespace for now or 'modules'
+    const { t } = useTranslation(['home']);
     const navigate = useNavigate();
     const [recentModules, setRecentModules] = useState<Module[]>([]);
     const [loading, setLoading] = useState(true);
 
+    // Pagination & Search State
+    const [page, setPage] = useState(1);
+    const [limit] = useState(9); // Show 9 items per page (3x3 grid)
+    const [search, setSearch] = useState('');
+    const [meta, setMeta] = useState<Meta>({ total: 0, page: 1, limit: 9, lastPage: 1 });
+
+    const debouncedSearch = useDebounce(search, 500);
+
     useEffect(() => {
-        fetch('http://localhost:3000/api/v1/modules?limit=100') // Fetching ALL modules for the catalog
+        setLoading(true);
+        const queryParams = new URLSearchParams({
+            page: page.toString(),
+            limit: limit.toString(),
+            ...(debouncedSearch && { q: debouncedSearch })
+        });
+
+        fetch(`http://localhost:3000/api/v1/modules?${queryParams}`)
             .then(res => res.json())
             .then(data => {
-                setRecentModules(data.data || []); // Handle paginated result
+                setRecentModules(data.data || []);
+                setMeta(data.meta || { total: 0, page: 1, limit: 9, lastPage: 1 });
                 setLoading(false);
             })
             .catch(err => {
                 console.error('Failed to fetch modules', err);
                 setLoading(false);
             });
-    }, []);
+    }, [page, limit, debouncedSearch]);
+
+    // Reset page when search changes
+    useEffect(() => {
+        setPage(1);
+    }, [debouncedSearch]);
 
     return (
         <div className="p-6 space-y-6">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                     <h1 className="text-3xl font-bold tracking-tight text-foreground">
                         Módulos
@@ -44,11 +75,22 @@ export function ModulesPage() {
                         Catálogo de módulos disponíveis na plataforma.
                     </p>
                 </div>
+                <div className="relative w-full md:w-72">
+                    <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+                    <Input
+                        placeholder={t('home:searchModules') || 'Buscar módulos...'}
+                        className="pl-9"
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                    />
+                </div>
             </div>
 
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 min-h-[400px]">
                 {loading ? (
-                    <p>{t('home:loading')}</p>
+                    <div className="col-span-full flex items-center justify-center p-12">
+                        <p className="text-muted-foreground animate-pulse">{t('home:loading')}</p>
+                    </div>
                 ) : recentModules.length > 0 ? (
                     recentModules.map((module) => (
                         <Card
@@ -89,6 +131,35 @@ export function ModulesPage() {
                     </div>
                 )}
             </div>
+
+            {/* Pagination Controls */}
+            {meta.lastPage > 1 && (
+                <div className="flex items-center justify-between border-t pt-4">
+                    <p className="text-sm text-muted-foreground">
+                        Mostrando {((page - 1) * limit) + 1} a {Math.min(page * limit, meta.total)} de {meta.total} resultados
+                    </p>
+                    <div className="flex gap-2">
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setPage(p => Math.max(1, p - 1))}
+                            disabled={page === 1}
+                        >
+                            <ChevronLeft className="h-4 w-4 mr-2" />
+                            Anterior
+                        </Button>
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setPage(p => Math.min(meta.lastPage, p + 1))}
+                            disabled={page === meta.lastPage}
+                        >
+                            Próximo
+                            <ChevronRight className="h-4 w-4 ml-2" />
+                        </Button>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
