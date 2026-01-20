@@ -48,10 +48,55 @@ export class ModulesService implements OnModuleInit {
     }
 
     async findOneByKey(key: string) {
-        return this.moduleRepository.findOne({
+        const module = await this.moduleRepository.findOne({
             where: { key },
             relations: ['releases'],
         });
+
+        if (module && module.dependencies && Array.isArray(module.dependencies) && module.dependencies.length > 0) {
+            const ids: string[] = [];
+            const keys: string[] = [];
+
+            module.dependencies.forEach((d: any) => {
+                if (typeof d === 'string') {
+                    keys.push(d);
+                } else if (d.id) {
+                    ids.push(d.id);
+                } else if (d.key) {
+                    keys.push(d.key);
+                }
+            });
+
+            let deps: any[] = [];
+
+            if (ids.length > 0) {
+                const idDeps = await this.moduleRepository.createQueryBuilder('m')
+                    .select(['m.id', 'm.key', 'm.name', 'm.version'])
+                    .where('m.id IN (:...ids)', { ids })
+                    .getMany();
+                deps = [...deps, ...idDeps];
+            }
+
+            if (keys.length > 0) {
+                const keyDeps = await this.moduleRepository.createQueryBuilder('m')
+                    .select(['m.id', 'm.key', 'm.name', 'm.version'])
+                    .where('m.key IN (:...keys)', { keys })
+                    .getMany();
+
+                // Avoid duplicates
+                keyDeps.forEach(kd => {
+                    if (!deps.find(d => d.id === kd.id)) {
+                        deps.push(kd);
+                    }
+                });
+            }
+
+            if (deps.length > 0) {
+                (module as any).dependencies = deps;
+            }
+        }
+
+        return module;
     }
 
     async search(paginationDto: PaginationDto): Promise<PaginatedResult<Module>> {

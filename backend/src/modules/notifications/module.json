@@ -1,7 +1,7 @@
 {
     "id": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
     "key": "notifications",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "name": "Notificações",
     "description": "Sistema de gestão e envio de notificações para usuários.",
     "menuItems": [
@@ -14,7 +14,12 @@
             "permissionDescription": "Permite visualizar o histórico de notificações."
         }
     ],
-    "dependencies": [],
+    "dependencies": [
+        {
+            "id": "c5982845-f0d5-430c-99d9-69317929424e",
+            "key": "users"
+        }
+    ],
     "releaseNotes": [
         {
             "version": "1.0.0",
@@ -25,6 +30,10 @@
         {
             "version": "1.0.1",
             "notes": "Adicionada documentação detalhada (README)"
+        },
+        {
+            "version": "1.0.2",
+            "notes": "Declaração explícita de dependência do módulo de usuários"
         }
     ],
     "apis": [

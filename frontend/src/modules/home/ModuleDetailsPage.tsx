@@ -112,7 +112,12 @@ export function ModuleDetailsPage() {
                                         {t('home:details.dependencies')}:
                                     </span>
                                     {module.dependencies.map(dep => (
-                                        <Badge key={dep.id} variant="info">
+                                        <Badge
+                                            key={dep.key || dep.id}
+                                            variant="info"
+                                            className="cursor-pointer hover:bg-sky-200 transition-colors"
+                                            onClick={() => navigate(`/modules/${dep.key}`)}
+                                        >
                                             <Layers className="h-3 w-3 mr-1.5" />
                                             {dep.name}
                                         </Badge>

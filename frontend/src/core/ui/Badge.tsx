@@ -4,7 +4,7 @@ import { twMerge } from 'tailwind-merge';
 export type BadgeVariant = 'success' | 'error' | 'warning' | 'info' | 'neutral';
 export type BadgeSize = 'sm' | 'md';
 
-interface BadgeProps {
+interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
     children: React.ReactNode;
     variant?: BadgeVariant;
     size?: BadgeSize;
@@ -15,7 +15,8 @@ export const Badge: React.FC<BadgeProps> = ({
     children,
     variant = 'neutral',
     size = 'md',
-    className
+    className,
+    ...props
 }) => {
     const variants = {
         success: 'bg-green-100 text-green-800 border-green-200',
@@ -31,12 +32,15 @@ export const Badge: React.FC<BadgeProps> = ({
     };
 
     return (
-        <span className={twMerge(
-            "inline-flex items-center font-medium rounded-full border",
-            variants[variant],
-            sizes[size],
-            className
-        )}>
+        <span
+            className={twMerge(
+                "inline-flex items-center font-medium rounded-full border",
+                variants[variant],
+                sizes[size],
+                className
+            )}
+            {...props}
+        >
             {children}
         </span>
     );

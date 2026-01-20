@@ -25,7 +25,7 @@ export class Module {
     menuItems: any;
 
     @Column({ type: 'jsonb', nullable: true })
-    dependencies: string[];
+    dependencies: any[];
 
     @OneToMany(() => ModuleRelease, (release) => release.module)
     releases: ModuleRelease[];
