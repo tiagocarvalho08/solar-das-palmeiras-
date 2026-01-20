@@ -22,3 +22,39 @@ O módulo de **Configuração** fornece uma infraestrutura flexível para gerenc
     *   Valores do tipo `password` podem ter tratamento especial de interface (mascarados), embora armazenados de forma reversível se necessário para uso pelo backend (ex: senha SMTP).
 4.  **Imutabilidade de Chaves**:
     *   As chaves (`keys`) de configuração (ex: `smtp_host`) são identificadores fixos definidos no código. Alterá-las no código reseta o valor para o default se não houver migração de dados.
+
+## Como Utilizar (Desenvolvedores)
+
+### Definir Configuração de um Módulo
+No `onModuleInit` do seu serviço ou módulo:
+
+```typescript
+// Se registrando via ConfigurationService (exemplo conceitual)
+this.configurationService.registerSchema({
+    module: 'financeiro',
+    settings: [
+        {
+            key: 'max_invoice_amount',
+            label: 'Valor Máximo de Nota Fiscal',
+            type: 'number',
+            defaultValue: 50000,
+            description: 'Teto para emissão automática'
+        }
+    ]
+});
+```
+
+### Ler uma Configuração
+Para acessar um valor, injete o `ConfigurationService` e chame `get`.
+
+```typescript
+const maxAmount = await this.configurationService.get('max_invoice_amount');
+// O serviço resolve automaticamente se há um override para o usuário atual ou retorna o global/default.
+```
+
+### Ler Configuração com Contexto de Usuário
+Se estiver em um contexto (background job) onde o usuário não é implícito, passe o ID:
+
+```typescript
+const userSettings = await this.configurationService.get('theme_dark_mode', userId);
+```

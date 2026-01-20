@@ -20,3 +20,38 @@ O módulo **Modules** é o coração da arquitetura modular do sistema. Ele é r
     *   O sistema registra as dependências declaradas, permitindo validações futuras de integridade (ex: impedir ativação se dependência faltar).
 4.  **APIs**:
     *   Gerencia o registro de endpoints (APIs) expostos por cada módulo para fins de documentação (Swagger integration) e controle de acesso.
+
+## Como Utilizar (Desenvolvedores)
+
+O registro é feito via arquivo `module.json`. Não é necessário chamar serviços manualmente.
+
+### Expor uma nova API
+No `module.json` do seu módulo, adicione a entrada em `apis`:
+
+```json
+"apis": [
+    {
+        "name": "Minha API",
+        "description": "Endpoints para gestão de XPTO",
+        "type": "interna",
+        "contextPath": "/api/v1/xpto",
+        "permission": "manageXPTO",
+        "permissionDescription": "Permite acesso total a XPTO"
+    }
+]
+```
+
+### Documentação (Swagger)
+Para que a documentação da sua API apareça corretamente no **Portal de APIs**, use os decorators do NestJS/Swagger nos seus Controllers:
+
+```typescript
+@ApiTags('XPTO')
+@Controller('xpto')
+export class XptoController {
+    
+    @Get()
+    @ApiOperation({ summary: 'Listar XPTO', description: 'Retorna lista paginada.' })
+    @ApiResponse({ status: 200, type: [XptoDto] })
+    findAll() { ... }
+}
+```

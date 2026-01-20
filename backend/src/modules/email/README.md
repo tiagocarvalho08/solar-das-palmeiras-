@@ -20,3 +20,42 @@ O módulo de **Email** é o gateway de comunicação externa da plataforma. Ele 
     *   O motor de renderização é simples e substitui todas as ocorrências de `{{key}}` pelos valores do contexto.
 5.  **Log Obrigatório**:
     *   Todo disparo, com sucesso ou falha, gera um registro em `EmailLog`.
+
+## Como Utilizar (Desenvolvedores)
+
+### Injetar o Serviço
+```typescript
+import { EmailService } from '../email/email.service';
+
+constructor(
+    private readonly emailService: EmailService
+) {}
+```
+
+### Enviar Email Simples (Sem Template)
+Útil para alertas rápidos ou testes, onde não há template cadastrado.
+
+```typescript
+await this.emailService.sendEmail({
+    to: 'usuario@empresa.com',
+    subject: 'Bem-vindo ao Sistema',
+    body: '<p>Olá, seu acesso foi liberado.</p>', // Conteúdo HTML direto
+    context: {} // Vazio pois não há variáveis
+});
+```
+
+### Enviar Email com Template
+A forma recomendada para comunicações padrão.
+
+```typescript
+// Exemplo: Template 'welcome-email' definido com "Olá {{name}}, sua senha é {{password}}"
+await this.emailService.sendEmail({
+    to: 'novo.colaborador@empresa.com',
+    subject: 'Acesso Criado', // Se omitido, pode usar o assunto do template
+    template: 'welcome-email',
+    context: {
+        name: 'Carlos Silva',
+        password: 'senha-temporaria'
+    }
+});
+```

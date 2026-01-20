@@ -19,3 +19,44 @@ O módulo de **Notificações** gerencia o fluxo de alertas e mensagens **intern
     *   Usuários só podem ver suas próprias notificações.
 4.  **Integração**:
     *   Focada na experiência **dentro da plataforma**. (Emails são tratados pelo módulo `Email`).
+
+## Como Utilizar (Desenvolvedores)
+
+### Injetar o Serviço
+Para enviar notificações de qualquer outro módulo, injete o `NotificationsService`:
+
+```typescript
+import { NotificationsService } from '../notifications/notifications.service';
+
+constructor(
+    private readonly notificationsService: NotificationsService
+) {}
+```
+
+### Enviar Notificação Simples
+Ideal para avisos diretos a um usuário específico.
+
+```typescript
+await this.notificationsService.create({
+    userId: 'uuid-do-usuario-destino',
+    title: 'Tarefa Concluída',
+    message: 'A importação do arquivo foi finalizada com sucesso.',
+    type: 'info', // 'info', 'warning', 'error', 'success'
+    link: '/dashboard' // opcional
+});
+```
+
+### Enviar para Unidade Organizacional (Broadcast)
+Envia para todos os usuários que pertencem a uma OU.
+
+```typescript
+await this.notificationsService.sendToOrganizationalUnit(
+    'uuid-da-org-unit',
+    {
+        title: 'Manutenção Programada',
+        message: 'O sistema ficará indisponível domingo às 02:00.',
+        type: 'warning'
+    },
+    true // recursive: true = inclui sub-unidades (todo o departamento)
+);
+```
