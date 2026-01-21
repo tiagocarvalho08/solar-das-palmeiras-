@@ -1,7 +1,7 @@
 {
     "id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
     "key": "email",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "name": "E-mail Manager",
     "description": "Gerenciamento de templates, envios e logs de e-mail.",
     "category": "system",
@@ -33,6 +33,13 @@
             "path": "/email/blocklist",
             "icon": "ShieldAlert",
             "description": "Lista de e-mails bloqueados"
+        },
+        {
+            "key": "email-sender",
+            "labelI18nKey": "email:sender.title",
+            "path": "/email/sender",
+            "icon": "Send",
+            "description": "Envio manual de e-mails para teste"
         }
     ],
     "dependencies": [
@@ -51,6 +58,13 @@
         {
             "version": "1.0.2",
             "notes": "Declaração de dependência do módulo de configuração"
+        },
+        {
+            "version": "1.0.3",
+            "notes": [
+                "Auditoria para inclusão e remoção da lista de bloqueio",
+                "Funcionalidade de descadastro (Unsubscribe) público via token"
+            ]
         }
     ],
     "apis": {

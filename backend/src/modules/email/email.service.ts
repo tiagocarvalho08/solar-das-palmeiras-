@@ -12,6 +12,8 @@ import { UpdateEmailTemplateDto } from './dto/update-email-template.dto';
 import { CreateEmailHeaderDto, UpdateEmailHeaderDto, CreateEmailFooterDto, UpdateEmailFooterDto, CreateBlocklistDto } from './dto/email-extras.dto';
 import { PaginationDto } from '../../common/dto/pagination.dto';
 import * as nodemailer from 'nodemailer';
+import * as jwt from 'jsonwebtoken';
+import { AuditService } from '../audit/audit.service';
 
 @Injectable()
 export class EmailService implements OnModuleInit {
@@ -29,6 +31,7 @@ export class EmailService implements OnModuleInit {
         private logRepo: Repository<EmailLog>,
         @InjectRepository(EmailBlocklist)
         private blocklistRepo: Repository<EmailBlocklist>,
+        private auditService: AuditService,
     ) { }
 
     onModuleInit() {
@@ -67,11 +70,17 @@ export class EmailService implements OnModuleInit {
     }
 
     async findAllTemplates(): Promise<EmailTemplate[]> {
-        return this.templateRepo.find({ order: { name: 'ASC' } });
+        return this.templateRepo.find({
+            order: { name: 'ASC' },
+            relations: ['header', 'footer']
+        });
     }
 
     async findTemplateByKey(name: string): Promise<EmailTemplate | null> {
-        return this.templateRepo.findOneBy({ name, active: true });
+        return this.templateRepo.findOne({
+            where: { name, active: true },
+            relations: ['header', 'footer']
+        });
     }
 
     async updateTemplate(id: string, dto: UpdateEmailTemplateDto): Promise<EmailTemplate> {
@@ -132,14 +141,55 @@ export class EmailService implements OnModuleInit {
         return { data, meta: { total, page, limit, lastPage: Math.ceil(total / limit) } };
     }
 
-    async blockEmail(dto: CreateBlocklistDto): Promise<EmailBlocklist> {
+    async blockEmail(dto: CreateBlocklistDto, userId?: string, userName?: string): Promise<EmailBlocklist> {
         const existing = await this.blocklistRepo.findOneBy({ email: dto.email });
         if (existing) throw new BadRequestException('Email already blocked');
-        return this.blocklistRepo.save(this.blocklistRepo.create(dto));
+        const blocked = await this.blocklistRepo.save(this.blocklistRepo.create(dto));
+
+        await this.auditService.registerEvent({
+            operation: 'EMAIL_BLOCKED',
+            moduleName: 'email',
+            user: userId ? { id: userId, name: userName } : undefined,
+            detail: { email: dto.email, reason: dto.reason }
+        });
+
+        return blocked;
     }
 
-    async unblockEmail(id: string): Promise<void> {
-        await this.blocklistRepo.delete(id);
+    async unblockEmail(id: string, userId?: string, userName?: string): Promise<void> {
+        const blocked = await this.blocklistRepo.findOneBy({ id });
+        if (blocked) {
+            await this.blocklistRepo.delete(id);
+            await this.auditService.registerEvent({
+                operation: 'EMAIL_UNBLOCKED',
+                moduleName: 'email',
+                user: userId ? { id: userId, name: userName } : undefined,
+                detail: { email: blocked.email }
+            });
+        }
+    }
+
+    // --- Unsubscribe Logic ---
+
+    private getJwtSecret(): string {
+        return process.env.JWT_SECRET || 'super-secret-key';
+    }
+
+    getUnsubscribeToken(email: string): string {
+        // Valid for 7 days
+        return jwt.sign({ email, type: 'unsubscribe' }, this.getJwtSecret(), { expiresIn: '7d' });
+    }
+
+    verifyUnsubscribeToken(token: string): string {
+        try {
+            const decoded: any = jwt.verify(token, this.getJwtSecret());
+            if (decoded.type !== 'unsubscribe' || !decoded.email) {
+                throw new Error('Invalid token type');
+            }
+            return decoded.email;
+        } catch (e) {
+            throw new BadRequestException('Invalid or expired unsubscribe token');
+        }
     }
 
     async getLogs(pagination: PaginationDto) {
@@ -166,7 +216,7 @@ export class EmailService implements OnModuleInit {
 
     // --- Sending Logic ---
 
-    async sendEmail(to: string, subject: string, templateKey: string, context: any, moduleOrigin?: string) {
+    async sendEmail(to: string, subject: string, templateKey: string | undefined, context: any, moduleOrigin?: string) {
         this.logger.log(`Attempting to send email to ${to} using template ${templateKey}`);
 
         // 1. Check Blocklist
@@ -174,7 +224,7 @@ export class EmailService implements OnModuleInit {
         if (blocked) {
             this.logger.warn(`Email ${to} is blocked. Reason: ${blocked.reason}`);
             await this.logEmail(to, subject, 'BLOCKED', 'N/A', `Blocked: ${blocked.reason}`, moduleOrigin);
-            throw new BadRequestException(`Email address ${to} is blocked.`);
+            throw new BadRequestException('errors.emailBlocked');
         }
 
         // 2. Load Configuration
@@ -194,7 +244,29 @@ export class EmailService implements OnModuleInit {
             if (template) {
                 finalSubject = template.subject || subject;
                 finalSubject = this.replaceVariables(finalSubject, context);
-                finalBody = this.replaceVariables(template.body, context);
+
+                // Inject Unsubscribe URL into Reference Context
+                const unsubscribeToken = this.getUnsubscribeToken(to);
+                const baseUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
+                const unsubscribeUrl = `${baseUrl}/unsubscribe?token=${unsubscribeToken}`;
+                const finalContext = {
+                    ...context,
+                    unsubscribe_url: unsubscribeUrl,
+                    token_unsubscribe: unsubscribeToken
+                };
+
+                let headerContent = '';
+                if (template.header && template.header.active) {
+                    headerContent = this.replaceVariables(template.header.content, finalContext);
+                }
+
+                let footerContent = '';
+                if (template.footer && template.footer.active) {
+                    footerContent = this.replaceVariables(template.footer.content, finalContext);
+                }
+
+                const bodyContent = this.replaceVariables(template.body, finalContext);
+                finalBody = headerContent + bodyContent + footerContent;
             } else {
                 this.logger.warn(`Template ${templateKey} not found. Sending without body or failing.`);
                 finalBody = `Template ${templateKey} not found. Context: ${JSON.stringify(context)}`;

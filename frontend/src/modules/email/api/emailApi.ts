@@ -18,6 +18,10 @@ export interface EmailTemplate {
     body: string;
     language: string;
     active: boolean;
+    headerId?: string;
+    footerId?: string;
+    header?: EmailHeader;
+    footer?: EmailFooter;
     createdAt: string;
     updatedAt: string;
 }
@@ -129,4 +133,20 @@ export const emailApi = {
         const response = await apiClient.delete(`/email/blocklist/${id}`);
         return response.data;
     },
+
+    // Sending
+    sendEmail: async (data: { to: string; subject: string; templateKey?: string; context?: any }) => {
+        const response = await apiClient.post('/email/send', data);
+        return response.data;
+    },
+
+    // Unsubscribe
+    checkUnsubscribeToken: async (token: string) => {
+        const response = await apiClient.get<{ email: string; valid: boolean }>(`/email/unsubscribe/check?token=${token}`);
+        return response.data;
+    },
+    confirmUnsubscribe: async (token: string) => {
+        const response = await apiClient.post<BlockedEmail>('/email/unsubscribe/confirm', { token });
+        return response.data;
+    }
 };

@@ -38,6 +38,15 @@ Se preferir rodar os serviços individualmente:
     ```
 
 
+## 🔄 Changelog Recente (2026-01-21)
+
+### Correções e Melhorias
+1.  **Módulo Email**:
+    - **Templates**: Implementada funcionalidade de vínculo de Header e Footer reutilizáveis.
+    - **Error Handling**: Padronização de mensagens de erro traduzidas (i18n) no envio e na blocklist.
+    - **UX**: Substituído alerta nativo por `ConfirmDialog` no desbloqueio de e-mails.
+    - **Infra**: Correção da variável `FRONTEND_URL` para geração correta de links de unsubscribe.
+
 ## 🔄 Changelog Recente (2026-01-19)
 
 ### Correções e Melhorias

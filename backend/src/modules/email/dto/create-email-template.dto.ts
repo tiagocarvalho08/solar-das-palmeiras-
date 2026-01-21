@@ -26,4 +26,14 @@ export class CreateEmailTemplateDto {
     @IsBoolean()
     @IsOptional()
     active?: boolean;
+
+    @ApiProperty({ required: false })
+    @IsString()
+    @IsOptional()
+    headerId?: string;
+
+    @ApiProperty({ required: false })
+    @IsString()
+    @IsOptional()
+    footerId?: string;
 }

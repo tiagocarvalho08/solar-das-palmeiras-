@@ -6,6 +6,7 @@ import { Blocklist } from './ui/Blocklist';
 import { HeaderFooterList } from './ui/HeaderFooterList';
 import { HeaderForm } from './ui/HeaderForm';
 import { FooterForm } from './ui/FooterForm';
+import { EmailSenderPage } from './ui/EmailSenderPage';
 
 export const EmailModule = () => (
     <Routes>
@@ -22,5 +23,6 @@ export const EmailModule = () => (
 
         <Route path="blocklist" element={<Blocklist />} />
         <Route path="logs" element={<EmailLogs />} />
+        <Route path="sender" element={<EmailSenderPage />} />
     </Routes>
 );

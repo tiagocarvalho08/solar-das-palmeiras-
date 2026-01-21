@@ -1,4 +1,5 @@
-import { Controller, Get, Post, Body, Param, Delete, Put, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Delete, Put, Query, UseGuards, Request, BadRequestException } from '@nestjs/common';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { EmailService } from './email.service';
 import { CreateEmailTemplateDto } from './dto/create-email-template.dto';
 import { UpdateEmailTemplateDto } from './dto/update-email-template.dto';
@@ -95,15 +96,17 @@ export class EmailController {
     }
 
     @Post('blocklist')
+    @UseGuards(JwtAuthGuard)
     @ApiOperation({ summary: 'Block an email' })
-    blockEmail(@Body() dto: CreateBlocklistDto) {
-        return this.emailService.blockEmail(dto);
+    blockEmail(@Body() dto: CreateBlocklistDto, @Request() req: any) {
+        return this.emailService.blockEmail(dto, req.user?.id, req.user?.fullName);
     }
 
     @Delete('blocklist/:id')
+    @UseGuards(JwtAuthGuard)
     @ApiOperation({ summary: 'Unblock an email' })
-    unblockEmail(@Param('id') id: string) {
-        return this.emailService.unblockEmail(id);
+    unblockEmail(@Param('id') id: string, @Request() req: any) {
+        return this.emailService.unblockEmail(id, req.user?.id, req.user?.fullName);
     }
 
     @Get('logs')
@@ -114,11 +117,36 @@ export class EmailController {
 
     // --- Actions ---
     @Post('send')
+    @UseGuards(JwtAuthGuard)
     @ApiOperation({ summary: 'Send an email manually (for testing or internal use)' })
     @ApiResponse({ status: 201, description: 'Email sent' })
     async sendEmail(@Body() dto: SendEmailDto) {
         // Module origin hardcoded as 'manual_api' for now
         await this.emailService.sendEmail(dto.to, dto.subject, dto.templateKey, dto.context, 'manual_api');
         return { message: 'Email sent successfully' };
+    }
+    @Get('unsubscribe/check')
+    @ApiOperation({ summary: 'Verify unsubscribe token' })
+    checkUnsubscribeToken(@Query('token') token: string) {
+        if (!token) throw new BadRequestException('Token is required');
+        const email = this.emailService.verifyUnsubscribeToken(token);
+        return { email, valid: true };
+    }
+
+    @Post('unsubscribe/confirm')
+    @ApiOperation({ summary: 'Confirm unsubscribe' })
+    async confirmUnsubscribe(@Body('token') token: string) {
+        const email = this.emailService.verifyUnsubscribeToken(token);
+        // Block logic (System user)
+        return this.emailService.blockEmail({ email, reason: 'User requested unsubscribe' }, 'system-unsubscribe', 'System (Unsubscribe)');
+    }
+
+    @Post('unsubscribe/request')
+    @ApiOperation({ summary: 'Request unsubscribe link via email' })
+    async requestUnsubscribe(@Body('email') email: string) {
+        // Send email logic would go here, for now just returning success or token for dev
+        // In prod, sending email is better
+        await this.emailService.sendEmail(email, 'Unsubscribe Request', '', { body: 'Click here to unsubscribe: {{unsubscribe_url}}' });
+        return { message: 'If the email exists, an unsubscribe link has been sent.' };
     }
 }

@@ -1,6 +1,7 @@
 export const homeEn = {
     title: 'Welcome to SquadForge',
     subtitle: 'Explore the modules recently added to the platform.',
+    searchModules: 'Search modules...',
     loading: 'Loading modules...',
     noModules: 'No recent modules',
     noModulesDesc: 'No modules found added in the last 30 days.',
@@ -24,6 +25,7 @@ export const homeEn = {
 export const homePt = {
     title: 'Bem-vindo ao SquadForge',
     subtitle: 'Explore os módulos adicionados recentemente à plataforma.',
+    searchModules: 'Buscar módulos...',
     loading: 'Carregando módulos...',
     noModules: 'Nenhum módulo recente',
     noModulesDesc: 'Não foram encontrados módulos adicionados nos últimos 30 dias.',

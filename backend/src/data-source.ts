@@ -11,7 +11,7 @@ export const AppDataSource = new DataSource({
     password: process.env.DB_PASSWORD || 'password',
     database: process.env.DB_NAME || 'platform_db',
     entities: [__dirname + '/**/*.entity.{js,ts}'], // Use __dirname to support both src and dist
-    migrations: [__dirname + '/migrations/*.{js,ts}', __dirname + '/core/migrations/*.{js,ts}', __dirname + '/modules/**/migrations/*.{js,ts}'],
+    migrations: [__dirname + '/migrations/*.{js,ts}', __dirname + '/database/migrations/*.{js,ts}', __dirname + '/core/migrations/*.{js,ts}', __dirname + '/modules/**/migrations/*.{js,ts}'],
     synchronize: false,
 });
 

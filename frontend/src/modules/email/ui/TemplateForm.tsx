@@ -1,7 +1,8 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { useForm, Controller } from "react-hook-form";
 import { emailApi, type EmailTemplate } from "../api/emailApi";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { AvailableVariables } from "./AvailableVariables";
 // import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import { PageHeader } from "../../../core/ui/PageHeader";
@@ -10,6 +11,7 @@ import { Card } from "../../../core/ui/Card";
 import { Input } from "../../../core/ui/Input";
 import { Toggle } from "../../../core/ui/Toggle";
 import { TextArea } from "../../../core/ui/TextArea";
+import { Select } from "../../../core/ui/Select";
 
 export function TemplateForm() {
     // const { t } = useTranslation('email');
@@ -24,11 +26,30 @@ export function TemplateForm() {
         }
     });
 
+    const [headers, setHeaders] = useState<{ value: string; label: string }[]>([]);
+    const [footers, setFooters] = useState<{ value: string; label: string }[]>([]);
+
+    useEffect(() => {
+        Promise.all([
+            emailApi.getHeaders(),
+            emailApi.getFooters()
+        ]).then(([h, f]) => {
+            setHeaders(h.filter(x => x.active).map(x => ({ value: x.id, label: x.name })));
+            setFooters(f.filter(x => x.active).map(x => ({ value: x.id, label: x.name })));
+        });
+    }, []);
+
     useEffect(() => {
         if (id) {
             emailApi.getTemplates().then(templates => {
                 const item = templates.find(t => t.id === id);
-                if (item) reset(item);
+                if (item) {
+                    reset({
+                        ...item,
+                        headerId: item.header?.id,
+                        footerId: item.footer?.id
+                    });
+                }
             });
         }
     }, [id, reset]);
@@ -96,17 +117,49 @@ export function TemplateForm() {
                             )}
                         />
                     </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                        <Controller
+                            name="headerId"
+                            control={control}
+                            render={({ field }) => (
+                                <Select
+                                    label="Header"
+                                    options={headers}
+                                    placeholder="Select a Header..."
+                                    value={field.value || ''}
+                                    onChange={field.onChange}
+                                />
+                            )}
+                        />
+                        <Controller
+                            name="footerId"
+                            control={control}
+                            render={({ field }) => (
+                                <Select
+                                    label="Footer"
+                                    options={footers}
+                                    placeholder="Select a Footer..."
+                                    value={field.value || ''}
+                                    onChange={field.onChange}
+                                />
+                            )}
+                        />
+                    </div>
                     <Controller
                         name="body"
                         control={control}
                         rules={{ required: 'Body is required' }}
                         render={({ field, fieldState }) => (
-                            <TextArea
-                                label="Body (HTML supported)"
-                                {...field}
-                                rows={15}
-                                error={fieldState.error?.message}
-                            />
+                            <div>
+                                <TextArea
+                                    label="Body (HTML supported)"
+                                    {...field}
+                                    rows={15}
+                                    error={fieldState.error?.message}
+                                />
+                                <AvailableVariables />
+                            </div>
                         )}
                     />
                 </form>
