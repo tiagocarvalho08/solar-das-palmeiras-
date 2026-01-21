@@ -8,6 +8,7 @@ import { toast } from "react-toastify";
 import { Modal } from "../../../core/ui/Modal";
 import { Input } from "../../../core/ui/Input";
 import type { PaginationParams } from "../../../core/types/pagination";
+import { ConfirmDialog } from "../../../core/ui/ConfirmDialog";
 
 export function Blocklist() {
     const { t } = useTranslation('email');
@@ -19,6 +20,8 @@ export function Blocklist() {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [newEmail, setNewEmail] = useState('');
     const [reason, setReason] = useState('');
+
+    const [confirmUnblockId, setConfirmUnblockId] = useState<string | null>(null);
 
     const loadData = async () => {
         try {
@@ -50,10 +53,10 @@ export function Blocklist() {
         }
     };
 
-    const handleUnblock = async (id: string) => {
-        if (!confirm('Unblock this email?')) return;
+    const confirmUnblock = async () => {
+        if (!confirmUnblockId) return;
         try {
-            await emailApi.unblockEmail(id);
+            await emailApi.unblockEmail(confirmUnblockId);
             toast.success('Email unblocked');
             loadData();
         } catch (error) {
@@ -80,7 +83,7 @@ export function Blocklist() {
                         header: '',
                         accessorKey: 'id',
                         cell: (item) => (
-                            <Button variant="ghost" size="sm" onClick={() => handleUnblock(item.id)}>Unblock</Button>
+                            <Button variant="ghost" size="sm" onClick={() => setConfirmUnblockId(item.id)}>Unblock</Button>
                         )
                     }
                 ]}
@@ -109,6 +112,14 @@ export function Blocklist() {
                     <Input label="Reason" value={reason} onChange={(e) => setReason(e.target.value)} />
                 </div>
             </Modal>
+
+            <ConfirmDialog
+                isOpen={!!confirmUnblockId}
+                title={t('blocklist.unblockTitle')}
+                description={t('blocklist.unblockMessage')}
+                onConfirm={confirmUnblock}
+                onCancel={() => setConfirmUnblockId(null)}
+            />
         </div>
     );
 }

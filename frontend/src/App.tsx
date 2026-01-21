@@ -19,8 +19,9 @@ import { HierarchyModule } from './modules/hierarchy/HierarchyModule';
 import { PositionsModule } from './modules/positions/ui/PositionsModule';
 import { ApisModule } from './modules/apis/ApisModule';
 import { PermissionsPage } from './modules/permissions/ui/PermissionsPage';
-import { EmailModule } from './modules/email/EmailModule';
 import { UIProvider } from './core/contexts/UIContext';
+import { EmailModule } from './modules/email/EmailModule';
+import { UnsubscribePage } from './modules/email/UnsubscribePage';
 import { AuthProvider, useAuth } from './modules/auth/context/AuthContext';
 import { LoginPage } from './modules/auth/ui/LoginPage';
 import { useInactivity } from './core/hooks/useInactivity';
@@ -48,6 +49,7 @@ function App() {
             <BrowserRouter>
               <Routes>
                 <Route path="/login" element={<LoginPage />} />
+                <Route path="/unsubscribe" element={<UnsubscribePage />} />
 
                 <Route path="/" element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
                   <Route index element={<Navigate to="/modules" replace />} />

@@ -2,6 +2,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useForm, Controller } from "react-hook-form";
 import { emailApi, type EmailHeader } from "../api/emailApi";
 import { useEffect } from "react";
+import { AvailableVariables } from "./AvailableVariables";
 // import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import { PageHeader } from "../../../core/ui/PageHeader";
@@ -79,12 +80,15 @@ export function HeaderForm() {
                         control={control}
                         rules={{ required: 'Content is required' }}
                         render={({ field, fieldState }) => (
-                            <TextArea
-                                label="Content (HTML)"
-                                {...field}
-                                rows={10}
-                                error={fieldState.error?.message}
-                            />
+                            <div>
+                                <TextArea
+                                    label="Content (HTML)"
+                                    {...field}
+                                    rows={10}
+                                    error={fieldState.error?.message}
+                                />
+                                <AvailableVariables />
+                            </div>
                         )}
                     />
                 </form>

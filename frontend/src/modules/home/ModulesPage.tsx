@@ -78,7 +78,7 @@ export function ModulesPage() {
                 <div className="relative w-full md:w-72">
                     <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
                     <Input
-                        placeholder={t('home:searchModules') || 'Buscar módulos...'}
+                        placeholder={t('home:searchModules')}
                         className="pl-9"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}

@@ -11,10 +11,10 @@ export class SendEmailDto {
     @IsNotEmpty()
     subject: string;
 
-    @ApiProperty({ description: 'Key of the template to use' })
+    @ApiProperty({ description: 'Key of the template to use', required: false })
     @IsString()
-    @IsNotEmpty()
-    templateKey: string;
+    @IsOptional()
+    templateKey?: string;
 
     @ApiProperty({ required: false })
     @IsObject()
