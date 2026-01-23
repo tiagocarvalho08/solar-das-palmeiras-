@@ -43,6 +43,14 @@ export default defineConfig([
 ])
 ```
 
+## 🎨 Design System & UI
+
+O projeto utiliza um Design System corporativo maduro localizado em `src/core/ui`.
+
+### Componentes e Governança
+- **Internacionalização (i18n)**: Todos os componentes (ex: `DataTable`, `DatePicker`) utilizam `i18next` para chaves de interface.
+- **Tematização Dinâmica**: Integrado ao context de temas, permitindo customização via variáveis CSS (`:root`) controladas pelo módulo de *Customization* do backend.
+- **Padrões de UI**: Componentes complexos suportam acessibilidade e navegação otimizada (ex: dropdowns de navegação no `DatePicker`).
 You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
 
 ```js

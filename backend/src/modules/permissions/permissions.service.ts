@@ -55,6 +55,9 @@ export class PermissionsService {
             qb.orderBy('permission.id', 'ASC');
         }
 
+        // Governance: Only show active permissions
+        qb.andWhere('permission.end_date IS NULL');
+
         qb.skip((page - 1) * limit).take(limit);
 
         const [data, total] = await qb.getManyAndCount();
@@ -72,7 +75,10 @@ export class PermissionsService {
 
     async findActiveByUser(userId: string): Promise<UserPermission[]> {
         return this.userPermissionRepo.find({
-            where: { userId },
+            where: {
+                userId,
+                permission: { endDate: IsNull() }
+            },
             relations: ['permission'],
             order: { grantedAt: 'DESC' }
         });
@@ -106,8 +112,10 @@ export class PermissionsService {
 
     async requestPermission(userId: string, permissionId: string, justification?: string, expiresAt?: Date): Promise<PermissionRequest> {
         const user = await this.usersService.findOne(userId);
-        const permission = await this.permissionRepo.findOne({ where: { id: permissionId } });
-        if (!permission) throw new NotFoundException('Permission not found');
+        const permission = await this.permissionRepo.findOne({
+            where: { id: permissionId, endDate: IsNull() }
+        });
+        if (!permission) throw new NotFoundException('Permission not found or inactive');
 
         // Check if already has active permission
         const existing = await this.userPermissionRepo.findOne({
@@ -341,7 +349,10 @@ export class PermissionsService {
         });
 
         // Recalculate approver in case hierarchy changed
-        const permission = await this.permissionRepo.findOne({ where: { id: oldRequest.permissionId } });
+        const permission = await this.permissionRepo.findOne({
+            where: { id: oldRequest.permissionId, endDate: IsNull() }
+        });
+        if (!permission) throw new BadRequestException('The requested permission is no longer available');
         newRequest.approverUserId = await this.getApproverForUser(oldRequest.userId, permission!);
 
         const savedRequest = await this.requestRepo.save(newRequest);
@@ -405,14 +416,21 @@ export class PermissionsService {
 
     async getPendingRequests(approverId: string): Promise<PermissionRequest[]> {
         return this.requestRepo.find({
-            where: { approverUserId: approverId, status: PermissionRequestStatus.PENDING },
+            where: {
+                approverUserId: approverId,
+                status: PermissionRequestStatus.PENDING,
+                permission: { endDate: IsNull() }
+            },
             relations: ['user', 'permission']
         });
     }
 
     async findMyRequests(userId: string): Promise<PermissionRequest[]> {
         return this.requestRepo.find({
-            where: { userId },
+            where: {
+                userId,
+                permission: { endDate: IsNull() }
+            },
             relations: ['permission'],
             order: { requestedAt: 'DESC' }
         });

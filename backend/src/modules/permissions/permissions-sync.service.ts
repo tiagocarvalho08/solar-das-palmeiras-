@@ -28,7 +28,8 @@ export class PermissionsSyncService implements OnApplicationBootstrap {
         }
         const modules = fs.readdirSync(modulesPath);
 
-        const foundPermissions: string[] = [];
+        const foundPermissionIds: string[] = [];
+        const scannedModules: string[] = [];
 
         for (const moduleName of modules) {
             const moduleJsonPath = path.join(modulesPath, moduleName, 'module.json');
@@ -36,32 +37,30 @@ export class PermissionsSyncService implements OnApplicationBootstrap {
                 try {
                     const content = fs.readFileSync(moduleJsonPath, 'utf8');
                     const moduleConfig = JSON.parse(content);
+                    scannedModules.push(moduleConfig.key);
 
-                    // Combine permissions from menuItems and apis
+                    // Permissions are inside the "permissions" property of menuItems or apis
                     const items = [
                         ...(moduleConfig.menuItems || []),
                         ...(moduleConfig.apis || [])
                     ];
 
                     for (const item of items) {
-                        if (item.permission) {
-                            const permissionName = item.permission;
-                            // ID format: modulo_permissao (as per requirement: id = nomeModulo_nomePermission)
-                            const permissionId = `${moduleConfig.key}_${permissionName}`;
+                        if (item.permissions) {
+                            // The permissions object can have multiple methods (GET, POST, ALL)
+                            const perms = item.permissions;
+                            const permissionKeys = Object.keys(perms).filter(key => key !== 'description');
 
-                            if (foundPermissions.includes(permissionId)) {
-                                this.logger.warn(`Duplicate permission ID found: ${permissionId}`);
-                                continue;
+                            for (const key of permissionKeys) {
+                                const permissionName = perms[key];
+                                const permissionId = `${moduleConfig.key}_${permissionName}`;
+                                const description = perms.description || `Permission for ${key} in ${moduleName}`;
+
+                                if (foundPermissionIds.includes(permissionId)) continue;
+                                foundPermissionIds.push(permissionId);
+
+                                await this.upsertPermission(permissionId, moduleConfig.key, permissionName, description);
                             }
-
-                            if (!item.permissionDescription) {
-                                this.logger.error(`Permission ${permissionId} lacks description in module.json. Sincronization skipped for this item.`);
-                                continue;
-                            }
-
-                            foundPermissions.push(permissionId);
-
-                            await this.upsertPermission(permissionId, moduleConfig.key, permissionName, item.permissionDescription);
                         }
                     }
                 } catch (error) {
@@ -70,7 +69,23 @@ export class PermissionsSyncService implements OnApplicationBootstrap {
             }
         }
 
-        this.logger.log(`Permissions synchronization completed. ${foundPermissions.length} permissions synced.`);
+        // Logic for deactivating obsolete permissions
+        if (scannedModules.length > 0) {
+            const permissionsInDb = await this.permissionRepository.find();
+
+            for (const dbPerm of permissionsInDb) {
+                // If the permission belongs to a module we just scanned, but it's not in the 'found' list
+                if (scannedModules.includes(dbPerm.module) && !foundPermissionIds.includes(dbPerm.id)) {
+                    if (!dbPerm.endDate) {
+                        this.logger.warn(`Deactivating obsolete permission: ${dbPerm.id} (Module: ${dbPerm.module})`);
+                        dbPerm.endDate = new Date();
+                        await this.permissionRepository.save(dbPerm);
+                    }
+                }
+            }
+        }
+
+        this.logger.log(`Permissions synchronization completed. ${foundPermissionIds.length} permissions valid, processed across ${scannedModules.length} modules.`);
     }
 
     private async upsertPermission(id: string, module: string, name: string, description: string) {
@@ -82,11 +97,13 @@ export class PermissionsSyncService implements OnApplicationBootstrap {
                 module,
                 name,
                 description,
+                endDate: null // Ensure it's active if new
             });
         } else {
             permission.name = name;
             permission.description = description;
             permission.module = module;
+            permission.endDate = null; // Re-activate if it was previously deactivated
         }
 
         await this.permissionRepository.save(permission);
