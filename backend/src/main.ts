@@ -23,7 +23,9 @@ async function bootstrap() {
     defaultVersion: '1',
   });
 
-  app.enableCors();
+  app.enableCors({
+    exposedHeaders: ['Content-Disposition'],
+  });
 
   const config = new DocumentBuilder()
     .setTitle('SquadForge Digital Platform API')

@@ -1,0 +1,58 @@
+{
+    "id": "764b8a2e-4e9b-4f9e-a74c-6d2b63f5d5b1",
+    "key": "drive",
+    "version": "1.0.0",
+    "name": "Drive",
+    "description": "Gestão centralizada de arquivos, upload, download e versionamento.",
+    "category": "system",
+    "icon": "HardDrive",
+    "menuItems": [
+        {
+            "key": "drive-list",
+            "labelI18nKey": "drive:menu.list",
+            "path": "/drive",
+            "icon": "HardDrive",
+            "description": "Explorar e gerenciar arquivos na plataforma"
+        }
+    ],
+    "dependencies": [
+        {
+            "id": "e0a7f1d2-7b3c-4a5e-8d9f-0c1b2a3b4c5d",
+            "name": "Audit"
+        },
+        {
+            "id": "f1b2c3d4-e5f6-4a5e-8d9f-0c1b2a3b4c5d",
+            "name": "Configuration"
+        }
+    ],
+    "releaseNotes": [
+        {
+            "version": "1.0.0",
+            "notes": [
+                "Lançamento inicial do módulo Drive",
+                "Suporte a upload e download de arquivos",
+                "Versionamento automático de arquivos",
+                "Controle de acesso Público/Restrito",
+                "Integração com Auditoria"
+            ]
+        }
+    ],
+    "apis": [
+        {
+            "name": "Drive Core API",
+            "description": "API para gestão de arquivos e versões",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/drive",
+            "status": "ativa",
+            "permissions": {
+                "GET": "view",
+                "POST": "create",
+                "PATCH": "manage",
+                "DELETE": "manage",
+                "description": "Permissões de acesso ao repositório de arquivos"
+            }
+        }
+    ]
+}

@@ -21,6 +21,7 @@ import { ApisModule } from './modules/apis/ApisModule';
 import { PermissionsPage } from './modules/permissions/ui/PermissionsPage';
 import { UIProvider } from './core/contexts/UIContext';
 import { EmailModule } from './modules/email/EmailModule';
+import DriveModule from './modules/drive/DriveModule';
 import { UnsubscribePage } from './modules/email/UnsubscribePage';
 import { AuthProvider, useAuth } from './modules/auth/context/AuthContext';
 import { LoginPage } from './modules/auth/ui/LoginPage';
@@ -71,6 +72,7 @@ function App() {
                   <Route path="apis/*" element={<ApisModule />} />
                   <Route path="permissions" element={<PermissionsPage />} />
                   <Route path="email/*" element={<EmailModule />} />
+                  <Route path="drive/*" element={<DriveModule />} />
 
                   <Route path="/admin/users" element={<UserList />} />
                   <Route path="/admin/users/new" element={<UserForm />} />

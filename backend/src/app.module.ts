@@ -42,6 +42,9 @@ import { PermissionRequest } from './modules/permissions/entities/permission-req
 import { PermissionSetting } from './modules/permissions/entities/permission-setting.entity';
 import { AuthModule } from './modules/auth/auth.module';
 import { EmailModule } from './modules/email/email.module';
+import { DriveModule } from './modules/drive/drive.module';
+import { DriveFile } from './modules/drive/entities/drive-file.entity';
+import { DriveFileVersion } from './modules/drive/entities/drive-file-version.entity';
 
 @Module({
   imports: [
@@ -80,7 +83,9 @@ import { EmailModule } from './modules/email/email.module';
         Permission,
         UserPermission,
         PermissionRequest,
-        PermissionSetting
+        PermissionSetting,
+        DriveFile,
+        DriveFileVersion
       ],
       synchronize: process.env.DB_SYNCHRONIZE === 'true', // Auto-create tables (dev only)
       autoLoadEntities: true,
@@ -100,6 +105,7 @@ import { EmailModule } from './modules/email/email.module';
     PermissionsModule,
     AuthModule,
     EmailModule,
+    DriveModule,
   ],
   controllers: [AppController],
   providers: [
