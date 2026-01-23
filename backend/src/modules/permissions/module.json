@@ -10,10 +10,6 @@
             "title": "Permissões",
             "icon": "ShieldCheck",
             "route": "/permissions",
-            "permissions": {
-                "ALL": "access",
-                "description": "Permite acessar o painel de solicitações e gestão de permissões."
-            }
         }
     ],
     "apis": [
@@ -25,10 +21,6 @@
             "swaggerUrl": "http://localhost:3000/docs-json",
             "contextPath": "/api/v1/permissions",
             "status": "ativa",
-            "permissions": {
-                "ALL": "manage",
-                "description": "Permite aprovar, negar e configurar regras de permissões."
-            }
         }
     ],
     "dependencies": [
@@ -66,6 +58,12 @@
             "notes": [
                 "Implementada governança de permissões obsoletas via inativação lógica (data_fim)",
                 "Refatoração do PermissionsSyncService para suportar novos formatos de manifesto"
+            ]
+        },
+        {
+            "version": "1.0.4",
+            "notes": [
+                "Retirada a necessidade de permissão para acessar o módulo"
             ]
         }
     ]

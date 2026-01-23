@@ -10,7 +10,7 @@ export const customizationApi = {
         return response.data;
     },
     getModuleConfig: async (module: string) => {
-        const response = await apiClient.get(`/settings/modules/${module}`);
+        const response = await apiClient.get(`/configuration/modules/${module}`);
         return response.data;
     }
 };

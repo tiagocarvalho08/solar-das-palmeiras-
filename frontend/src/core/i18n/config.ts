@@ -18,6 +18,7 @@ import { homeEn, homePt } from '../../modules/home/i18n/locales';
 import { apisEn, apisPt } from '../../modules/apis/i18n/locales';
 import { permissionsEn, permissionsPt } from '../../modules/permissions/i18n/permissions';
 import { emailLocales } from '../../modules/email/i18n/locales';
+import { driveEn, drivePt } from '../../modules/drive/i18n/locales';
 
 // Module translations will be added here
 export const resources = {
@@ -38,6 +39,7 @@ export const resources = {
         apis: apisEn,
         permissions: permissionsEn,
         email: emailLocales.en,
+        drive: driveEn,
     },
     pt: {
         common: commonPt,
@@ -56,6 +58,7 @@ export const resources = {
         apis: apisPt,
         permissions: permissionsPt,
         email: emailLocales.pt,
+        drive: drivePt,
     },
 } as const;
 
