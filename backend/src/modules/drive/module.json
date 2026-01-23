@@ -1,9 +1,9 @@
 {
     "id": "764b8a2e-4e9b-4f9e-a74c-6d2b63f5d5b1",
     "key": "drive",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "name": "Drive",
-    "description": "Gestão centralizada de arquivos, upload, download e versionamento.",
+    "description": "Gestão centralizada de arquivos, upload, download e versionamento com ciclo de vida completo (Lixeira e Purga).",
     "category": "system",
     "icon": "HardDrive",
     "menuItems": [
@@ -26,6 +26,16 @@
         }
     ],
     "releaseNotes": [
+        {
+            "version": "1.1.0",
+            "notes": [
+                "Implementação de Lixeira (Exclusão Lógica com deleted_at)",
+                "Gestão de Limpeza Física (Purga) para arquivos inativos",
+                "Rastreamento de data de último acesso",
+                "Navegação centralizada de manutenção na tela de Limpeza",
+                "Sincronização automática de last_version_id no upload"
+            ]
+        },
         {
             "version": "1.0.0",
             "notes": [

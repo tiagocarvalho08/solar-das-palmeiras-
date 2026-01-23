@@ -38,6 +38,18 @@ Se preferir rodar os serviços individualmente:
     ```
 
 
+## 🔄 Changelog Recente (2026-01-23)
+
+### Correções e Melhorias
+1.  **Módulo Drive (v1.1.0)**:
+    - **Ciclo de Vida**: Implementado sistema de Lixeira (`deleted_at`) e Purga Física (`is_purged`).
+    - **Manutenção**: Criada tela de Limpeza de Storage para gestão de arquivos inativos.
+    - **UX**: Navegação refinada com instruções de recuperação e ícones distintos para Limpeza (`Wind`).
+    - **Bugfixes**: 
+        - Corrigida falha no vínculo de `last_version_id` na criação do arquivo.
+        - Corrigidos filtros de busca na API para suporte a arquivos inativos (Lixeira).
+        - Resolvido loop de restart do backend ajustando tipo `timestamp` explicito.
+
 ## 🔄 Changelog Recente (2026-01-22)
 
 ### Correções e Melhorias
