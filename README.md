@@ -38,6 +38,14 @@ Se preferir rodar os serviços individualmente:
     ```
 
 
+## 🔄 Changelog Recente (2026-01-22)
+
+### Correções e Melhorias
+1.  **UI/UX (DatePicker)**:
+    - **Melhoria**: Substituído trigger simples por Input manual com máscara.
+    - **Navegação**: Adicionados dropdowns para seleção rápida de Mês e Ano.
+    - **Usabilidade**: Permite digitação direta da data ou seleção via calendário.
+
 ## 🔄 Changelog Recente (2026-01-21)
 
 ### Correções e Melhorias
