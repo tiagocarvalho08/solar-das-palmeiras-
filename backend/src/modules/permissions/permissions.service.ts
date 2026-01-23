@@ -37,7 +37,10 @@ export class PermissionsService {
     // --- Permissions Management ---
 
     async findAll(paginationDto: PaginationDto): Promise<PaginatedResult<Permission>> {
-        const { page = 1, limit = 10, q, filters, sort, order = Order.ASC } = paginationDto;
+        // Override default limit (10) to ensure all permissions are visible in dropdowns
+        const limitArg = paginationDto.limit;
+        const limit = (limitArg === 10 || !limitArg) ? 200 : limitArg;
+        const { page = 1, q, filters, sort, order = Order.ASC } = paginationDto;
         const qb = this.permissionRepo.createQueryBuilder('permission');
 
         TypeORMQueryBuilder.applyFilters(qb, filters);
@@ -73,6 +76,30 @@ export class PermissionsService {
             relations: ['permission'],
             order: { grantedAt: 'DESC' }
         });
+    }
+
+    async syncPermissions(moduleKey: string, permissions: { id: string, name: string, description: string }[]) {
+        for (const p of permissions) {
+            const exists = await this.permissionRepo.findOne({ where: { id: p.id } });
+            if (!exists) {
+                this.logger.log(`Creating new permission: ${p.id}`);
+                const perm = this.permissionRepo.create({
+                    id: p.id,
+                    module: moduleKey,
+                    name: p.name,
+                    description: p.description,
+                    isSensitive: false // Default
+                });
+                await this.permissionRepo.save(perm);
+            } else {
+                // Update description if changed? Optional.
+                if (exists.description !== p.description || exists.name !== p.name) {
+                    exists.description = p.description;
+                    exists.name = p.name;
+                    await this.permissionRepo.save(exists);
+                }
+            }
+        }
     }
 
     // --- Requests Flow ---

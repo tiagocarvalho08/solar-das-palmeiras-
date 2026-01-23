@@ -10,8 +10,10 @@
             "title": "Permissões",
             "icon": "ShieldCheck",
             "route": "/permissions",
-            "permission": "access",
-            "permissionDescription": "Permite acessar o painel de solicitações e gestão de permissões."
+            "permissions": {
+                "ALL": "access",
+                "description": "Permite acessar o painel de solicitações e gestão de permissões."
+            }
         }
     ],
     "apis": [
@@ -23,8 +25,10 @@
             "swaggerUrl": "http://localhost:3000/docs-json",
             "contextPath": "/api/v1/permissions",
             "status": "ativa",
-            "permission": "manage",
-            "permissionDescription": "Permite aprovar, negar e configurar regras de permissões."
+            "permissions": {
+                "ALL": "manage",
+                "description": "Permite aprovar, negar e configurar regras de permissões."
+            }
         }
     ],
     "dependencies": [

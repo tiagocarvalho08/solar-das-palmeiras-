@@ -10,8 +10,10 @@
             "title": "Portal de APIs",
             "icon": "Code2",
             "route": "/apis",
-            "permission": "viewApis",
-            "permissionDescription": "Permite visualizar a documentação das APIs."
+            "permissions": {
+                "ALL": "viewApis",
+                "description": "Permite visualizar a documentação das APIs."
+            }
         }
     ],
     "dependencies": [

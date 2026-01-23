@@ -10,8 +10,10 @@
             "title": "Módulos",
             "icon": "Box",
             "route": "/modules",
-            "permission": "viewModules",
-            "permissionDescription": "Permite visualizar o catálogo de módulos."
+            "permissions": {
+                "ALL": "viewModules",
+                "description": "Permite visualizar o catálogo de módulos."
+            }
         }
     ],
     "dependencies": [],
@@ -30,8 +32,10 @@
             "swaggerUrl": "http://localhost:3000/docs-json",
             "contextPath": "/api/v1/modules",
             "status": "ativa",
-            "permission": "viewModules",
-            "permissionDescription": "Permite listar módulos instalados."
+            "permissions": {
+                "ALL": "viewModules",
+                "description": "Permite listar módulos instalados."
+            }
         }
     ]
 }

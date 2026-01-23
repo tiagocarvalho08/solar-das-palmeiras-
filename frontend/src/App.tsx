@@ -24,6 +24,7 @@ import { EmailModule } from './modules/email/EmailModule';
 import { UnsubscribePage } from './modules/email/UnsubscribePage';
 import { AuthProvider, useAuth } from './modules/auth/context/AuthContext';
 import { LoginPage } from './modules/auth/ui/LoginPage';
+import { UnauthorizedPage } from './modules/auth/ui/UnauthorizedPage';
 import { useInactivity } from './core/hooks/useInactivity';
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -49,6 +50,7 @@ function App() {
             <BrowserRouter>
               <Routes>
                 <Route path="/login" element={<LoginPage />} />
+                <Route path="/unauthorized" element={<UnauthorizedPage />} />
                 <Route path="/unsubscribe" element={<UnsubscribePage />} />
 
                 <Route path="/" element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>

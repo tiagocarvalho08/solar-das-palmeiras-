@@ -26,6 +26,9 @@ apiClient.interceptors.response.use(
             // Dispatch custom event that AuthContext can listen to
             authEvents.dispatchEvent(new Event('auth:unauthorized'));
         }
+        if (error.response && error.response.status === 403) {
+            authEvents.dispatchEvent(new Event('auth:forbidden'));
+        }
         return Promise.reject(error);
     }
 );
