@@ -21,6 +21,9 @@ export interface DriveFile {
     origin_module: string;
     current_version: number;
     active: boolean;
+    last_accessed_at?: string;
+    is_purged: boolean;
+    deleted_at?: string;
     created_at: string;
     updated_at: string;
     lastVersion?: DriveFileVersion;
@@ -112,5 +115,15 @@ export const driveApi = {
         const baseUrl = '/api/v1/drive';
         if (version) return `${baseUrl}/${id}/versions/${version}/download`;
         return `${baseUrl}/${id}/download`;
+    },
+
+    getCleanupCandidates: async (days: number): Promise<DriveFile[]> => {
+        const response = await apiClient.get(`${API_PATH}/cleanup-candidates`, { params: { days } });
+        return response.data;
+    },
+
+    purge: async (ids: string[]): Promise<number> => {
+        const response = await apiClient.post(`${API_PATH}/purge`, { ids });
+        return response.data;
     }
 };

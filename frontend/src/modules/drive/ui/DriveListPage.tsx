@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import { PageHeader } from '../../../core/ui/PageHeader';
 import { DataTable } from '../../../core/ui/DataTable';
 import type { ColumnDef } from '../../../core/ui/DataTable';
@@ -7,7 +8,7 @@ import { Button } from '../../../core/ui/Button';
 import { Input } from '../../../core/ui/Input';
 import { driveApi } from '../api/driveApi';
 import type { DriveFile, DriveFileVersion } from '../api/driveApi';
-import { Eye, History, Download, Search, FileText, Calendar, PlusCircle, Trash2, ShieldAlert } from 'lucide-react';
+import { Eye, History, Download, Search, FileText, Calendar, PlusCircle, Trash2, ShieldAlert, Wind } from 'lucide-react';
 import { formatDate } from '../../../core/utils/date';
 import { Badge } from '../../../core/ui/Badge';
 import { VersionHistoryModal } from './components/VersionHistoryModal';
@@ -19,6 +20,7 @@ import { apiClient } from '../../../core/api/apiClient';
 
 export const DriveListPage: React.FC = () => {
     const { t } = useTranslation(['drive', 'common']);
+    const navigate = useNavigate();
     const [data, setData] = useState<DriveFile[]>([]);
     const [loading, setLoading] = useState(false);
     const [total, setTotal] = useState(0);
@@ -141,7 +143,10 @@ export const DriveListPage: React.FC = () => {
                         <FileText size={20} />
                     </div>
                     <div className="flex flex-col">
-                        <span className="font-semibold text-gray-900">{f.name}</span>
+                        <div className="flex items-center gap-2">
+                            <span className="font-semibold text-gray-900">{f.name}</span>
+                            {f.is_purged && <Badge variant="neutral" className="text-[10px] px-1.5 py-0 uppercase">Purged</Badge>}
+                        </div>
                         <span className="text-xs text-gray-500 line-clamp-1">{f.description || '-'}</span>
                     </div>
                 </div>
@@ -204,13 +209,14 @@ export const DriveListPage: React.FC = () => {
                     <Button
                         variant="secondary"
                         size="sm"
+                        disabled={f.is_purged}
                         onClick={() => setPreviewFile({
                             id: f.id,
                             version: f.lastVersion?.version_number,
                             mime: f.lastVersion?.mime_type || '',
                             name: f.name
                         })}
-                        title={t('drive:actions.view')}
+                        title={f.is_purged ? 'Arquivo purgado (conteúdo físico removido)' : t('drive:actions.view')}
                     >
                         <Eye size={16} />
                     </Button>
@@ -228,8 +234,9 @@ export const DriveListPage: React.FC = () => {
                     <Button
                         variant="secondary"
                         size="sm"
+                        disabled={f.is_purged}
                         onClick={() => handleDownload(f, f.lastVersion?.version_number)}
-                        title={t('drive:actions.download')}
+                        title={f.is_purged ? 'Arquivo purgado (conteúdo removido)' : t('drive:actions.download')}
                     >
                         <Download size={16} />
                     </Button>
@@ -252,18 +259,26 @@ export const DriveListPage: React.FC = () => {
                 title={t('drive:title')}
                 subtitle={t('drive:menu.list')}
                 action={
-                    <Button
-                        variant="primary"
-                        onClick={() => {
-                            setSelectedFile(null);
-                            setIsUploadModalOpen(true);
-                        }}
-                    >
-                        <div className="flex items-center gap-2">
-                            <PlusCircle size={20} />
-                            {t('drive:actions.newFile')}
-                        </div>
-                    </Button>
+                    <div className="flex gap-2">
+                        <Button variant="secondary" onClick={() => navigate('/drive/cleanup')}>
+                            <div className="flex items-center gap-2">
+                                <Wind size={20} />
+                                Limpeza
+                            </div>
+                        </Button>
+                        <Button
+                            variant="primary"
+                            onClick={() => {
+                                setSelectedFile(null);
+                                setIsUploadModalOpen(true);
+                            }}
+                        >
+                            <div className="flex items-center gap-2">
+                                <PlusCircle size={20} />
+                                {t('drive:actions.newFile')}
+                            </div>
+                        </Button>
+                    </div>
                 }
             />
 
@@ -293,10 +308,10 @@ export const DriveListPage: React.FC = () => {
                         onPrev: () => setPage(p => Math.max(1, p - 1))
                     }}
                 />
-            </div>
+            </div >
 
             {/* Modal de Upload / Nova Versão */}
-            <Modal
+            < Modal
                 isOpen={isUploadModalOpen}
                 onClose={() => {
                     setIsUploadModalOpen(false);
@@ -347,19 +362,22 @@ export const DriveListPage: React.FC = () => {
                         </Button>
                     </div>
                 </form>
-            </Modal>
+            </Modal >
 
             {/* Modal de Histórico */}
-            {selectedFile && (
-                <VersionHistoryModal
-                    isOpen={isHistoryOpen}
-                    onClose={() => setIsHistoryOpen(false)}
-                    fileId={selectedFile.id}
-                    fileName={selectedFile.name}
-                    onPreview={(v: DriveFileVersion) => setPreviewFile({ id: selectedFile.id, version: v.version_number, mime: v.mime_type, name: selectedFile.name })}
-                    onDownload={(v: DriveFileVersion) => handleDownload(selectedFile, v.version_number)}
-                />
-            )}
+            {
+                selectedFile && (
+                    <VersionHistoryModal
+                        isOpen={isHistoryOpen}
+                        onClose={() => setIsHistoryOpen(false)}
+                        fileId={selectedFile.id}
+                        fileName={selectedFile.name}
+                        isPurged={selectedFile.is_purged}
+                        onPreview={(v: DriveFileVersion) => setPreviewFile({ id: selectedFile.id, version: v.version_number, mime: v.mime_type, name: selectedFile.name })}
+                        onDownload={(v: DriveFileVersion) => handleDownload(selectedFile, v.version_number)}
+                    />
+                )
+            }
 
             {/* Modal de Preview (Simples) */}
             <Modal
@@ -422,6 +440,6 @@ export const DriveListPage: React.FC = () => {
                     </div>
                 </div>
             </Modal>
-        </div>
+        </div >
     );
 };

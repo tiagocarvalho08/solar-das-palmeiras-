@@ -15,6 +15,7 @@ interface VersionHistoryModalProps {
     onClose: () => void;
     fileId: string;
     fileName: string;
+    isPurged?: boolean;
     onPreview: (version: DriveFileVersion) => void;
     onDownload: (version: DriveFileVersion) => void;
 }
@@ -24,6 +25,7 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
     onClose,
     fileId,
     fileName,
+    isPurged = false,
     onPreview,
     onDownload
 }) => {
@@ -88,16 +90,18 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
                     <Button
                         variant="secondary"
                         size="sm"
+                        disabled={isPurged}
                         onClick={() => onPreview(v)}
-                        title={t('drive:actions.view')}
+                        title={isPurged ? 'Arquivo purgado' : t('drive:actions.view')}
                     >
                         <Eye size={16} />
                     </Button>
                     <Button
                         variant="secondary"
                         size="sm"
+                        disabled={isPurged}
                         onClick={() => onDownload(v)}
-                        title={t('drive:actions.download')}
+                        title={isPurged ? 'Arquivo purgado' : t('drive:actions.download')}
                     >
                         <Download size={16} />
                     </Button>

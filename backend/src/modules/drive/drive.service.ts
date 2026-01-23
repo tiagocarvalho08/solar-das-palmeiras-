@@ -67,8 +67,9 @@ export class DriveService implements OnModuleInit {
         // Regra de visibilidade: se não for admin, arquivos restritos não aparecem na listagem geral
         // A menos que o usuário tenha permissão específica (futuro: check permissions)
         // Por enquanto, filtros simplificados.
-        console.log(`[DriveService] findAll - active filter: true, isAdmin: ${isAdmin}`);
-        qb.andWhere('file.active = :active', { active: true });
+        const isActive = pagination.filters?.active !== undefined ? pagination.filters.active === 'true' : true;
+        console.log(`[DriveService] findAll - active filter: ${isActive}, isAdmin: ${isAdmin}`);
+        qb.andWhere('file.active = :active', { active: isActive });
 
         if (!isAdmin) {
             qb.andWhere('file.access_type = :public', { public: AccessType.PUBLIC });
@@ -126,7 +127,11 @@ export class DriveService implements OnModuleInit {
         const savedFile = await this.fileRepo.save(driveFile);
 
         // 2. Salvar Versão Inicial
-        await this.saveVersion(savedFile, file, 1, dto.description || 'Initial version', dto.origin_module || '', user);
+        const version = await this.saveVersion(savedFile, file, 1, dto.description || 'Initial version', dto.origin_module || '', user);
+
+        // 3. Atualizar link da versão no arquivo pai
+        savedFile.last_version_id = version.id;
+        await this.fileRepo.save(savedFile);
 
         // 3. Auditoria
         await this.auditService.registerEvent({
@@ -197,9 +202,6 @@ export class DriveService implements OnModuleInit {
         });
 
         const savedVersion = await this.versionRepo.save(version);
-        console.log(`[DriveService] Version ${versionNumber} saved for file ${driveFile.id}. ID: ${savedVersion.id}`);
-        return savedVersion;
-
         return savedVersion;
     }
 
@@ -213,7 +215,20 @@ export class DriveService implements OnModuleInit {
             version = file.lastVersion!;
         }
 
+        if (!version) {
+            // Fallback: se last_version_id for nulo, tenta pegar a versão mais recente por número
+            version = (await this.versionRepo.findOne({
+                where: { file_id: fileId },
+                order: { version_number: 'DESC' }
+            }))!;
+        }
+
         if (!version) throw new NotFoundException('drive:errors.versionNotFound');
+
+        // Atualizar data de acesso
+        const file = await this.findOne(fileId);
+        file.last_accessed_at = new Date();
+        await this.fileRepo.save(file);
 
         const fullPath = path.join(this.storagePath, version.storage_path);
         if (!fs.existsSync(fullPath)) throw new NotFoundException('drive:errors.physicalFileNotFound');
@@ -228,6 +243,10 @@ export class DriveService implements OnModuleInit {
 
     async update(id: string, dto: UpdateDriveFileDto, user: any): Promise<DriveFile> {
         const file = await this.findOne(id);
+        if (dto.active === true && file.active === false) {
+            file.deleted_at = null;
+        }
+
         Object.assign(file, dto);
         const saved = await this.fileRepo.save(file);
 
@@ -242,11 +261,10 @@ export class DriveService implements OnModuleInit {
     }
 
     async softDelete(id: string, user: any): Promise<void> {
-        console.log(`[DriveService] softDelete called for ID: ${id}`);
         const file = await this.findOne(id);
         file.active = false;
+        file.deleted_at = new Date();
         await this.fileRepo.save(file);
-        console.log(`[DriveService] File ${id} marked as inactive (active=false)`);
 
         await this.auditService.registerEvent({
             operation: 'DRIVE_FILE_DELETED',
@@ -254,5 +272,50 @@ export class DriveService implements OnModuleInit {
             user: { id: user.id, name: user.fullName },
             detail: { fileId: id }
         });
+    }
+
+    async findCleanupCandidates(days: number): Promise<DriveFile[]> {
+        const threshold = new Date();
+        threshold.setDate(threshold.getDate() - days);
+
+        return this.fileRepo.createQueryBuilder('file')
+            .leftJoinAndSelect('file.lastVersion', 'lastVersion')
+            .where('file.active = :active', { active: true })
+            .andWhere('file.is_purged = :isPurged', { isPurged: false })
+            .andWhere('(file.last_accessed_at < :threshold OR (file.last_accessed_at IS NULL AND file.created_at < :threshold))', { threshold })
+            .orderBy('file.last_accessed_at', 'ASC')
+            .getMany();
+    }
+
+    async purgeFiles(ids: string[], user: any): Promise<number> {
+        let count = 0;
+        for (const id of ids) {
+            try {
+                const file = await this.findOne(id);
+                if (file.is_purged) continue;
+
+                const versions = await this.versionRepo.findBy({ file_id: id });
+                for (const version of versions) {
+                    const fullPath = path.join(this.storagePath, version.storage_path);
+                    if (fs.existsSync(fullPath)) {
+                        fs.unlinkSync(fullPath);
+                    }
+                }
+
+                file.is_purged = true;
+                await this.fileRepo.save(file);
+                count++;
+
+                await this.auditService.registerEvent({
+                    operation: 'DRIVE_FILE_PURGED',
+                    moduleName: 'drive',
+                    user: { id: user.id, name: user.fullName },
+                    detail: { fileId: id, name: file.name }
+                });
+            } catch (error) {
+                this.logger.error(`Failed to purge file ${id}: ${error.message}`);
+            }
+        }
+        return count;
     }
 }

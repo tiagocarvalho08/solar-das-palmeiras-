@@ -33,6 +33,15 @@ export class DriveFile {
     @Column({ default: true })
     active: boolean;
 
+    @Column({ nullable: true })
+    last_accessed_at: Date;
+
+    @Column({ default: false })
+    is_purged: boolean;
+
+    @Column({ type: 'timestamp', nullable: true })
+    deleted_at: Date | null;
+
     @CreateDateColumn()
     created_at: Date;
 

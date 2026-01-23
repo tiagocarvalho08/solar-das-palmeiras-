@@ -24,6 +24,18 @@ export class DriveController {
         return this.driveService.findAll(pagination, req.user.id, isAdmin);
     }
 
+    @Get('cleanup-candidates')
+    @ApiOperation({ summary: 'Listar candidatos para limpeza física' })
+    getCleanupCandidates(@Query('days', ParseIntPipe) days: number) {
+        return this.driveService.findCleanupCandidates(days);
+    }
+
+    @Post('purge')
+    @ApiOperation({ summary: 'Limpeza física definitiva de arquivos' })
+    purge(@Body('ids') ids: string[], @Request() req: any) {
+        return this.driveService.purgeFiles(ids, req.user);
+    }
+
     @Get(':id')
     @ApiOperation({ summary: 'Obter detalhes do arquivo' })
     @ApiParam({ name: 'id', format: 'uuid' })
@@ -90,6 +102,7 @@ export class DriveController {
     update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateDriveFileDto, @Request() req: any) {
         return this.driveService.update(id, dto, req.user);
     }
+
 
     @Delete(':id')
     @ApiOperation({ summary: 'Exclusão lógica do arquivo' })
