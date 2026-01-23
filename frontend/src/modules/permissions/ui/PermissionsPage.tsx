@@ -44,8 +44,12 @@ export const PermissionsPage: React.FC = () => {
         setLoading(true);
         try {
             if (activeTab === 'request') {
-                const res = await permissionsApi.getPermissions();
-                setPermissions(res.data || []);
+                const [permsRes, userPermsRes] = await Promise.all([
+                    permissionsApi.getPermissions(),
+                    permissionsApi.getUserPermissions('current')
+                ]);
+                setPermissions(permsRes.data || []);
+                setMyActivePermissions(userPermsRes || []);
             } else if (activeTab === 'myRequests') {
                 const res = await permissionsApi.getMyRequests();
                 setMyRequests(res || []);
@@ -189,18 +193,39 @@ export const PermissionsPage: React.FC = () => {
                             { header: t('table.description'), accessorKey: 'description' },
                             {
                                 header: t('table.actions'),
-                                cell: (row) => (
-                                    <Button
-                                        variant="secondary"
-                                        size="sm"
-                                        onClick={() => {
-                                            setSelectedPermission(row);
-                                            setIsRequestModalOpen(true);
-                                        }}
-                                    >
-                                        {t('actions.request')}
-                                    </Button>
-                                )
+                                stickyRight: true,
+                                cell: (row) => {
+                                    const hasPermission = myActivePermissions.some(p => p.permissionId === row.id);
+
+                                    if (hasPermission) {
+                                        return (
+                                            <Button
+                                                variant="danger"
+                                                size="sm"
+                                                onClick={() => {
+                                                    setSelectedPermission(row);
+                                                    setIsRevokeModalOpen(true);
+                                                }}
+                                                title={t('selfRevoke.buttonTitle')}
+                                            >
+                                                {t('common:remove') || 'Remover'}
+                                            </Button>
+                                        );
+                                    }
+
+                                    return (
+                                        <Button
+                                            variant="secondary"
+                                            size="sm"
+                                            onClick={() => {
+                                                setSelectedPermission(row);
+                                                setIsRequestModalOpen(true);
+                                            }}
+                                        >
+                                            {t('actions.request')}
+                                        </Button>
+                                    );
+                                }
                             }
                         ]}
                         data={filteredPermissions}
@@ -217,6 +242,7 @@ export const PermissionsPage: React.FC = () => {
                             { header: t('table.requestedAt'), cell: (row) => new Date(row.requestedAt).toLocaleDateString() },
                             {
                                 header: t('table.actions'),
+                                stickyRight: true,
                                 cell: (row) => (
                                     <div className="flex gap-2">
                                         <Button
@@ -274,6 +300,7 @@ export const PermissionsPage: React.FC = () => {
                             { header: t('table.expiresAt'), cell: (row) => row.expiresAt ? new Date(row.expiresAt).toLocaleDateString() : 'Permanente' },
                             {
                                 header: t('table.actions'),
+                                stickyRight: true,
                                 cell: (row) => (
                                     <Button
                                         variant="danger"

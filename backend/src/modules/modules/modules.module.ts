@@ -13,6 +13,7 @@ import { ApisService } from './apis.service';
 import { ApisController } from './apis.controller';
 import { AuditModule } from '../audit/audit.module';
 import { ConfigurationModule } from '../configuration/configuration.module';
+import { PermissionsModule } from '../permissions/permissions.module'; // Added import
 
 @NestModule({
     imports: [
@@ -26,7 +27,8 @@ import { ConfigurationModule } from '../configuration/configuration.module';
             ModuleApiResponse,
         ]),
         AuditModule,
-        ConfigurationModule
+        ConfigurationModule,
+        PermissionsModule // Re-added correctly
     ],
     controllers: [ModulesController, ApisController],
     providers: [ModulesService, ApisService],

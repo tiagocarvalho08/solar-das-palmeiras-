@@ -10,16 +10,20 @@
             "title": "Customização",
             "icon": "Palette",
             "route": "/settings",
-            "permission": "viewCustomization",
-            "permissionDescription": "Permite visualizar as configurações de tema e identidade visual."
+            "permissions": {
+                "ALL": "viewCustomization",
+                "description": "Permite visualizar as configurações de tema e identidade visual."
+            }
         },
         {
             "id": "c5982845-f0d5-430c-99d9-693179294299",
             "title": "Módulos",
             "icon": "Box",
             "route": "/modules",
-            "permission": "viewModules",
-            "permissionDescription": "Visualizar catálogo de módulos e documentação."
+            "permissions": {
+                "ALL": "viewModules",
+                "description": "Visualizar catálogo de módulos e documentação."
+            }
         }
     ],
     "dependencies": [],
@@ -42,8 +46,10 @@
             "swaggerUrl": "http://localhost:3000/docs-json",
             "contextPath": "/api/v1/settings",
             "status": "ativa",
-            "permission": "manageCustomization",
-            "permissionDescription": "Permite alterar cores, logos e temas da plataforma."
+            "permissions": {
+                "ALL": "manageCustomization",
+                "description": "Permite alterar cores, logos e temas da plataforma."
+            }
         }
     ]
 }

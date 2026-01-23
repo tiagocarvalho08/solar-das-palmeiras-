@@ -25,6 +25,45 @@
 
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
+## Permissions System (RBAC)
+
+The application implements a granular permissions system based on the `module.json` configuration of each module.
+
+### How it works
+
+1.  **Definition**: Permissions are defined per API route in `src/modules/<module>/module.json`.
+2.  **Sync**: On application startup (`ApisService`), these definitions are read and synced to the database (`permissions` table).
+3.  **Enforcement**: The `PermissionsGuard` (global) intercepts requests and checks if the user has the required permission for that route/method.
+
+### Structure (`module.json`)
+
+```json
+"apis": [
+    {
+        "name": "Users API",
+        "description": "API for user management",
+        "contextPath": "/api/v1/users",
+        "permissions": {
+            "ALL": "viewUsers",        // Applies to GET if not overridden
+            "POST": "manageUsers",     // Specific for POST
+            "DELETE": "deleteUsers",   // Specific for DELETE
+            "description": "Description displayed in the UI"
+        }
+    }
+]
+```
+
+-   **ALL**: Default permission required for any method not explicitly defined.
+-   **Method-Specific (GET, POST, etc.)**: Overrides `ALL` for granular control.
+-   **Token Enrichment**: The JWT Token includes `fullName` and `email` for audit logging purposes.
+
+### Audit Log
+
+Every Access Denied event (`403 Forbidden`) allows tracking:
+-   Who tried to access (User ID/Name).
+-   Which resource (URL).
+-   Which permission was missing.
+
 ## Project setup
 
 ```bash

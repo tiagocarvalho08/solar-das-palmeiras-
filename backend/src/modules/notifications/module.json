@@ -10,8 +10,10 @@
             "title": "Notificações",
             "icon": "Bell",
             "route": "/notifications",
-            "permission": "viewNotifications",
-            "permissionDescription": "Permite visualizar o histórico de notificações."
+            "permissions": {
+                "ALL": "viewNotifications",
+                "description": "Permite visualizar o histórico de notificações."
+            }
         }
     ],
     "dependencies": [
@@ -45,8 +47,10 @@
             "swaggerUrl": "http://localhost:3000/docs-json",
             "contextPath": "/api/v1/notifications",
             "status": "ativa",
-            "permission": "viewNotifications",
-            "permissionDescription": "Permite listar e gerenciar notificações."
+            "permissions": {
+                "ALL": "viewNotifications",
+                "description": "Permite listar e gerenciar notificações."
+            }
         }
     ]
 }

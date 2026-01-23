@@ -14,8 +14,10 @@
             "swaggerUrl": "http://localhost:3000/docs-json",
             "contextPath": "/api/v1/auth",
             "status": "ativa",
-            "permission": "login",
-            "permissionDescription": "Permite realizar login no sistema."
+            "permissions": {
+                "ALL": "login",
+                "description": "Permite realizar login no sistema."
+            }
         }
     ],
     "dependencies": [

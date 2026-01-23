@@ -4,6 +4,7 @@ import { Repository, ILike } from 'typeorm';
 import { Module } from './entities/module.entity';
 import { ModuleRelease } from './entities/module-release.entity';
 import { ApisService } from './apis.service';
+import { PermissionsService } from '../permissions/permissions.service'; // Added import
 import { PaginationDto } from '../../common/dto/pagination.dto';
 import { PaginatedResult } from '../../common/interfaces/paginated-result.interface';
 import * as fs from 'fs';
@@ -19,6 +20,7 @@ export class ModulesService implements OnModuleInit {
         @InjectRepository(ModuleRelease)
         private readonly releaseRepository: Repository<ModuleRelease>,
         private readonly apisService: ApisService,
+        private readonly permissionsService: PermissionsService, // Added injection
     ) { }
 
     async onModuleInit() {
@@ -272,6 +274,93 @@ export class ModulesService implements OnModuleInit {
                     this.logger.error(`Erro na sincronização de APIs em background: ${err.message}`);
                 });
             }, 15000); // 15 seconds delay
+        }
+
+        // Sync Permissions
+        const permissionsToSync: { id: string, name: string, description: string }[] = [];
+
+        // 1. Menu Items
+        if (def.menuItems && Array.isArray(def.menuItems)) {
+            def.menuItems.forEach((item: any) => {
+                // New unified schema support
+                if (item.permissions && typeof item.permissions === 'object') {
+                    if (item.permissions.ALL) {
+                        permissionsToSync.push({
+                            id: item.permissions.ALL,
+                            name: `Acesso a ${item.title || item.label}`,
+                            description: item.permissions.description || `Permissão para acessar a tela ${item.title}`
+                        });
+                    }
+                }
+                // Legacy support (to be deprecated)
+                else if (item.permission) {
+                    permissionsToSync.push({
+                        id: item.permission,
+                        name: `Acesso a ${item.title || item.label}`,
+                        description: item.permissionDescription || `Permissão para acessar a tela ${item.title}`
+                    });
+                }
+            });
+        }
+
+        // 2. APIs
+        if (def.apis && Array.isArray(def.apis)) {
+            def.apis.forEach((api: any) => {
+                const apiPerms = api.permissions;
+
+                // New Unified Schema
+                if (apiPerms && typeof apiPerms === 'object') {
+                    const desc = apiPerms.description || `Permissões para API ${api.name}`;
+
+                    // Handle ALL (Generic/Legacy wrapper)
+                    if (apiPerms.ALL) {
+                        if (!permissionsToSync.find(p => p.id === apiPerms.ALL)) {
+                            permissionsToSync.push({
+                                id: apiPerms.ALL,
+                                name: `Gerenciar ${api.name}`,
+                                description: desc
+                            });
+                        }
+                    }
+
+                    // Handle HTTP Methods
+                    Object.entries(apiPerms).forEach(([key, val]) => {
+                        if (['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].includes(key.toUpperCase())) {
+                            const permKey = val as string;
+                            if (!permissionsToSync.find(p => p.id === permKey)) {
+                                permissionsToSync.push({
+                                    id: permKey,
+                                    name: `${key.toUpperCase()} ${api.name}`,
+                                    description: `Permissão para ${key.toUpperCase()} em ${api.name}`
+                                });
+                            }
+                        }
+                    });
+                }
+                // Legacy Fallback (to be deprecated)
+                else if (api.permission && typeof api.permission === 'string') {
+                    if (!permissionsToSync.find(p => p.id === api.permission)) {
+                        permissionsToSync.push({
+                            id: api.permission,
+                            name: `Gerenciar ${api.name}`,
+                            description: api.permissionDescription || `Permissão para gerenciar ${api.name}`
+                        });
+                    }
+                }
+            });
+        }
+
+        // 3. Explicit 'permissions' block
+        if (def.permissions && Array.isArray(def.permissions)) {
+            def.permissions.forEach((p: any) => {
+                if (!permissionsToSync.find(existing => existing.id === p.id)) {
+                    permissionsToSync.push(p);
+                }
+            });
+        }
+
+        if (permissionsToSync.length > 0) {
+            await this.permissionsService.syncPermissions(def.key, permissionsToSync);
         }
     }
 

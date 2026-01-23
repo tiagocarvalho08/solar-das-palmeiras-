@@ -284,7 +284,12 @@ export class AuthService implements OnModuleInit {
     }
 
     private generateTokens(user: any, rememberMe: boolean = false, config: any[] = []) {
-        const payload = { sub: user.id, username: user.username };
+        const payload = {
+            sub: user.id,
+            username: user.username,
+            name: user.fullName,
+            email: user.corporateEmail || user.personalEmail
+        };
 
         const getVal = (key: string) => config.find(item => item.key === key)?.value;
         const sessionTimeout = parseInt(getVal('session_timeout') || '60');

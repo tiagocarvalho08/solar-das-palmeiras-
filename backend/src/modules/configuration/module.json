@@ -10,8 +10,10 @@
             "title": "Configurações",
             "icon": "Settings",
             "route": "/configuration",
-            "permission": "manageConfiguration",
-            "permissionDescription": "Permite alterar configurações globais do sistema."
+            "permissions": {
+                "ALL": "manageConfiguration",
+                "description": "Permite alterar configurações globais do sistema."
+            }
         }
     ],
     "dependencies": [],
@@ -30,8 +32,10 @@
             "swaggerUrl": "http://localhost:3000/docs-json",
             "contextPath": "/api/v1/configuration",
             "status": "ativa",
-            "permission": "manageConfiguration",
-            "permissionDescription": "Permite gerenciar chaves de configuração."
+            "permissions": {
+                "ALL": "manageConfiguration",
+                "description": "Permite gerenciar chaves de configuração."
+            }
         }
     ]
 }

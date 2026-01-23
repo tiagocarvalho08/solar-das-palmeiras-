@@ -10,8 +10,10 @@
             "title": "Mestre de Endereços",
             "icon": "MapPin",
             "route": "/address-master",
-            "permission": "viewAddresses",
-            "permissionDescription": "Permite visualizar o mestre de endereços e localizações."
+            "permissions": {
+                "ALL": "viewAddresses",
+                "description": "Permite visualizar o mestre de endereços e localizações."
+            }
         }
     ],
     "dependencies": [],
@@ -34,8 +36,10 @@
             "swaggerUrl": "http://localhost:3000/docs-json",
             "contextPath": "/api/v1/address",
             "status": "ativa",
-            "permission": "manageAddresses",
-            "permissionDescription": "Permite criar e atualizar o banco de dados de endereços da plataforma."
+            "permissions": {
+                "ALL": "manageAddresses",
+                "description": "Permite criar e atualizar o banco de dados de endereços da plataforma."
+            }
         }
     ]
 }

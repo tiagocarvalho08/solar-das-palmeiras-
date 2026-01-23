@@ -12,5 +12,19 @@
             "notes": "Módulo de busca gloBal"
         }
     ],
-    "apis": []
+    "apis": [
+        {
+            "name": "Search API",
+            "description": "API de busca global.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/search",
+            "status": "ativa",
+            "permissions": {
+                "ALL": "search:view",
+                "description": "Permite realizar buscas globais no sistema."
+            }
+        }
+    ]
 }

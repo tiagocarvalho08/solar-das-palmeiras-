@@ -47,10 +47,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             logout();
         };
 
+        const handleForbidden = () => {
+            window.location.href = '/unauthorized';
+        };
+
         authEvents.addEventListener('auth:unauthorized', handleUnauthorized);
+        authEvents.addEventListener('auth:forbidden', handleForbidden);
 
         return () => {
             authEvents.removeEventListener('auth:unauthorized', handleUnauthorized);
+            authEvents.removeEventListener('auth:forbidden', handleForbidden);
         };
     }, []);
 

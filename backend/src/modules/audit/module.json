@@ -10,8 +10,10 @@
             "title": "Auditoria",
             "icon": "ShieldCheck",
             "route": "/audit",
-            "permission": "viewAudit",
-            "permissionDescription": "Permite visualizar os logs de auditoria do sistema."
+            "permissions": {
+                "ALL": "viewAudit",
+                "description": "Permite visualizar os logs de auditoria do sistema."
+            }
         }
     ],
     "dependencies": [],
@@ -34,8 +36,10 @@
             "swaggerUrl": "http://localhost:3000/docs-json",
             "contextPath": "/api/v1/audit",
             "status": "ativa",
-            "permission": "viewAudit",
-            "permissionDescription": "Permite consultar logs de auditoria."
+            "permissions": {
+                "ALL": "viewAudit",
+                "description": "Permite consultar logs de auditoria."
+            }
         }
     ]
 }

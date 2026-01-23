@@ -1,6 +1,8 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, Put, Query, Res, HttpCode, UseGuards, Request } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery, ApiHeader, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { PermissionsGuard } from '../../common/guards/permissions.guard';
+import { RequirePermissions } from '../../common/decorators/require-permissions.decorator';
 import type { Response } from 'express';
 import { PaginationDto } from '../../common/dto/pagination.dto';
 import { UsersService } from './users.service';
@@ -11,6 +13,14 @@ import { UserStatus } from './user.entity';
 
 @ApiTags('Usuários')
 @Controller('users')
+@UseGuards(JwtAuthGuard, PermissionsGuard)
+@RequirePermissions({
+    'GET': 'users:view',
+    'POST': 'users:create',
+    'PUT': 'users:edit',
+    'PATCH': 'users:edit',
+    'DELETE': 'users:delete'
+})
 export class UsersController {
     constructor(private readonly usersService: UsersService) { }
 
