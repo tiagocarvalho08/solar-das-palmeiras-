@@ -34,6 +34,7 @@ The application implements a granular permissions system based on the `module.js
 1.  **Definition**: Permissions are defined per API route in `src/modules/<module>/module.json`.
 2.  **Sync**: On application startup (`ApisService`), these definitions are read and synced to the database (`permissions` table).
 3.  **Enforcement**: The `PermissionsGuard` (global) intercepts requests and checks if the user has the required permission for that route/method.
+4.  **Obsolete Cleanup**: During startup, if a permission exists in the database but is missing from all `module.json` files, it is automatically marked with an `endDate` (logical deactivation) and hidden from all API results.
 
 ### Structure (`module.json`)
 

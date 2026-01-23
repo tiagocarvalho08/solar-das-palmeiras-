@@ -1,7 +1,7 @@
 {
     "id": "a1f9e8d7-c6b5-4a43-9210-8f7e6d5c4b3a",
     "key": "permissions",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "name": "Gestão de Permissões",
     "description": "Controle de solicitações, aprovações e expiração de permissões de acesso.",
     "menuItems": [
@@ -60,6 +60,13 @@
         {
             "version": "1.0.2",
             "notes": "Atualização de dependências e metadados"
+        },
+        {
+            "version": "1.0.3",
+            "notes": [
+                "Implementada governança de permissões obsoletas via inativação lógica (data_fim)",
+                "Refatoração do PermissionsSyncService para suportar novos formatos de manifesto"
+            ]
         }
     ]
 }

@@ -39,4 +39,7 @@ export class Permission {
 
     @UpdateDateColumn({ name: 'updated_at' })
     updatedAt: Date;
+
+    @Column({ name: 'end_date', type: 'timestamp', nullable: true })
+    endDate: Date | null;
 }

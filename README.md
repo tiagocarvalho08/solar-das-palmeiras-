@@ -41,10 +41,13 @@ Se preferir rodar os serviços individualmente:
 ## 🔄 Changelog Recente (2026-01-22)
 
 ### Correções e Melhorias
-1.  **UI/UX (DatePicker)**:
-    - **Melhoria**: Substituído trigger simples por Input manual com máscara.
-    - **Navegação**: Adicionados dropdowns para seleção rápida de Mês e Ano.
-    - **Usabilidade**: Permite digitação direta da data ou seleção via calendário.
+1.  **Governança de Permissões**: 
+    - **Inativação Lógica**: Implementada sincronização automática que inativa (seta `data_fim`) permissões que não constam mais nos manifestos `module.json`.
+    - **Segurança Global**: Filtro automático de permissões inativas implementado em todos os métodos de busca do `PermissionsService`.
+2.  **UI/UX (DatePicker & Design System)**:
+    - **DatePicker**: Substituído trigger simples por Input manual com máscara e navegação por dropdown de Ano/Mês.
+    - **Internacionalização**: Componente `DataTable` totalmente internacionalizado (Loading, No Data, Pagination).
+    - **Arquitetura**: Validada maturidade do Design System integrado ao módulo de Customization.
 
 ## 🔄 Changelog Recente (2026-01-21)
 

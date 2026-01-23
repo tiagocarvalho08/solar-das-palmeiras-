@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from './Button';
 
 export interface ColumnDef<T> {
@@ -33,11 +34,12 @@ export function DataTable<T>({
     columns,
     keyExtractor,
     loading = false,
-    emptyMessage = 'No data found',
+    emptyMessage,
     pagination,
     containerStyle,
     onRowClick
 }: DataTableProps<T>) {
+    const { t } = useTranslation();
 
     // Simple default cell renderer
     const renderCell = (item: T, col: ColumnDef<T>, index: number) => {
@@ -84,20 +86,20 @@ export function DataTable<T>({
                             <tr style={{ backgroundColor: 'var(--secondary-color)' }}>
                                 <td
                                     colSpan={columns.length}
-                                    className="text-center p-4 border-b"
+                                    className="text-center p-4 border-b font-medium text-gray-500"
                                     style={{ borderColor: 'var(--tertiary-color, #e5e7eb)' }}
                                 >
-                                    Loading...
+                                    {t('common:loading')}
                                 </td>
                             </tr>
                         ) : data.length === 0 ? (
                             <tr style={{ backgroundColor: 'var(--secondary-color)' }}>
                                 <td
                                     colSpan={columns.length}
-                                    className="text-center p-4 text-gray-500 border-b"
+                                    className="text-center p-4 text-gray-400 border-b italic"
                                     style={{ borderColor: 'var(--tertiary-color, #e5e7eb)' }}
                                 >
-                                    {emptyMessage}
+                                    {emptyMessage || t('common:noData')}
                                 </td>
                             </tr>
                         ) : (
@@ -137,17 +139,17 @@ export function DataTable<T>({
                         onClick={pagination.onPrev}
                         variant="secondary"
                     >
-                        Prev
+                        {t('common:prev')}
                     </Button>
                     <span className="py-2 px-4 text-sm font-medium">
-                        Page {pagination.page} of {Math.ceil(pagination.total / pagination.limit)}
+                        {t('common:page')} {pagination.page} {t('common:of')} {Math.ceil(pagination.total / pagination.limit)}
                     </span>
                     <Button
                         disabled={!hasNext || loading}
                         onClick={pagination.onNext}
                         variant="primary"
                     >
-                        Next
+                        {t('common:next')}
                     </Button>
                 </div>
             )}
