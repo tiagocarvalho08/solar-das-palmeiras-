@@ -1,43 +1,53 @@
 {
-    "id": "c5982845-f0d5-430c-99d9-69317929424e",
+    "id": "123e4567-e89b-12d3-a456-426614174000",
     "key": "audit",
     "version": "1.0.3",
     "name": "Auditoria",
-    "description": "Logs de auditoria e rastreabilidade de ações executadas na plataforma.",
+    "description": "Rastreabilidade total e logs de atividades e alterações no sistema.",
     "menuItems": [
         {
-            "id": "d1e8d7c6-b5a4-4392-108f-7e6d5c4b3a21",
-            "title": "Auditoria",
-            "icon": "Activity",
+            "id": "c5982845-f0d5-430c-99d9-69317929424b",
+            "title": "Logs de Auditoria",
+            "icon": "History",
             "route": "/audit",
-            "permissions": {
-                "ALL": "audit_viewAudit",
-                "description": "Permite visualizar os logs de auditoria do sistema."
-            }
+            "permission": "viewLogs",
+            "permissionDescription": "Permite visualizar os logs de auditoria e histórico de alterações."
+        }
+    ],
+    "dependencies": [
+        {
+            "id": "c5982845-f0d5-430c-99d9-69317929424e",
+            "name": "Gestão de Usuários"
+        }
+    ],
+    "releaseNotes": [
+        {
+            "version": "1.0.3",
+            "notes": [
+                "Inclusão de paginação na listagem de logs",
+                "Filtros avançados por data, operação, módulo e usuário"
+            ]
+        },
+        {
+            "version": "1.0.2",
+            "notes": [
+                "Sistema de auditoria baseado em eventos e mudanças",
+                "Snapshots de dados antes e depois das alterações",
+                "Rastreabilidade por ID de correlação"
+            ]
         }
     ],
     "apis": [
         {
             "name": "Audit API",
-            "description": "API para consulta de logs de auditoria.",
+            "description": "API de consulta de logs de auditoria.",
             "type": "interna",
             "baseUrl": "http://localhost:3000/api",
             "swaggerUrl": "http://localhost:3000/docs-json",
             "contextPath": "/api/v1/audit",
             "status": "ativa",
-            "permissions": {
-                "ALL": "audit_viewAudit",
-                "description": "Permite realizar pesquisas avançadas nos logs de auditoria."
-            }
-        }
-    ],
-    "dependencies": [],
-    "releaseNotes": [
-        {
-            "version": "1.0.3",
-            "notes": [
-                "Padronização da chave de permissão para audit_viewAudit"
-            ]
+            "permission": "queryLogs",
+            "permissionDescription": "Permite realizar buscas avançadas nos logs de auditoria via API."
         }
     ]
 }

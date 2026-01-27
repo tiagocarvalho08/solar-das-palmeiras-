@@ -1,7 +1,7 @@
 {
     "id": "22334455-6677-8899-0011-bbccddeeff00",
     "key": "cost-center",
-    "version": "1.0.2",
+    "version": "1.0.1",
     "name": "Centros de Custo",
     "description": "Gestão financeira de centros de custo e alocação de recursos.",
     "menuItems": [
@@ -10,13 +10,21 @@
             "title": "Centros de Custo",
             "icon": "Wallet",
             "route": "/cost-centers",
-            "permissions": {
-                "ALL": "cost-center_viewCostCenters",
-                "description": "Permite visualizar a lista e saldo dos centros de custo."
-            }
+            "permission": "viewCostCenters",
+            "permissionDescription": "Permite visualizar a lista e saldo dos centros de custo."
         }
     ],
     "dependencies": [],
+    "releaseNotes": [
+        {
+            "version": "1.0.1",
+            "notes": [
+                "Gestão de centros de custo para faturamento",
+                "Integração com módulos de RH",
+                "Relatórios de distribuição de custos"
+            ]
+        }
+    ],
     "apis": [
         {
             "name": "Cost Center API",
@@ -26,18 +34,8 @@
             "swaggerUrl": "http://localhost:3000/docs-json",
             "contextPath": "/api/v1/cost-centers",
             "status": "ativa",
-            "permissions": {
-                "ALL": "cost-center_manageCostCenters",
-                "description": "Permite criar e gerenciar a estrutura financeira de centros de custo."
-            }
-        }
-    ],
-    "releaseNotes": [
-        {
-            "version": "1.0.2",
-            "notes": [
-                "Padronização das chaves de permissão para cost-center_..."
-            ]
+            "permission": "manageCostCenters",
+            "permissionDescription": "Permite criar e gerenciar a estrutura financeira de centros de custo."
         }
     ]
 }
