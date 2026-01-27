@@ -292,10 +292,16 @@ export class AuthService implements OnModuleInit {
         };
 
         const getVal = (key: string) => config.find(item => item.key === key)?.value;
-        const sessionTimeout = parseInt(getVal('session_timeout') || '60');
-        const rememberValidity = parseInt(getVal('remember_me_validity') || '30');
 
+        let sessionTimeout = parseInt(getVal('session_timeout'));
+        if (isNaN(sessionTimeout)) sessionTimeout = 60;
+
+        let rememberValidity = parseInt(getVal('remember_me_validity'));
+        if (isNaN(rememberValidity)) rememberValidity = 30;
+
+        console.log(`[AuthService] Generating token. SessionTimeout: ${sessionTimeout}, RememberValidity: ${rememberValidity}, RememberMe: ${rememberMe}`);
         const expiresIn = rememberMe ? `${rememberValidity}d` : `${sessionTimeout}m`;
+        console.log(`[AuthService] Token expiresIn: ${expiresIn}`);
 
         return {
             access_token: jwt.sign(payload, this.jwtSecret, { expiresIn: expiresIn as any }),

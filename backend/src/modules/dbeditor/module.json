@@ -1,7 +1,7 @@
 {
     "id": "3f4e5d6c-7b8a-9012-3456-7890abcdef12",
     "key": "dbeditor",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "name": "Editor de Banco de Dados",
     "description": "Ferramenta administrativa para manutenção e edição direta de registros do banco de dados.",
     "menuItems": [
@@ -11,7 +11,7 @@
             "icon": "Database",
             "route": "/db-editor",
             "permissions": {
-                "ALL": "viewDbEditor",
+                "ALL": "dbeditor_viewDbEditor",
                 "description": "Permite visualizar e buscar tabelas no editor de banco de dados."
             }
         }
@@ -22,29 +22,27 @@
             "name": "Gestão de Usuários"
         }
     ],
-    "releaseNotes": [
-        {
-            "version": "1.0.1",
-            "notes": [
-                "Ferramenta de edição direta de banco de dados",
-                "Suporte a exportação de dados em vários formatos",
-                "Logs de auditoria em todas as operações"
-            ]
-        }
-    ],
     "apis": [
         {
             "name": "DB Editor API",
             "description": "API administrativa para manipulação direta de banco de dados.",
             "type": "interna",
-            "baseUrl": "http://localhost:3000/api/v1",
+            "baseUrl": "http://localhost:3000/api",
             "swaggerUrl": "http://localhost:3000/docs-json",
             "contextPath": "/api/v1/db-editor",
             "status": "ativa",
             "permissions": {
-                "ALL": "manageDatabase",
+                "ALL": "dbeditor_manageDatabase",
                 "description": "Permite realizar alterações diretas de registros (INSERT/UPDATE/DELETE) via API."
             }
+        }
+    ],
+    "releaseNotes": [
+        {
+            "version": "1.0.2",
+            "notes": [
+                "Padronização das chaves de permissão para dbeditor_..."
+            ]
         }
     ]
 }

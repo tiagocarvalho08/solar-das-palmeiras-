@@ -1,10 +1,12 @@
 import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn, ManyToOne, OneToMany, JoinColumn } from 'typeorm';
 import { Module } from './module.entity';
 import { ModuleApiEndpoint } from './module-api-endpoint.entity';
+import { ModuleApiPermission } from './module-api-permission.entity';
 
 export enum ApiType {
     INTERNAL = 'interna',
     EXTERNAL = 'externa',
+    PUBLIC = 'publica',
 }
 
 export enum ApiEnvironment {
@@ -60,8 +62,14 @@ export class ModuleApi {
     @Column({ type: 'enum', enum: ApiStatus, default: ApiStatus.ACTIVE })
     status: ApiStatus;
 
+    @Column({ name: 'context_path', nullable: true })
+    contextPath: string;
+
     @OneToMany(() => ModuleApiEndpoint, (endpoint) => endpoint.api, { cascade: true })
     endpoints: ModuleApiEndpoint[];
+
+    @OneToMany(() => ModuleApiPermission, (permission) => permission.api, { cascade: true })
+    apiPermissions: ModuleApiPermission[];
 
     @CreateDateColumn({ name: 'created_at' })
     createdAt: Date;

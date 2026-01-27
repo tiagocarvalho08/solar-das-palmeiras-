@@ -1,60 +1,46 @@
 {
-    "id": "c5982845-f0d5-430c-99d9-69317929424e",
+    "id": "c5982845-f0d5-430c-99d9-69317929424f",
     "key": "users",
     "version": "1.0.3",
     "name": "Gestão de Usuários",
-    "description": "Gerenciamento completo de usuários, perfis e permissões de acesso.",
+    "description": "Administração de contas, perfis, status e segurança de usuários.",
     "menuItems": [
         {
-            "id": "c5982845-f0d5-430c-99d9-693179294241",
+            "id": "c5982845-f0d5-430c-99d9-693179294240",
             "title": "Usuários",
             "icon": "Users",
             "route": "/admin/users",
             "permissions": {
-                "ALL": "users:view",
+                "ALL": "users_view",
                 "description": "Permite visualizar a lista de usuários e detalhes básicos."
             }
         }
     ],
+    "dependencies": [],
     "apis": [
         {
-            "name": "Users Core API",
-            "description": "API interna para gestão de identidades.",
+            "name": "Users API",
+            "description": "API para gestão de usuários do sistema.",
             "type": "interna",
             "baseUrl": "http://localhost:3000/api",
             "swaggerUrl": "http://localhost:3000/docs-json",
             "contextPath": "/api/v1/users",
             "status": "ativa",
             "permissions": {
-                "GET": "users:view",
-                "POST": "users:create",
-                "PUT": "users:edit",
-                "PATCH": "users:edit",
-                "DELETE": "users:delete",
+                "GET": "users_view",
+                "POST": "users_create",
+                "PUT": "users_edit",
+                "PATCH": "users_edit",
+                "DELETE": "users_delete",
                 "description": "Permite gerenciar usuários do sistema."
             }
         }
     ],
-    "dependencies": [],
     "releaseNotes": [
-        {
-            "version": "1.0.0",
-            "notes": [
-                "Implementação inicial do sistema de gestão de usuários",
-                "Funcionalidades de CRUD e controle de permissões"
-            ]
-        },
-        {
-            "version": "1.0.2",
-            "notes": [
-                "Integração com o sistema de auditoria global",
-                "Melhorias na performance de busca"
-            ]
-        },
         {
             "version": "1.0.3",
             "notes": [
-                "Adicionada documentação detalhada (README)"
+                "Padronização das chaves de permissão para users_view, users_create, etc."
             ]
         }
     ]

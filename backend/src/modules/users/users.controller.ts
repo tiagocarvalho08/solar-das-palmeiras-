@@ -13,20 +13,18 @@ import { UserStatus } from './user.entity';
 
 @ApiTags('Usuários')
 @Controller('users')
-@UseGuards(JwtAuthGuard, PermissionsGuard)
 @RequirePermissions({
-    'GET': 'users:view',
-    'POST': 'users:create',
-    'PUT': 'users:edit',
-    'PATCH': 'users:edit',
-    'DELETE': 'users:delete'
+    'GET': 'users_view',
+    'POST': 'users_create',
+    'PUT': 'users_edit',
+    'PATCH': 'users_edit',
+    'DELETE': 'users_delete'
 })
 export class UsersController {
     constructor(private readonly usersService: UsersService) { }
 
     @Get('subordinates')
     @ApiOperation({ summary: 'Listar subordinados', description: 'Lista usuários que pertencem à unidade gerida pelo usuário atual ou suas descendentes.' })
-    @UseGuards(JwtAuthGuard)
     async getSubordinates(@Request() req: any, @Query() paginationDto: PaginationDto) {
         return this.usersService.findSubordinates(req.user.id, paginationDto);
     }

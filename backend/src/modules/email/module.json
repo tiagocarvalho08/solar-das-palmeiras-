@@ -1,7 +1,7 @@
 {
     "id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
     "key": "email",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "name": "E-mail Manager",
     "description": "Gerenciamento de templates, envios e logs de e-mail.",
     "category": "system",
@@ -13,7 +13,7 @@
             "icon": "Mail",
             "description": "Visão geral e logs de envios",
             "permissions": {
-                "ALL": "viewEmailDashboard",
+                "ALL": "email_viewDashboard",
                 "description": "Permite visualizar o dashboard e logs de e-mail."
             }
         },
@@ -24,55 +24,15 @@
             "icon": "FileText",
             "description": "Gerenciar templates de e-mail",
             "permissions": {
-                "ALL": "manageEmailTemplates",
+                "ALL": "email_manageTemplates",
                 "description": "Permite criar e editar templates de e-mail."
             }
-        },
-        {
-            "key": "email-styles",
-            "labelI18nKey": "email:menu.styles",
-            "path": "/email/styles",
-            "icon": "Layout",
-            "description": "Gerenciar headers e footers"
-        },
-        {
-            "key": "email-blocklist",
-            "labelI18nKey": "email:menu.blocklist",
-            "path": "/email/blocklist",
-            "icon": "ShieldAlert",
-            "description": "Lista de e-mails bloqueados"
-        },
-        {
-            "key": "email-sender",
-            "labelI18nKey": "email:sender.title",
-            "path": "/email/sender",
-            "icon": "Send",
-            "description": "Envio manual de e-mails para teste"
         }
     ],
     "dependencies": [
         {
             "id": "77665544-3322-1100-9988-aabbccddeeff",
             "key": "configuration"
-        }
-    ],
-    "releaseNotes": [
-        {
-            "version": "1.0.0",
-            "notes": [
-                "Módulo inicial de gestão de e-mails"
-            ]
-        },
-        {
-            "version": "1.0.2",
-            "notes": "Declaração de dependência do módulo de configuração"
-        },
-        {
-            "version": "1.0.3",
-            "notes": [
-                "Auditoria para inclusão e remoção da lista de bloqueio",
-                "Funcionalidade de descadastro (Unsubscribe) público via token"
-            ]
         }
     ],
     "apis": [
@@ -85,11 +45,19 @@
             "contextPath": "/api/v1/email",
             "status": "ativa",
             "permissions": {
-                "ALL": "manageEmails",
-                "GET": "email:view",
-                "POST": "email:send",
+                "ALL": "email_manage",
+                "GET": "email_view",
+                "POST": "email_send",
                 "description": "Permite enviar e gerenciar e-mails."
             }
+        }
+    ],
+    "releaseNotes": [
+        {
+            "version": "1.0.4",
+            "notes": [
+                "Padronização das chaves de permissão para email_..."
+            ]
         }
     ]
 }

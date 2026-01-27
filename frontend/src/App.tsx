@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { MainLayout } from './core/layout/MainLayout';
+import { HomePage } from './modules/home/HomePage';
 import { ModulesPage } from './modules/home/ModulesPage';
 import { ModuleDetailsPage } from './modules/home/ModuleDetailsPage';
 import { ThemeProvider } from './core/theme/ThemeContext';
@@ -55,7 +56,7 @@ function App() {
                 <Route path="/unsubscribe" element={<UnsubscribePage />} />
 
                 <Route path="/" element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
-                  <Route index element={<Navigate to="/modules" replace />} />
+                  <Route index element={<HomePage />} />
                   <Route path="modules" element={<ModulesPage />} />
                   <Route path="modules/:key" element={<ModuleDetailsPage />} />
                   <Route path="search/*" element={<SearchModule />} />

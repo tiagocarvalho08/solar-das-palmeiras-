@@ -1,7 +1,7 @@
 {
     "id": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
     "key": "notifications",
-    "version": "1.0.2",
+    "version": "1.1.0",
     "name": "Notificações",
     "description": "Sistema de gestão e envio de notificações para usuários.",
     "menuItems": [
@@ -11,7 +11,7 @@
             "icon": "Bell",
             "route": "/notifications",
             "permissions": {
-                "ALL": "viewNotifications",
+                "ALL": "notifications_viewNotifications",
                 "description": "Permite visualizar o histórico de notificações."
             }
         }
@@ -20,22 +20,6 @@
         {
             "id": "c5982845-f0d5-430c-99d9-69317929424e",
             "key": "users"
-        }
-    ],
-    "releaseNotes": [
-        {
-            "version": "1.0.0",
-            "notes": [
-                "Módulo de notificações centralizado"
-            ]
-        },
-        {
-            "version": "1.0.1",
-            "notes": "Adicionada documentação detalhada (README)"
-        },
-        {
-            "version": "1.0.2",
-            "notes": "Declaração explícita de dependência do módulo de usuários"
         }
     ],
     "apis": [
@@ -48,9 +32,17 @@
             "contextPath": "/api/v1/notifications",
             "status": "ativa",
             "permissions": {
-                "ALL": "viewNotifications",
+                "ALL": "notifications_viewNotifications",
                 "description": "Permite listar e gerenciar notificações."
             }
+        }
+    ],
+    "releaseNotes": [
+        {
+            "version": "1.1.0",
+            "notes": [
+                "Padronização das chaves de permissão para notifications_viewNotifications"
+            ]
         }
     ]
 }

@@ -1,9 +1,9 @@
-
-import { Injectable, CanActivate, ExecutionContext, ForbiddenException, Logger } from '@nestjs/common';
-import { Reflector } from '@nestjs/core';
+import { Injectable, CanActivate, ExecutionContext, ForbiddenException, Logger, UnauthorizedException } from '@nestjs/common';
+import { Reflector, ModuleRef } from '@nestjs/core';
 import { PERMISSIONS_KEY, PermissionRequirement } from '../decorators/require-permissions.decorator';
 import { PermissionsService } from '../../modules/permissions/permissions.service';
 import { AuditService } from '../../modules/audit/audit.service';
+import { ApisService } from '../../modules/modules/apis.service';
 
 @Injectable()
 export class PermissionsGuard implements CanActivate {
@@ -12,49 +12,75 @@ export class PermissionsGuard implements CanActivate {
     constructor(
         private reflector: Reflector,
         private permissionsService: PermissionsService,
-        private auditService: AuditService
+        private auditService: AuditService,
+        private moduleRef: ModuleRef
     ) { }
 
+    private apisService: ApisService;
+
     async canActivate(context: ExecutionContext): Promise<boolean> {
-        const requiredPermissions = this.reflector.getAllAndOverride<PermissionRequirement>(PERMISSIONS_KEY, [
+        if (!this.apisService) {
+            try {
+                this.apisService = this.moduleRef.get(ApisService, { strict: false });
+            } catch (err) {
+                this.logger.error(`Failed to resolve ApisService: ${err.message}`);
+                return true; // Bypass em falha crítica de injeção
+            }
+        }
+        if (!this.apisService) return true;
+        const request = context.switchToHttp().getRequest();
+        const method = request.method.toUpperCase();
+        const path = request.url;
+
+        // Bypass para OPTIONS (CORS) e rotas fora do prefixo global /api
+        if (method === 'OPTIONS' || !path.startsWith('/api')) {
+            return true;
+        }
+
+        // Bypass para rotas públicas (Login, etc)
+        const isPublic = await this.apisService.isPublicRoute(path, method);
+        if (isPublic) {
+            return true;
+        }
+
+        let requiredPermissionKey: string | null = null;
+
+        const decoratorPermissions = this.reflector.getAllAndOverride<PermissionRequirement>(PERMISSIONS_KEY, [
             context.getHandler(),
             context.getClass(),
         ]);
 
-        if (!requiredPermissions) {
-            return true; // Se não tem decorator, assume público ou protegido apenas por AuthGuard
+        if (decoratorPermissions) {
+            requiredPermissionKey = decoratorPermissions[method] || decoratorPermissions['ALL'];
         }
 
-        const request = context.switchToHttp().getRequest();
-        const user = request.user;
-        const method = request.method.toUpperCase();
-
-        if (!user || !user.id) {
-            this.logger.warn('PermissionsGuard: User not found in request. JwtAuthGuard might be missing.');
-            throw new ForbiddenException('User context missing');
+        // Se não tem via decorator, tenta via banco de dados (Global Mapping)
+        if (!requiredPermissionKey) {
+            try {
+                requiredPermissionKey = await this.apisService.getPermissionForRoute(path, method);
+            } catch (error) {
+                this.logger.error(`Error fetching dynamic permission: ${error.message}`);
+            }
         }
-
-        // Determinar qual permissão é necessária para este método
-        const requiredPermissionKey = requiredPermissions[method] || requiredPermissions['ALL'];
 
         if (!requiredPermissionKey) {
-            // Se o decorator existe mas não tem regra pra esse método, o que fazer?
-            // "Deny by default" se o decorator está presente é mais seguro.
-            // Mas se o cara só protegeu o POST e deixou o GET livre?
-            // Se ele usou o decorator, ele explicitou intenção de proteção.
-            // Se não mapeou o método, assume que não precisa de permissão ESPECÍFICA (usa AuthGuard padrão)?
-            // CONTRACT: "precisamos definir se a permissão é para GET, PATCH..."
-            // Vamos assumir: Se não está mapeado no decorator, está LIBERADO (desde que autenticado).
+            return true;
+        }
+
+        const user = request.user;
+        if (!user) {
+            throw new UnauthorizedException('Authentication required');
+        }
+
+        // Bypass para Super Admin - Priority check
+        if (user.username === 'admin') {
             return true;
         }
 
         // Buscar permissões ativas do usuário
-        // Otimização: Cachear isso? 
-        // Por 'UserPermission' repo.
         const userPermissions = await this.permissionsService.findActiveByUser(user.id);
 
         // Verificar se tem a permissão exata
-        // TODO: Suportar wildcards? Ex: 'users:*'. Por enquanto, exata.
         const hasPermission = userPermissions.some(up => up.permissionId === requiredPermissionKey);
 
         if (!hasPermission) {

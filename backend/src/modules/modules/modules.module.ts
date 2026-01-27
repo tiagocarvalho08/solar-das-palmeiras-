@@ -1,4 +1,5 @@
 import { Module as NestModule } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ModulesService } from './modules.service';
 import { ModulesController } from './modules.controller';
@@ -10,8 +11,11 @@ import { ModuleApiParameter } from './entities/module-api-parameter.entity';
 import { ModuleApiHeader } from './entities/module-api-header.entity';
 import { ModuleApiResponse } from './entities/module-api-response.entity';
 import { ApisService } from './apis.service';
+import { ModuleApiPermission } from './entities/module-api-permission.entity';
+
 import { ApisController } from './apis.controller';
 import { AuditModule } from '../audit/audit.module';
+import { PermissionsGuard } from '../../common/guards/permissions.guard';
 import { ConfigurationModule } from '../configuration/configuration.module';
 import { PermissionsModule } from '../permissions/permissions.module'; // Added import
 
@@ -25,6 +29,7 @@ import { PermissionsModule } from '../permissions/permissions.module'; // Added 
             ModuleApiParameter,
             ModuleApiHeader,
             ModuleApiResponse,
+            ModuleApiPermission,
         ]),
         AuditModule,
         ConfigurationModule,

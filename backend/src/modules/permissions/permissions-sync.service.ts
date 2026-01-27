@@ -52,14 +52,13 @@ export class PermissionsSyncService implements OnApplicationBootstrap {
                             const permissionKeys = Object.keys(perms).filter(key => key !== 'description');
 
                             for (const key of permissionKeys) {
-                                const permissionName = perms[key];
-                                const permissionId = `${moduleConfig.key}_${permissionName}`;
+                                const permissionId = perms[key];
                                 const description = perms.description || `Permission for ${key} in ${moduleName}`;
 
                                 if (foundPermissionIds.includes(permissionId)) continue;
                                 foundPermissionIds.push(permissionId);
 
-                                await this.upsertPermission(permissionId, moduleConfig.key, permissionName, description);
+                                await this.upsertPermission(permissionId, moduleConfig.key, permissionId, description);
                             }
                         }
                     }

@@ -1,36 +1,78 @@
 import { Injectable, CanActivate, ExecutionContext, UnauthorizedException } from '@nestjs/common';
 import * as jwt from 'jsonwebtoken';
+import { ApisService } from '../modules/apis.service';
+
+import { ModuleRef } from '@nestjs/core';
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
-    canActivate(context: ExecutionContext): boolean {
+    private apisService: ApisService;
+
+    constructor(private moduleRef: ModuleRef) { }
+
+    async canActivate(context: ExecutionContext): Promise<boolean> {
+        if (!this.apisService) {
+            try {
+                this.apisService = this.moduleRef.get(ApisService, { strict: false });
+            } catch (err) {
+                console.error(`[JwtAuthGuard] Failed to resolve ApisService: ${err.message}`);
+                return true; // Bypass se o serviço de segurança falhar
+            }
+        }
+        if (!this.apisService) return true;
         const request = context.switchToHttp().getRequest();
+        const method = request.method.toUpperCase();
+        const path = request.url;
+
+        // Bypass para OPTIONS (CORS) e rotas fora do prefixo global /api
+        if (method === 'OPTIONS' || !path.startsWith('/api')) {
+            return true;
+        }
+
         const authHeader = request.headers.authorization;
 
-        if (!authHeader) {
-            throw new UnauthorizedException('No token provided');
+        // Se o token existe, valida-o independentemente da rota ser pública ou não para carregar o req.user
+        if (authHeader) {
+            const token = authHeader.split(' ')[1];
+            if (token) {
+                try {
+                    const secret = process.env.JWT_SECRET || 'super-secret-key';
+                    const decoded = jwt.verify(token, secret) as any;
+                    request.user = {
+                        id: decoded.sub,
+                        username: decoded.username,
+                        ...decoded
+                    };
+                } catch (err) {
+                    console.error('[JwtAuthGuard] JWT Verification Error:', err.message);
+                }
+            }
         }
 
-        const token = authHeader.split(' ')[1];
-        if (!token) {
-            throw new UnauthorizedException('Invalid token format');
-        }
-
-        try {
-            const secret = process.env.JWT_SECRET || 'super-secret-key';
-            const decoded = jwt.verify(token, secret) as any;
-
-            // Map 'sub' to 'id' for compatibility with various controllers expecting req.user.id
-            request.user = {
-                id: decoded.sub,
-                username: decoded.username,
-                ...decoded
-            };
-
+        // Se já temos o usuário, está validado.
+        if (request.user) {
             return true;
-        } catch (err) {
-            console.error('JWT Verification Error:', err.message);
-            throw new UnauthorizedException('Invalid or expired token');
         }
+
+        // Se não temos usuário, verificamos se a rota é pública ou gerenciada como interna
+        try {
+            const isPublic = await this.apisService.isPublicRoute(path, method);
+            if (isPublic) {
+                return true;
+            }
+
+            const isInternal = await this.apisService.isManagedInternalApi(path, method);
+            if (isInternal) {
+                // Rota cadastrada como interna mas sem token/usuário -> 401
+                console.warn(`[JwtAuthGuard] Blocking access to internal route ${path} without authentication.`);
+                throw new UnauthorizedException('Authentication required');
+            }
+        } catch (e) {
+            if (e instanceof UnauthorizedException) throw e;
+            console.error(`[JwtAuthGuard] Error checking route security: ${e.message}`);
+        }
+
+        // Se não for pública nem interna gerenciada, deixamos passar (ex: Swagger, root, etc)
+        return true;
     }
 }

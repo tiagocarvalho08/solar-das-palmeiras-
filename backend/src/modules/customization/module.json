@@ -1,55 +1,53 @@
 {
-    "id": "99887766-5544-3322-1100-aaabbbcccddd",
+    "id": "c5982845-f0d5-430c-99d9-69317929424d",
     "key": "customization",
     "version": "1.0.3",
     "name": "Customização",
-    "description": "Configurações visuais, temas e identidade corporativa da plataforma.",
+    "description": "Ajuste de identidade visual, logos, cores e catálogo de módulos.",
     "menuItems": [
         {
-            "id": "c5982845-f0d5-430c-99d9-693179294248",
-            "title": "Customização",
+            "id": "c5982845-f0d5-430c-99d9-693179294241",
+            "title": "Visual",
             "icon": "Palette",
             "route": "/settings",
             "permissions": {
-                "ALL": "viewCustomization",
+                "ALL": "customization_viewCustomization",
                 "description": "Permite visualizar as configurações de tema e identidade visual."
             }
         },
         {
-            "id": "c5982845-f0d5-430c-99d9-693179294299",
+            "id": "c5982845-f0d5-430c-99d9-693179294242",
             "title": "Módulos",
             "icon": "Box",
             "route": "/modules",
             "permissions": {
-                "ALL": "viewModules",
+                "ALL": "customization_viewModules",
                 "description": "Visualizar catálogo de módulos e documentação."
             }
         }
     ],
     "dependencies": [],
-    "releaseNotes": [
-        {
-            "version": "1.0.2",
-            "notes": [
-                "Base de customização visual (Themes)",
-                "Suporte a cores primárias, secundárias e terciárias",
-                "Configuração dinâmica de logos e favicons"
-            ]
-        }
-    ],
     "apis": [
         {
             "name": "Customization API",
-            "description": "API para gestão de temas e configurações visuais.",
-            "type": "interna",
+            "description": "API para gestão de configurações visuais e logos.",
+            "type": "publica",
             "baseUrl": "http://localhost:3000/api",
             "swaggerUrl": "http://localhost:3000/docs-json",
             "contextPath": "/api/v1/settings",
             "status": "ativa",
             "permissions": {
-                "ALL": "manageCustomization",
+                "ALL": "customization_manageCustomization",
                 "description": "Permite alterar cores, logos e temas da plataforma."
             }
+        }
+    ],
+    "releaseNotes": [
+        {
+            "version": "1.0.3",
+            "notes": [
+                "Padronização das chaves de permissão para customization_..."
+            ]
         }
     ]
 }

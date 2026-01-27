@@ -1,7 +1,7 @@
 {
     "id": "a1f9e8d7-c6b5-4a43-9210-8f7e6d5c4b3a",
     "key": "permissions",
-    "version": "1.0.3",
+    "version": "1.0.5",
     "name": "Gestão de Permissões",
     "description": "Controle de solicitações, aprovações e expiração de permissões de acesso.",
     "menuItems": [
@@ -10,6 +10,9 @@
             "title": "Permissões",
             "icon": "ShieldCheck",
             "route": "/permissions",
+            "permissions": {
+                "description": "Permite visualizar e gerenciar solicitações de permissão."
+            }
         }
     ],
     "apis": [
@@ -21,6 +24,9 @@
             "swaggerUrl": "http://localhost:3000/docs-json",
             "contextPath": "/api/v1/permissions",
             "status": "ativa",
+            "permissions": {
+                "description": "Permite gerenciar o fluxo de aprovação de permissões."
+            }
         }
     ],
     "dependencies": [
@@ -35,35 +41,10 @@
     ],
     "releaseNotes": [
         {
-            "version": "1.0.0",
+            "version": "1.0.5",
             "notes": [
-                "Lançamento inicial do módulo de permissões",
-                "Fluxo de aprovação hierárquica",
-                "Expiração automática via Cron Job"
-            ]
-        },
-        {
-            "version": "1.0.1",
-            "notes": [
-                "Implementação de notificações para solicitante na criação da solicitação",
-                "Correção e implementação de notificações para solicitante e aprovador no reenvio (resubmit)"
-            ]
-        },
-        {
-            "version": "1.0.2",
-            "notes": "Atualização de dependências e metadados"
-        },
-        {
-            "version": "1.0.3",
-            "notes": [
-                "Implementada governança de permissões obsoletas via inativação lógica (data_fim)",
-                "Refatoração do PermissionsSyncService para suportar novos formatos de manifesto"
-            ]
-        },
-        {
-            "version": "1.0.4",
-            "notes": [
-                "Retirada a necessidade de permissão para acessar o módulo"
+                "Padronização da chave de permissão para permissions_manage",
+                "Correção do sincronismo de permissões obsoletas"
             ]
         }
     ]

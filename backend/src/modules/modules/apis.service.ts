@@ -1,11 +1,12 @@
 import { Injectable, Logger, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, ILike, DataSource } from 'typeorm';
-import { ModuleApi, ApiStatus } from './entities/module-api.entity';
+import { ModuleApi, ApiStatus, ApiType } from './entities/module-api.entity';
 import { ModuleApiEndpoint } from './entities/module-api-endpoint.entity';
 import { ModuleApiParameter } from './entities/module-api-parameter.entity';
 import { ModuleApiHeader } from './entities/module-api-header.entity';
 import { ModuleApiResponse } from './entities/module-api-response.entity';
+import { ModuleApiPermission } from './entities/module-api-permission.entity';
 import { AuditService } from '../audit/audit.service';
 import SwaggerParser from '@apidevtools/swagger-parser';
 import { ConfigurationService } from '../configuration/configuration.service';
@@ -20,6 +21,8 @@ export class ApisService implements OnModuleInit {
         private readonly apiRepository: Repository<ModuleApi>,
         @InjectRepository(ModuleApiEndpoint)
         private readonly endpointRepository: Repository<ModuleApiEndpoint>,
+        @InjectRepository(ModuleApiPermission)
+        private readonly permissionRepository: Repository<ModuleApiPermission>,
         private readonly auditService: AuditService,
         private readonly dataSource: DataSource,
         private readonly configService: ConfigurationService,
@@ -145,6 +148,7 @@ export class ApisService implements OnModuleInit {
                         swaggerUrl: def.swaggerUrl,
                         version: def.version,
                         status: def.status,
+                        contextPath: def.contextPath,
                     });
                 } else {
                     api.description = def.description;
@@ -156,9 +160,26 @@ export class ApisService implements OnModuleInit {
                     api.swaggerUrl = def.swaggerUrl;
                     api.version = def.version;
                     api.status = def.status;
+                    api.contextPath = def.contextPath;
                 }
 
                 const savedApi = await manager.save(api);
+
+                // Sync API Permissions
+                if (def.permissions && typeof def.permissions === 'object') {
+                    // Remove existing permissions for this specific API to avoid duplicates/stale data
+                    await manager.delete(ModuleApiPermission, { apiId: savedApi.id });
+
+                    for (const [method, permKey] of Object.entries(def.permissions)) {
+                        if (method === 'description') continue;
+
+                        await manager.save(manager.create(ModuleApiPermission, {
+                            apiId: savedApi.id,
+                            method: method.toUpperCase(),
+                            permissionKey: permKey as string
+                        }));
+                    }
+                }
 
                 let endpointsToSync = def.endpoints || [];
 
@@ -453,5 +474,88 @@ export class ApisService implements OnModuleInit {
                 message: error.message
             };
         }
+    }
+
+    async getPermissionForRoute(path: string, method: string): Promise<string | null> {
+        const normalizedPath = this.normalizePath(path);
+
+        // Buscar todas as APIs ativas
+        const apis = await this.apiRepository.find({
+            relations: ['apiPermissions'],
+            where: { status: ApiStatus.ACTIVE }
+        });
+
+        // Ordenar por especificidade de contextPath (maior primeiro)
+        const matches = apis
+            .filter(api => api.contextPath)
+            .map(api => {
+                const apiPath = this.normalizePath(api.contextPath);
+                return { api, apiPath };
+            })
+            .filter(m => normalizedPath.startsWith(m.apiPath))
+            .sort((a, b) => b.apiPath.length - a.apiPath.length);
+
+        if (matches.length > 0) {
+            const api = matches[0].api;
+
+            // Se a API for pública, não exige permissão dinâmica
+            if (api.type === ApiType.PUBLIC) {
+                return null;
+            }
+
+            const methodUpper = method.toUpperCase();
+            const permission = api.apiPermissions.find(p => p.method === methodUpper) ||
+                api.apiPermissions.find(p => p.method === 'ALL');
+
+            return permission ? permission.permissionKey : null;
+        }
+
+        return null;
+    }
+
+    async isPublicRoute(path: string, method: string): Promise<boolean> {
+        const normalizedPath = this.normalizePath(path);
+        const apis = await this.apiRepository.find({
+            where: { status: ApiStatus.ACTIVE, type: ApiType.PUBLIC }
+        });
+
+        for (const api of apis) {
+            if (!api.contextPath) continue;
+            const apiPath = this.normalizePath(api.contextPath);
+            if (normalizedPath.startsWith(apiPath)) return true;
+        }
+        return false;
+    }
+
+    async isManagedInternalApi(path: string, method: string): Promise<boolean> {
+        const normalizedPath = this.normalizePath(path);
+        const apis = await this.apiRepository.find({
+            where: { status: ApiStatus.ACTIVE, type: ApiType.INTERNAL }
+        });
+
+        for (const api of apis) {
+            if (!api.contextPath) continue;
+            const apiPath = this.normalizePath(api.contextPath);
+            if (normalizedPath.startsWith(apiPath)) return true;
+        }
+        return false;
+    }
+
+    private normalizePath(path: string): string {
+        let normalized = path.split('?')[0];
+        // Remove trailing slash
+        if (normalized.endsWith('/') && normalized.length > 1) {
+            normalized = normalized.slice(0, -1);
+        }
+        // Always ensure it starts with /
+        if (!normalized.startsWith('/')) {
+            normalized = '/' + normalized;
+        }
+        // Common prefix removal to match database contextPaths
+        // If the path starts with /api/v1, we keep it as provided in module.json
+        // but if it comes from request as /api/v1/..., and DB has /api/v1/..., 
+        // we should keep it. 
+        // The issue was substring(4) removing /api but leaving /v1/...
+        return normalized;
     }
 }

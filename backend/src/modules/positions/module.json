@@ -1,44 +1,43 @@
 {
-    "id": "e6a0d8f0-1234-4567-8901-234567890abc",
+    "id": "55667788-9900-1122-3344-eeff00112233",
     "key": "positions",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "name": "Gestão de Cargos",
-    "description": "Administração de cargos, competências e estruturas de carreira.",
+    "description": "Cadastro e manutenção de cargos e permissões associadas.",
     "menuItems": [
         {
-            "id": "c5982845-f0d5-430c-99d9-693179294242",
+            "id": "c5982845-f0d5-430c-99d9-693179294246",
             "title": "Cargos",
             "icon": "Briefcase",
             "route": "/positions",
             "permissions": {
-                "ALL": "viewPositions",
-                "description": "Permite visualizar a árvore de cargos e competências da organização."
+                "ALL": "positions_viewPositions",
+                "description": "Permite visualizar a lista de cargos."
+            }
+        }
+    ],
+    "dependencies": [],
+    "apis": [
+        {
+            "name": "Positions API",
+            "description": "API para gestão de cargos.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/positions",
+            "status": "ativa",
+            "permissions": {
+                "ALL": "positions_managePositions",
+                "description": "Permite gerenciar cargos e suas permissões padrão."
             }
         }
     ],
     "releaseNotes": [
         {
-            "version": "1.0.0",
+            "version": "1.0.1",
             "notes": [
-                "Lançamento do módulo de gestão de cargos",
-                "Suporte a definição de competências e carreiras",
-                "Interface administrativa simplificada"
+                "Padronização das chaves de permissão para positions_..."
             ]
-        }
-    ],
-    "apis": [
-        {
-            "name": "Positions API",
-            "description": "API para gestão de cargos e competências.",
-            "type": "interna",
-            "baseUrl": "http://localhost:3000/api/v1",
-            "swaggerUrl": "http://localhost:3000/docs-json",
-            "contextPath": "/api/v1/positions",
-            "status": "ativa",
-            "permissions": {
-                "ALL": "managePositions",
-                "description": "Permite alterar a estrutura de cargos e requisitos de competência."
-            }
         }
     ]
 }

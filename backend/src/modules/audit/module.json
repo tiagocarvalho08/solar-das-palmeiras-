@@ -1,30 +1,19 @@
 {
-    "id": "88776655-4433-2211-0099-aabbccddeeff",
+    "id": "c5982845-f0d5-430c-99d9-69317929424e",
     "key": "audit",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "name": "Auditoria",
-    "description": "Sistema centralizado de logs de auditoria e segurança.",
+    "description": "Logs de auditoria e rastreabilidade de ações executadas na plataforma.",
     "menuItems": [
         {
-            "id": "88776655-4433-2211-0099-aabbccddeefe",
+            "id": "d1e8d7c6-b5a4-4392-108f-7e6d5c4b3a21",
             "title": "Auditoria",
-            "icon": "ShieldCheck",
+            "icon": "Activity",
             "route": "/audit",
             "permissions": {
-                "ALL": "viewAudit",
+                "ALL": "audit_viewAudit",
                 "description": "Permite visualizar os logs de auditoria do sistema."
             }
-        }
-    ],
-    "dependencies": [],
-    "releaseNotes": [
-        {
-            "version": "1.0.1",
-            "notes": "Correção na exibição de detalhes do log"
-        },
-        {
-            "version": "1.0.2",
-            "notes": "Adicionada documentação detalhada (README)"
         }
     ],
     "apis": [
@@ -37,9 +26,18 @@
             "contextPath": "/api/v1/audit",
             "status": "ativa",
             "permissions": {
-                "ALL": "viewAudit",
-                "description": "Permite consultar logs de auditoria."
+                "ALL": "audit_viewAudit",
+                "description": "Permite realizar pesquisas avançadas nos logs de auditoria."
             }
+        }
+    ],
+    "dependencies": [],
+    "releaseNotes": [
+        {
+            "version": "1.0.3",
+            "notes": [
+                "Padronização da chave de permissão para audit_viewAudit"
+            ]
         }
     ]
 }

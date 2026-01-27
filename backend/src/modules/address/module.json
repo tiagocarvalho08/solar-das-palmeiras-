@@ -1,45 +1,43 @@
 {
-    "id": "11223344-5566-7788-9900-aabbccddeeff",
+    "id": "c5982845-f0d5-430c-99d9-693179294248",
     "key": "address",
     "version": "1.0.1",
     "name": "Gestão de Endereços",
-    "description": "Padronização e gerenciamento de endereços e localizações.",
+    "description": "Base de dados geográfica, CEPs, logradouros e normalização de endereços.",
     "menuItems": [
         {
-            "id": "c5982845-f0d5-430c-99d9-69317929424c",
-            "title": "Mestre de Endereços",
+            "id": "c5982845-f0d5-430c-99d9-69317929424a",
+            "title": "Endereços",
             "icon": "MapPin",
             "route": "/address-master",
             "permissions": {
-                "ALL": "viewAddresses",
-                "description": "Permite visualizar o mestre de endereços e localizações."
+                "ALL": "address_viewAddress",
+                "description": "Permite visualizar a base de endereços."
             }
         }
     ],
     "dependencies": [],
-    "releaseNotes": [
-        {
-            "version": "1.0.1",
-            "notes": [
-                "Gestão simplificada de endereços",
-                "Integração com serviços de CEP",
-                "Componentes reutilizáveis de formulário de endereço"
-            ]
-        }
-    ],
     "apis": [
         {
             "name": "Address API",
-            "description": "API para gestão de endereços e mestre de endereços.",
+            "description": "API para consulta e normalização de endereços.",
             "type": "interna",
             "baseUrl": "http://localhost:3000/api",
             "swaggerUrl": "http://localhost:3000/docs-json",
             "contextPath": "/api/v1/address",
             "status": "ativa",
             "permissions": {
-                "ALL": "manageAddresses",
-                "description": "Permite criar e atualizar o banco de dados de endereços da plataforma."
+                "ALL": "address_manageAddress",
+                "description": "Permite gerenciar a base de dados de endereços."
             }
+        }
+    ],
+    "releaseNotes": [
+        {
+            "version": "1.0.1",
+            "notes": [
+                "Padronização das chaves de permissão para address_..."
+            ]
         }
     ]
 }

@@ -1,7 +1,7 @@
 {
     "id": "33445566-7788-9900-1122-ccddeeff0011",
     "key": "organizational-unit",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "name": "Unidades Organizacionais",
     "description": "Estruturação hierárquica e gestão de departamentos e unidades de negócio.",
     "menuItems": [
@@ -11,7 +11,7 @@
             "icon": "Building2",
             "route": "/organizational-units",
             "permissions": {
-                "ALL": "viewUnits",
+                "ALL": "organizational-unit_viewUnits",
                 "description": "Permite visualizar a árvore e detalhes das unidades organizacionais."
             }
         },
@@ -21,28 +21,12 @@
             "icon": "GitMerge",
             "route": "/hierarchy",
             "permissions": {
-                "ALL": "viewHierarchy",
+                "ALL": "organizational-unit_viewHierarchy",
                 "description": "Permite visualizar o organograma completo da empresa."
             }
         }
     ],
     "dependencies": [],
-    "releaseNotes": [
-        {
-            "version": "1.0.0",
-            "notes": [
-                "Gestão básica de unidades organizacionais"
-            ]
-        },
-        {
-            "version": "1.0.2",
-            "notes": [
-                "Gestão avançada de unidades organizacionais",
-                "Visualização de hierarquia em modo árvore",
-                "Correção de bugs na atribuição de gestores"
-            ]
-        }
-    ],
     "apis": [
         {
             "name": "Org Units API",
@@ -53,9 +37,17 @@
             "contextPath": "/api/v1/organizational-units",
             "status": "ativa",
             "permissions": {
-                "ALL": "manageUnits",
+                "ALL": "organizational-unit_manageUnits",
                 "description": "Permite criar, editar e transferir colaboradores entre unidades."
             }
+        }
+    ],
+    "releaseNotes": [
+        {
+            "version": "1.0.3",
+            "notes": [
+                "Padronização das chaves de permissão para organizational-unit_..."
+            ]
         }
     ]
 }

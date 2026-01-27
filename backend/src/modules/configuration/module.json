@@ -1,41 +1,43 @@
 {
-    "id": "77665544-3322-1100-9988-aabbccddeeff",
+    "id": "c5982845-f0d5-430c-99d9-69317929424b",
     "key": "configuration",
-    "version": "1.0.2",
-    "name": "Configurações Gerais",
-    "description": "Gestão centralizada de configurações do sistema.",
+    "version": "1.0.3",
+    "name": "Configuração",
+    "description": "Gestão de parâmetros globais, chaves de API e variáveis de ambiente.",
     "menuItems": [
         {
-            "id": "77665544-3322-1100-9988-aabbccddeef1",
-            "title": "Configurações",
+            "id": "c5982845-f0d5-430c-99d9-693179294245",
+            "title": "Configuração",
             "icon": "Settings",
             "route": "/configuration",
             "permissions": {
-                "ALL": "manageConfiguration",
+                "ALL": "configuration_manageConfiguration",
                 "description": "Permite alterar configurações globais do sistema."
             }
         }
     ],
     "dependencies": [],
-    "releaseNotes": [
-        {
-            "version": "1.0.2",
-            "notes": "Adicionada documentação detalhada (README)"
-        }
-    ],
     "apis": [
         {
             "name": "Configuration API",
-            "description": "API para gestão de configurações dinâmicas.",
-            "type": "interna",
+            "description": "API para gerenciamento de chaves de configuração.",
+            "type": "publica",
             "baseUrl": "http://localhost:3000/api",
             "swaggerUrl": "http://localhost:3000/docs-json",
             "contextPath": "/api/v1/configuration",
             "status": "ativa",
             "permissions": {
-                "ALL": "manageConfiguration",
+                "ALL": "configuration_manageConfiguration",
                 "description": "Permite gerenciar chaves de configuração."
             }
+        }
+    ],
+    "releaseNotes": [
+        {
+            "version": "1.0.3",
+            "notes": [
+                "Padronização da chave de permissão para configuration_manageConfiguration"
+            ]
         }
     ]
 }
