@@ -1,7 +1,7 @@
 {
     "id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
     "key": "email",
-    "version": "1.0.5",
+    "version": "1.0.6",
     "name": "E-mail Manager",
     "description": "Gerenciamento de templates, envios e logs de e-mail.",
     "category": "system",
@@ -26,6 +26,50 @@
             "permissions": {
                 "ALL": "email_manageTemplates",
                 "description": "Permite criar e editar templates de e-mail."
+            }
+        },
+        {
+            "key": "email-headers",
+            "labelI18nKey": "email:menu.headers",
+            "path": "/email/headers",
+            "icon": "Type",
+            "description": "Gerenciar cabeçalhos de e-mail",
+            "permissions": {
+                "ALL": "email_manageHeaders",
+                "description": "Permite criar e editar cabeçalhos de e-mail."
+            }
+        },
+        {
+            "key": "email-footers",
+            "labelI18nKey": "email:menu.footers",
+            "path": "/email/footers",
+            "icon": "AlignEndVertical",
+            "description": "Gerenciar rodapés de e-mail",
+            "permissions": {
+                "ALL": "email_manageFooters",
+                "description": "Permite criar e editar rodapés de e-mail."
+            }
+        },
+        {
+            "key": "email-blocklist",
+            "labelI18nKey": "email:menu.blocklist",
+            "path": "/email/blocklist",
+            "icon": "Ban",
+            "description": "Gerenciar lista de bloqueio",
+            "permissions": {
+                "ALL": "email_manageBlocklist",
+                "description": "Permite bloquear e desbloquear endereços de e-mail."
+            }
+        },
+        {
+            "key": "email-send",
+            "labelI18nKey": "email:menu.send",
+            "path": "/email/send",
+            "icon": "Send",
+            "description": "Enviar e-mail manualmente",
+            "permissions": {
+                "ALL": "email_send",
+                "description": "Permite enviar e-mails manualmente."
             }
         }
     ],
@@ -144,6 +188,13 @@
                 "APIs granulares para Templates, Headers, Footers, Blocklist, Logs, Send e Unsubscribe",
                 "Permissões específicas por grupo de funcionalidade",
                 "Rota de Unsubscribe marcada como pública"
+            ]
+        },
+        {
+            "version": "1.0.6",
+            "notes": [
+                "MenuItems adicionados para Headers, Footers, Blocklist e Enviar",
+                "Navegação completa para todas as funcionalidades do módulo"
             ]
         }
     ]

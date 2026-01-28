@@ -2,8 +2,10 @@ export const emailLocales = {
     pt: {
         'menu.dashboard': 'Painel de E-mail',
         'menu.templates': 'Templates',
-        'menu.styles': 'Headers & Footers',
+        'menu.headers': 'Cabeçalhos',
+        'menu.footers': 'Rodapés',
         'menu.blocklist': 'Lista de Bloqueio',
+        'menu.send': 'Enviar E-mail',
 
         'config.title': 'Configurações de E-mail',
         'config.provider': 'Provedor de Envio',
@@ -68,8 +70,10 @@ export const emailLocales = {
     en: {
         'menu.dashboard': 'Email Dashboard',
         'menu.templates': 'Templates',
-        'menu.styles': 'Headers & Footers',
+        'menu.headers': 'Headers',
+        'menu.footers': 'Footers',
         'menu.blocklist': 'Blocklist',
+        'menu.send': 'Send Email',
 
         'config.title': 'Email Configuration',
         'config.provider': 'Sending Provider',
