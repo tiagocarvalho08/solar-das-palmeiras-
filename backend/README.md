@@ -54,6 +54,17 @@ The application implements a granular permissions system based on the `module.js
 ]
 ```
 
+### ⚠️ Regras Importantes para `module.json`
+
+> [!CAUTION]
+> **NUNCA altere os IDs existentes** (`id`, `menuItems[].id`) nos arquivos `module.json`. Esses IDs são usados como chaves primárias no banco de dados. Alterá-los causará duplicação de registros e inconsistências.
+
+- Use **UUIDs válidos** (formato: `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`)
+- **IDs de módulos** devem ser únicos e imutáveis após criação
+- **IDs de menuItems** devem seguir o padrão `<module-uuid>-<sequential>` (ex: `c5982845-f0d5-430c-99d9-693179294241`)
+- Ao criar um **novo módulo**, gere um novo UUID
+- Ao **modificar** um módulo existente, **mantenha todos os IDs originais**
+
 -   **ALL**: Default permission required for any method not explicitly defined.
 -   **Method-Specific (GET, POST, etc.)**: Overrides `ALL` for granular control.
 -   **Token Enrichment**: The JWT Token includes `fullName` and `email` for audit logging purposes.
