@@ -1,12 +1,12 @@
 {
-    "id": "c5982845-f0d5-430c-99d9-69317929424d",
+    "id": "99887766-5544-3322-1100-aaabbbcccddd",
     "key": "customization",
     "version": "1.0.3",
     "name": "Customização",
     "description": "Ajuste de identidade visual, logos, cores e catálogo de módulos.",
     "menuItems": [
         {
-            "id": "c5982845-f0d5-430c-99d9-693179294241",
+            "id": "c5982845-f0d5-430c-99d9-693179294248",
             "title": "Visual",
             "icon": "Palette",
             "route": "/settings",
@@ -44,9 +44,19 @@
     ],
     "releaseNotes": [
         {
+            "version": "1.0.2",
+            "notes": [
+                "Base de customização visual (Themes)",
+                "Suporte a cores primárias, secundárias e terciárias",
+                "Configuração dinâmica de logos e favicons"
+            ]
+        },
+        {
             "version": "1.0.3",
             "notes": [
-                "Padronização das chaves de permissão para customization_..."
+                "Padronização das chaves de permissão para customization_...",
+                "API marcada como pública para permitir carregamento sem autenticação",
+                "Adição do menuItem 'Módulos' para catálogo de módulos"
             ]
         }
     ]
