@@ -27,7 +27,7 @@
         {
             "name": "Modules API",
             "description": "API para listagem e descoberta de módulos.",
-            "type": "interna",
+            "type": "publica",
             "baseUrl": "http://localhost:3000/api",
             "swaggerUrl": "http://localhost:3000/docs-json",
             "contextPath": "/api/v1/modules",

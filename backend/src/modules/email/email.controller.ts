@@ -1,5 +1,4 @@
-import { Controller, Get, Post, Body, Param, Delete, Put, Query, UseGuards, Request, BadRequestException } from '@nestjs/common';
-import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { Controller, Get, Post, Body, Param, Delete, Put, Query, Request, BadRequestException } from '@nestjs/common';
 import { EmailService } from './email.service';
 import { CreateEmailTemplateDto } from './dto/create-email-template.dto';
 import { UpdateEmailTemplateDto } from './dto/update-email-template.dto';
@@ -96,14 +95,12 @@ export class EmailController {
     }
 
     @Post('blocklist')
-    @UseGuards(JwtAuthGuard)
     @ApiOperation({ summary: 'Block an email' })
     blockEmail(@Body() dto: CreateBlocklistDto, @Request() req: any) {
         return this.emailService.blockEmail(dto, req.user?.id, req.user?.fullName);
     }
 
     @Delete('blocklist/:id')
-    @UseGuards(JwtAuthGuard)
     @ApiOperation({ summary: 'Unblock an email' })
     unblockEmail(@Param('id') id: string, @Request() req: any) {
         return this.emailService.unblockEmail(id, req.user?.id, req.user?.fullName);
@@ -117,7 +114,6 @@ export class EmailController {
 
     // --- Actions ---
     @Post('send')
-    @UseGuards(JwtAuthGuard)
     @ApiOperation({ summary: 'Send an email manually (for testing or internal use)' })
     @ApiResponse({ status: 201, description: 'Email sent' })
     async sendEmail(@Body() dto: SendEmailDto) {

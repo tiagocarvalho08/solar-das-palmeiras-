@@ -41,9 +41,12 @@ import { UserPermission } from './modules/permissions/entities/user-permission.e
 import { PermissionRequest } from './modules/permissions/entities/permission-request.entity';
 import { PermissionSetting } from './modules/permissions/entities/permission-setting.entity';
 import { AuthModule } from './modules/auth/auth.module';
+import { JwtAuthGuard } from './modules/auth/jwt-auth.guard';
+import { PermissionsGuard } from './common/guards/permissions.guard';
 import { EmailModule } from './modules/email/email.module';
 import { DriveModule } from './modules/drive/drive.module';
 import { DriveFile } from './modules/drive/entities/drive-file.entity';
+import { ModuleApiPermission } from './modules/modules/entities/module-api-permission.entity';
 import { DriveFileVersion } from './modules/drive/entities/drive-file-version.entity';
 
 @Module({
@@ -85,7 +88,8 @@ import { DriveFileVersion } from './modules/drive/entities/drive-file-version.en
         PermissionRequest,
         PermissionSetting,
         DriveFile,
-        DriveFileVersion
+        DriveFileVersion,
+        ModuleApiPermission
       ],
       synchronize: process.env.DB_SYNCHRONIZE === 'true', // Auto-create tables (dev only)
       autoLoadEntities: true,
@@ -113,6 +117,14 @@ import { DriveFileVersion } from './modules/drive/entities/drive-file-version.en
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: JwtAuthGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: PermissionsGuard,
     },
   ],
 })

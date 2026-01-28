@@ -149,6 +149,7 @@ export class ModulesService implements OnModuleInit {
         const moduleDirs = fs.readdirSync(modulesDir);
 
         const scannedKeys: string[] = [];
+        let moduleIndex = 0;
 
         for (const dir of moduleDirs) {
             const moduleJsonPath = path.join(modulesDir, dir, 'module.json');
@@ -168,8 +169,11 @@ export class ModulesService implements OnModuleInit {
                     }
 
                     if (moduleDef.id && moduleDef.key) {
-                        await this.registerModule(moduleDef, readmeContent);
+                        // Stagger sync to avoid DDoS self
+                        const syncDelay = 20000 + (moduleIndex * 5000);
+                        await this.registerModule(moduleDef, readmeContent, syncDelay);
                         scannedKeys.push(moduleDef.key);
+                        moduleIndex++;
                     } else {
                         this.logger.warn(`Invalid module.json in ${dir}: missing id or key`);
                     }
@@ -199,7 +203,7 @@ export class ModulesService implements OnModuleInit {
         }
     }
 
-    private async registerModule(def: any, readmeContent: string | null = null) {
+    private async registerModule(def: any, readmeContent: string | null = null, syncDelay: number = 15000) {
         const existing = await this.moduleRepository.findOne({
             where: { key: def.key },
             relations: ['releases']
@@ -273,7 +277,7 @@ export class ModulesService implements OnModuleInit {
                 this.apisService.syncApis(module.id, def.apis).catch(err => {
                     this.logger.error(`Erro na sincronização de APIs em background: ${err.message}`);
                 });
-            }, 15000); // 15 seconds delay
+            }, syncDelay); // Staggered delay
         }
 
         // Sync Permissions
@@ -359,9 +363,7 @@ export class ModulesService implements OnModuleInit {
             });
         }
 
-        if (permissionsToSync.length > 0) {
-            await this.permissionsService.syncPermissions(def.key, permissionsToSync);
-        }
+        await this.permissionsService.syncPermissions(def.key, permissionsToSync);
     }
 
     private compareVersions(v1: string, v2: string): number {

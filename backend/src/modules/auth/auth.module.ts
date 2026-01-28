@@ -1,14 +1,18 @@
 import { Module, forwardRef } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
 import { ConfigurationModule } from '../configuration/configuration.module';
 import { UsersModule } from '../users/users.module';
 import { AuditModule } from '../audit/audit.module';
+import { ModulesModule } from '../modules/modules.module';
+import { JwtAuthGuard } from './jwt-auth.guard';
 
 @Module({
   imports: [
     ConfigurationModule,
     AuditModule,
+    ModulesModule,
     forwardRef(() => UsersModule),
   ],
   providers: [AuthService],

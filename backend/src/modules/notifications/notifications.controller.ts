@@ -1,14 +1,12 @@
-import { Controller, Get, Post, Body, Query, Param, Patch, ParseUUIDPipe, UseInterceptors, UploadedFile, UseGuards, Request } from '@nestjs/common';
+import { Controller, Get, Post, Body, Query, Param, Patch, ParseUUIDPipe, UseInterceptors, UploadedFile, Request } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { NotificationsService, CreateNotificationDto, SendNotificationDto } from './notifications.service';
 import { ApiTags, ApiOperation, ApiResponse, ApiQuery, ApiParam, ApiBody, ApiConsumes, ApiBearerAuth } from '@nestjs/swagger';
-import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { PaginationDto } from '../../common/dto/pagination.dto';
 
 @ApiTags('Notificações')
 @Controller({ path: 'notifications', version: '1' })
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
 export class NotificationsController {
     constructor(private readonly notificationsService: NotificationsService) { }
 

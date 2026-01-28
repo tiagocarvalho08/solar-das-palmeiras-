@@ -36,7 +36,7 @@ export const UnauthorizedPage = () => {
 
                         <Button
                             variant="outline"
-                            onClick={() => window.history.back()}
+                            onClick={() => window.history.go(-2)}
                             className="w-full justify-center"
                         >
                             {t('actions.go_back', 'Voltar à Página Anterior')}

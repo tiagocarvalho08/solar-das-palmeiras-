@@ -1,7 +1,7 @@
 {
     "id": "c5982845-f0d5-430c-99d9-69317929424e",
     "key": "users",
-    "version": "1.0.3",
+    "version": "1.0.2",
     "name": "Gestão de Usuários",
     "description": "Gerenciamento completo de usuários, perfis e permissões de acesso.",
     "menuItems": [
@@ -10,10 +10,8 @@
             "title": "Usuários",
             "icon": "Users",
             "route": "/admin/users",
-            "permissions": {
-                "ALL": "users:view",
-                "description": "Permite visualizar a lista de usuários e detalhes básicos."
-            }
+            "permission": "viewUsers",
+            "permissionDescription": "Permite visualizar a lista de usuários e detalhes básicos."
         }
     ],
     "apis": [
@@ -25,14 +23,8 @@
             "swaggerUrl": "http://localhost:3000/docs-json",
             "contextPath": "/api/v1/users",
             "status": "ativa",
-            "permissions": {
-                "GET": "users:view",
-                "POST": "users:create",
-                "PUT": "users:edit",
-                "PATCH": "users:edit",
-                "DELETE": "users:delete",
-                "description": "Permite gerenciar usuários do sistema."
-            }
+            "permission": "manageUsers",
+            "permissionDescription": "Permite criar, editar e desativar usuários no sistema."
         }
     ],
     "dependencies": [],
@@ -49,12 +41,6 @@
             "notes": [
                 "Integração com o sistema de auditoria global",
                 "Melhorias na performance de busca"
-            ]
-        },
-        {
-            "version": "1.0.3",
-            "notes": [
-                "Adicionada documentação detalhada (README)"
             ]
         }
     ]

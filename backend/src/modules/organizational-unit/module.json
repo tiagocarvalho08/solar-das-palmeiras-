@@ -10,20 +10,16 @@
             "title": "Unidades Organizacionais",
             "icon": "Building2",
             "route": "/organizational-units",
-            "permissions": {
-                "ALL": "viewUnits",
-                "description": "Permite visualizar a árvore e detalhes das unidades organizacionais."
-            }
+            "permission": "viewUnits",
+            "permissionDescription": "Permite visualizar a árvore e detalhes das unidades organizacionais."
         },
         {
             "id": "c5982845-f0d5-430c-99d9-693179294244",
             "title": "Hierarquia",
             "icon": "GitMerge",
             "route": "/hierarchy",
-            "permissions": {
-                "ALL": "viewHierarchy",
-                "description": "Permite visualizar o organograma completo da empresa."
-            }
+            "permission": "viewHierarchy",
+            "permissionDescription": "Permite visualizar o organograma completo da empresa."
         }
     ],
     "dependencies": [],
@@ -52,10 +48,8 @@
             "swaggerUrl": "http://localhost:3000/docs-json",
             "contextPath": "/api/v1/organizational-units",
             "status": "ativa",
-            "permissions": {
-                "ALL": "manageUnits",
-                "description": "Permite criar, editar e transferir colaboradores entre unidades."
-            }
+            "permission": "manageUnits",
+            "permissionDescription": "Permite criar, editar e transferir colaboradores entre unidades."
         }
     ]
 }

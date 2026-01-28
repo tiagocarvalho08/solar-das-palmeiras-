@@ -10,10 +10,8 @@
             "title": "Editor DB",
             "icon": "Database",
             "route": "/db-editor",
-            "permissions": {
-                "ALL": "viewDbEditor",
-                "description": "Permite visualizar e buscar tabelas no editor de banco de dados."
-            }
+            "permission": "viewDbEditor",
+            "permissionDescription": "Permite visualizar e buscar tabelas no editor de banco de dados."
         }
     ],
     "dependencies": [
@@ -41,10 +39,8 @@
             "swaggerUrl": "http://localhost:3000/docs-json",
             "contextPath": "/api/v1/db-editor",
             "status": "ativa",
-            "permissions": {
-                "ALL": "manageDatabase",
-                "description": "Permite realizar alterações diretas de registros (INSERT/UPDATE/DELETE) via API."
-            }
+            "permission": "manageDatabase",
+            "permissionDescription": "Permite realizar alterações diretas de registros (INSERT/UPDATE/DELETE) via API."
         }
     ]
 }

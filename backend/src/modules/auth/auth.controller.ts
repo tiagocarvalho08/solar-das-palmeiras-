@@ -43,7 +43,6 @@ export class AuthController {
     }
 
     @Get('mfa/setup')
-    @UseGuards(JwtAuthGuard) // Requires login
     @ApiOperation({ summary: 'Gerar segredo MFA', description: 'Gera um segredo MFA para o usuário logado.' })
     @ApiBearerAuth()
     async setupMfa(@Req() req: any) {
@@ -51,7 +50,6 @@ export class AuthController {
     }
 
     @Post('mfa/enable')
-    @UseGuards(JwtAuthGuard)
     @ApiOperation({ summary: 'Ativar MFA', description: 'Valida o token e ativa o MFA para o usuário.' })
     @ApiBearerAuth()
     async enableMfa(@Req() req: any, @Body() body: { secret: string; token: string }) {

@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Query, Param, Delete, Patch, UseInterceptors, UploadedFile, UseGuards, Request, Res, ParseUUIDPipe, ParseIntPipe, StreamableFile } from '@nestjs/common';
+import { Controller, Get, Post, Body, Query, Param, Delete, Patch, UseInterceptors, UploadedFile, Request, Res, ParseUUIDPipe, ParseIntPipe, StreamableFile } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { DriveService } from './drive.service';
 import { ApiTags, ApiOperation, ApiResponse, ApiConsumes, ApiBody, ApiBearerAuth, ApiParam } from '@nestjs/swagger';
@@ -10,7 +10,6 @@ import type { Response } from 'express';
 @ApiTags('Drive')
 @Controller({ path: 'drive', version: '1' })
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
 export class DriveController {
     constructor(private readonly driveService: DriveService) { }
 

@@ -85,6 +85,22 @@ export class PermissionsService {
     }
 
     async syncPermissions(moduleKey: string, permissions: { id: string, name: string, description: string }[]) {
+        const incomingIds = permissions.map(p => p.id);
+
+        // 1. Marcar como excluídas as que não vieram no manifesto mas pertencem ao módulo
+        const currentActive = await this.permissionRepo.find({
+            where: { module: moduleKey, endDate: IsNull() }
+        });
+
+        for (const active of currentActive) {
+            if (!incomingIds.includes(active.id)) {
+                this.logger.log(`Soft deleting obsolete permission: ${active.id}`);
+                active.endDate = new Date();
+                await this.permissionRepo.save(active);
+            }
+        }
+
+        // 2. Criar ou reativar/atualizar as vindas no manifesto
         for (const p of permissions) {
             const exists = await this.permissionRepo.findOne({ where: { id: p.id } });
             if (!exists) {
@@ -94,14 +110,23 @@ export class PermissionsService {
                     module: moduleKey,
                     name: p.name,
                     description: p.description,
-                    isSensitive: false // Default
+                    isSensitive: false,
+                    endDate: null
                 });
                 await this.permissionRepo.save(perm);
             } else {
-                // Update description if changed? Optional.
+                let changed = false;
+                if (exists.endDate !== null) {
+                    this.logger.log(`Reactive permission: ${p.id}`);
+                    exists.endDate = null;
+                    changed = true;
+                }
                 if (exists.description !== p.description || exists.name !== p.name) {
                     exists.description = p.description;
                     exists.name = p.name;
+                    changed = true;
+                }
+                if (changed) {
                     await this.permissionRepo.save(exists);
                 }
             }

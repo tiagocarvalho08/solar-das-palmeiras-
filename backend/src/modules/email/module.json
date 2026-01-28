@@ -1,7 +1,7 @@
 {
     "id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
     "key": "email",
-    "version": "1.0.3",
+    "version": "1.0.6",
     "name": "E-mail Manager",
     "description": "Gerenciamento de templates, envios e logs de e-mail.",
     "category": "system",
@@ -13,7 +13,7 @@
             "icon": "Mail",
             "description": "Visão geral e logs de envios",
             "permissions": {
-                "ALL": "viewEmailDashboard",
+                "ALL": "email_viewDashboard",
                 "description": "Permite visualizar o dashboard e logs de e-mail."
             }
         },
@@ -24,7 +24,7 @@
             "icon": "FileText",
             "description": "Gerenciar templates de e-mail",
             "permissions": {
-                "ALL": "manageEmailTemplates",
+                "ALL": "email_manageTemplates",
                 "description": "Permite criar e editar templates de e-mail."
             }
         },
@@ -32,22 +32,34 @@
             "key": "email-styles",
             "labelI18nKey": "email:menu.styles",
             "path": "/email/styles",
-            "icon": "Layout",
-            "description": "Gerenciar headers e footers"
+            "icon": "Palette",
+            "description": "Gerenciar cabeçalhos e rodapés de e-mail",
+            "permissions": {
+                "ALL": "email_manageStyles",
+                "description": "Permite criar e editar cabeçalhos e rodapés de e-mail."
+            }
         },
         {
             "key": "email-blocklist",
             "labelI18nKey": "email:menu.blocklist",
             "path": "/email/blocklist",
-            "icon": "ShieldAlert",
-            "description": "Lista de e-mails bloqueados"
+            "icon": "Ban",
+            "description": "Gerenciar lista de bloqueio",
+            "permissions": {
+                "ALL": "email_manageBlocklist",
+                "description": "Permite bloquear e desbloquear endereços de e-mail."
+            }
         },
         {
             "key": "email-sender",
-            "labelI18nKey": "email:sender.title",
+            "labelI18nKey": "email:menu.send",
             "path": "/email/sender",
             "icon": "Send",
-            "description": "Envio manual de e-mails para teste"
+            "description": "Enviar e-mail manualmente",
+            "permissions": {
+                "ALL": "email_send",
+                "description": "Permite enviar e-mails manualmente."
+            }
         }
     ],
     "dependencies": [
@@ -56,40 +68,123 @@
             "key": "configuration"
         }
     ],
-    "releaseNotes": [
-        {
-            "version": "1.0.0",
-            "notes": [
-                "Módulo inicial de gestão de e-mails"
-            ]
-        },
-        {
-            "version": "1.0.2",
-            "notes": "Declaração de dependência do módulo de configuração"
-        },
-        {
-            "version": "1.0.3",
-            "notes": [
-                "Auditoria para inclusão e remoção da lista de bloqueio",
-                "Funcionalidade de descadastro (Unsubscribe) público via token"
-            ]
-        }
-    ],
     "apis": [
         {
-            "name": "Email API",
-            "description": "API para envio e gestão de e-mails.",
+            "name": "Email Templates API",
+            "description": "API para gestão de templates de e-mail.",
             "type": "interna",
             "baseUrl": "http://localhost:3000/api",
             "swaggerUrl": "http://localhost:3000/docs-json",
-            "contextPath": "/api/v1/email",
+            "contextPath": "/api/v1/email/templates",
             "status": "ativa",
             "permissions": {
-                "ALL": "manageEmails",
-                "GET": "email:view",
-                "POST": "email:send",
-                "description": "Permite enviar e gerenciar e-mails."
+                "ALL": "email_manageTemplates",
+                "GET": "email_viewTemplates",
+                "description": "Permite criar, editar e visualizar templates de e-mail."
             }
+        },
+        {
+            "name": "Email Headers API",
+            "description": "API para gestão de cabeçalhos de e-mail.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/email/headers",
+            "status": "ativa",
+            "permissions": {
+                "ALL": "email_manageHeaders",
+                "GET": "email_viewHeaders",
+                "description": "Permite criar, editar e visualizar cabeçalhos de e-mail."
+            }
+        },
+        {
+            "name": "Email Footers API",
+            "description": "API para gestão de rodapés de e-mail.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/email/footers",
+            "status": "ativa",
+            "permissions": {
+                "ALL": "email_manageFooters",
+                "GET": "email_viewFooters",
+                "description": "Permite criar, editar e visualizar rodapés de e-mail."
+            }
+        },
+        {
+            "name": "Email Blocklist API",
+            "description": "API para gestão de bloqueio de e-mails.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/email/blocklist",
+            "status": "ativa",
+            "permissions": {
+                "ALL": "email_manageBlocklist",
+                "GET": "email_viewBlocklist",
+                "description": "Permite bloquear e desbloquear endereços de e-mail."
+            }
+        },
+        {
+            "name": "Email Logs API",
+            "description": "API para visualização de logs de envio.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/email/logs",
+            "status": "ativa",
+            "permissions": {
+                "ALL": "email_viewLogs",
+                "description": "Permite visualizar logs de envio de e-mail."
+            }
+        },
+        {
+            "name": "Email Send API",
+            "description": "API para envio manual de e-mails.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/email/send",
+            "status": "ativa",
+            "permissions": {
+                "ALL": "email_send",
+                "description": "Permite enviar e-mails manualmente."
+            }
+        },
+        {
+            "name": "Email Unsubscribe API",
+            "description": "API para gestão de descadastramento de e-mails.",
+            "type": "publica",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/email/unsubscribe",
+            "status": "ativa",
+            "permissions": {
+                "description": "Rotas públicas para descadastramento de e-mail."
+            }
+        }
+    ],
+    "releaseNotes": [
+        {
+            "version": "1.0.4",
+            "notes": [
+                "Padronização das chaves de permissão para email_..."
+            ]
+        },
+        {
+            "version": "1.0.5",
+            "notes": [
+                "APIs granulares para Templates, Headers, Footers, Blocklist, Logs, Send e Unsubscribe",
+                "Permissões específicas por grupo de funcionalidade",
+                "Rota de Unsubscribe marcada como pública"
+            ]
+        },
+        {
+            "version": "1.0.6",
+            "notes": [
+                "MenuItems adicionados para Headers, Footers, Blocklist e Enviar",
+                "Navegação completa para todas as funcionalidades do módulo"
+            ]
         }
     ]
 }

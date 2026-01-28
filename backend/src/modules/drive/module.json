@@ -1,9 +1,9 @@
 {
     "id": "764b8a2e-4e9b-4f9e-a74c-6d2b63f5d5b1",
     "key": "drive",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "name": "Drive",
-    "description": "Gestão centralizada de arquivos, upload, download e versionamento com ciclo de vida completo (Lixeira e Purga).",
+    "description": "Gestão centralizada de arquivos, upload, download e versionamento.",
     "category": "system",
     "icon": "HardDrive",
     "menuItems": [
@@ -12,39 +12,21 @@
             "labelI18nKey": "drive:menu.list",
             "path": "/drive",
             "icon": "HardDrive",
-            "description": "Explorar e gerenciar arquivos na plataforma"
+            "description": "Explorar e gerenciar arquivos na plataforma",
+            "permissions": {
+                "ALL": "drive_view",
+                "description": "Permite acessar a interface do repositório de arquivos."
+            }
         }
     ],
     "dependencies": [
         {
-            "id": "e0a7f1d2-7b3c-4a5e-8d9f-0c1b2a3b4c5d",
-            "name": "Audit"
+            "id": "c5982845-f0d5-430c-99d9-69317929424e",
+            "key": "audit"
         },
         {
             "id": "f1b2c3d4-e5f6-4a5e-8d9f-0c1b2a3b4c5d",
-            "name": "Configuration"
-        }
-    ],
-    "releaseNotes": [
-        {
-            "version": "1.1.0",
-            "notes": [
-                "Implementação de Lixeira (Exclusão Lógica com deleted_at)",
-                "Gestão de Limpeza Física (Purga) para arquivos inativos",
-                "Rastreamento de data de último acesso",
-                "Navegação centralizada de manutenção na tela de Limpeza",
-                "Sincronização automática de last_version_id no upload"
-            ]
-        },
-        {
-            "version": "1.0.0",
-            "notes": [
-                "Lançamento inicial do módulo Drive",
-                "Suporte a upload e download de arquivos",
-                "Versionamento automático de arquivos",
-                "Controle de acesso Público/Restrito",
-                "Integração com Auditoria"
-            ]
+            "key": "configuration"
         }
     ],
     "apis": [
@@ -57,12 +39,20 @@
             "contextPath": "/api/v1/drive",
             "status": "ativa",
             "permissions": {
-                "GET": "view",
-                "POST": "create",
-                "PATCH": "manage",
-                "DELETE": "manage",
+                "GET": "drive_view",
+                "POST": "drive_create",
+                "PATCH": "drive_manage",
+                "DELETE": "drive_manage",
                 "description": "Permissões de acesso ao repositório de arquivos"
             }
+        }
+    ],
+    "releaseNotes": [
+        {
+            "version": "1.1.1",
+            "notes": [
+                "Padronização das chaves de permissão para drive_..."
+            ]
         }
     ]
 }
