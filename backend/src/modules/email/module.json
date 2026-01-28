@@ -29,25 +29,14 @@
             }
         },
         {
-            "key": "email-headers",
-            "labelI18nKey": "email:menu.headers",
-            "path": "/email/headers",
-            "icon": "Type",
-            "description": "Gerenciar cabeçalhos de e-mail",
+            "key": "email-styles",
+            "labelI18nKey": "email:menu.styles",
+            "path": "/email/styles",
+            "icon": "Palette",
+            "description": "Gerenciar cabeçalhos e rodapés de e-mail",
             "permissions": {
-                "ALL": "email_manageHeaders",
-                "description": "Permite criar e editar cabeçalhos de e-mail."
-            }
-        },
-        {
-            "key": "email-footers",
-            "labelI18nKey": "email:menu.footers",
-            "path": "/email/footers",
-            "icon": "AlignEndVertical",
-            "description": "Gerenciar rodapés de e-mail",
-            "permissions": {
-                "ALL": "email_manageFooters",
-                "description": "Permite criar e editar rodapés de e-mail."
+                "ALL": "email_manageStyles",
+                "description": "Permite criar e editar cabeçalhos e rodapés de e-mail."
             }
         },
         {
@@ -62,9 +51,9 @@
             }
         },
         {
-            "key": "email-send",
+            "key": "email-sender",
             "labelI18nKey": "email:menu.send",
-            "path": "/email/send",
+            "path": "/email/sender",
             "icon": "Send",
             "description": "Enviar e-mail manualmente",
             "permissions": {
