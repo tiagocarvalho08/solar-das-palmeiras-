@@ -164,6 +164,9 @@ export class CustomizationService implements OnModuleInit {
         if (newSettings.generalFontSize) settingsToUpdate.generalFontSize = newSettings.generalFontSize;
         if (newSettings.mainTextColor) settingsToUpdate.mainTextColor = newSettings.mainTextColor;
         if (newSettings.secondaryTextColor) settingsToUpdate.secondaryTextColor = newSettings.secondaryTextColor;
+        if (newSettings.backgroundColor) settingsToUpdate.backgroundColor = newSettings.backgroundColor;
+        if (newSettings.sectionTextColor) settingsToUpdate.sectionTextColor = newSettings.sectionTextColor;
+        if (newSettings.sectionHeaderColor) settingsToUpdate.sectionHeaderColor = newSettings.sectionHeaderColor;
         if (newSettings.allowedApiTestEnvironments) settingsToUpdate.allowedApiTestEnvironments = newSettings.allowedApiTestEnvironments;
 
         // Handle menu items

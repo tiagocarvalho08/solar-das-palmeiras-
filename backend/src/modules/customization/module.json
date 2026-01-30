@@ -1,7 +1,7 @@
 {
     "id": "99887766-5544-3322-1100-aaabbbcccddd",
     "key": "customization",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "name": "Customização",
     "description": "Ajuste de identidade visual, logos, cores e catálogo de módulos.",
     "menuItems": [
@@ -57,6 +57,14 @@
                 "Padronização das chaves de permissão para customization_...",
                 "API marcada como pública para permitir carregamento sem autenticação",
                 "Adição do menuItem 'Módulos' para catálogo de módulos"
+            ]
+        },
+        {
+            "version": "1.0.4",
+            "notes": [
+                "Adicionado campo backgroundColor para cor de fundo da plataforma",
+                "Adicionado campo sectionTextColor para cor do texto dos cabeçalhos de Section",
+                "Sidebar movido para o Design System (core/ui)"
             ]
         }
     ]

@@ -22,6 +22,9 @@ export interface SystemSettings {
     generalFontSize?: string;
     mainTextColor?: string;
     secondaryTextColor?: string;
+    backgroundColor?: string; // Platform background color
+    sectionTextColor?: string; // Section header text color
+    sectionHeaderColor?: string; // Section header background color
     logoUrl?: string; // Optional
     menuItems: MenuItem[];
 }
@@ -46,6 +49,9 @@ const defaultSettings: SystemSettings = {
     generalFontSize: '0.875rem',
     mainTextColor: '#111827',
     secondaryTextColor: '#6b7280',
+    backgroundColor: '#1f2937', // gray-800
+    sectionTextColor: '#ffffff', // white
+    sectionHeaderColor: '#2563eb', // blue-600
     menuItems: [
         { label: 'Dashboard', path: '/', icon: 'LayoutDashboard' },
         { label: 'Tasks', path: '/tasks', icon: 'CheckSquare' },
@@ -126,6 +132,9 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         --input-bg-color: ${settings.inputBackgroundColor || '#ffffff'};
         --tertiary-color: ${settings.tertiaryColor || '#10b981'};
         --secondary-color: ${settings.secondaryColor || '#ffffff'};
+        --background-color: ${settings.backgroundColor || '#1f2937'};
+        --section-text-color: ${settings.sectionTextColor || '#ffffff'};
+        --section-header-color: ${settings.sectionHeaderColor || 'var(--primary-color)'};
         --font-title: ${quoteFont(settings.titleFontFamily || 'Inter')}, sans-serif;
         --size-title: ${settings.titleFontSize || '1.5rem'};
         --font-subtitle: ${quoteFont(settings.subtitleFontFamily || 'Inter')}, sans-serif;
@@ -177,6 +186,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       /* But respect specific overrides if needed, though cascading handles most */
       body {
          font-size: var(--size-general);
+         background-color: var(--background-color);
       }
     `;
     };

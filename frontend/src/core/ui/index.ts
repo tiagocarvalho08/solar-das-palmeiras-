@@ -16,5 +16,6 @@ import { MultiSelect } from './MultiSelect';
 import { Modal } from './Modal';
 import { useToast } from './toast';
 import { Checkbox } from './Checkbox';
+import { Sidebar } from './Sidebar';
 
-export { Button, Input, Select, Section, IconSelector, PageHeader, Card, ColorPicker, DatePicker, DataTable, Badge, Tabs, TextArea, AsyncSelect, MultiSelect, Modal, useToast, Checkbox };
+export { Button, Input, Select, Section, IconSelector, PageHeader, Card, ColorPicker, DatePicker, DataTable, Badge, Tabs, TextArea, AsyncSelect, MultiSelect, Modal, useToast, Checkbox, Sidebar };

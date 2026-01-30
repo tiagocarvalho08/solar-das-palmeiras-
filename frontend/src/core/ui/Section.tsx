@@ -15,15 +15,19 @@ export const Section: React.FC<SectionProps> = ({ title, children, action, class
         >
             <div
                 className="px-6 py-3 flex items-center justify-between rounded-t-xl"
-                style={{ backgroundColor: 'var(--primary-color)' }}
+                style={{ backgroundColor: 'var(--section-header-color, var(--primary-color))' }}
             >
-                <h2 className="text-lg font-semibold text-white">
+                <h2
+                    className="text-lg font-semibold"
+                    style={{ color: 'var(--section-text-color, #ffffff)' }}
+                >
                     {title}
                 </h2>
                 {action && <div>{action}</div>}
             </div>
             <div
-                className="p-6 rounded-b-xl bg-white"
+                className="p-6 rounded-b-xl"
+                style={{ backgroundColor: 'var(--secondary-color, #ffffff)' }}
             >
                 {children}
             </div>

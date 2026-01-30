@@ -45,6 +45,15 @@ export class Settings {
     @Column({ default: '#6b7280', nullable: true }) // gray-500
     secondaryTextColor: string;
 
+    @Column({ default: '#1f2937', nullable: true }) // gray-800 - Platform background
+    backgroundColor: string;
+
+    @Column({ default: '#ffffff', nullable: true }) // white - Section header text
+    sectionTextColor: string;
+
+    @Column({ default: '#2563eb', nullable: true }) // blue-600 - Section header background
+    sectionHeaderColor: string;
+
     @Column({ nullable: true })
     logoUrl: string;
 

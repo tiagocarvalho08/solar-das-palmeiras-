@@ -69,9 +69,10 @@ export function DataTable<T>({
                                 return (
                                     <th
                                         key={idx}
-                                        className={`px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider border-b ${col.className || ''} ${isSticky ? 'sticky right-0 z-10' : ''}`}
+                                        className={`px-6 py-3 text-left text-xs font-medium uppercase tracking-wider border-b ${col.className || ''} ${isSticky ? 'sticky right-0 z-10' : ''}`}
                                         style={{
                                             borderColor: 'var(--tertiary-color, #e5e7eb)',
+                                            color: 'var(--section-text-color, #ffffff)',
                                             ...(isSticky ? { backgroundColor: 'var(--primary-color)' } : {})
                                         }}
                                     >
@@ -81,13 +82,13 @@ export function DataTable<T>({
                             })}
                         </tr>
                     </thead>
-                    <tbody className="bg-white dark:bg-gray-800">
+                    <tbody style={{ backgroundColor: 'var(--secondary-color, #ffffff)' }}>
                         {loading ? (
                             <tr style={{ backgroundColor: 'var(--secondary-color)' }}>
                                 <td
                                     colSpan={columns.length}
-                                    className="text-center p-4 border-b font-medium text-gray-500"
-                                    style={{ borderColor: 'var(--tertiary-color, #e5e7eb)' }}
+                                    className="text-center p-4 border-b font-medium"
+                                    style={{ borderColor: 'var(--tertiary-color, #e5e7eb)', color: 'var(--text-secondary, #6b7280)' }}
                                 >
                                     {t('common:loading')}
                                 </td>
@@ -96,8 +97,8 @@ export function DataTable<T>({
                             <tr style={{ backgroundColor: 'var(--secondary-color)' }}>
                                 <td
                                     colSpan={columns.length}
-                                    className="text-center p-4 text-gray-400 border-b italic"
-                                    style={{ borderColor: 'var(--tertiary-color, #e5e7eb)' }}
+                                    className="text-center p-4 border-b italic"
+                                    style={{ borderColor: 'var(--tertiary-color, #e5e7eb)', color: 'var(--text-secondary, #9ca3af)' }}
                                 >
                                     {emptyMessage || t('common:noData')}
                                 </td>
@@ -115,9 +116,10 @@ export function DataTable<T>({
                                         return (
                                             <td
                                                 key={colIdx}
-                                                className={`px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-900 border-b ${col.className || ''} ${isSticky ? 'sticky right-0 border-l' : ''}`}
+                                                className={`px-6 py-4 whitespace-nowrap text-sm border-b ${col.className || ''} ${isSticky ? 'sticky right-0 border-l' : ''}`}
                                                 style={{
                                                     borderColor: 'var(--tertiary-color, #e5e7eb)',
+                                                    color: 'var(--text-main, #111827)',
                                                     ...(isSticky ? { backgroundColor: 'var(--secondary-color)' } : {})
                                                 }}
                                             >
