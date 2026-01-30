@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { TopBar } from './TopBar';
-import { Sidebar } from './Sidebar';
+import { Sidebar } from '../ui';
 import { clsx } from 'clsx';
 
 export const MainLayout: React.FC = () => {
@@ -9,7 +9,7 @@ export const MainLayout: React.FC = () => {
     const [isSidebarOpen, setIsSidebarOpen] = useState(() => window.innerWidth >= 1024);
 
     return (
-        <div className="min-h-screen bg-gray-50 flex flex-col">
+        <div className="min-h-screen flex flex-col" style={{ backgroundColor: 'var(--background-color, #f9fafb)' }}>
             <TopBar onMenuClick={() => setIsSidebarOpen(!isSidebarOpen)} />
 
             <div className="flex flex-1 relative">

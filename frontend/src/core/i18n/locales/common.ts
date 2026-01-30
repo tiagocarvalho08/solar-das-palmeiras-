@@ -28,6 +28,9 @@ export const commonEn = {
     textColors: 'Text Colors',
     mainText: 'Main Text',
     secondaryText: 'Secondary Text',
+    backgroundColor: 'Platform Background',
+    sectionTextColor: 'Section Header Text',
+    sectionHeaderColor: 'Section Header Background',
     errors: {
         validationFailed: 'Validation Failed',
         unauthorized: 'Unauthorized',
@@ -66,6 +69,9 @@ export const commonPt = {
     textColors: 'Cores do Texto',
     mainText: 'Texto Principal',
     secondaryText: 'Texto Secundário',
+    backgroundColor: 'Cor de Fundo da Plataforma',
+    sectionTextColor: 'Cor do Título das Seções',
+    sectionHeaderColor: 'Cor do Header das Seções',
     errors: {
         validationFailed: 'Falha na validação',
         unauthorized: 'Acesso não autorizado',

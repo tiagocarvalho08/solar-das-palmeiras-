@@ -53,6 +53,12 @@ export class SystemSettings {
     mainTextColor?: string;
     @ApiProperty({ description: 'Cor do texto secundário' })
     secondaryTextColor?: string;
+    @ApiProperty({ description: 'Cor de fundo da plataforma' })
+    backgroundColor?: string;
+    @ApiProperty({ description: 'Cor do texto das Sections' })
+    sectionTextColor?: string;
+    @ApiProperty({ description: 'Cor do header das Sections' })
+    sectionHeaderColor?: string;
     @ApiProperty({ description: 'URL do logotipo' })
     logoUrl?: string; // Optional
     @ApiProperty({ description: 'Ambientes permitidos para teste de API' })
@@ -126,6 +132,21 @@ export class UpdateSettingsDto {
     @IsOptional()
     @IsString()
     secondaryTextColor?: string;
+
+    @ApiProperty({ description: 'Cor de fundo da plataforma', required: false })
+    @IsOptional()
+    @IsString()
+    backgroundColor?: string;
+
+    @ApiProperty({ description: 'Cor do texto das Sections', required: false })
+    @IsOptional()
+    @IsString()
+    sectionTextColor?: string;
+
+    @ApiProperty({ description: 'Cor do header das Sections', required: false })
+    @IsOptional()
+    @IsString()
+    sectionHeaderColor?: string;
 
     @ApiProperty({ description: 'URL do logotipo', required: false })
     @IsOptional()

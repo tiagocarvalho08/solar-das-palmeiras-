@@ -28,6 +28,9 @@ export const SettingsPage: React.FC = () => {
         subtitleFontSize: settings.subtitleFontSize || '1rem',
         generalFontFamily: settings.generalFontFamily || 'Inter',
         generalFontSize: settings.generalFontSize || '0.875rem',
+        backgroundColor: settings.backgroundColor || '#1f2937',
+        sectionTextColor: settings.sectionTextColor || '#ffffff',
+        sectionHeaderColor: settings.sectionHeaderColor || '#2563eb',
     });
 
     const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
@@ -48,6 +51,9 @@ export const SettingsPage: React.FC = () => {
             subtitleFontSize: settings.subtitleFontSize || '1rem',
             generalFontFamily: settings.generalFontFamily || 'Inter',
             generalFontSize: settings.generalFontSize || '0.875rem',
+            backgroundColor: settings.backgroundColor || '#1f2937',
+            sectionTextColor: settings.sectionTextColor || '#ffffff',
+            sectionHeaderColor: settings.sectionHeaderColor || '#2563eb',
         });
         if (settings.menuItems) {
             setMenuItems(settings.menuItems);
@@ -181,6 +187,9 @@ export const SettingsPage: React.FC = () => {
                         <ColorPicker label={t('common:tertiaryColor')} value={formData.tertiaryColor} onChange={v => setFormData({ ...formData, tertiaryColor: v })} />
                         <ColorPicker label={t('common:inputBackground')} value={formData.inputBackgroundColor} onChange={v => setFormData({ ...formData, inputBackgroundColor: v })} />
                         <ColorPicker label={t('common:secondaryColor', { defaultValue: 'Secondary Color' })} value={formData.secondaryColor} onChange={v => setFormData({ ...formData, secondaryColor: v })} />
+                        <ColorPicker label={t('common:backgroundColor')} value={formData.backgroundColor} onChange={v => setFormData({ ...formData, backgroundColor: v })} />
+                        <ColorPicker label={t('common:sectionTextColor')} value={formData.sectionTextColor} onChange={v => setFormData({ ...formData, sectionTextColor: v })} />
+                        <ColorPicker label={t('common:sectionHeaderColor')} value={formData.sectionHeaderColor} onChange={v => setFormData({ ...formData, sectionHeaderColor: v })} />
                     </div>
                 </Section>
 
