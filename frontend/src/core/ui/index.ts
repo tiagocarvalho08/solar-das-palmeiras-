@@ -17,5 +17,7 @@ import { Modal } from './Modal';
 import { useToast } from './toast';
 import { Checkbox } from './Checkbox';
 import { Sidebar } from './Sidebar';
+import { ConfirmDialog } from './ConfirmDialog';
 
-export { Button, Input, Select, Section, IconSelector, PageHeader, Card, ColorPicker, DatePicker, DataTable, Badge, Tabs, TextArea, AsyncSelect, MultiSelect, Modal, useToast, Checkbox, Sidebar };
+export { Button, Input, Select, Section, IconSelector, PageHeader, Card, ColorPicker, DatePicker, DataTable, Badge, Tabs, TextArea, AsyncSelect, MultiSelect, Modal, useToast, Checkbox, Sidebar, ConfirmDialog };
+

@@ -25,6 +25,7 @@ interface AuditDetailsProps {
 }
 
 import { Modal } from '../../core/ui/Modal';
+import { auditApi } from './api/auditApi';
 
 // ... interfaces ...
 
@@ -36,8 +37,7 @@ export const AuditDetails: React.FC<AuditDetailsProps> = ({ auditId, onClose }) 
     useEffect(() => {
         if (!auditId) return;
         setLoading(true);
-        fetch(`/api/v1/audit/${auditId}`)
-            .then(res => res.json())
+        auditApi.findOne(auditId)
             .then(setData)
             .catch(console.error)
             .finally(() => setLoading(false));

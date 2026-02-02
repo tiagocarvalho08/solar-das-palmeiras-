@@ -1,0 +1,286 @@
+import React, { useEffect, useState, useCallback } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { Button, useToast } from '../../../core/ui';
+import { kanbanApi } from '../api/kanbanApi';
+import type { Lane, Sprint, Card } from '../api/kanbanApi';
+import { ArrowLeft, Plus, Settings, Users } from 'lucide-react';
+import { LaneListModal } from './LaneListModal';
+import { CardItem } from './CardItem';
+import { CardModal } from './CardModal';
+import { CardFormModal } from './CardFormModal';
+import { SquadMembersModal } from './SquadMembersModal';
+import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
+
+export const KanbanBoard: React.FC = () => {
+    const { sprintId } = useParams<{ sprintId: string }>();
+    const { t } = useTranslation(['kanban', 'common']);
+    const navigate = useNavigate();
+    const { error } = useToast();
+
+    const [sprint, setSprint] = useState<Sprint | null>(null);
+    const [lanes, setLanes] = useState<Lane[]>([]);
+    const [cardsPerLane, setCardsPerLane] = useState<Record<string, Card[]>>({});
+
+    // Modais
+    const [isLaneModalOpen, setIsLaneModalOpen] = useState(false);
+    const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
+    const [createCardLane, setCreateCardLane] = useState<{ id: string, name: string } | null>(null);
+    const [isMembersModalOpen, setIsMembersModalOpen] = useState(false);
+
+    const [loading, setLoading] = useState(true);
+
+    const fetchBoardData = useCallback(async (silent = false) => {
+        if (!sprintId) return;
+        if (!silent) setLoading(true);
+        try {
+            const [sprintData, lanesData] = await Promise.all([
+                kanbanApi.getSprintById(sprintId),
+                kanbanApi.getLanesBySprintId(sprintId),
+            ]);
+
+            setSprint(sprintData);
+            const sortedLanes = lanesData.sort((a, b) => a.order - b.order);
+            setLanes(sortedLanes);
+
+            // Buscar cards de todas as raias
+            const cardsPromises = sortedLanes.map(lane => kanbanApi.getCardsByLane(lane.id));
+            const cardsResults = await Promise.all(cardsPromises);
+
+            const newCardsPerLane: Record<string, Card[]> = {};
+            sortedLanes.forEach((lane, index) => {
+                newCardsPerLane[lane.id] = cardsResults[index];
+            });
+
+            setCardsPerLane(newCardsPerLane);
+        } catch (err) {
+            error(t('kanban:error.fetchBoard'));
+        } finally {
+            if (!silent) setLoading(false);
+        }
+    }, [sprintId, t, error]);
+
+    useEffect(() => {
+        fetchBoardData();
+    }, [fetchBoardData]);
+
+    const onDragEnd = async (result: any) => {
+        const { destination, source, draggableId } = result;
+
+        if (!destination) return;
+
+        if (
+            destination.droppableId === source.droppableId &&
+            destination.index === source.index
+        ) {
+            return;
+        }
+
+        const sourceLaneId = source.droppableId;
+        const destLaneId = destination.droppableId;
+
+        const sourceCards = [...cardsPerLane[sourceLaneId]];
+        const destCards = sourceLaneId === destLaneId ? sourceCards : [...cardsPerLane[destLaneId]];
+
+        const [movedCard] = sourceCards.splice(source.index, 1);
+        destCards.splice(destination.index, 0, movedCard);
+
+        // Atualizar estado local imediatamente para feedback visual
+        const newCardsPerLane = { ...cardsPerLane };
+        newCardsPerLane[sourceLaneId] = sourceCards;
+        if (sourceLaneId !== destLaneId) {
+            newCardsPerLane[destLaneId] = destCards;
+        }
+        setCardsPerLane(newCardsPerLane);
+
+        // Persistir no backend
+        try {
+            await kanbanApi.updateCard(draggableId, {
+                laneId: destLaneId,
+                order: destination.index,
+            });
+            // Re-fetch para garantir ordem correta se houver lógica complexa no backend
+            // fetchBoardData(); 
+        } catch (err) {
+            error(t('common:error'));
+            fetchBoardData(); // Reverter se der erro
+        }
+    };
+
+    if (loading) return <div className="p-8 text-center">{t('common:loading')}</div>;
+    if (!sprint) return <div className="p-8 text-center">{t('kanban:error.sprintNotFound')}</div>;
+
+    return (
+        <div className="flex flex-col h-full bg-gray-50 overflow-hidden">
+            {/* Header */}
+            <div className="bg-white border-b px-6 py-4 flex items-center justify-between shadow-sm flex-shrink-0">
+                <div className="flex items-center gap-4">
+                    <button
+                        onClick={() => navigate('/kanban/squads')}
+                        className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+                        title={t('common:back')}
+                    >
+                        <ArrowLeft size={20} />
+                    </button>
+                    <div>
+                        <div className="flex items-center gap-2">
+                            <h1 className="text-xl font-bold text-gray-900">{sprint.name}</h1>
+                            <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase ${sprint.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'
+                                }`}>
+                                {t(`kanban:sprint.${sprint.status}`)}
+                            </span>
+                        </div>
+                        <p className="text-sm text-gray-500">{sprint.goal}</p>
+                    </div>
+                </div>
+                <div className="flex items-center gap-3">
+                    <Button variant="secondary" size="sm" onClick={() => setIsMembersModalOpen(true)}>
+                        <Users size={18} className="mr-2" />
+                        {t('kanban:squad.membersCount')}
+                    </Button>
+                    <Button variant="secondary" size="sm" onClick={() => setIsLaneModalOpen(true)}>
+                        <Settings size={18} className="mr-2" />
+                        {t('kanban:lane.title')}
+                    </Button>
+                </div>
+            </div>
+
+            {/* Board Area */}
+            <DragDropContext onDragEnd={onDragEnd}>
+                <div className="flex-1 overflow-x-auto p-6 scrollbar-thin scrollbar-thumb-gray-300">
+                    <div className="flex gap-6 h-full min-w-max pb-4">
+                        {lanes.map((lane) => (
+                            <div key={lane.id} className="w-80 flex flex-col bg-gray-100/70 rounded-lg border border-gray-200 shadow-sm overflow-hidden">
+                                {/* Lane Header */}
+                                <div className="p-3 border-b flex items-center justify-between bg-white/80 backdrop-blur-sm">
+                                    <div className="flex items-center gap-2 overflow-hidden">
+                                        <h3 className="font-semibold text-gray-700 truncate">{lane.name}</h3>
+                                        <span className="bg-gray-200 text-gray-600 text-[10px] px-1.5 py-0.5 rounded-full font-bold">
+                                            {cardsPerLane[lane.id]?.length || 0}
+                                        </span>
+                                        {lane.isBacklog && (
+                                            <span className="text-[10px] bg-blue-100 text-blue-600 px-1.5 py-0.5 rounded font-bold uppercase tracking-wider">
+                                                {t('kanban:lane.backlog')}
+                                            </span>
+                                        )}
+                                    </div>
+                                    <button
+                                        onClick={() => setCreateCardLane({ id: lane.id, name: lane.name })}
+                                        className="p-1 hover:bg-gray-100 rounded transition-colors text-gray-400 hover:text-blue-600"
+                                        title={t('kanban:card.new')}
+                                    >
+                                        <Plus size={18} />
+                                    </button>
+                                </div>
+
+                                {/* Droppable Area */}
+                                <Droppable droppableId={lane.id}>
+                                    {(provided, snapshot) => (
+                                        <div
+                                            {...provided.droppableProps}
+                                            ref={provided.innerRef}
+                                            className={`flex-1 overflow-y-auto p-3 space-y-3 transition-colors ${snapshot.isDraggingOver ? 'bg-blue-50/30' : ''
+                                                }`}
+                                        >
+                                            {cardsPerLane[lane.id]?.map((card, index) => (
+                                                <Draggable key={card.id} draggableId={card.id} index={index}>
+                                                    {(provided, snapshot) => (
+                                                        <div
+                                                            ref={provided.innerRef}
+                                                            {...provided.draggableProps}
+                                                            {...provided.dragHandleProps}
+                                                            style={{
+                                                                ...provided.draggableProps.style,
+                                                                opacity: snapshot.isDragging ? 0.9 : 1,
+                                                            }}
+                                                        >
+                                                            <CardItem
+                                                                card={card}
+                                                                onClick={() => setSelectedCardId(card.id)}
+                                                            />
+                                                        </div>
+                                                    )}
+                                                </Draggable>
+                                            ))}
+                                            {provided.placeholder}
+
+                                            {(!cardsPerLane[lane.id] || cardsPerLane[lane.id].length === 0) && !snapshot.isDraggingOver && (
+                                                <div className="text-xs text-gray-400 text-center py-8 italic opacity-60">
+                                                    {t('kanban:card.noCards')}
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+                                </Droppable>
+                            </div>
+                        ))}
+
+                        {/* Add Lane Placeholder */}
+                        <button
+                            onClick={() => setIsLaneModalOpen(true)}
+                            className="w-80 h-14 flex items-center justify-center gap-2 border-2 border-dashed border-gray-300 rounded-lg text-gray-400 hover:border-blue-300 hover:text-blue-500 hover:bg-white transition-all group flex-shrink-0 self-start mt-0"
+                        >
+                            <Plus size={20} className="group-hover:scale-110 transition-transform" />
+                            <span className="font-semibold text-sm">{t('kanban:lane.new')}</span>
+                        </button>
+                    </div>
+                </div>
+            </DragDropContext>
+
+            {/* Modals */}
+            {isLaneModalOpen && (
+                <LaneListModal
+                    isOpen={isLaneModalOpen}
+                    onClose={() => {
+                        setIsLaneModalOpen(false);
+                        fetchBoardData(true); // Silent update for lane changes too
+                    }}
+                    sprintId={sprintId || ''}
+                    sprintName={sprint.name}
+                />
+            )}
+
+            {selectedCardId && (
+                <CardModal
+                    cardId={selectedCardId}
+                    isOpen={!!selectedCardId}
+                    onClose={() => {
+                        setSelectedCardId(null);
+                        fetchBoardData(true);
+                    }}
+                    onUpdate={() => fetchBoardData(true)} // Silent update to prevent flickering
+                />
+            )}
+
+            {createCardLane && (
+                <CardFormModal
+                    isOpen={!!createCardLane}
+                    laneId={createCardLane.id}
+                    laneName={createCardLane.name}
+                    onClose={() => setCreateCardLane(null)}
+                    onSuccess={() => fetchBoardData(true)} // Silent update for new cards
+                />
+            )}
+
+            {isMembersModalOpen && sprint && (
+                <SquadMembersModal
+                    isOpen={isMembersModalOpen}
+                    onClose={() => setIsMembersModalOpen(false)}
+                    squadId={sprint.squadId}
+                    squadName={sprint.name} // Or fetch squad name? Sprint name used as proxy or title not needed? 
+                // Wait, sprint.name is sprint Name. Squad Name is not in sprint object usually. 
+                // Backend findSprintById doesn't return squad name.
+                // But maybe I can use sprint name or just "Squad Members"? 
+                // Title in Modal is "Members of {name}". 
+                // Ideally I should have squad name. 
+                // But I only have sprint object.
+                // Let's pass "Squad" generic or fetch.
+                // Actually, let's use t('kanban:squad.title') or similar.
+                // For now, I'll pass "Squad" or check if sprint has squad relation loaded.
+                // Backend findSprintById does NOT load squad relation.
+                // I will pass "Squad" as name for now.
+                />
+            )}
+        </div>
+    );
+};

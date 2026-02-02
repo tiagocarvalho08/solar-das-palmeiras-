@@ -1,21 +1,26 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PageHeader, Tabs, Card, Button, DataTable, Modal, TextArea, Badge, useToast, DatePicker, Input } from '../../../core/ui';
 import { permissionsApi } from '../api/permissionsApi';
 import type { Permission, PermissionRequest, UserPermission } from '../api/permissionsApi';
 import { TeamPermissions } from './TeamPermissions';
-import { Plus, Check, X, History, ShieldCheck, Users, Trash, Search } from 'lucide-react';
+import { Plus, Check, X, History, ShieldCheck, Users, Trash } from 'lucide-react';
 import { extractErrorMessage } from '../../../core/utils/error';
 
 export const PermissionsPage: React.FC = () => {
     const { t } = useTranslation(['permissions', 'common']);
-    const toast = useToast();
+    const { success, error: showError } = useToast();
     const [activeTab, setActiveTab] = useState('request');
+
+    // Data States
     const [permissions, setPermissions] = useState<Permission[]>([]);
     const [myRequests, setMyRequests] = useState<PermissionRequest[]>([]);
     const [pendingApprovals, setPendingApprovals] = useState<PermissionRequest[]>([]);
     const [myActivePermissions, setMyActivePermissions] = useState<UserPermission[]>([]);
+
+    // Pagination State
     const [loading, setLoading] = useState(false);
+    const [pagination, setPagination] = useState({ page: 1, limit: 10, total: 0, lastPage: 1 });
     const [searchQuery, setSearchQuery] = useState('');
 
     // Modals
@@ -35,20 +40,22 @@ export const PermissionsPage: React.FC = () => {
     const [approveExpiresAt, setApproveExpiresAt] = useState<string>('');
     const [isApprovePermanent, setIsApprovePermanent] = useState(true);
 
-    useEffect(() => {
-        loadData();
-        setSearchQuery(''); // Reset search on tab change
-    }, [activeTab]);
-
-    const loadData = async () => {
+    const loadData = useCallback(async (pageVal = pagination.page) => {
         setLoading(true);
         try {
             if (activeTab === 'request') {
                 const [permsRes, userPermsRes] = await Promise.all([
-                    permissionsApi.getPermissions(),
+                    permissionsApi.getPermissions({ page: pageVal, limit: pagination.limit, q: searchQuery }),
                     permissionsApi.getUserPermissions('current')
                 ]);
                 setPermissions(permsRes.data || []);
+                setPagination(prev => ({
+                    ...prev,
+                    page: permsRes.meta.page,
+                    limit: permsRes.meta.limit,
+                    total: permsRes.meta.total,
+                    lastPage: permsRes.meta.lastPage
+                }));
                 setMyActivePermissions(userPermsRes || []);
             } else if (activeTab === 'myRequests') {
                 const res = await permissionsApi.getMyRequests();
@@ -62,10 +69,24 @@ export const PermissionsPage: React.FC = () => {
             }
         } catch (error) {
             console.error(error);
+            showError(t('common:errors.loadData'));
         } finally {
             setLoading(false);
         }
-    };
+    }, [activeTab, pagination.limit, searchQuery, showError, t]);
+
+    useEffect(() => {
+        setPagination(prev => ({ ...prev, page: 1 }));
+        loadData(1);
+    }, [activeTab, loadData]);
+
+    // Search effect
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            if (activeTab === 'request') loadData(1);
+        }, 500);
+        return () => clearTimeout(timer);
+    }, [searchQuery, activeTab, loadData]);
 
     const handleRequest = async () => {
         if (!selectedPermission) return;
@@ -75,7 +96,7 @@ export const PermissionsPage: React.FC = () => {
                 justification,
                 expiresAt: isRequestPermanent ? undefined : requestExpiresAt
             });
-            toast.success(t('messages.requestSuccess'));
+            success(t('messages.requestSuccess'));
             setIsRequestModalOpen(false);
             setJustification('');
         } catch (error: any) {
@@ -86,7 +107,7 @@ export const PermissionsPage: React.FC = () => {
                 'User already has this active permission': t('permissions:errors.userAlreadyHasPermission'),
                 'Bad Request': t('common:errors.badRequest'),
             };
-            toast.error(extractErrorMessage(error, t, errorMap));
+            showError(extractErrorMessage(error, t, errorMap));
         }
     };
 
@@ -108,11 +129,11 @@ export const PermissionsPage: React.FC = () => {
             await permissionsApi.approveRequest(selectedRequest.id, {
                 expiresAt: isApprovePermanent ? undefined : approveExpiresAt
             });
-            toast.success(t('messages.approveSuccess'));
+            success(t('messages.approveSuccess'));
             setIsApproveModalOpen(false);
             loadData();
         } catch (error: any) {
-            toast.error(error.response?.data?.message || 'Error');
+            showError(error.response?.data?.message || 'Error');
         }
     };
 
@@ -120,12 +141,12 @@ export const PermissionsPage: React.FC = () => {
         if (!selectedRequest || !denialReason) return;
         try {
             await permissionsApi.denyRequest(selectedRequest.id, { approverId: 'current', reason: denialReason });
-            toast.success(t('messages.denySuccess'));
+            success(t('messages.denySuccess'));
             setIsDenyModalOpen(false);
             setDenialReason('');
             loadData();
         } catch (error: any) {
-            toast.error(error.response?.data?.message || 'Error');
+            showError(error.response?.data?.message || 'Error');
         }
     };
 
@@ -133,21 +154,16 @@ export const PermissionsPage: React.FC = () => {
         if (!selectedPermission) return;
         try {
             await permissionsApi.revokeMyPermission(selectedPermission.id);
-            toast.success(t('selfRevoke.success'));
+            success(t('selfRevoke.success'));
             setIsRevokeModalOpen(false);
             setSelectedPermission(null);
             loadData();
         } catch (error: any) {
-            toast.error(error.response?.data?.message || t('selfRevoke.error'));
+            showError(error.response?.data?.message || t('selfRevoke.error'));
         }
     };
 
-    const filteredPermissions = permissions.filter(p =>
-        p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        p.module.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        p.description?.toLowerCase().includes(searchQuery.toLowerCase())
-    );
-
+    // Client-side filtering for tabs that don't support server-side search yet (or small lists)
     const filteredMyPermissions = myActivePermissions.filter(p =>
         p.permission.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         p.permission.module.toLowerCase().includes(searchQuery.toLowerCase())
@@ -179,7 +195,7 @@ export const PermissionsPage: React.FC = () => {
                             placeholder={t('table.searchPlaceholder')}
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            rightIcon={<Search size={18} />}
+                        // Search triggered by useEffect
                         />
                     </div>
                 )}
@@ -228,8 +244,15 @@ export const PermissionsPage: React.FC = () => {
                                 }
                             }
                         ]}
-                        data={filteredPermissions}
+                        data={permissions}
                         loading={loading}
+                        pagination={{
+                            page: pagination.page,
+                            total: pagination.total,
+                            limit: pagination.limit,
+                            onNext: () => loadData(pagination.page + 1),
+                            onPrev: () => loadData(pagination.page - 1)
+                        }}
                     />
                 )}
 

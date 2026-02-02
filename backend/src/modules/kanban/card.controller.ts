@@ -1,0 +1,67 @@
+import { Controller, Get, Post, Patch, Delete, Body, Param, UseGuards, Req } from '@nestjs/common';
+import { KanbanService } from './kanban.service';
+import { CreateCardDto, UpdateCardDto, CreateCardCommentDto } from './dto';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { PermissionsGuard } from '../../common/guards/permissions.guard';
+
+import { RequirePermissions } from '../../common/decorators/require-permissions.decorator';
+
+@Controller('kanban')
+@UseGuards(JwtAuthGuard, PermissionsGuard)
+export class CardController {
+    constructor(private readonly kanbanService: KanbanService) { }
+
+    @Post('lanes/:laneId/cards')
+    @RequirePermissions('kanban_create_card')
+
+    async createCard(
+        @Param('laneId') laneId: string,
+        @Body() dto: CreateCardDto,
+        @Req() req: any,
+    ) {
+        return this.kanbanService.createCard(laneId, dto, req.user.id);
+    }
+
+    @Get('lanes/:laneId/cards')
+    @RequirePermissions('kanban_view')
+    async getCardsByLane(@Param('laneId') laneId: string) {
+        return this.kanbanService.findCardsByLaneId(laneId);
+    }
+
+    @Get('cards/:id')
+    @RequirePermissions('kanban_view')
+    async getCardById(@Param('id') id: string) {
+        return this.kanbanService.findCardById(id);
+    }
+
+    @Patch('cards/:id')
+    @RequirePermissions('kanban_edit')
+    async updateCard(@Param('id') id: string, @Body() dto: UpdateCardDto, @Req() req: any) {
+        return this.kanbanService.updateCard(id, dto, req.user?.id);
+    }
+
+    @Delete('cards/:id')
+    @RequirePermissions('kanban_edit')
+    async deleteCard(@Param('id') id: string) {
+        return this.kanbanService.deleteCard(id);
+    }
+
+    // Comentários
+    @Post('cards/:id/comments')
+    @RequirePermissions('kanban_view') // Qualquer um que vê pode comentar? Ou kanban_edit? Assumindo view por enquanto.
+    async addComment(
+        @Param('id') id: string,
+        @Body() dto: CreateCardCommentDto,
+        @Req() req: any,
+    ) {
+        return this.kanbanService.createCardComment(id, dto, req.user.id);
+    }
+
+    @Get('cards/:id/comments')
+    @RequirePermissions('kanban_view')
+    async getComments(@Param('id') id: string, @Req() req: any) {
+
+        const canViewInternal = req.user.permissions?.includes('kanban_view_internal_notes');
+        return this.kanbanService.findCommentsByCardId(id, canViewInternal);
+    }
+}

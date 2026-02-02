@@ -37,9 +37,7 @@ export class PermissionsService {
     // --- Permissions Management ---
 
     async findAll(paginationDto: PaginationDto): Promise<PaginatedResult<Permission>> {
-        // Override default limit (10) to ensure all permissions are visible in dropdowns
-        const limitArg = paginationDto.limit;
-        const limit = (limitArg === 10 || !limitArg) ? 200 : limitArg;
+        const limit = paginationDto.limit || 10;
         const { page = 1, q, filters, sort, order = Order.ASC } = paginationDto;
         const qb = this.permissionRepo.createQueryBuilder('permission');
 

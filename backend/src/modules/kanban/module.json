@@ -1,0 +1,151 @@
+{
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "key": "kanban",
+    "version": "1.2.0",
+    "name": "Kanban",
+    "description": "Gerenciamento de quadros Kanban, Squads, Sprints, Raias e Cards.",
+    "menuItems": [
+        {
+            "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567891",
+            "title": "Squads",
+            "icon": "Users",
+            "route": "/kanban/squads",
+            "permissions": {
+                "GET": "kanban_view",
+                "description": "Permite visualizar a lista de squads e seus membros."
+            }
+        }
+    ],
+    "apis": [
+        {
+            "name": "Kanban Squads API",
+            "description": "API para gestão de squads do Kanban.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/kanban/squads",
+            "status": "ativa",
+            "permissions": {
+                "GET": "kanban_view",
+                "POST": "kanban_manage_squads",
+                "PATCH": "kanban_manage_squads",
+                "DELETE": "kanban_manage_squads",
+                "description": "Permite gerenciar squads (criar, editar, excluir)."
+            }
+        },
+        {
+            "name": "Kanban Squad Members API",
+            "description": "API para gestão de membros das squads.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/kanban/squads/:id/members",
+            "status": "ativa",
+            "permissions": {
+                "GET": "kanban_view",
+                "POST": "kanban_manage_members",
+                "DELETE": "kanban_manage_members",
+                "description": "Permite gerenciar membros das squads (adicionar, remover)."
+            }
+        },
+        {
+            "name": "Kanban Sprints API",
+            "description": "API para gestão de sprints do Kanban.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/kanban/sprints",
+            "status": "ativa",
+            "permissions": {
+                "GET": "kanban_view",
+                "POST": "kanban_manage_sprints",
+                "PATCH": "kanban_manage_sprints",
+                "DELETE": "kanban_manage_sprints",
+                "description": "Permite gerenciar sprints (criar, editar, ativar, excluir)."
+            }
+        },
+        {
+            "name": "Kanban Sprint Close API",
+            "description": "API para encerramento de sprints.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/kanban/sprints/:id/close",
+            "status": "ativa",
+            "permissions": {
+                "PATCH": "kanban_close_sprint",
+                "description": "Permite encerrar sprints de forma controlada."
+            }
+        },
+        {
+            "name": "Kanban Lanes API",
+            "description": "API para gestão de raias (lanes) do Kanban.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/kanban/lanes",
+            "status": "ativa",
+            "permissions": {
+                "GET": "kanban_view",
+                "POST": "kanban_manage_lanes",
+                "PATCH": "kanban_manage_lanes",
+                "DELETE": "kanban_manage_lanes",
+                "description": "Permite gerenciar raias (criar, editar, reordenar, excluir)."
+            }
+        },
+        {
+            "name": "Kanban Cards API",
+            "description": "API para gestão de cards e comentários do Kanban.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/kanban/cards",
+            "status": "ativa",
+            "permissions": {
+                "GET": "kanban_view",
+                "POST": "kanban_create_card",
+                "PATCH": "kanban_edit",
+                "DELETE": "kanban_edit",
+                "description": "Permite gerenciar cards (criar, editar, excluir, comentar)."
+            }
+        },
+        {
+            "name": "Kanban Lane Cards API",
+            "description": "API para busca de cards por raia.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/kanban/lanes/:id/cards",
+            "status": "ativa",
+            "permissions": {
+                "GET": "kanban_view",
+                "description": "Permite visualizar cards em uma raia."
+            }
+        }
+    ],
+    "dependencies": [
+        {
+            "id": "c5982845-f0d5-430c-99d9-69317929424e",
+            "name": "Gestão de Usuários"
+        }
+    ],
+    "releaseNotes": [
+        {
+            "version": "1.1.0",
+            "notes": [
+                "Adicionado gestão de Sprints",
+                "Adicionado gestão de Raias (Lanes)",
+                "Raia de Backlog criada automaticamente",
+                "Cópia de raias da sprint anterior"
+            ]
+        },
+        {
+            "version": "1.0.0",
+            "notes": [
+                "Implementação inicial do módulo Kanban",
+                "Funcionalidade de gestão de Squads",
+                "Gerenciamento de membros das squads"
+            ]
+        }
+    ]
+}
