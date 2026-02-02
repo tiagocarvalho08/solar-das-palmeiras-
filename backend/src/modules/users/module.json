@@ -10,8 +10,10 @@
             "title": "Usuários",
             "icon": "Users",
             "route": "/admin/users",
-            "permission": "viewUsers",
-            "permissionDescription": "Permite visualizar a lista de usuários e detalhes básicos."
+            "permissions": {
+                "GET": "users_view",
+                "description": "Permite visualizar a lista de usuários e detalhes básicos."
+            }
         }
     ],
     "apis": [
@@ -23,8 +25,14 @@
             "swaggerUrl": "http://localhost:3000/docs-json",
             "contextPath": "/api/v1/users",
             "status": "ativa",
-            "permission": "manageUsers",
-            "permissionDescription": "Permite criar, editar e desativar usuários no sistema."
+            "permissions": {
+                "GET": "users_view",
+                "POST": "users_create",
+                "PUT": "users_edit",
+                "PATCH": "users_edit",
+                "DELETE": "users_delete",
+                "description": "Permissões para gestão completa de usuários."
+            }
         }
     ],
     "dependencies": [],

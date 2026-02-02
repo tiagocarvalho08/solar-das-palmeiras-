@@ -48,6 +48,9 @@ import { DriveModule } from './modules/drive/drive.module';
 import { DriveFile } from './modules/drive/entities/drive-file.entity';
 import { ModuleApiPermission } from './modules/modules/entities/module-api-permission.entity';
 import { DriveFileVersion } from './modules/drive/entities/drive-file-version.entity';
+import { KanbanModule } from './modules/kanban/kanban.module';
+import { Squad } from './modules/kanban/entities/squad.entity';
+import { SquadMember } from './modules/kanban/entities/squad-member.entity';
 
 @Module({
   imports: [
@@ -89,7 +92,9 @@ import { DriveFileVersion } from './modules/drive/entities/drive-file-version.en
         PermissionSetting,
         DriveFile,
         DriveFileVersion,
-        ModuleApiPermission
+        ModuleApiPermission,
+        Squad,
+        SquadMember
       ],
       synchronize: process.env.DB_SYNCHRONIZE === 'true', // Auto-create tables (dev only)
       autoLoadEntities: true,
@@ -110,6 +115,7 @@ import { DriveFileVersion } from './modules/drive/entities/drive-file-version.en
     AuthModule,
     EmailModule,
     DriveModule,
+    KanbanModule,
   ],
   controllers: [AppController],
   providers: [

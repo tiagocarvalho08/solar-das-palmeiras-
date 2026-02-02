@@ -46,8 +46,8 @@ export class PermissionsSyncService implements OnApplicationBootstrap {
                     ];
 
                     for (const item of items) {
+                        // Estrutura NOVA: "permissions": { "GET": "viewX", "POST": "manageX", "description": "..." }
                         if (item.permissions) {
-                            // The permissions object can have multiple methods (GET, POST, ALL)
                             const perms = item.permissions;
                             const permissionKeys = Object.keys(perms).filter(key => key !== 'description');
 
@@ -58,6 +58,17 @@ export class PermissionsSyncService implements OnApplicationBootstrap {
                                 if (foundPermissionIds.includes(permissionId)) continue;
                                 foundPermissionIds.push(permissionId);
 
+                                await this.upsertPermission(permissionId, moduleConfig.key, permissionId, description);
+                            }
+                        }
+
+                        // Estrutura ANTIGA: "permission": "viewX", "permissionDescription": "..."
+                        if (item.permission && typeof item.permission === 'string') {
+                            const permissionId = item.permission;
+                            const description = item.permissionDescription || `Permission ${permissionId} for ${moduleName}`;
+
+                            if (!foundPermissionIds.includes(permissionId)) {
+                                foundPermissionIds.push(permissionId);
                                 await this.upsertPermission(permissionId, moduleConfig.key, permissionId, description);
                             }
                         }

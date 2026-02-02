@@ -1,0 +1,709 @@
+import { Injectable, NotFoundException, ConflictException, BadRequestException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository, ILike, Not } from 'typeorm';
+import { Squad } from './entities/squad.entity';
+import { SquadMember } from './entities/squad-member.entity';
+import { Sprint, SprintStatus } from './entities/sprint.entity';
+import { Lane } from './entities/lane.entity';
+import { Card } from './entities/card.entity';
+import { CardComment, CommentType } from './entities/card-comment.entity';
+import { CreateSquadDto, UpdateSquadDto, AddMemberDto, CreateCardDto, UpdateCardDto, CreateCardCommentDto } from './dto';
+
+
+import { CreateSprintDto } from './dto/create-sprint.dto';
+import { UpdateSprintDto } from './dto/update-sprint.dto';
+import { CreateLaneDto } from './dto/create-lane.dto';
+import { UpdateLaneDto } from './dto/update-lane.dto';
+import { ReorderLanesDto } from './dto/reorder-lanes.dto';
+import { CloseSprintDto } from './dto/close-sprint.dto';
+import { PaginationDto, Order } from '../../common/dto/pagination.dto';
+import { PaginatedResult } from '../../common/interfaces/paginated-result.interface';
+import { TypeORMQueryBuilder } from '../../common/utils/typeorm-query-builder';
+import { AuditService } from '../audit/audit.service';
+import { User } from '../users/user.entity';
+import { AutomationService } from './automation.service';
+
+@Injectable()
+export class KanbanService {
+    constructor(
+        @InjectRepository(Squad)
+        private squadRepository: Repository<Squad>,
+        @InjectRepository(SquadMember)
+        private squadMemberRepository: Repository<SquadMember>,
+        @InjectRepository(Sprint)
+        private sprintRepository: Repository<Sprint>,
+        @InjectRepository(Lane)
+        private laneRepository: Repository<Lane>,
+        @InjectRepository(Card)
+        private cardRepository: Repository<Card>,
+        @InjectRepository(CardComment)
+        private cardCommentRepository: Repository<CardComment>,
+        @InjectRepository(User)
+        private userRepository: Repository<User>,
+        private auditService: AuditService,
+        private automationService: AutomationService,
+    ) { }
+
+    // ==================== SQUADS ====================
+
+    async createSquad(dto: CreateSquadDto): Promise<Squad> {
+        // Validação de nome duplicado (case insensitive)
+        const existing = await this.squadRepository.findOne({
+            where: { name: ILike(dto.name.trim()) },
+        });
+
+        if (existing) {
+            throw new ConflictException('Squad with this name already exists');
+        }
+
+        const squad = this.squadRepository.create(dto);
+        const saved = await this.squadRepository.save(squad);
+
+        await this.auditService.logDataChange(
+            'kanban_squads',
+            saved.id,
+            'INSERT',
+            null,
+            saved,
+        );
+
+        return saved;
+    }
+
+    async findAllSquads(paginationDto: PaginationDto): Promise<PaginatedResult<Squad>> {
+        const { page = 1, limit = 10, q, filters, sort, order = Order.ASC } = paginationDto;
+
+        const qb = this.squadRepository.createQueryBuilder('squad')
+            .leftJoin('squad.members', 'members')
+            .addSelect('COUNT(members.id)', 'membersCount')
+            .groupBy('squad.id');
+
+        TypeORMQueryBuilder.applyFilters(qb, filters);
+
+        if (q) {
+            qb.andWhere('squad.name ILIKE :q', { q: `%${q}%` });
+        }
+
+        if (sort) {
+            qb.orderBy(`squad.${sort}`, order);
+        } else {
+            qb.orderBy('squad.name', 'ASC');
+        }
+
+        // Get total before pagination
+        const countQb = this.squadRepository.createQueryBuilder('squad');
+        TypeORMQueryBuilder.applyFilters(countQb, filters);
+        if (q) {
+            countQb.andWhere('squad.name ILIKE :q', { q: `%${q}%` });
+        }
+        const total = await countQb.getCount();
+
+        qb.offset((page - 1) * limit).limit(limit);
+
+        const rawData = await qb.getRawAndEntities();
+
+        // Enrich with member count
+        const data = rawData.entities.map((squad, index) => ({
+            ...squad,
+            membersCount: parseInt(rawData.raw[index]?.membersCount || '0', 10),
+        }));
+
+        return {
+            data: data as any,
+            meta: {
+                total,
+                page: Number(page),
+                limit: Number(limit),
+                lastPage: Math.ceil(total / limit),
+            },
+        };
+    }
+
+    async findSquadById(id: string): Promise<Squad> {
+        const squad = await this.squadRepository.findOne({
+            where: { id },
+            relations: ['members', 'members.user'],
+        });
+
+        if (!squad) {
+            throw new NotFoundException('Squad not found');
+        }
+
+        return squad;
+    }
+
+    async updateSquad(id: string, dto: UpdateSquadDto): Promise<Squad> {
+        const squad = await this.findSquadById(id);
+        const oldData = { ...squad };
+
+        // Validar nome duplicado se estiver sendo alterado
+        if (dto.name && dto.name.trim().toLowerCase() !== squad.name.trim().toLowerCase()) {
+            const existing = await this.squadRepository.findOne({
+                where: {
+                    name: ILike(dto.name.trim()),
+                    id: Not(id),
+                },
+            });
+
+            if (existing) {
+                throw new ConflictException('Squad with this name already exists');
+            }
+        }
+
+        Object.assign(squad, dto);
+        const updated = await this.squadRepository.save(squad);
+
+        await this.auditService.logDataChange(
+            'kanban_squads',
+            id,
+            'UPDATE',
+            oldData,
+            updated,
+        );
+
+        return updated;
+    }
+
+    async deleteSquad(id: string): Promise<void> {
+        const squad = await this.findSquadById(id);
+
+        await this.auditService.logDataChange(
+            'kanban_squads',
+            id,
+            'DELETE',
+            squad,
+            null,
+        );
+
+        await this.squadRepository.remove(squad);
+    }
+
+    // ==================== MEMBERS ====================
+
+    async getSquadMembers(squadId: string): Promise<SquadMember[]> {
+        const squad = await this.findSquadById(squadId);
+        return squad.members;
+    }
+
+    async addMember(squadId: string, dto: AddMemberDto): Promise<SquadMember> {
+        // Verificar se squad existe
+        await this.findSquadById(squadId);
+
+        // Verificar se usuário existe
+        const user = await this.userRepository.findOne({
+            where: { id: dto.userId },
+        });
+
+        if (!user) {
+            throw new NotFoundException('User not found');
+        }
+
+        // Verificar se já é membro
+        const existingMember = await this.squadMemberRepository.findOne({
+            where: { squadId, userId: dto.userId },
+        });
+
+        if (existingMember) {
+            throw new ConflictException('User is already a member of this squad');
+        }
+
+        const member = this.squadMemberRepository.create({
+            squadId,
+            userId: dto.userId,
+        });
+
+        const saved = await this.squadMemberRepository.save(member);
+
+        await this.auditService.logDataChange(
+            'kanban_squad_members',
+            saved.id,
+            'INSERT',
+            null,
+            { squadId, userId: dto.userId, userName: user.fullName },
+        );
+
+        return saved;
+    }
+
+    async removeMember(squadId: string, userId: string): Promise<void> {
+        const member = await this.squadMemberRepository.findOne({
+            where: { squadId, userId },
+            relations: ['user'],
+        });
+
+        if (!member) {
+            throw new NotFoundException('Member not found in this squad');
+        }
+
+        await this.auditService.logDataChange(
+            'kanban_squad_members',
+            member.id,
+            'DELETE',
+            { squadId, userId, userName: member.user?.fullName },
+            null,
+        );
+
+        await this.squadMemberRepository.remove(member);
+    }
+
+    // ==================== SPRINTS ====================
+
+    async createSprint(squadId: string, dto: CreateSprintDto): Promise<Sprint> {
+        // Verificar se squad existe
+        await this.findSquadById(squadId);
+
+        // Validar datas
+        if (new Date(dto.startDate) >= new Date(dto.endDate)) {
+            throw new BadRequestException('Start date must be before end date');
+        }
+
+        const sprint = this.sprintRepository.create({
+            ...dto,
+            squadId,
+            isActive: false,
+        });
+
+        const saved = await this.sprintRepository.save(sprint);
+
+        // Criar raia de Backlog automaticamente
+        const backlogLane = this.laneRepository.create({
+            name: 'Backlog',
+            order: 0,
+            isBacklog: true,
+            sprintId: saved.id,
+        });
+        await this.laneRepository.save(backlogLane);
+
+        // Copiar raias da sprint anterior (se solicitado)
+        if (dto.copyLanesFromPrevious !== false) {
+            const previousSprint = await this.sprintRepository.findOne({
+                where: { squadId, id: Not(saved.id) },
+                order: { createdAt: 'DESC' },
+            });
+
+            if (previousSprint) {
+                const previousLanes = await this.laneRepository.find({
+                    where: { sprintId: previousSprint.id, isBacklog: false },
+                    order: { order: 'ASC' },
+                });
+
+                for (const lane of previousLanes) {
+                    const newLane = this.laneRepository.create({
+                        name: lane.name,
+                        order: lane.order,
+                        isBacklog: false,
+                        sprintId: saved.id,
+                    });
+                    await this.laneRepository.save(newLane);
+                }
+            }
+        }
+
+        await this.auditService.logDataChange('kanban_sprints', saved.id, 'INSERT', null, saved);
+
+        return saved;
+    }
+
+    async findSprintsBySquadId(squadId: string): Promise<Sprint[]> {
+        return this.sprintRepository.find({
+            where: { squadId },
+            order: { startDate: 'DESC' },
+        });
+    }
+
+    async findActiveSprint(squadId: string): Promise<Sprint | null> {
+        return this.sprintRepository.findOne({
+            where: { squadId, isActive: true },
+        });
+    }
+
+    async findSprintById(id: string): Promise<Sprint> {
+        const sprint = await this.sprintRepository.findOne({ where: { id } });
+        if (!sprint) {
+            throw new NotFoundException('Sprint not found');
+        }
+        return sprint;
+    }
+
+    async updateSprint(id: string, dto: UpdateSprintDto): Promise<Sprint> {
+        const sprint = await this.findSprintById(id);
+        const oldData = { ...sprint };
+
+        if (dto.startDate && dto.endDate && new Date(dto.startDate) >= new Date(dto.endDate)) {
+            throw new BadRequestException('Start date must be before end date');
+        }
+
+        Object.assign(sprint, dto);
+        const updated = await this.sprintRepository.save(sprint);
+
+        await this.auditService.logDataChange('kanban_sprints', id, 'UPDATE', oldData, updated);
+
+        return updated;
+    }
+
+    async setActiveSprint(id: string): Promise<Sprint> {
+        const sprint = await this.findSprintById(id);
+
+        // Verificar se sprint não está encerrada
+        if (sprint.status === SprintStatus.CLOSED) {
+            throw new BadRequestException('Cannot activate a closed sprint');
+        }
+
+        // Desativar sprint anterior
+        await this.sprintRepository.update(
+            { squadId: sprint.squadId, isActive: true },
+            { isActive: false, status: SprintStatus.OPEN }
+        );
+
+        // Ativar nova sprint
+        sprint.isActive = true;
+        sprint.status = SprintStatus.ACTIVE;
+        const updated = await this.sprintRepository.save(sprint);
+
+        await this.auditService.registerEvent({
+            operation: 'SPRINT_ACTIVATED',
+            moduleName: 'kanban',
+            detail: { sprintId: id, sprintName: sprint.name, squadId: sprint.squadId },
+        });
+
+        return updated;
+    }
+
+    async deleteSprint(id: string): Promise<void> {
+        const sprint = await this.findSprintById(id);
+
+        await this.auditService.logDataChange('kanban_sprints', id, 'DELETE', sprint, null);
+
+        await this.sprintRepository.remove(sprint);
+    }
+
+    async closeSprint(id: string, dto: CloseSprintDto): Promise<Sprint> {
+        const sprint = await this.findSprintById(id);
+
+        // Verificar se sprint já está encerrada
+        if (sprint.status === SprintStatus.CLOSED) {
+            throw new BadRequestException('Sprint is already closed');
+        }
+
+        const oldData = { ...sprint };
+
+        // Encerrar sprint
+        sprint.status = SprintStatus.CLOSED;
+        sprint.isActive = false;
+
+        const updated = await this.sprintRepository.save(sprint);
+
+        // Se migrateCards = true, a lógica de migração será implementada quando existirem cards
+        // Por enquanto, apenas registramos a intenção no audit
+        await this.auditService.registerEvent({
+            operation: 'SPRINT_CLOSED',
+            moduleName: 'kanban',
+            detail: {
+                sprintId: id,
+                sprintName: sprint.name,
+                squadId: sprint.squadId,
+                migrateCards: dto.migrateCards ?? false,
+            },
+        });
+
+        await this.auditService.logDataChange('kanban_sprints', id, 'UPDATE', oldData, updated);
+
+        return updated;
+    }
+
+    // ==================== LANES ====================
+
+    async createLane(sprintId: string, dto: CreateLaneDto): Promise<Lane> {
+        // Verificar se sprint existe
+        await this.findSprintById(sprintId);
+
+        // Calcular ordem se não fornecida
+        let order = dto.order;
+        if (order === undefined || order === null) {
+            const maxOrderLane = await this.laneRepository.findOne({
+                where: { sprintId },
+                order: { order: 'DESC' },
+            });
+            order = (maxOrderLane?.order ?? -1) + 1;
+        }
+
+        const lane = this.laneRepository.create({
+            ...dto,
+            order,
+            sprintId,
+            isBacklog: false, // Backlog só é criado automaticamente
+        });
+
+        const saved = await this.laneRepository.save(lane);
+
+        await this.auditService.logDataChange('kanban_lanes', saved.id, 'INSERT', null, saved);
+
+        return saved;
+    }
+
+    async findLanesBySprintId(sprintId: string): Promise<Lane[]> {
+        return this.laneRepository.find({
+            where: { sprintId },
+            order: { order: 'ASC' },
+        });
+    }
+
+    async findLaneById(id: string): Promise<Lane> {
+        const lane = await this.laneRepository.findOne({ where: { id } });
+        if (!lane) {
+            throw new NotFoundException('Lane not found');
+        }
+        return lane;
+    }
+
+    async updateLane(id: string, dto: UpdateLaneDto): Promise<Lane> {
+        const lane = await this.findLaneById(id);
+        const oldData = { ...lane };
+
+        // Proteger raia de backlog
+        if (lane.isBacklog && dto.name && !dto.name.toLowerCase().includes('backlog')) {
+            throw new BadRequestException('Cannot rename Backlog lane to a non-backlog name');
+        }
+
+        Object.assign(lane, dto);
+        const updated = await this.laneRepository.save(lane);
+
+        await this.auditService.logDataChange('kanban_lanes', id, 'UPDATE', oldData, updated);
+
+        return updated;
+    }
+
+    async deleteLane(id: string): Promise<void> {
+        const lane = await this.findLaneById(id);
+
+        // Proteger raia de backlog
+        if (lane.isBacklog) {
+            throw new BadRequestException('Cannot delete Backlog lane');
+        }
+
+        await this.auditService.logDataChange('kanban_lanes', id, 'DELETE', lane, null);
+
+        await this.laneRepository.remove(lane);
+    }
+
+    async reorderLanes(sprintId: string, dto: ReorderLanesDto): Promise<Lane[]> {
+        // Verificar se sprint existe
+        await this.findSprintById(sprintId);
+
+        for (const item of dto.lanes) {
+            const lane = await this.laneRepository.findOne({
+                where: { id: item.id, sprintId },
+            });
+
+            if (lane) {
+                lane.order = item.order;
+                await this.laneRepository.save(lane);
+            }
+        }
+
+        return this.findLanesBySprintId(sprintId);
+    }
+
+    // ==================== CARDS ====================
+
+    async createCard(laneId: string, dto: CreateCardDto, reporterId: string): Promise<Card> {
+        const lane = await this.findLaneById(laneId);
+
+        // Calcular ordem se não fornecida
+        let order = dto.order;
+        if (order === undefined || order === null) {
+            const maxOrderCard = await this.cardRepository.findOne({
+                where: { laneId },
+                order: { order: 'DESC' },
+            });
+            order = (maxOrderCard?.order ?? -1) + 1;
+        }
+
+        const card = this.cardRepository.create({
+            ...dto,
+            laneId,
+            reporterId,
+            order,
+            status: dto.status || 'TODO',
+        });
+
+        const saved = await this.cardRepository.save(card);
+
+        await this.auditService.logDataChange('kanban_cards', saved.id, 'INSERT', null, saved);
+
+        return saved;
+    }
+
+    async findCardsByLaneId(laneId: string): Promise<Card[]> {
+        return this.cardRepository.find({
+            where: { laneId },
+            order: { order: 'ASC' },
+            relations: ['assignee'],
+        });
+    }
+
+    async findCardById(id: string): Promise<Card> {
+        const card = await this.cardRepository.findOne({
+            where: { id },
+            relations: ['assignee', 'reporter', 'comments', 'comments.author', 'lane', 'lane.sprint'],
+        });
+        if (!card) {
+            throw new NotFoundException('Card not found');
+        }
+        return card;
+    }
+
+    async updateCard(id: string, dto: UpdateCardDto, userId?: string): Promise<Card> {
+        const card = await this.findCardById(id);
+        const oldData = { ...card };
+
+        // Se mudar de lane, reordenar os cards da lane antiga? 
+        // Por simplificação no momento, apenas aceitamos a nova laneId e ordem.
+
+        // Object.assign(card, dto); // Replacing with explicit assignment for safety
+        if (dto.title !== undefined) card.title = dto.title;
+        if (dto.description !== undefined) card.description = dto.description;
+        if (dto.targetDate !== undefined) card.targetDate = dto.targetDate ? new Date(dto.targetDate) : null as any;
+        if (dto.status !== undefined) card.status = dto.status;
+        if (dto.points !== undefined) card.points = dto.points;
+        if (dto.isCommunity !== undefined) card.isCommunity = dto.isCommunity;
+        if (dto.assigneeId !== undefined) card.assigneeId = dto.assigneeId;
+        if (dto.order !== undefined) card.order = dto.order;
+
+        // Critical: TypeORM prefers loaded relations over updated columns. 
+        // If we change laneId, we must detach the old 'lane' object to force relation update.
+        if (dto.laneId) {
+            card.laneId = dto.laneId;
+            // @ts-ignore
+            delete card.lane;
+        }
+
+        console.log('UpdateCard Explicit Mapping Result:', card);
+        const updated = await this.cardRepository.save(card);
+
+        // Sanitize for Audit to prevent circular JSON error and keep it clean
+        const sanitizeForAudit = (obj: any) => {
+            const { lane, assignee, reporter, comments, ...rest } = obj;
+            return rest;
+        };
+
+        await this.auditService.logDataChange(
+            'kanban_cards',
+            id,
+            'UPDATE',
+            sanitizeForAudit(oldData),
+            sanitizeForAudit(updated)
+        );
+
+        // System Comments Logic
+        if (userId) {
+            if (oldData.status !== updated.status) {
+                const user = await this.userRepository.findOne({ where: { id: userId } });
+                const userName = user?.preferredName || user?.fullName || 'User';
+                await this.createCardComment(id, {
+                    content: `${userName} changed status from ${oldData.status} to ${updated.status}`,
+                    type: CommentType.INTERNAL
+                }, userId);
+            }
+
+            if (oldData.laneId !== updated.laneId) {
+                // Fetch lane names if needed, but simple IDs might be confusing.
+                // findCardById already loaded 'lane' for oldData effectively (if we fetched it before).
+                // Actually, findCardById (above) loads relations, but we need the NEW lane name.
+                const user = await this.userRepository.findOne({ where: { id: userId } });
+                const userName = user?.preferredName || user?.fullName || 'User';
+
+                // Try to get lane names
+                const oldLane = oldData.lane?.name || 'Previous Lane';
+                const newLane = (await this.laneRepository.findOne({ where: { id: updated.laneId } }))?.name || 'New Lane';
+
+                await this.createCardComment(id, {
+                    content: `${userName} moved card from ${oldLane} to ${newLane}`,
+                    type: CommentType.INTERNAL
+                }, userId);
+            }
+        }
+
+        // Trigger Automations if lane changed
+        if (updated.laneId !== oldData.laneId) {
+            this.automationService.executeAutomations(updated, updated.laneId)
+                .catch(err => console.error('Error executing automations:', err));
+        }
+
+        return updated;
+    }
+
+    async deleteCard(id: string): Promise<void> {
+        const card = await this.cardRepository.findOne({
+            where: { id },
+            relations: ['lane'],
+        });
+
+        if (!card) {
+            throw new NotFoundException('Card not found');
+        }
+
+        // Soft Delete Logic: Move to Backlog + Status CANCELED
+        const backlogLane = await this.laneRepository.findOne({
+            where: { sprintId: card.lane.sprintId, isBacklog: true },
+        });
+
+        if (backlogLane) {
+            card.lane = backlogLane;
+            card.laneId = backlogLane.id;
+            card.status = 'CANCELED';
+
+            const maxOrder = await this.cardRepository
+                .createQueryBuilder('card')
+                .where('card.laneId = :laneId', { laneId: backlogLane.id })
+                .select('MAX(card.order)', 'max')
+                .getRawOne();
+
+            card.order = (maxOrder?.max || 0) + 1;
+        } else {
+            card.status = 'CANCELED';
+        }
+
+        const updatedCard = await this.cardRepository.save(card);
+        await this.auditService.logDataChange(
+            'kanban_cards',
+            id,
+            'UPDATE',
+            { status: 'Soft-Delete' },
+            updatedCard
+        );
+    }
+
+    // ==================== COMMENTS ====================
+
+    async createCardComment(cardId: string, dto: CreateCardCommentDto, authorId: string): Promise<CardComment> {
+        await this.findCardById(cardId);
+
+        const comment = this.cardCommentRepository.create({
+            ...dto,
+            cardId,
+            authorId,
+        });
+
+        const saved = await this.cardCommentRepository.save(comment);
+
+        await this.auditService.logDataChange('kanban_card_comments', saved.id, 'INSERT', null, saved);
+
+        return saved;
+    }
+
+    async findCommentsByCardId(cardId: string, canViewInternal: boolean): Promise<CardComment[]> {
+        const query: any = {
+            where: { cardId },
+            order: { createdAt: 'ASC' },
+            relations: ['author'],
+        };
+
+        if (!canViewInternal) {
+            query.where.type = CommentType.PUBLIC;
+        }
+
+        return this.cardCommentRepository.find(query);
+    }
+}
+
