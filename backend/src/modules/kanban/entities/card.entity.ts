@@ -50,4 +50,7 @@ export class Card extends BaseEntity {
 
     @OneToMany(() => CardComment, (comment) => comment.card)
     comments: CardComment[];
+
+    @Column({ type: 'timestamp', nullable: true, name: 'completed_at' })
+    completedAt: Date;
 }

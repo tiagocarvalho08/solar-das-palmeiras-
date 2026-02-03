@@ -8,10 +8,12 @@ import {
     Param,
     Query,
     ParseUUIDPipe,
+    Req,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { KanbanService } from './kanban.service';
 import { CreateSquadDto, UpdateSquadDto, AddMemberDto } from './dto';
+import { CreateSquadMessageDto } from './dto/create-squad-message.dto';
 import { PaginationDto } from '../../common/dto/pagination.dto';
 import { Squad } from './entities/squad.entity';
 import { SquadMember } from './entities/squad-member.entity';
@@ -96,5 +98,38 @@ export class KanbanController {
         @Param('userId', ParseUUIDPipe) userId: string,
     ): Promise<void> {
         return this.kanbanService.removeMember(id, userId);
+    }
+
+    // ==================== CHAT ====================
+
+    @Get(':id/chat')
+    @ApiOperation({ summary: 'Obter chat unificado (Mensagens + Cards) da squad' })
+    @ApiResponse({ status: 200, description: 'Lista unificada de mensagens e cards' })
+    async getSquadChat(
+        @Param('id', ParseUUIDPipe) id: string,
+        @Query('sprintId') sprintId?: string,
+    ) {
+        return this.kanbanService.getSquadChat(id, sprintId);
+    }
+
+    @Post(':id/chat')
+    @ApiOperation({ summary: 'Enviar mensagem no chat da Squad' })
+    @ApiResponse({ status: 201, description: 'Mensagem enviada' })
+    async createSquadMessage(
+        @Param('id', ParseUUIDPipe) id: string,
+        @Body() dto: CreateSquadMessageDto,
+        @Req() req: any,
+    ) {
+        dto.squadId = id; // Ensure squadId matches URL
+        return this.kanbanService.createSquadMessage(dto, req.user.id);
+    }
+    @Post(':id/chat/read')
+    @ApiOperation({ summary: 'Marcar chat como lido' })
+    @ApiResponse({ status: 200, description: 'Chat marcado como lido' })
+    async markChatRead(
+        @Param('id', ParseUUIDPipe) id: string,
+        @Req() req: any,
+    ) {
+        return this.kanbanService.markChatRead(id, req.user.id);
     }
 }

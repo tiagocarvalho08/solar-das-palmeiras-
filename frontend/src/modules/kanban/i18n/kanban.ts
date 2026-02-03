@@ -2,6 +2,7 @@ export const kanban = {
     // Squads
     squad: {
         title: 'Squads',
+        label: 'Squad',
         new: 'Nova Squad',
         edit: 'Editar Squad',
         name: 'Nome',
@@ -33,6 +34,7 @@ export const kanban = {
     // Sprints
     sprint: {
         title: 'Sprints',
+        label: 'Sprint',
         new: 'Nova Sprint',
         edit: 'Editar Sprint',
         name: 'Nome',
@@ -64,6 +66,9 @@ export const kanban = {
         closeMessage: 'Tem certeza que deseja encerrar a sprint "{{name}}"?',
         closeSuccess: 'Sprint encerrada com sucesso',
         migrateCards: 'Migrar cards pendentes para a próxima sprint',
+        targetSprint: 'Sprint de Destino',
+        selectTarget: 'Selecione a sprint...',
+        noAvailableSprint: 'Nenhuma sprint ativa ou aberta disponível',
         enter: 'Entrar',
     },
 

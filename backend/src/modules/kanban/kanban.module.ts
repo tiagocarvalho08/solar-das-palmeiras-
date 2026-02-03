@@ -11,6 +11,7 @@ import { Sprint } from './entities/sprint.entity';
 import { Lane } from './entities/lane.entity';
 import { Card } from './entities/card.entity';
 import { CardComment } from './entities/card-comment.entity';
+import { SquadMessage } from './entities/squad-message.entity';
 import { AuditModule } from '../audit/audit.module';
 import { PermissionsModule } from '../permissions/permissions.module';
 import { User } from '../users/user.entity';
@@ -21,7 +22,7 @@ import { LaneAutomationController } from './lane-automation.controller';
 
 @Module({
     imports: [
-        TypeOrmModule.forFeature([Squad, SquadMember, Sprint, Lane, Card, CardComment, User, LaneAutomation]),
+        TypeOrmModule.forFeature([Squad, SquadMember, Sprint, Lane, Card, CardComment, User, LaneAutomation, SquadMessage]),
         AuditModule,
         PermissionsModule,
     ],

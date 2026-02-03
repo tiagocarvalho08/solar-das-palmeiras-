@@ -7,7 +7,9 @@ import { Sprint, SprintStatus } from './entities/sprint.entity';
 import { Lane } from './entities/lane.entity';
 import { Card } from './entities/card.entity';
 import { CardComment, CommentType } from './entities/card-comment.entity';
+import { SquadMessage } from './entities/squad-message.entity';
 import { CreateSquadDto, UpdateSquadDto, AddMemberDto, CreateCardDto, UpdateCardDto, CreateCardCommentDto } from './dto';
+import { CreateSquadMessageDto } from './dto/create-squad-message.dto';
 
 
 import { CreateSprintDto } from './dto/create-sprint.dto';
@@ -22,6 +24,18 @@ import { TypeORMQueryBuilder } from '../../common/utils/typeorm-query-builder';
 import { AuditService } from '../audit/audit.service';
 import { User } from '../users/user.entity';
 import { AutomationService } from './automation.service';
+
+export interface ChatThreadItem {
+    type: 'MESSAGE' | 'CARD';
+    id: string;
+    content: string;
+    createdAt: string; // or Date
+    author: any;
+    replies: any[];
+    commentsCount?: number;
+    status?: string;
+    data: any;
+}
 
 @Injectable()
 export class KanbanService {
@@ -38,6 +52,8 @@ export class KanbanService {
         private cardRepository: Repository<Card>,
         @InjectRepository(CardComment)
         private cardCommentRepository: Repository<CardComment>,
+        @InjectRepository(SquadMessage)
+        private squadMessageRepository: Repository<SquadMessage>,
         @InjectRepository(User)
         private userRepository: Repository<User>,
         private auditService: AuditService,
@@ -393,8 +409,21 @@ export class KanbanService {
 
         const updated = await this.sprintRepository.save(sprint);
 
-        // Se migrateCards = true, a lógica de migração será implementada quando existirem cards
-        // Por enquanto, apenas registramos a intenção no audit
+        // Se migrateCards = true e tivermos uma targetSprintId, migrar cards agora
+        if (dto.migrateCards && dto.targetSprintId) {
+            const lanes = await this.laneRepository.find({ where: { sprintId: id } });
+            const laneIds = lanes.map(l => l.id);
+            if (laneIds.length > 0) {
+                const pendingCards = await this.cardRepository.createQueryBuilder('card')
+                    .where('card.laneId IN (:...laneIds)', { laneIds })
+                    .andWhere('card.status NOT IN (:...excludedStatuses)', { excludedStatuses: ['DONE', 'CANCELED'] })
+                    .getMany();
+
+                if (pendingCards.length > 0) {
+                    await this.moveCardsToSprint(dto.targetSprintId, pendingCards.map(c => c.id));
+                }
+            }
+        }
         await this.auditService.registerEvent({
             operation: 'SPRINT_CLOSED',
             moduleName: 'kanban',
@@ -570,16 +599,24 @@ export class KanbanService {
         if (dto.assigneeId !== undefined) card.assigneeId = dto.assigneeId;
         if (dto.order !== undefined) card.order = dto.order;
 
-        // Critical: TypeORM prefers loaded relations over updated columns. 
-        // If we change laneId, we must detach the old 'lane' object to force relation update.
-        if (dto.laneId) {
-            card.laneId = dto.laneId;
-            // @ts-ignore
-            delete card.lane;
+        // Logic to update completedAt (Calculate BEFORE save)
+        if (dto.status !== undefined || dto.laneId !== undefined) {
+            const currentStatus = dto.status || card.status;
+            if (currentStatus === 'DONE' && !oldData.completedAt) {
+                card.completedAt = new Date();
+            } else if (currentStatus !== 'DONE' && oldData.completedAt) {
+                card.completedAt = null as any;
+            }
         }
 
         console.log('UpdateCard Explicit Mapping Result:', card);
         const updated = await this.cardRepository.save(card);
+
+        // Execute automations if lane changed
+        if (dto.laneId && dto.laneId !== oldData.laneId) {
+            this.automationService.executeAutomations(updated, updated.laneId)
+                .catch(err => console.error('Error executing automations:', err));
+        }
 
         // Sanitize for Audit to prevent circular JSON error and keep it clean
         const sanitizeForAudit = (obj: any) => {
@@ -607,13 +644,9 @@ export class KanbanService {
             }
 
             if (oldData.laneId !== updated.laneId) {
-                // Fetch lane names if needed, but simple IDs might be confusing.
-                // findCardById already loaded 'lane' for oldData effectively (if we fetched it before).
-                // Actually, findCardById (above) loads relations, but we need the NEW lane name.
                 const user = await this.userRepository.findOne({ where: { id: userId } });
                 const userName = user?.preferredName || user?.fullName || 'User';
 
-                // Try to get lane names
                 const oldLane = oldData.lane?.name || 'Previous Lane';
                 const newLane = (await this.laneRepository.findOne({ where: { id: updated.laneId } }))?.name || 'New Lane';
 
@@ -622,12 +655,6 @@ export class KanbanService {
                     type: CommentType.INTERNAL
                 }, userId);
             }
-        }
-
-        // Trigger Automations if lane changed
-        if (updated.laneId !== oldData.laneId) {
-            this.automationService.executeAutomations(updated, updated.laneId)
-                .catch(err => console.error('Error executing automations:', err));
         }
 
         return updated;
@@ -704,6 +731,235 @@ export class KanbanService {
         }
 
         return this.cardCommentRepository.find(query);
+    }
+
+
+
+    // ==================== METRICS ====================
+
+    async getSprintMetrics(sprintId: string) {
+        const sprint = await this.sprintRepository.findOne({ where: { id: sprintId } });
+        if (!sprint) throw new NotFoundException('Sprint not found');
+
+        const lanes = await this.laneRepository.find({ where: { sprintId } });
+        const laneIds = lanes.map(l => l.id);
+
+        let cards: Card[] = [];
+        if (laneIds.length > 0) {
+            cards = await this.cardRepository.createQueryBuilder('card')
+                .where('card.laneId IN (:...laneIds)', { laneIds })
+                .getMany();
+        }
+
+        const totalPoints = cards.reduce((acc, card) => acc + (card.points || 0), 0);
+        const donePoints = cards.filter(c => c.status === 'DONE').reduce((acc, card) => acc + (card.points || 0), 0);
+        const unscoredCards = cards.filter(c => c.points === 0).length;
+
+        // Average Velocity (Last 5 Closed Sprints)
+        const closedSprints = await this.sprintRepository.find({
+            where: {
+                squadId: sprint.squadId,
+                status: SprintStatus.CLOSED
+            },
+            order: { endDate: 'DESC' }, // Most recent first
+            take: 5
+        });
+
+        // We need to calculate points for those sprints. This might be heavy if not optimized.
+        // For now, let's just do it. Ideally we should store 'velocity' on Sprint entity when closing.
+        let totalVelocity = 0;
+        let count = 0;
+
+        for (const s of closedSprints) {
+            const sLanes = await this.laneRepository.find({ where: { sprintId: s.id } });
+            const sLaneIds = sLanes.map(l => l.id);
+            if (sLaneIds.length > 0) {
+                const sCards = await this.cardRepository.createQueryBuilder('card')
+                    .where('card.laneId IN (:...sLaneIds)', { sLaneIds: sLaneIds })
+                    .andWhere('card.status = :status', { status: 'DONE' }) // Simplified velocity check
+                    .getMany();
+                totalVelocity += sCards.reduce((acc, c) => acc + (c.points || 0), 0);
+                count++;
+            }
+        }
+
+        const averageSprintPoints = count > 0 ? Math.round(totalVelocity / count) : 0;
+
+        // Burndown Calculation
+        const startDate = new Date(sprint.startDate);
+        const endDate = new Date(sprint.endDate);
+        const today = new Date();
+        const days: any[] = [];
+
+        // Generate days array
+        // Logic: Iterate from start date to end date
+        const currentD = new Date(startDate);
+        while (currentD <= endDate) {
+            // Clone date to avoid reference issues
+            const dayDate = new Date(currentD);
+            // Ignore hours for comparison (end of day snapshot)
+            dayDate.setHours(23, 59, 59, 999);
+
+            const isFuture = dayDate > today;
+
+            // 1. Calculate Scope at end of DayDate (Cards created before DayDate)
+            const scopeCards = cards.filter(c => new Date(c.createdAt) <= dayDate);
+            const scopePoints = scopeCards.reduce((acc, c) => acc + (c.points || 0), 0);
+
+            // 2. Calculate Completed Points at end of DayDate
+            const completedCards = scopeCards.filter(c => c.completedAt && new Date(c.completedAt) <= dayDate);
+            const completedPoints = completedCards.reduce((acc, c) => acc + (c.points || 0), 0);
+
+            const remaining = scopePoints - completedPoints;
+
+            // Ideal Line (Simple Linear: Start=TotalScopeAtDay0, End=0)
+            const day0Cards = cards.filter(c => new Date(c.createdAt) <= startDate);
+            const startPoints = day0Cards.reduce((acc, c) => acc + (c.points || 0), 0);
+
+            const totalDuration = endDate.getTime() - startDate.getTime();
+            const elapsed = dayDate.getTime() - startDate.getTime();
+            // Handle division by zero if duration is 0
+            const progress = totalDuration > 0 ? Math.max(0, Math.min(1, elapsed / totalDuration)) : 1;
+            const ideal = startPoints * (1 - progress);
+
+            days.push({
+                date: dayDate.toISOString(),
+                ideal: Math.round(ideal),
+                actual: isFuture ? null : remaining,
+                scope: scopePoints
+            });
+
+            // Increment day
+            currentD.setDate(currentD.getDate() + 1);
+        }
+
+        return {
+            totalPoints,
+            donePoints,
+            unscoredCards,
+            averageSprintPoints,
+            burndown: days,
+            sprintStatus: sprint.status
+        };
+    }
+
+    // ==================== CHAT ====================
+
+    async getSquadChat(squadId: string, sprintId?: string): Promise<ChatThreadItem[]> {
+        // 1. Fetch Squad Messages
+        const where: any = { squadId };
+        if (sprintId) {
+            where.sprintId = sprintId;
+        } else {
+            where.sprintId = null;
+        }
+
+        const messages = await this.squadMessageRepository.find({
+            where,
+            relations: ['author', 'replies', 'replies.author'],
+            order: { createdAt: 'ASC' }
+        });
+
+        // 2. Fetch Cards for Sprint to act as threads
+        let cards: Card[] = [];
+        if (sprintId) {
+            const lanes = await this.laneRepository.find({ where: { sprintId } });
+            const laneIds = lanes.map(l => l.id);
+            if (laneIds.length > 0) {
+                cards = await this.cardRepository.createQueryBuilder('card')
+                    .leftJoinAndSelect('card.lane', 'lane')
+                    .leftJoinAndSelect('card.comments', 'comments', 'comments.type = :type', { type: 'PUBLIC' })
+                    .leftJoinAndSelect('card.reporter', 'reporter')
+                    .where('card.laneId IN (:...laneIds)', { laneIds })
+                    .getMany();
+            }
+        }
+
+        // 3. Unify
+        // We structure them as "threads"
+        const unified: ChatThreadItem[] = [
+            ...messages.filter(m => !m.parentMessageId).map(m => ({
+                type: 'MESSAGE' as const,
+                id: m.id,
+                content: m.content,
+                createdAt: m.createdAt.toISOString(),
+                author: m.author,
+                replies: m.replies || [],
+                data: m
+            })),
+            ...cards.map(c => ({
+                type: 'CARD' as const,
+                id: c.id,
+                content: c.title,
+                createdAt: c.createdAt.toISOString(),
+                author: c.reporter,
+                replies: [],
+                commentsCount: c.comments?.length || 0,
+                status: c.status,
+                laneName: c.lane?.name,
+                data: c
+            }))
+        ];
+
+        return unified.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+    }
+
+    async createSquadMessage(dto: CreateSquadMessageDto & { sprintId?: string }, authorId: string): Promise<SquadMessage> {
+        const message = this.squadMessageRepository.create({
+            ...dto,
+            authorId
+        });
+        return this.squadMessageRepository.save(message);
+    }
+
+    async markChatRead(squadId: string, userId: string): Promise<void> {
+        await this.squadMemberRepository.update(
+            { squadId, userId },
+            { lastReadChatAt: new Date() }
+        );
+    }
+
+    async moveCardsToSprint(targetSprintId: string, cardIds?: string[]): Promise<void> {
+        const targetSprint = await this.sprintRepository.findOne({
+            where: { id: targetSprintId },
+            relations: ['lanes']
+        });
+        if (!targetSprint) throw new NotFoundException('Target sprint not found');
+        // if (targetSprint.status === SprintStatus.CLOSED) throw new BadRequestException('Target sprint is closed'); // User can move to active
+
+        if (!cardIds || cardIds.length === 0) return;
+
+        const cards = await this.cardRepository.findByIds(cardIds);
+        const lanesMap = new Map<string, string>(); // Name -> NewLaneId
+
+        targetSprint.lanes?.forEach(l => lanesMap.set(l.name, l.id));
+
+        for (const card of cards) {
+            // Filtro de segurança: Não mover cards finalizados ou cancelados
+            if (['DONE', 'CANCELED'].includes(card.status)) continue;
+
+            const currentLane = await this.laneRepository.findOne({ where: { id: card.laneId } });
+            if (!currentLane) continue;
+
+            let targetLaneId = lanesMap.get(currentLane.name);
+
+            if (!targetLaneId) {
+                // Create lane in target sprint if not exists
+                const maxOrder = targetSprint.lanes?.reduce((max, l) => Math.max(max, l.order), 0) || 0;
+                const newLane = await this.laneRepository.save({
+                    name: currentLane.name,
+                    sprintId: targetSprintId,
+                    order: maxOrder + 1,
+                    isBacklog: currentLane.isBacklog
+                });
+                targetLaneId = newLane.id;
+                lanesMap.set(currentLane.name, newLane.id);
+                if (targetSprint.lanes) targetSprint.lanes.push(newLane);
+            }
+
+            card.laneId = targetLaneId;
+            await this.cardRepository.save(card);
+        }
     }
 }
 

@@ -1,4 +1,4 @@
-import { IsBoolean, IsOptional } from 'class-validator';
+import { IsBoolean, IsOptional, IsUUID } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CloseSprintDto {
@@ -6,4 +6,9 @@ export class CloseSprintDto {
     @IsBoolean()
     @IsOptional()
     migrateCards?: boolean = false;
+
+    @ApiPropertyOptional({ description: 'ID da sprint de destino para migração' })
+    @IsUUID()
+    @IsOptional()
+    targetSprintId?: string;
 }
