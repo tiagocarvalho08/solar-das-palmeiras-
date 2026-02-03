@@ -153,7 +153,7 @@ export const SquadChat: React.FC<SquadChatProps> = ({
                             <ArrowLeft size={18} />
                         </button>
                         <h3 className="font-semibold truncate w-40 text-sm" title={selectedThread.content}>
-                            {selectedThread.type === 'CARD' ? `Card: ${selectedThread.content}` : t('kanban:chat.thread')}
+                            {selectedThread.type === 'CARD' ? `${t('kanban:card.label')}: ${selectedThread.content}` : t('kanban:chat.thread')}
                         </h3>
                     </div>
                 ) : (
@@ -193,7 +193,7 @@ export const SquadChat: React.FC<SquadChatProps> = ({
                             >
                                 <div className="flex items-center justify-between mb-1">
                                     <span className={`text-[10px] px-1.5 rounded font-bold ${thread.type === 'CARD' ? 'bg-blue-100 text-blue-700' : 'bg-green-100 text-green-700'}`}>
-                                        {thread.type === 'CARD' ? 'CARD' : 'CHAT'}
+                                        {thread.type === 'CARD' ? t('kanban:chat.card') : t('kanban:chat.chat')}
                                     </span>
                                     <div className="flex items-center gap-2">
                                         <span className="text-[10px] text-gray-400 flex flex-col items-end leading-tight">
@@ -230,7 +230,7 @@ export const SquadChat: React.FC<SquadChatProps> = ({
                                     )}
 
                                     {thread.type === 'MESSAGE' && (
-                                        <span className="ml-auto text-gray-400 truncate max-w-[80px]">By {thread.author?.fullName || 'Unknown'}</span>
+                                        <span className="ml-auto text-gray-400 truncate max-w-[80px]">{t('kanban:chat.by')} {thread.author?.fullName || t('kanban:common.unknown')}</span>
                                     )}
                                 </div>
                             </div>
@@ -278,14 +278,14 @@ export const SquadChat: React.FC<SquadChatProps> = ({
 
                             return (
                                 <div key={msg.id || idx} className={`flex gap-3 ${unread ? 'relative' : ''}`} ref={isFirstUnread ? unreadRef : null}>
-                                    {unread && isFirstUnread && <div className="w-full h-px bg-red-200 absolute -top-2 flex items-center justify-center"><span className="bg-red-50 text-red-500 text-[10px] px-2 rounded-full">New Messages</span></div>}
+                                    {unread && isFirstUnread && <div className="w-full h-px bg-red-200 absolute -top-2 flex items-center justify-center"><span className="bg-red-50 text-red-500 text-[10px] px-2 rounded-full">{t('kanban:chat.newMessages')}</span></div>}
                                     <div className="w-8 h-8 bg-white border border-gray-200 rounded-full flex-shrink-0 flex items-center justify-center text-xs font-bold text-gray-600 shadow-sm uppercase">
                                         {msg.author?.fullName?.[0] || 'U'}
                                     </div>
                                     <div className="flex-1">
                                         <div className="bg-white border rounded-lg p-3 rounded-tl-none shadow-sm">
                                             <div className="flex justify-between items-baseline mb-1">
-                                                <span className="text-xs font-bold text-gray-700">{msg.author?.fullName || 'Unknown'}</span>
+                                                <span className="text-xs font-bold text-gray-700">{msg.author?.fullName || t('kanban:common.unknown')}</span>
                                                 <span className="text-[10px] text-gray-400">{new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                                             </div>
                                             <p className="text-sm text-gray-800 whitespace-pre-wrap">{msg.content}</p>

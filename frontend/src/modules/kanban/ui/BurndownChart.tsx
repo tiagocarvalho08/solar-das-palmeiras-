@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface BurndownData {
     date: string;
@@ -14,6 +15,7 @@ interface BurndownChartProps {
 }
 
 export const BurndownChart: React.FC<BurndownChartProps> = ({ data, height = 200 }) => {
+    const { t } = useTranslation(['kanban']);
     const { points, idealPoints, maxPoints, daysCount } = useMemo(() => {
         if (!data || data.length === 0) return { points: '', idealPoints: '', maxPoints: 100, daysCount: 0 };
 
@@ -35,7 +37,7 @@ export const BurndownChart: React.FC<BurndownChartProps> = ({ data, height = 200
         return { points: p, idealPoints: i, maxPoints: max, daysCount: count };
     }, [data]);
 
-    if (!data.length) return <div className="text-center text-gray-400 text-xs">No data</div>;
+    if (!data.length) return <div className="text-center text-gray-400 text-xs">{t('kanban:workspace.metrics.noData')}</div>;
 
     return (
         <div className="w-full relative" style={{ height }}>
@@ -74,15 +76,15 @@ export const BurndownChart: React.FC<BurndownChartProps> = ({ data, height = 200
                         fill="#2563eb"
                         className="hover:scale-150 transition-transform cursor-pointer"
                     >
-                        <title>{`Day ${i + 1}: ${d.actual} pts`}</title>
+                        <title>{`${t('kanban:workspace.metrics.day')} ${i + 1}: ${d.actual} ${t('kanban:workspace.metrics.pts')}`}</title>
                     </circle>
                 ))}
             </svg>
 
             {/* Axis Labels (Simple) */}
             <div className="absolute inset-x-0 bottom-[-20px] flex justify-between text-[10px] text-gray-500">
-                <span>Day 1</span>
-                <span>Day {daysCount}</span>
+                <span>{t('kanban:workspace.metrics.day')} 1</span>
+                <span>{t('kanban:workspace.metrics.day')} {daysCount}</span>
             </div>
             <div className="absolute inset-y-0 left-[-25px] flex flex-col justify-between text-[10px] text-gray-500">
                 <span>{maxPoints}</span>

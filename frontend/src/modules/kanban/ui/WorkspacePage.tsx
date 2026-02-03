@@ -167,9 +167,9 @@ export const WorkspacePage: React.FC = () => {
     };
 
     return (
-        <div className="flex h-full bg-gray-50 overflow-hidden">
+        <div className="flex h-full bg-gray-50 overflow-hidden justify-center">
             {/* Main Content Area */}
-            <div className="flex-1 flex flex-col overflow-hidden relative min-w-0">
+            <div className="flex-1 flex flex-col overflow-hidden relative min-w-0 max-w-[95%]">
                 {/* Header / Toolbar */}
                 <div className="bg-white border-b px-4 py-4 flex items-center justify-between shadow-sm z-10 shrink-0 h-16">
                     <div className="flex items-center gap-6">
@@ -179,7 +179,7 @@ export const WorkspacePage: React.FC = () => {
                                 <Menu.Button className="flex items-center gap-2 group">
                                     <span className="text-gray-500 text-xs uppercase font-bold tracking-wider">{t('kanban:squad.label')}:</span>
                                     <h1 className="text-xl font-bold text-gray-800 group-hover:text-blue-600 transition-colors flex items-center gap-1 truncate max-w-[200px]">
-                                        {selectedSquad?.name || 'Select Squad'} <ChevronDown size={16} />
+                                        {selectedSquad?.name || t('kanban:squad.select')} <ChevronDown size={16} />
                                     </h1>
                                 </Menu.Button>
                                 <Transition
@@ -220,7 +220,7 @@ export const WorkspacePage: React.FC = () => {
                                         <span className="text-gray-500 text-xs uppercase font-bold tracking-wider">{t('kanban:sprint.label')}:</span>
                                         <h2 className="text-lg font-semibold text-gray-700 group-hover:text-blue-600 transition-colors flex items-center gap-1 truncate max-w-[200px]">
                                             {selectedSprint.name}
-                                            {selectedSprint.isActive ? <span className="w-2 h-2 bg-green-500 rounded-full ml-1" title="Active"></span> : ''}
+                                            {selectedSprint.isActive ? <span className="w-2 h-2 bg-green-500 rounded-full ml-1" title={t('kanban:sprint.active')}></span> : ''}
                                             <ChevronDown size={14} />
                                         </h2>
                                     </Menu.Button>
@@ -244,7 +244,7 @@ export const WorkspacePage: React.FC = () => {
                                                                     } group flex w-full items-center justify-between rounded-md px-2 py-2 text-sm`}
                                                             >
                                                                 <span>{s.name}</span>
-                                                                {s.isActive && <span className="bg-green-100 text-green-800 text-xs px-1 rounded">Active</span>}
+                                                                {s.isActive && <span className="bg-green-100 text-green-800 text-xs px-1 rounded">{t('kanban:sprint.active')}</span>}
                                                             </button>
                                                         )}
                                                     </Menu.Item>
@@ -292,7 +292,7 @@ export const WorkspacePage: React.FC = () => {
                                 onClick={() => setIsMoveCardsOpen(true)}
                                 className="ml-4 px-3 py-1 bg-orange-100 text-orange-700 rounded-full text-xs font-bold hover:bg-orange-200 transition-colors"
                             >
-                                Move Pending Cards
+                                {t('kanban:workspace.movePending')}
                             </button>
                         )}
                     </div>
@@ -302,19 +302,19 @@ export const WorkspacePage: React.FC = () => {
                         {metrics && (
                             <div className="hidden xl:flex items-center gap-4 mr-4">
                                 <div className="flex flex-col items-center px-3 border-r">
-                                    <span className="text-xs text-gray-400 font-bold uppercase">Total Points</span>
+                                    <span className="text-xs text-gray-400 font-bold uppercase">{t('kanban:workspace.metrics.totalPoints')}</span>
                                     <span className="text-lg font-bold text-gray-800 flex items-center gap-1">
                                         <Award size={14} className="text-purple-500" /> {metrics.totalPoints}
                                     </span>
                                 </div>
                                 <div className="flex flex-col items-center px-3 border-r">
-                                    <span className="text-xs text-gray-400 font-bold uppercase">Avg Velocity</span>
+                                    <span className="text-xs text-gray-400 font-bold uppercase">{t('kanban:workspace.metrics.avgVelocity')}</span>
                                     <span className="text-lg font-bold text-gray-800 flex items-center gap-1">
                                         <Activity size={14} className="text-blue-500" /> {metrics.averageSprintPoints}
                                     </span>
                                 </div>
-                                <div className="flex flex-col items-center px-3 border-r cursor-help" title="Unscored Cards">
-                                    <span className="text-xs text-gray-400 font-bold uppercase">Not Scored</span>
+                                <div className="flex flex-col items-center px-3 border-r cursor-help" title={t('kanban:workspace.metrics.unscoredTitle')}>
+                                    <span className="text-xs text-gray-400 font-bold uppercase">{t('kanban:workspace.metrics.notScored')}</span>
                                     <span className={`text-lg font-bold flex items-center gap-1 ${metrics.unscoredCards > 0 ? 'text-orange-500' : 'text-gray-800'}`}>
                                         <AlertCircle size={14} /> {metrics.unscoredCards}
                                     </span>
@@ -323,7 +323,7 @@ export const WorkspacePage: React.FC = () => {
                                     onClick={() => setShowBurndown(!showBurndown)}
                                     className={`px-3 py-1 rounded border text-sm flex items-center gap-2 ${showBurndown ? 'bg-blue-50 border-blue-200 text-blue-700' : 'bg-white hover:bg-gray-50'}`}
                                 >
-                                    <Calendar size={14} /> Burndown
+                                    <Calendar size={14} /> {t('kanban:workspace.metrics.burndown')}
                                 </button>
                             </div>
                         )}
@@ -403,14 +403,14 @@ export const WorkspacePage: React.FC = () => {
                     >
                         <div className="bg-white border-b p-4 shadow-inner shrink-0">
                             <div className="max-w-4xl mx-auto">
-                                <h4 className="font-bold text-gray-700 mb-2">Sprint Burndown</h4>
+                                <h4 className="font-bold text-gray-700 mb-2">{t('kanban:workspace.metrics.burndownTitle')}</h4>
                                 <BurndownChart data={metrics?.burndown || []} height={250} />
                             </div>
                         </div>
                     </Transition>
 
                     {/* Kanban Board */}
-                    <div className="flex-1 min-h-0 w-[95%] mx-auto">
+                    <div className="flex-1 min-h-0 w-full mx-auto">
                         {selectedSprint ? (
                             <KanbanBoard
                                 sprintId={selectedSprint.id}
@@ -420,7 +420,7 @@ export const WorkspacePage: React.FC = () => {
                             />
                         ) : (
                             <div className="flex items-center justify-center h-full text-gray-400">
-                                Select a Sprint to view the Board
+                                {t('kanban:error.selectSprint')}
                             </div>
                         )}
                     </div>
@@ -443,8 +443,8 @@ export const WorkspacePage: React.FC = () => {
             {isMoveCardsOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
                     <div className="bg-white rounded-lg p-6 w-96 shadow-2xl">
-                        <h3 className="text-lg font-bold mb-4">Move Pending Cards</h3>
-                        <p className="text-sm text-gray-600 mb-4">Select an active sprint to move all cards from this closed sprint to.</p>
+                        <h3 className="text-lg font-bold mb-4">{t('kanban:workspace.movePending')}</h3>
+                        <p className="text-sm text-gray-600 mb-4">{t('kanban:sprint.migrateCards')}</p>
 
                         <div className="space-y-4">
                             <div>
