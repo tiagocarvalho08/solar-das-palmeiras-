@@ -20,11 +20,14 @@ import { LaneAutomation } from './entities/lane-automation.entity';
 import { AutomationService } from './automation.service';
 import { LaneAutomationController } from './lane-automation.controller';
 
+import { ConfigurationModule } from '../configuration/configuration.module';
+
 @Module({
     imports: [
         TypeOrmModule.forFeature([Squad, SquadMember, Sprint, Lane, Card, CardComment, User, LaneAutomation, SquadMessage]),
         AuditModule,
         PermissionsModule,
+        ConfigurationModule,
     ],
     controllers: [KanbanController, SprintController, LaneController, CardController, LaneAutomationController],
     providers: [KanbanService, AutomationService],

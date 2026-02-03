@@ -171,7 +171,7 @@ export const WorkspacePage: React.FC = () => {
             {/* Main Content Area */}
             <div className="flex-1 flex flex-col overflow-hidden relative min-w-0">
                 {/* Header / Toolbar */}
-                <div className="bg-white border-b px-4 py-4 flex items-center justify-between shadow-sm z-10 shrink-0 h-16">
+                <div className="bg-white border-b px-8 py-4 flex items-center justify-between shadow-sm z-10 shrink-0 h-16">
                     <div className="flex items-center gap-6">
                         {/* Squad Selector */}
                         <div className="relative shrink-0">
@@ -390,7 +390,7 @@ export const WorkspacePage: React.FC = () => {
                 </div>
 
                 {/* Content Area */}
-                <div className="flex-1 overflow-auto relative flex flex-col">
+                <div className="flex-1 overflow-hidden relative flex flex-col">
                     {/* Burndown Collapse */}
                     <Transition
                         show={showBurndown}
@@ -402,9 +402,9 @@ export const WorkspacePage: React.FC = () => {
                         leaveTo="transform -translate-y-full opacity-0"
                     >
                         <div className="bg-white border-b p-4 shadow-inner shrink-0">
-                            <div className="max-w-4xl mx-auto">
+                            <div className="max-w-5xl mx-auto">
                                 <h4 className="font-bold text-gray-700 mb-2">{t('kanban:workspace.metrics.burndownTitle')}</h4>
-                                <BurndownChart data={metrics?.burndown || []} height={250} />
+                                <BurndownChart data={metrics?.burndown || []} height={180} />
                             </div>
                         </div>
                     </Transition>

@@ -1,4 +1,5 @@
-import { Injectable, NotFoundException, ConflictException, BadRequestException } from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException, BadRequestException, OnModuleInit, Logger } from '@nestjs/common';
+import { ConfigurationService } from '../configuration/configuration.service';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, ILike, Not } from 'typeorm';
 import { Squad } from './entities/squad.entity';
@@ -38,7 +39,9 @@ export interface ChatThreadItem {
 }
 
 @Injectable()
-export class KanbanService {
+export class KanbanService implements OnModuleInit {
+    private readonly logger = new Logger(KanbanService.name);
+
     constructor(
         @InjectRepository(Squad)
         private squadRepository: Repository<Squad>,
@@ -58,7 +61,24 @@ export class KanbanService {
         private userRepository: Repository<User>,
         private auditService: AuditService,
         private automationService: AutomationService,
+        private configService: ConfigurationService,
     ) { }
+
+    onModuleInit() {
+        this.configService.registerModule({
+            key: 'kanban',
+            labelI18nKey: 'kanban:config.title',
+            icon: 'Trello',
+            category: 'features',
+            items: [
+                { key: 'ai_enabled', type: 'boolean', labelI18nKey: 'kanban:config.ai_enabled', defaultValue: 'false', scope: 'GLOBAL' },
+                { key: 'openai_api_key', type: 'password', labelI18nKey: 'kanban:config.openai_api_key', scope: 'GLOBAL', condition: { key: 'ai_enabled', operator: 'eq', value: true } },
+                { key: 'openai_model', type: 'select', labelI18nKey: 'kanban:config.openai_model', options: ['gpt-4o', 'gpt-4-turbo', 'gpt-3.5-turbo'], defaultValue: 'gpt-4o', scope: 'GLOBAL', condition: { key: 'ai_enabled', operator: 'eq', value: true } },
+                { key: 'openai_base_url', type: 'text', labelI18nKey: 'kanban:config.openai_base_url', defaultValue: 'https://api.openai.com/v1', scope: 'GLOBAL', condition: { key: 'ai_enabled', operator: 'eq', value: true } },
+            ]
+        });
+        this.logger.log('Kanban configuration registered.');
+    }
 
     // ==================== SQUADS ====================
 
@@ -603,6 +623,12 @@ export class KanbanService {
         if (dto.points !== undefined) card.points = dto.points;
         if (dto.isCommunity !== undefined) card.isCommunity = dto.isCommunity;
         if (dto.assigneeId !== undefined) card.assigneeId = dto.assigneeId;
+        if (dto.laneId !== undefined) {
+            console.log(`[KanbanService] Updating card ${id} lane from ${card.laneId} to ${dto.laneId}`);
+            card.laneId = dto.laneId;
+            // Unset relation object to force TypeORM to use the ID column
+            (card as any).lane = undefined;
+        }
         if (dto.order !== undefined) card.order = dto.order;
 
         // Logic to update completedAt (Calculate BEFORE save)
@@ -615,7 +641,7 @@ export class KanbanService {
             }
         }
 
-        console.log('UpdateCard Explicit Mapping Result:', card);
+        console.log('UpdateCard Explicit Mapping Result:', { id: card.id, laneId: card.laneId, order: card.order });
         const updated = await this.cardRepository.save(card);
 
         // Execute automations if lane changed
