@@ -167,9 +167,9 @@ export const WorkspacePage: React.FC = () => {
     };
 
     return (
-        <div className="flex h-full bg-gray-50 overflow-hidden justify-center">
+        <div className="flex h-full bg-gray-50 overflow-hidden">
             {/* Main Content Area */}
-            <div className="flex-1 flex flex-col overflow-hidden relative min-w-0 max-w-[95%]">
+            <div className="flex-1 flex flex-col overflow-hidden relative min-w-0">
                 {/* Header / Toolbar */}
                 <div className="bg-white border-b px-4 py-4 flex items-center justify-between shadow-sm z-10 shrink-0 h-16">
                     <div className="flex items-center gap-6">
@@ -410,7 +410,7 @@ export const WorkspacePage: React.FC = () => {
                     </Transition>
 
                     {/* Kanban Board */}
-                    <div className="flex-1 min-h-0 w-full mx-auto">
+                    <div className="flex-1 min-h-0 w-full">
                         {selectedSprint ? (
                             <KanbanBoard
                                 sprintId={selectedSprint.id}
