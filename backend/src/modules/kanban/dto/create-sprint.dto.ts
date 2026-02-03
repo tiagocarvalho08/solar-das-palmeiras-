@@ -26,4 +26,9 @@ export class CreateSprintDto {
     @IsBoolean()
     @IsOptional()
     copyLanesFromPrevious?: boolean = true;
+
+    @ApiPropertyOptional({ description: 'ID da sprint de onde copiar as raias' })
+    @IsString()
+    @IsOptional()
+    copyLanesFromSprintId?: string;
 }

@@ -507,6 +507,7 @@ export const WorkspacePage: React.FC = () => {
                     squadName={selectedSquad.name}
                     initialShowForm={initialSprintForm}
                     sprintToClose={sprintToClose}
+                    currentSprintId={selectedSprint?.id}
                 />
             )}
 

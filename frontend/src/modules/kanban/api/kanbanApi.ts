@@ -140,6 +140,7 @@ export interface CreateSprintDto {
     startDate: string;
     endDate: string;
     copyLanesFromPrevious?: boolean;
+    copyLanesFromSprintId?: string;
 }
 
 export interface UpdateSprintDto {

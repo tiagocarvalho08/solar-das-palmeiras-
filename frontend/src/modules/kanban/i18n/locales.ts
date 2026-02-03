@@ -61,6 +61,8 @@ export const kanbanEn = {
         targetSprint: 'Target Sprint',
         selectTarget: 'Select sprint...',
         noAvailableSprint: 'No active or open sprints available',
+        previousLabel: 'Chronological Previous',
+        copyFromLabel: 'Copy from',
         enter: 'Enter',
     },
     lane: {
@@ -221,6 +223,8 @@ export const kanbanPt = {
         targetSprint: 'Sprint de Destino',
         selectTarget: 'Selecione a sprint...',
         noAvailableSprint: 'Nenhuma sprint ativa ou aberta disponível',
+        previousLabel: 'Anterior Cronológica',
+        copyFromLabel: 'Copiar de',
         enter: 'Entrar',
     },
     lane: {

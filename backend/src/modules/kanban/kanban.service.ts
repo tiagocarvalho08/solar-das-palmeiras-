@@ -290,16 +290,22 @@ export class KanbanService {
         });
         await this.laneRepository.save(backlogLane);
 
-        // Copiar raias da sprint anterior (se solicitado)
-        if (dto.copyLanesFromPrevious !== false) {
-            const previousSprint = await this.sprintRepository.findOne({
-                where: { squadId, id: Not(saved.id) },
-                order: { createdAt: 'DESC' },
-            });
+        // Copiar raias (se solicitado)
+        if (dto.copyLanesFromSprintId || dto.copyLanesFromPrevious !== false) {
+            let sourceSprintId = dto.copyLanesFromSprintId;
 
-            if (previousSprint) {
+            // Se não informou ID, busca a última criada (comportamento "anterior")
+            if (!sourceSprintId) {
+                const previousSprint = await this.sprintRepository.findOne({
+                    where: { squadId, id: Not(saved.id) },
+                    order: { createdAt: 'DESC' },
+                });
+                if (previousSprint) sourceSprintId = previousSprint.id;
+            }
+
+            if (sourceSprintId) {
                 const previousLanes = await this.laneRepository.find({
-                    where: { sprintId: previousSprint.id, isBacklog: false },
+                    where: { sprintId: sourceSprintId, isBacklog: false },
                     order: { order: 'ASC' },
                 });
 
