@@ -1,7 +1,7 @@
 import React from 'react';
 import type { Card } from '../api/kanbanApi';
 import { useTranslation } from 'react-i18next';
-import { Calendar, User, AlertCircle, Share2Icon } from 'lucide-react';
+import { Calendar, User, Share2Icon } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 

@@ -22,6 +22,7 @@ export interface SquadMember {
     };
     createdAt: string;
     updatedAt: string;
+    lastReadChatAt?: string;
 }
 
 export interface Sprint {
@@ -139,6 +140,7 @@ export interface CreateSprintDto {
     startDate: string;
     endDate: string;
     copyLanesFromPrevious?: boolean;
+    copyLanesFromSprintId?: string;
 }
 
 export interface UpdateSprintDto {
@@ -150,6 +152,7 @@ export interface UpdateSprintDto {
 
 export interface CloseSprintDto {
     migrateCards?: boolean;
+    targetSprintId?: string;
 }
 
 export interface CreateLaneDto {
@@ -191,7 +194,50 @@ export interface CreateLaneAutomationDto {
 
 export interface UpdateLaneAutomationDto {
     config?: any;
+
     isActive?: boolean;
+}
+
+export interface SquadMessage {
+    id: string;
+    content: string;
+    squadId: string;
+    authorId: string;
+    author: {
+        id: string;
+        fullName: string;
+        preferredName: string;
+    };
+    parentMessageId?: string;
+    replies?: SquadMessage[];
+    createdAt: string;
+}
+
+export interface ChatThreadItem {
+    type: 'MESSAGE' | 'CARD';
+    id: string;
+    content: string; // Message content or Card Title
+    createdAt: string;
+    author: any;
+    replies: any[];
+    commentsCount?: number;
+    status?: string;
+    laneName?: string;
+    data: any; // Original object
+}
+
+export interface SprintMetrics {
+    totalPoints: number;
+    donePoints: number;
+    unscoredCards: number;
+    averageSprintPoints: number;
+    sprintStatus: string;
+    burndown: {
+        date: string;
+        ideal: number;
+        actual: number | null;
+        scope: number;
+    }[];
 }
 
 export const kanbanApi = {
@@ -272,6 +318,11 @@ export const kanbanApi = {
 
     closeSprint: async (id: string, data: CloseSprintDto): Promise<Sprint> => {
         const response = await apiClient.patch(`/kanban/sprints/${id}/close`, data);
+        return response.data;
+    },
+
+    getSprintMetrics: async (id: string): Promise<SprintMetrics> => {
+        const response = await apiClient.get(`/kanban/sprints/${id}/metrics`);
         return response.data;
     },
 
@@ -358,6 +409,25 @@ export const kanbanApi = {
 
     deleteLaneAutomation: async (id: string): Promise<void> => {
         await apiClient.delete(`/kanban/automations/${id}`);
+    },
+
+
+    // Chat
+    getSquadChat: async (squadId: string, sprintId?: string): Promise<ChatThreadItem[]> => {
+        const response = await apiClient.get(`/kanban/squads/${squadId}/chat`, { params: { sprintId } });
+        return response.data;
+    },
+
+    createSquadMessage: async (squadId: string, data: { content: string, parentMessageId?: string, sprintId?: string }): Promise<SquadMessage> => {
+        const response = await apiClient.post(`/kanban/squads/${squadId}/chat`, { ...data, squadId });
+        return response.data;
+    },
+    markChatRead: async (squadId: string): Promise<void> => {
+        await apiClient.post(`/kanban/squads/${squadId}/chat/read`);
+    },
+
+    moveCardsToSprint: async (targetSprintId: string, cardIds: string[]): Promise<void> => {
+        await apiClient.post(`/kanban/sprints/${targetSprintId}/move-cards`, { cardIds });
     },
 };
 

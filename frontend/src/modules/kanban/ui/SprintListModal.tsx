@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { Modal, Button, Input, TextArea, useToast, ConfirmDialog } from '../../../core/ui';
+import { Modal, Button, Input, TextArea, useToast, ConfirmDialog, DatePicker } from '../../../core/ui';
 import { kanbanApi } from '../api/kanbanApi';
 import type { Sprint, CreateSprintDto } from '../api/kanbanApi';
 import { LaneListModal } from './LaneListModal';
@@ -12,6 +12,9 @@ interface SprintListModalProps {
     onClose: () => void;
     squadId: string;
     squadName: string;
+    initialShowForm?: boolean;
+    sprintToClose?: Sprint | null;
+    currentSprintId?: string;
 }
 
 export const SprintListModal: React.FC<SprintListModalProps> = ({
@@ -19,6 +22,9 @@ export const SprintListModal: React.FC<SprintListModalProps> = ({
     onClose,
     squadId,
     squadName,
+    initialShowForm,
+    sprintToClose,
+    currentSprintId,
 }) => {
     const { t } = useTranslation(['kanban', 'common']);
     const navigate = useNavigate();
@@ -30,14 +36,27 @@ export const SprintListModal: React.FC<SprintListModalProps> = ({
     const [formData, setFormData] = useState<Partial<CreateSprintDto>>({
         name: '',
         goal: '',
-        startDate: '',
-        endDate: '',
+        startDate: undefined,
+        endDate: undefined,
         copyLanesFromPrevious: true,
+        copyLanesFromSprintId: currentSprintId,
     });
     const [deleteConfirm, setDeleteConfirm] = useState<Sprint | null>(null);
     const [closeConfirm, setCloseConfirm] = useState<Sprint | null>(null);
     const [migrateCards, setMigrateCards] = useState(false);
     const [selectedSprint, setSelectedSprint] = useState<Sprint | null>(null);
+    const [targetSprintId, setTargetSprintId] = useState<string>('');
+
+    const resetForm = useCallback(() => {
+        setFormData({
+            name: '',
+            goal: '',
+            startDate: '',
+            endDate: '',
+            copyLanesFromPrevious: true,
+            copyLanesFromSprintId: currentSprintId,
+        });
+    }, [currentSprintId]);
 
     const loadSprints = useCallback(async () => {
         setLoading(true);
@@ -54,8 +73,15 @@ export const SprintListModal: React.FC<SprintListModalProps> = ({
     useEffect(() => {
         if (isOpen && squadId) {
             loadSprints();
+            if (initialShowForm) {
+                resetForm();
+                setShowForm(true);
+            }
+            if (sprintToClose) {
+                setCloseConfirm(sprintToClose);
+            }
         }
-    }, [isOpen, squadId, loadSprints]);
+    }, [isOpen, squadId, loadSprints, initialShowForm, sprintToClose]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -112,25 +138,20 @@ export const SprintListModal: React.FC<SprintListModalProps> = ({
     const handleCloseSprint = async () => {
         if (!closeConfirm) return;
         try {
-            await kanbanApi.closeSprint(closeConfirm.id, { migrateCards });
+            await kanbanApi.closeSprint(closeConfirm.id, {
+                migrateCards,
+                targetSprintId: migrateCards ? targetSprintId : undefined
+            });
             success(t('kanban:sprint.closeSuccess'));
             setCloseConfirm(null);
             setMigrateCards(false);
+            setTargetSprintId('');
             loadSprints();
         } catch (error) {
             showError(t('common:error.saving'));
         }
     };
 
-    const resetForm = () => {
-        setFormData({
-            name: '',
-            goal: '',
-            startDate: '',
-            endDate: '',
-            copyLanesFromPrevious: true,
-        });
-    };
 
     const formatDate = (dateStr: string) => {
         const date = new Date(dateStr);
@@ -186,35 +207,47 @@ export const SprintListModal: React.FC<SprintListModalProps> = ({
                             </div>
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
-                                    <label className="block text-sm font-medium mb-1">{t('kanban:sprint.startDate')}</label>
-                                    <input
-                                        type="date"
-                                        value={formData.startDate}
-                                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData({ ...formData, startDate: e.target.value })}
-                                        className="w-full px-3 py-2 border rounded"
-                                        required
+                                    <DatePicker
+                                        label={t('kanban:sprint.startDate')}
+                                        value={formData.startDate ? new Date(formData.startDate) : undefined}
+                                        onChange={(date) => setFormData({ ...formData, startDate: date })}
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium mb-1">{t('kanban:sprint.endDate')}</label>
-                                    <input
-                                        type="date"
-                                        value={formData.endDate}
-                                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData({ ...formData, endDate: e.target.value })}
-                                        className="w-full px-3 py-2 border rounded"
-                                        required
+                                    <DatePicker
+                                        label={t('kanban:sprint.endDate')}
+                                        value={formData.endDate ? new Date(formData.endDate) : undefined}
+                                        onChange={(date) => setFormData({ ...formData, endDate: date })}
                                     />
                                 </div>
                             </div>
                             {!editingSprint && (
-                                <div className="flex items-center gap-2">
-                                    <input
-                                        type="checkbox"
-                                        id="copyLanes"
-                                        checked={formData.copyLanesFromPrevious}
-                                        onChange={(e) => setFormData({ ...formData, copyLanesFromPrevious: e.target.checked })}
-                                    />
-                                    <label htmlFor="copyLanes" className="text-sm">{t('kanban:sprint.copyLanes')}</label>
+                                <div className="space-y-3">
+                                    <div className="flex items-center gap-2">
+                                        <input
+                                            type="checkbox"
+                                            id="copyLanes"
+                                            checked={formData.copyLanesFromPrevious}
+                                            onChange={(e) => setFormData({ ...formData, copyLanesFromPrevious: e.target.checked })}
+                                        />
+                                        <label htmlFor="copyLanes" className="text-sm font-medium">{t('kanban:sprint.copyLanes')}</label>
+                                    </div>
+
+                                    {formData.copyLanesFromPrevious && (
+                                        <div className="ml-5 flex flex-col gap-1">
+                                            <span className="text-[10px] uppercase font-bold text-gray-400">{t('kanban:sprint.copyFromLabel')}</span>
+                                            <select
+                                                className="w-full border rounded p-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none bg-white font-medium"
+                                                value={formData.copyLanesFromSprintId || ''}
+                                                onChange={(e) => setFormData({ ...formData, copyLanesFromSprintId: e.target.value })}
+                                            >
+                                                <option value="">{t('kanban:sprint.previousLabel')}</option>
+                                                {sprints.map(s => (
+                                                    <option key={s.id} value={s.id}>{s.name} ({t(`kanban:sprint.${s.status}`)})</option>
+                                                ))}
+                                            </select>
+                                        </div>
+                                    )}
                                 </div>
                             )}
                             <div className="flex gap-2 justify-end">
@@ -322,14 +355,46 @@ export const SprintListModal: React.FC<SprintListModalProps> = ({
                             {t('kanban:sprint.migrateCards')}
                         </label>
                     </div>
-                    <div className="flex justify-end gap-3">
+
+                    {migrateCards && (
+                        <div className="animate-in fade-in slide-in-from-top-2 duration-200">
+                            <label className="block text-xs font-bold text-gray-500 uppercase mb-1">
+                                {t('kanban:sprint.targetSprint')}
+                            </label>
+                            <select
+                                className="w-full border rounded p-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                                value={targetSprintId}
+                                onChange={(e) => setTargetSprintId(e.target.value)}
+                            >
+                                <option value="">{t('kanban:sprint.selectTarget')}</option>
+                                {sprints
+                                    .filter(s => s.id !== closeConfirm?.id && (s.isActive || s.status === 'open'))
+                                    .map(s => (
+                                        <option key={s.id} value={s.id}>
+                                            {s.name} {s.isActive ? `(${t('kanban:sprint.active')})` : ''}
+                                        </option>
+                                    ))
+                                }
+                            </select>
+                            {sprints.filter(s => s.id !== closeConfirm?.id && (s.isActive || s.status === 'open')).length === 0 && (
+                                <p className="text-xs text-red-500 mt-1">{t('kanban:sprint.noAvailableSprint')}</p>
+                            )}
+                        </div>
+                    )}
+
+                    <div className="flex justify-end gap-3 pt-4 border-t">
                         <Button variant="ghost" onClick={() => {
                             setCloseConfirm(null);
                             setMigrateCards(false);
+                            setTargetSprintId('');
                         }}>
                             {t('common:cancel')}
                         </Button>
-                        <Button variant="danger" onClick={handleCloseSprint}>
+                        <Button
+                            variant="danger"
+                            onClick={handleCloseSprint}
+                            disabled={migrateCards && !targetSprintId}
+                        >
                             {t('kanban:sprint.close')}
                         </Button>
                     </div>

@@ -1,6 +1,7 @@
 import { Entity, Column, ManyToOne, JoinColumn, OneToMany } from 'typeorm';
 import { BaseEntity } from '../../../shared/base.entity';
 import { Squad } from './squad.entity';
+import { Lane } from './lane.entity';
 
 export enum SprintStatus {
     OPEN = 'open',
@@ -34,5 +35,8 @@ export class Sprint extends BaseEntity {
     @ManyToOne(() => Squad, { onDelete: 'CASCADE' })
     @JoinColumn({ name: 'squad_id' })
     squad: Squad;
+
+    @OneToMany(() => Lane, (lane) => lane.sprint)
+    lanes: Lane[];
 }
 

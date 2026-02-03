@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button, useToast } from '../../../core/ui';
@@ -12,8 +12,17 @@ import { CardFormModal } from './CardFormModal';
 import { SquadMembersModal } from './SquadMembersModal';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 
-export const KanbanBoard: React.FC = () => {
-    const { sprintId } = useParams<{ sprintId: string }>();
+interface KanbanBoardProps {
+    sprintId?: string;
+    className?: string; // Allow custom styling
+    hideHeader?: boolean;
+    refreshKey?: number;
+}
+
+export const KanbanBoard: React.FC<KanbanBoardProps> = (propProps) => {
+    const { sprintId: propSprintId, className, hideHeader } = propProps;
+    const params = useParams<{ sprintId: string }>();
+    const sprintId = propSprintId || params.sprintId;
     const { t } = useTranslation(['kanban', 'common']);
     const navigate = useNavigate();
     const { error } = useToast();
@@ -29,6 +38,34 @@ export const KanbanBoard: React.FC = () => {
     const [isMembersModalOpen, setIsMembersModalOpen] = useState(false);
 
     const [loading, setLoading] = useState(true);
+    const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        // If loading, the element is not rendered yet
+        if (loading) return;
+
+        const container = scrollContainerRef.current;
+        if (!container) return;
+
+        const onWheel = (e: WheelEvent) => {
+            if (e.deltaY !== 0) {
+                // If it's a vertical scroll, move horizontally
+                container.scrollLeft += e.deltaY;
+                e.preventDefault();
+            }
+        };
+
+        container.addEventListener('wheel', onWheel, { passive: false });
+        return () => container.removeEventListener('wheel', onWheel);
+    }, [loading]);
+
+    // Handle external refresh trigger
+    const { refreshKey } = propProps;
+    useEffect(() => {
+        if (refreshKey !== undefined && !loading) {
+            fetchBoardData(true);
+        }
+    }, [refreshKey]);
 
     const fetchBoardData = useCallback(async (silent = false) => {
         if (!sprintId) return;
@@ -111,43 +148,48 @@ export const KanbanBoard: React.FC = () => {
     if (!sprint) return <div className="p-8 text-center">{t('kanban:error.sprintNotFound')}</div>;
 
     return (
-        <div className="flex flex-col h-full bg-gray-50 overflow-hidden">
+        <div className={`flex flex-col h-full bg-gray-50 overflow-hidden ${className || ''}`}>
             {/* Header */}
-            <div className="bg-white border-b px-6 py-4 flex items-center justify-between shadow-sm flex-shrink-0">
-                <div className="flex items-center gap-4">
-                    <button
-                        onClick={() => navigate('/kanban/squads')}
-                        className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-                        title={t('common:back')}
-                    >
-                        <ArrowLeft size={20} />
-                    </button>
-                    <div>
-                        <div className="flex items-center gap-2">
-                            <h1 className="text-xl font-bold text-gray-900">{sprint.name}</h1>
-                            <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase ${sprint.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'
-                                }`}>
-                                {t(`kanban:sprint.${sprint.status}`)}
-                            </span>
+            {!hideHeader && (
+                <div className="bg-white border-b px-6 py-4 flex items-center justify-between shadow-sm flex-shrink-0">
+                    <div className="flex items-center gap-4">
+                        <button
+                            onClick={() => navigate('/kanban/squads')}
+                            className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+                            title={t('common:back')}
+                        >
+                            <ArrowLeft size={20} />
+                        </button>
+                        <div>
+                            <div className="flex items-center gap-2">
+                                <h1 className="text-xl font-bold text-gray-900">{sprint.name}</h1>
+                                <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase ${sprint.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'
+                                    }`}>
+                                    {t(`kanban:sprint.${sprint.status}`)}
+                                </span>
+                            </div>
+                            <p className="text-sm text-gray-500">{sprint.goal}</p>
                         </div>
-                        <p className="text-sm text-gray-500">{sprint.goal}</p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                        <Button variant="secondary" size="sm" onClick={() => setIsMembersModalOpen(true)}>
+                            <Users size={18} className="mr-2" />
+                            {t('kanban:squad.membersCount')}
+                        </Button>
+                        <Button variant="secondary" size="sm" onClick={() => setIsLaneModalOpen(true)}>
+                            <Settings size={18} className="mr-2" />
+                            {t('kanban:lane.title')}
+                        </Button>
                     </div>
                 </div>
-                <div className="flex items-center gap-3">
-                    <Button variant="secondary" size="sm" onClick={() => setIsMembersModalOpen(true)}>
-                        <Users size={18} className="mr-2" />
-                        {t('kanban:squad.membersCount')}
-                    </Button>
-                    <Button variant="secondary" size="sm" onClick={() => setIsLaneModalOpen(true)}>
-                        <Settings size={18} className="mr-2" />
-                        {t('kanban:lane.title')}
-                    </Button>
-                </div>
-            </div>
+            )}
 
             {/* Board Area */}
             <DragDropContext onDragEnd={onDragEnd}>
-                <div className="flex-1 overflow-x-auto p-6 scrollbar-thin scrollbar-thumb-gray-300">
+                <div
+                    ref={scrollContainerRef}
+                    className="flex-1 overflow-x-auto p-6 scrollbar-thin scrollbar-thumb-gray-300"
+                >
                     <div className="flex gap-6 h-full min-w-max pb-4">
                         {lanes.map((lane) => (
                             <div key={lane.id} className="w-80 flex flex-col bg-gray-100/70 rounded-lg border border-gray-200 shadow-sm overflow-hidden">
@@ -228,18 +270,7 @@ export const KanbanBoard: React.FC = () => {
             </DragDropContext>
 
             {/* Modals */}
-            {isLaneModalOpen && (
-                <LaneListModal
-                    isOpen={isLaneModalOpen}
-                    onClose={() => {
-                        setIsLaneModalOpen(false);
-                        fetchBoardData(true); // Silent update for lane changes too
-                    }}
-                    sprintId={sprintId || ''}
-                    sprintName={sprint.name}
-                />
-            )}
-
+            {/* These modals are triggered by board interactions, so they should always be available */}
             {selectedCardId && (
                 <CardModal
                     cardId={selectedCardId}
@@ -262,24 +293,30 @@ export const KanbanBoard: React.FC = () => {
                 />
             )}
 
-            {isMembersModalOpen && sprint && (
-                <SquadMembersModal
-                    isOpen={isMembersModalOpen}
-                    onClose={() => setIsMembersModalOpen(false)}
-                    squadId={sprint.squadId}
-                    squadName={sprint.name} // Or fetch squad name? Sprint name used as proxy or title not needed? 
-                // Wait, sprint.name is sprint Name. Squad Name is not in sprint object usually. 
-                // Backend findSprintById doesn't return squad name.
-                // But maybe I can use sprint name or just "Squad Members"? 
-                // Title in Modal is "Members of {name}". 
-                // Ideally I should have squad name. 
-                // But I only have sprint object.
-                // Let's pass "Squad" generic or fetch.
-                // Actually, let's use t('kanban:squad.title') or similar.
-                // For now, I'll pass "Squad" or check if sprint has squad relation loaded.
-                // Backend findSprintById does NOT load squad relation.
-                // I will pass "Squad" as name for now.
-                />
+            {/* These modals are managed internally only if header is shown */}
+            {!hideHeader && (
+                <>
+                    {isLaneModalOpen && (
+                        <LaneListModal
+                            isOpen={isLaneModalOpen}
+                            onClose={() => {
+                                setIsLaneModalOpen(false);
+                                fetchBoardData(true); // Silent update for lane changes too
+                            }}
+                            sprintId={sprintId || ''}
+                            sprintName={sprint.name}
+                        />
+                    )}
+
+                    {isMembersModalOpen && sprint && (
+                        <SquadMembersModal
+                            isOpen={isMembersModalOpen}
+                            onClose={() => setIsMembersModalOpen(false)}
+                            squadId={sprint.squadId}
+                            squadName={sprint.name}
+                        />
+                    )}
+                </>
             )}
         </div>
     );

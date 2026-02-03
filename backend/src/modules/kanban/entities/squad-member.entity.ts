@@ -19,4 +19,7 @@ export class SquadMember extends BaseEntity {
     @ManyToOne(() => User, { onDelete: 'CASCADE' })
     @JoinColumn({ name: 'user_id' })
     user: User;
+
+    @Column({ name: 'last_read_chat_at', type: 'timestamp', nullable: true })
+    lastReadChatAt: Date;
 }

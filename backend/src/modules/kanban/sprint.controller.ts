@@ -104,5 +104,23 @@ export class SprintController {
     async deleteSprint(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
         return this.kanbanService.deleteSprint(id);
     }
+    @Get('kanban/sprints/:id/metrics')
+    @RequirePermissions({ 'GET': 'kanban_view' })
+    @ApiOperation({ summary: 'Obter métricas da sprint (Pontos, Velocity, Burndown)' })
+    @ApiResponse({ status: 200, description: 'Métricas da sprint' })
+    async getSprintMetrics(@Param('id', ParseUUIDPipe) id: string) {
+        return this.kanbanService.getSprintMetrics(id);
+    }
+
+    @Post('kanban/sprints/:id/move-cards')
+    @RequirePermissions({ 'POST': 'kanban_manage_sprints' })
+    @ApiOperation({ summary: 'Mover cards para esta sprint' })
+    @ApiResponse({ status: 200, description: 'Cards movidos com sucesso' })
+    async moveCardsToSprint(
+        @Param('id', ParseUUIDPipe) id: string,
+        @Body() body: { cardIds?: string[] }
+    ): Promise<void> {
+        return this.kanbanService.moveCardsToSprint(id, body.cardIds);
+    }
 }
 
