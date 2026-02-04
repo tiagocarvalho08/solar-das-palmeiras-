@@ -188,6 +188,23 @@ export const kanbanEn = {
         openai_model: 'OpenAI Model',
         openai_base_url: 'OpenAI Base URL',
     },
+    filters: {
+        title: 'Filters',
+        clear: 'Clear All',
+        text: 'Title or Description',
+        assignee: 'Assignee',
+        status: 'Status',
+        parent: 'Parent Card',
+        pointsMin: 'Points >',
+        pointsMax: 'Points <',
+    },
+    status: {
+        TODO: 'To Do',
+        DOING: 'Doing',
+        DONE: 'Done',
+        CANCELED: 'Canceled',
+        BACKLOG: 'Backlog',
+    },
 };
 
 export const kanbanPt = {
@@ -379,5 +396,22 @@ export const kanbanPt = {
         openai_api_key: 'Chave de API OpenAI',
         openai_model: 'Modelo OpenAI',
         openai_base_url: 'Base URL OpenAI',
+    },
+    filters: {
+        title: 'Filtros',
+        clear: 'Limpar Tudo',
+        text: 'Título ou Descrição',
+        assignee: 'Responsável',
+        status: 'Status',
+        parent: 'Card Pai',
+        pointsMin: 'Pontos >',
+        pointsMax: 'Pontos <',
+    },
+    status: {
+        TODO: 'A Fazer',
+        DOING: 'Em Andamento',
+        DONE: 'Concluído',
+        CANCELED: 'Cancelado',
+        BACKLOG: 'Backlog',
     },
 };

@@ -14,6 +14,9 @@ import { Plus } from 'lucide-react';
 import { SprintListModal } from './SprintListModal';
 import { LaneListModal } from './LaneListModal';
 import { SquadMembersModal } from './SquadMembersModal';
+import { KanbanFiltersBar, type KanbanFilters } from './KanbanFiltersBar';
+import type { SquadMember } from '../api/kanbanApi';
+import { Filter as FilterIcon } from 'lucide-react';
 
 export const WorkspacePage: React.FC = () => {
     const { squadId: routeSquadId } = useParams<{ squadId: string }>();
@@ -42,6 +45,11 @@ export const WorkspacePage: React.FC = () => {
     const [isLaneModalOpen, setIsLaneModalOpen] = useState(false);
     const [isMembersModalOpen, setIsMembersModalOpen] = useState(false);
     const [kanbanRefreshKey, setKanbanRefreshKey] = useState(0);
+
+    // Filters State
+    const [isFilterOpen, setIsFilterOpen] = useState(false);
+    const [filters, setFilters] = useState<KanbanFilters>({});
+    const [members, setMembers] = useState<SquadMember[]>([]);
 
     // Initial Load: Squads
     useEffect(() => {
@@ -80,8 +88,9 @@ export const WorkspacePage: React.FC = () => {
             if (!user) return;
             try {
                 // 1. Get Member Info for Last Read
-                const members = await kanbanApi.getSquadMembers(selectedSquad.id);
-                const me = members.find(m => m.userId === user.id);
+                const fetchedMembers = await kanbanApi.getSquadMembers(selectedSquad.id);
+                setMembers(fetchedMembers);
+                const me = fetchedMembers.find(m => m.userId === user.id);
                 const MyLastRead = me?.lastReadChatAt ? new Date(me.lastReadChatAt) : null;
                 setLastReadAt(MyLastRead);
 
@@ -167,7 +176,7 @@ export const WorkspacePage: React.FC = () => {
     };
 
     return (
-        <div className="flex h-full bg-gray-50 overflow-hidden">
+        <div className="flex h-full overflow-hidden" style={{ backgroundColor: 'var(--background-color)' }}>
             {/* Main Content Area */}
             <div className="flex-1 flex flex-col overflow-hidden relative min-w-0">
                 {/* Header / Toolbar */}
@@ -385,6 +394,14 @@ export const WorkspacePage: React.FC = () => {
                         )}
 
                         <button
+                            onClick={() => setIsFilterOpen(!isFilterOpen)}
+                            className={`p-2 rounded-full border shadow-sm transition-all ${isFilterOpen ? 'bg-blue-50 text-blue-600 border-blue-200' : 'bg-white text-gray-600 hover:bg-gray-50'}`}
+                            title={t('kanban:filters.title')}
+                        >
+                            <FilterIcon size={20} />
+                        </button>
+
+                        <button
                             onClick={() => setIsChatOpen(!isChatOpen)}
                             className={`p-2 rounded-full border shadow-sm transition-all relative ${isChatOpen ? 'bg-blue-600 text-white ring-2 ring-blue-300' : 'bg-white text-gray-600 hover:bg-gray-50'
                                 }`}
@@ -399,6 +416,15 @@ export const WorkspacePage: React.FC = () => {
                         </button>
                     </div>
                 </div>
+
+                {/* Filters Bar */}
+                <KanbanFiltersBar
+                    isOpen={isFilterOpen}
+                    onClose={() => setIsFilterOpen(false)}
+                    filters={filters}
+                    onFilterChange={setFilters}
+                    members={members}
+                />
 
                 {/* Content Area */}
                 <div className="flex-1 overflow-hidden relative flex flex-col">
@@ -428,6 +454,7 @@ export const WorkspacePage: React.FC = () => {
                                 className="h-full"
                                 hideHeader={true}
                                 refreshKey={kanbanRefreshKey}
+                                filters={filters}
                             />
                         ) : (
                             <div className="flex items-center justify-center h-full text-gray-400">

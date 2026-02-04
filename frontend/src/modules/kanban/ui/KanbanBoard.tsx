@@ -11,16 +11,18 @@ import { CardModal } from './CardModal';
 import { CardFormModal } from './CardFormModal';
 import { SquadMembersModal } from './SquadMembersModal';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
+import type { KanbanFilters } from './KanbanFiltersBar';
 
 interface KanbanBoardProps {
     sprintId?: string;
     className?: string; // Allow custom styling
     hideHeader?: boolean;
     refreshKey?: number;
+    filters?: KanbanFilters;
 }
 
 export const KanbanBoard: React.FC<KanbanBoardProps> = (propProps) => {
-    const { sprintId: propSprintId, className, hideHeader } = propProps;
+    const { sprintId: propSprintId, className, hideHeader, filters } = propProps;
     const params = useParams<{ sprintId: string }>();
     const sprintId = propSprintId || params.sprintId;
     const { t } = useTranslation(['kanban', 'common']);
@@ -39,6 +41,9 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = (propProps) => {
 
     const [loading, setLoading] = useState(true);
     const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+    // Helper to check if any filter is active
+    const isFiltered = filters && Object.values(filters).some(v => v !== undefined && v !== '');
 
     useEffect(() => {
         // If loading, the element is not rendered yet
@@ -102,6 +107,9 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = (propProps) => {
     }, [fetchBoardData]);
 
     const onDragEnd = async (result: any) => {
+        // Disable drag if filtered
+        if (isFiltered) return;
+
         const { destination, source, draggableId } = result;
 
         if (!destination) return;
@@ -144,11 +152,41 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = (propProps) => {
         }
     };
 
+    const getFilteredCards = (laneId: string) => {
+        const cards = cardsPerLane[laneId] || [];
+        if (!isFiltered || !filters) return cards;
+
+        return cards.filter(card => {
+            if (filters.text) {
+                const lower = filters.text.toLowerCase();
+                const matchName = card.title.toLowerCase().includes(lower);
+                const matchDesc = card.description?.toLowerCase().includes(lower);
+                if (!matchName && !matchDesc) return false;
+            }
+            if (filters.assigneeId) {
+                if (filters.assigneeId === 'unassigned') {
+                    if (card.assigneeId) return false;
+                } else if (card.assigneeId !== filters.assigneeId) {
+                    return false;
+                }
+            }
+            if (filters.status && card.status !== filters.status) return false;
+
+            if (filters.pointsMin !== undefined && card.points <= filters.pointsMin) return false;
+            if (filters.pointsMax !== undefined && card.points >= filters.pointsMax) return false;
+
+            if (filters.parentId && card.parentId !== filters.parentId) return false;
+
+            return true;
+        });
+    };
+
+
     if (loading) return <div className="p-8 text-center">{t('common:loading')}</div>;
     if (!sprint) return <div className="p-8 text-center">{t('kanban:error.sprintNotFound')}</div>;
 
     return (
-        <div className={`flex flex-col h-full bg-gray-50 overflow-hidden ${className || ''}`}>
+        <div className={`flex flex-col h-full overflow-hidden ${className || ''}`} style={{ backgroundColor: 'var(--background-color)' }}>
             {/* Header */}
             {!hideHeader && (
                 <div className="bg-white border-b px-6 py-4 flex items-center justify-between shadow-sm flex-shrink-0">
@@ -191,71 +229,83 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = (propProps) => {
                     className="flex-1 overflow-x-auto p-6 scrollbar-thin scrollbar-thumb-gray-300"
                 >
                     <div className="flex gap-6 h-full min-w-max pb-4">
-                        {lanes.map((lane) => (
-                            <div key={lane.id} className="w-80 flex flex-col bg-gray-100/70 rounded-lg border border-gray-200 shadow-sm overflow-hidden">
-                                {/* Lane Header */}
-                                <div className="p-3 border-b flex items-center justify-between bg-white/80 backdrop-blur-sm">
-                                    <div className="flex items-center gap-2 overflow-hidden">
-                                        <h3 className="font-semibold text-gray-700 truncate">{lane.name}</h3>
-                                        <span className="bg-gray-200 text-gray-600 text-[10px] px-1.5 py-0.5 rounded-full font-bold">
-                                            {cardsPerLane[lane.id]?.length || 0}
-                                        </span>
-                                        {lane.isBacklog && (
-                                            <span className="text-[10px] bg-blue-100 text-blue-600 px-1.5 py-0.5 rounded font-bold uppercase tracking-wider">
-                                                {t('kanban:lane.backlog')}
+                        {lanes.map((lane) => {
+                            const filteredCards = getFilteredCards(lane.id);
+
+                            // Check if filtering removed cards to show different "empty" state if needed
+                            // For now, standard empty state works.
+
+                            return (
+                                <div key={lane.id} className="w-80 flex flex-col bg-gray-100/70 rounded-lg border border-gray-200 shadow-sm overflow-hidden">
+                                    {/* Lane Header */}
+                                    <div className="p-3 border-b flex items-center justify-between bg-white/80 backdrop-blur-sm">
+                                        <div className="flex items-center gap-2 overflow-hidden">
+                                            <h3 className="font-semibold text-gray-700 truncate">{lane.name}</h3>
+                                            <span className="bg-gray-200 text-gray-600 text-[10px] px-1.5 py-0.5 rounded-full font-bold">
+                                                {filteredCards.length}
                                             </span>
-                                        )}
-                                    </div>
-                                    <button
-                                        onClick={() => setCreateCardLane({ id: lane.id, name: lane.name })}
-                                        className="p-1 hover:bg-gray-100 rounded transition-colors text-gray-400 hover:text-blue-600"
-                                        title={t('kanban:card.new')}
-                                    >
-                                        <Plus size={18} />
-                                    </button>
-                                </div>
-
-                                {/* Droppable Area */}
-                                <Droppable droppableId={lane.id}>
-                                    {(provided, snapshot) => (
-                                        <div
-                                            {...provided.droppableProps}
-                                            ref={provided.innerRef}
-                                            className={`flex-1 overflow-y-auto p-3 space-y-3 transition-colors ${snapshot.isDraggingOver ? 'bg-blue-50/30' : ''
-                                                }`}
-                                        >
-                                            {cardsPerLane[lane.id]?.map((card, index) => (
-                                                <Draggable key={card.id} draggableId={card.id} index={index}>
-                                                    {(provided, snapshot) => (
-                                                        <div
-                                                            ref={provided.innerRef}
-                                                            {...provided.draggableProps}
-                                                            {...provided.dragHandleProps}
-                                                            style={{
-                                                                ...provided.draggableProps.style,
-                                                                opacity: snapshot.isDragging ? 0.9 : 1,
-                                                            }}
-                                                        >
-                                                            <CardItem
-                                                                card={card}
-                                                                onClick={() => setSelectedCardId(card.id)}
-                                                            />
-                                                        </div>
-                                                    )}
-                                                </Draggable>
-                                            ))}
-                                            {provided.placeholder}
-
-                                            {(!cardsPerLane[lane.id] || cardsPerLane[lane.id].length === 0) && !snapshot.isDraggingOver && (
-                                                <div className="text-xs text-gray-400 text-center py-8 italic opacity-60">
-                                                    {t('kanban:card.noCards')}
-                                                </div>
+                                            {lane.isBacklog && (
+                                                <span className="text-[10px] bg-blue-100 text-blue-600 px-1.5 py-0.5 rounded font-bold uppercase tracking-wider">
+                                                    {t('kanban:lane.backlog')}
+                                                </span>
                                             )}
                                         </div>
-                                    )}
-                                </Droppable>
-                            </div>
-                        ))}
+                                        <button
+                                            onClick={() => setCreateCardLane({ id: lane.id, name: lane.name })}
+                                            className="p-1 hover:bg-gray-100 rounded transition-colors text-gray-400 hover:text-blue-600"
+                                            title={t('kanban:card.new')}
+                                        >
+                                            <Plus size={18} />
+                                        </button>
+                                    </div>
+
+                                    {/* Droppable Area */}
+                                    <Droppable droppableId={lane.id} isDropDisabled={!!isFiltered}>
+                                        {(provided, snapshot) => (
+                                            <div
+                                                {...provided.droppableProps}
+                                                ref={provided.innerRef}
+                                                className={`flex-1 overflow-y-auto p-3 space-y-3 transition-colors ${snapshot.isDraggingOver ? 'bg-blue-50/30' : ''
+                                                    }`}
+                                            >
+                                                {filteredCards.map((card, index) => (
+                                                    <Draggable
+                                                        key={card.id}
+                                                        draggableId={card.id}
+                                                        index={index}
+                                                        isDragDisabled={!!isFiltered}
+                                                    >
+                                                        {(provided, snapshot) => (
+                                                            <div
+                                                                ref={provided.innerRef}
+                                                                {...provided.draggableProps}
+                                                                {...provided.dragHandleProps}
+                                                                style={{
+                                                                    ...provided.draggableProps.style,
+                                                                    opacity: snapshot.isDragging ? 0.9 : 1,
+                                                                }}
+                                                            >
+                                                                <CardItem
+                                                                    card={card}
+                                                                    onClick={() => setSelectedCardId(card.id)}
+                                                                />
+                                                            </div>
+                                                        )}
+                                                    </Draggable>
+                                                ))}
+                                                {provided.placeholder}
+
+                                                {filteredCards.length === 0 && !snapshot.isDraggingOver && (
+                                                    <div className="text-xs text-gray-400 text-center py-8 italic opacity-60">
+                                                        {t('kanban:card.noCards')}
+                                                    </div>
+                                                )}
+                                            </div>
+                                        )}
+                                    </Droppable>
+                                </div>
+                            );
+                        })}
 
                         {/* Add Lane Placeholder */}
                         <button
@@ -288,9 +338,9 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = (propProps) => {
                     isOpen={!!createCardLane}
                     laneId={createCardLane.id}
                     laneName={createCardLane.name}
-                    squadId={sprint.squadId}
                     onClose={() => setCreateCardLane(null)}
                     onSuccess={() => fetchBoardData(true)} // Silent update for new cards
+                    squadId={sprint?.squadId || ''}
                 />
             )}
 
