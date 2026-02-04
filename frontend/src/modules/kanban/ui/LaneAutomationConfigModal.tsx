@@ -7,7 +7,7 @@ import { useToast } from '../../../core/ui';
 import { extractErrorMessage } from '../../../core/utils/error';
 import { kanbanApi, AutomationType } from '../api/kanbanApi';
 import type { LaneAutomation, CreateLaneAutomationDto } from '../api/kanbanApi';
-import { Trash2, Plus, Zap, Bell, Bot } from 'lucide-react';
+import { Trash2, Plus, Zap, Bell, Bot, Pencil } from 'lucide-react';
 
 interface LaneAutomationConfigModalProps {
     isOpen: boolean;
@@ -22,6 +22,7 @@ export const LaneAutomationConfigModal: React.FC<LaneAutomationConfigModalProps>
     const [automations, setAutomations] = useState<LaneAutomation[]>([]);
     const [loading, setLoading] = useState(false);
     const [isCreating, setIsCreating] = useState(false);
+    const [editingId, setEditingId] = useState<string | null>(null);
 
     // Form States
     const [selectedType, setSelectedType] = useState<AutomationType | null>(null);
@@ -45,23 +46,46 @@ export const LaneAutomationConfigModal: React.FC<LaneAutomationConfigModalProps>
         }
     };
 
-    const handleCreate = async () => {
+    const handleCreateOrUpdate = async () => {
         if (!selectedType) return;
 
         try {
-            const dto: CreateLaneAutomationDto = {
-                type: selectedType,
-                config: configData
-            };
-            await kanbanApi.createLaneAutomation(laneId, dto);
-            success(t('common:savedSuccessfully'));
-            setIsCreating(false);
-            setSelectedType(null);
-            setConfigData({});
+            if (editingId) {
+                // Update
+                const dto: any = { // UpdateLaneAutomationDto
+                    config: configData
+                };
+                await kanbanApi.updateLaneAutomation(editingId, dto);
+                success(t('common:savedSuccessfully'));
+            } else {
+                // Create
+                const dto: CreateLaneAutomationDto = {
+                    type: selectedType,
+                    config: configData
+                };
+                await kanbanApi.createLaneAutomation(laneId, dto);
+                success(t('common:savedSuccessfully'));
+            }
+
+            resetForm();
             fetchAutomations();
         } catch (error) {
             showError(extractErrorMessage(error, t));
         }
+    };
+
+    const handleEdit = (auto: LaneAutomation) => {
+        setEditingId(auto.id);
+        setSelectedType(auto.type);
+        setConfigData(auto.config || {});
+        setIsCreating(true); // Re-use create form UI
+    };
+
+    const resetForm = () => {
+        setIsCreating(false);
+        setEditingId(null);
+        setSelectedType(null);
+        setConfigData({});
     };
 
     const handleDelete = async (id: string) => {
@@ -126,9 +150,10 @@ export const LaneAutomationConfigModal: React.FC<LaneAutomationConfigModalProps>
                         <label className="block text-sm font-medium text-gray-700">{t('kanban:automation.targetField')}</label>
                         <select
                             className="w-full border rounded p-2"
-                            value={configData.targetField || 'description'}
+                            value={configData.targetField || 'chat'}
                             onChange={e => setConfigData({ ...configData, targetField: e.target.value })}
                         >
+                            <option value="chat">{t('kanban:automation.chat')}</option>
                             <option value="description">{t('kanban:automation.description')}</option>
                             <option value="acceptanceCriteria">{t('kanban:automation.acceptanceCriteria')}</option>
                         </select>
@@ -145,7 +170,7 @@ export const LaneAutomationConfigModal: React.FC<LaneAutomationConfigModalProps>
                 {!isCreating ? (
                     <>
                         <div className="flex justify-end">
-                            <Button onClick={() => setIsCreating(true)} variant="primary" size="sm">
+                            <Button onClick={() => { resetForm(); setIsCreating(true); }} variant="primary" size="sm">
                                 <Plus className="w-4 h-4 mr-2" />
                                 {t('kanban:automation.add')}
                             </Button>
@@ -175,9 +200,14 @@ export const LaneAutomationConfigModal: React.FC<LaneAutomationConfigModalProps>
                                                 </div>
                                             </div>
                                         </div>
-                                        <Button onClick={() => handleDelete(auto.id)} variant="ghost" size="sm" className="text-red-500 hover:text-red-700">
-                                            <Trash2 className="w-4 h-4" />
-                                        </Button>
+                                        <div className="flex gap-1">
+                                            <Button onClick={() => handleEdit(auto)} variant="ghost" size="sm" className="text-blue-500 hover:text-blue-700">
+                                                <Pencil className="w-4 h-4" />
+                                            </Button>
+                                            <Button onClick={() => handleDelete(auto.id)} variant="ghost" size="sm" className="text-red-500 hover:text-red-700">
+                                                <Trash2 className="w-4 h-4" />
+                                            </Button>
+                                        </div>
                                     </div>
                                 ))}
                             </div>
@@ -185,7 +215,7 @@ export const LaneAutomationConfigModal: React.FC<LaneAutomationConfigModalProps>
                     </>
                 ) : (
                     <div className="bg-gray-50 p-4 rounded-lg border">
-                        <h4 className="font-medium mb-4">{t('kanban:automation.new')}</h4>
+                        <h4 className="font-medium mb-4">{editingId ? t('common:edit') : t('kanban:automation.new')}</h4>
 
                         {!selectedType ? (
                             <div className="grid grid-cols-3 gap-4">
@@ -226,8 +256,8 @@ export const LaneAutomationConfigModal: React.FC<LaneAutomationConfigModalProps>
                                 {renderConfigForm()}
 
                                 <div className="flex justify-end gap-2 pt-4 border-t">
-                                    <Button onClick={() => setIsCreating(false)} variant="secondary">{t('common:cancel')}</Button>
-                                    <Button onClick={handleCreate} variant="primary">{t('kanban:automation.save')}</Button>
+                                    <Button onClick={resetForm} variant="secondary">{t('common:cancel')}</Button>
+                                    <Button onClick={handleCreateOrUpdate} variant="primary">{t('kanban:automation.save')}</Button>
                                 </div>
                             </div>
                         )}

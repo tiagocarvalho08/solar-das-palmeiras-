@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import ReactMarkdown from 'react-markdown';
 import { Modal, Button, Input, TextArea, useToast, ConfirmDialog, DatePicker, Checkbox, Select } from '../../../core/ui';
 import { kanbanApi, type Lane, type SquadMember } from '../api/kanbanApi';
 import type { Card, CardComment } from '../api/kanbanApi';
@@ -204,14 +205,14 @@ export const CardModal: React.FC<CardModalProps> = ({ cardId, isOpen, onClose, o
                                 </div>
                             ) : (
                                 <div
-                                    className="text-gray-700 whitespace-pre-wrap bg-gray-50 p-3 rounded-md border border-gray-200 text-sm min-h-[100px] cursor-text hover:bg-gray-100 transition-colors"
+                                    className="text-gray-700 whitespace-pre-wrap bg-gray-50 p-3 rounded-md border border-gray-200 text-sm min-h-[100px] cursor-text hover:bg-gray-100 transition-colors prose prose-sm max-w-none"
                                     onClick={() => {
                                         setTempValue(card.description || '');
                                         setEditingField('description');
                                     }}
                                     title={t('common:clickToEdit')}
                                 >
-                                    {card.description || <span className="text-gray-400 italic">{t('common:noDescription')}</span>}
+                                    {card.description ? <ReactMarkdown>{card.description}</ReactMarkdown> : <span className="text-gray-400 italic">{t('common:noDescription')}</span>}
                                 </div>
                             )}
                         </div>
@@ -246,8 +247,8 @@ export const CardModal: React.FC<CardModalProps> = ({ cardId, isOpen, onClose, o
                                                     </span>
                                                 )}
                                             </div>
-                                            <div className={`text-sm text-gray-700 leading-relaxed ${comment.type === 'INTERNAL' ? 'bg-amber-50 p-2 rounded border border-amber-100' : ''}`}>
-                                                {comment.content}
+                                            <div className={`text-sm text-gray-700 leading-relaxed ${comment.type === 'INTERNAL' ? 'bg-amber-50 p-2 rounded border border-amber-100' : ''} prose prose-sm max-w-none`}>
+                                                <ReactMarkdown>{comment.content}</ReactMarkdown>
                                             </div>
                                         </div>
                                     </div>

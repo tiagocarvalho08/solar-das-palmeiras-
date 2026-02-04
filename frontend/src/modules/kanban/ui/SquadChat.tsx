@@ -4,6 +4,7 @@ import { useToast } from '../../../core/ui';
 import { kanbanApi } from '../api/kanbanApi';
 import type { ChatThreadItem } from '../api/kanbanApi';
 import { Send, MessageSquare, ArrowLeft, Loader2, Pin, PinOff } from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
 import { useAuth } from '../../auth/context/AuthContext';
 
 interface SquadChatProps {
@@ -202,9 +203,9 @@ export const SquadChat: React.FC<SquadChatProps> = ({
                                         </span>
                                     </div>
                                 </div>
-                                <p className={`text-sm text-gray-800 line-clamp-2 mb-2 ${isUnread(thread.createdAt) ? 'font-semibold' : 'font-medium'}`}>
-                                    {thread.content}
-                                </p>
+                                <div className={`text-sm text-gray-800 line-clamp-2 mb-2 ${isUnread(thread.createdAt) ? 'font-semibold' : 'font-medium'}`}>
+                                    <ReactMarkdown>{thread.content}</ReactMarkdown>
+                                </div>
                                 <div className="flex flex-wrap items-center gap-2 text-[10px] text-gray-500">
                                     <div className="flex items-center gap-1 bg-gray-100 px-1.5 py-0.5 rounded">
                                         <MessageSquare size={10} />
@@ -267,7 +268,9 @@ export const SquadChat: React.FC<SquadChatProps> = ({
                                         <span className="text-[10px] text-gray-400 mt-0.5">{new Date(selectedThread.createdAt).toLocaleString()}</span>
                                     </div>
                                 </div>
-                                <p className="text-sm text-gray-700">{selectedThread.content}</p>
+                                <div className="text-sm text-gray-700 prose prose-sm max-w-none">
+                                    <ReactMarkdown>{selectedThread.content}</ReactMarkdown>
+                                </div>
                             </div>
                         )}
 
@@ -288,7 +291,9 @@ export const SquadChat: React.FC<SquadChatProps> = ({
                                                 <span className="text-xs font-bold text-gray-700">{msg.author?.fullName || t('kanban:common.unknown')}</span>
                                                 <span className="text-[10px] text-gray-400">{new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                                             </div>
-                                            <p className="text-sm text-gray-800 whitespace-pre-wrap">{msg.content}</p>
+                                            <div className="text-sm text-gray-800 prose prose-sm max-w-none">
+                                                <ReactMarkdown>{msg.content}</ReactMarkdown>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>

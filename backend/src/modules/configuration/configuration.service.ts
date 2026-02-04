@@ -130,6 +130,35 @@ export class ConfigurationService implements OnModuleInit {
         return result;
     }
 
+    async getValue(moduleKey: string, key: string, userId?: string): Promise<string | undefined> {
+        // 1. Get module definition
+        const module = this.registry.get(moduleKey);
+        if (!module) return undefined;
+
+        const itemDef = module.items.find(i => i.key === key);
+        if (!itemDef) return undefined;
+
+        // 2. Determine target user ID based on scope
+        // If GLOBAL, we ignore userId and look for null.
+        // If USER, we need a userId. If none provided, we might fall back to default or return undefined.
+        // For this backend-to-backend helper, if scope is USER and no userId is passed, we probably just return default.
+
+        let dbValue: ConfigurationValue | null = null;
+
+        if (itemDef.scope === 'GLOBAL') {
+            dbValue = await this.valuesRepo.findOne({
+                where: { moduleKey, settingKey: key, userId: IsNull() }
+            });
+        } else if (userId) {
+            dbValue = await this.valuesRepo.findOne({
+                where: { moduleKey, settingKey: key, userId }
+            });
+        }
+
+        if (dbValue) return dbValue.value;
+        return itemDef.defaultValue;
+    }
+
     async saveConfig(moduleKey: string, payload: { settingKey: string; value: string }[], userId: string) {
         this.logger.log(`Otel: Starting saveConfig for ${moduleKey} user ${userId}`);
 
