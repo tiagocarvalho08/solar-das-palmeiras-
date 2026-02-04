@@ -166,10 +166,11 @@ export class ApisService implements OnModuleInit {
                 const savedApi = await manager.save(api);
 
                 // Sync API Permissions
-                if (def.permissions && typeof def.permissions === 'object') {
-                    // Remove existing permissions for this specific API to avoid duplicates/stale data
-                    await manager.delete(ModuleApiPermission, { apiId: savedApi.id });
+                // Remove existing permissions for this specific API to avoid duplicates/stale data
+                await manager.delete(ModuleApiPermission, { apiId: savedApi.id });
 
+                if (def.permissions && typeof def.permissions === 'object') {
+                    // New format: permissions object with HTTP methods
                     for (const [method, permKey] of Object.entries(def.permissions)) {
                         if (method === 'description') continue;
 
@@ -179,6 +180,14 @@ export class ApisService implements OnModuleInit {
                             permissionKey: permKey as string
                         }));
                     }
+                } else if (def.permission && typeof def.permission === 'string') {
+                    // Legacy format: single permission string -> fallback to ALL
+                    this.logger.warn(`API "${def.name}" uses legacy 'permission' format. Please migrate to 'permissions' object.`);
+                    await manager.save(manager.create(ModuleApiPermission, {
+                        apiId: savedApi.id,
+                        method: 'ALL',
+                        permissionKey: def.permission
+                    }));
                 }
 
                 let endpointsToSync = def.endpoints || [];
@@ -506,6 +515,11 @@ export class ApisService implements OnModuleInit {
             const methodUpper = method.toUpperCase();
             const permission = api.apiPermissions.find(p => p.method === methodUpper) ||
                 api.apiPermissions.find(p => p.method === 'ALL');
+
+            // 'none' keyword means no permission required for this method
+            if (permission && permission.permissionKey.toLowerCase() === 'none') {
+                return null;
+            }
 
             return permission ? permission.permissionKey : null;
         }
