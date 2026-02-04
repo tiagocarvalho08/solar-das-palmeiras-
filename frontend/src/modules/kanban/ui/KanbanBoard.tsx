@@ -288,6 +288,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = (propProps) => {
                     isOpen={!!createCardLane}
                     laneId={createCardLane.id}
                     laneName={createCardLane.name}
+                    squadId={sprint.squadId}
                     onClose={() => setCreateCardLane(null)}
                     onSuccess={() => fetchBoardData(true)} // Silent update for new cards
                 />

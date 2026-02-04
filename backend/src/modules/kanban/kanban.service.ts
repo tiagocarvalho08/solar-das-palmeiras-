@@ -11,6 +11,9 @@ import { CardComment, CommentType } from './entities/card-comment.entity';
 import { SquadMessage } from './entities/squad-message.entity';
 import { CreateSquadDto, UpdateSquadDto, AddMemberDto, CreateCardDto, UpdateCardDto, CreateCardCommentDto } from './dto';
 import { CreateSquadMessageDto } from './dto/create-squad-message.dto';
+import { CardType } from './entities/card-type.entity';
+import { CreateCardTypeDto } from './dto/create-card-type.dto';
+import { UpdateCardTypeDto } from './dto/update-card-type.dto';
 
 
 import { CreateSprintDto } from './dto/create-sprint.dto';
@@ -59,6 +62,8 @@ export class KanbanService implements OnModuleInit {
         private squadMessageRepository: Repository<SquadMessage>,
         @InjectRepository(User)
         private userRepository: Repository<User>,
+        @InjectRepository(CardType)
+        private cardTypeRepository: Repository<CardType>,
         private auditService: AuditService,
         private automationService: AutomationService,
         private configService: ConfigurationService,
@@ -282,6 +287,72 @@ export class KanbanService implements OnModuleInit {
         await this.squadMemberRepository.remove(member);
     }
 
+    // ==================== CARD TYPES ====================
+
+    async createCardType(dto: CreateCardTypeDto): Promise<CardType> {
+        await this.findSquadById(dto.squadId);
+
+        const cardType = this.cardTypeRepository.create(dto);
+        const saved = await this.cardTypeRepository.save(cardType);
+
+        await this.auditService.logDataChange(
+            'kanban_card_types',
+            saved.id,
+            'INSERT',
+            null,
+            saved,
+        );
+
+        return saved;
+    }
+
+    async findAllCardTypesBySquad(squadId: string): Promise<CardType[]> {
+        return this.cardTypeRepository.find({
+            where: { squadId },
+            order: { name: 'ASC' },
+        });
+    }
+
+    async findCardTypeById(id: string): Promise<CardType> {
+        const cardType = await this.cardTypeRepository.findOne({ where: { id } });
+        if (!cardType) {
+            throw new NotFoundException('Card Type not found');
+        }
+        return cardType;
+    }
+
+    async updateCardType(id: string, dto: UpdateCardTypeDto): Promise<CardType> {
+        const cardType = await this.findCardTypeById(id);
+        const oldData = { ...cardType };
+
+        Object.assign(cardType, dto);
+        const updated = await this.cardTypeRepository.save(cardType);
+
+        await this.auditService.logDataChange(
+            'kanban_card_types',
+            id,
+            'UPDATE',
+            oldData,
+            updated,
+        );
+
+        return updated;
+    }
+
+    async deleteCardType(id: string): Promise<void> {
+        const cardType = await this.findCardTypeById(id);
+
+        await this.auditService.logDataChange(
+            'kanban_card_types',
+            id,
+            'DELETE',
+            cardType,
+            null,
+        );
+
+        await this.cardTypeRepository.remove(cardType);
+    }
+
     // ==================== SPRINTS ====================
 
     async createSprint(squadId: string, dto: CreateSprintDto): Promise<Sprint> {
@@ -336,7 +407,19 @@ export class KanbanService implements OnModuleInit {
                         isBacklog: false,
                         sprintId: saved.id,
                     });
-                    await this.laneRepository.save(newLane);
+                    const savedLane = await this.laneRepository.save(newLane);
+
+                    // Copy Automations
+                    const automations = await this.automationService.findAllByLane(lane.id);
+                    if (automations && automations.length > 0) {
+                        for (const auto of automations) {
+                            await this.automationService.create({
+                                laneId: savedLane.id,
+                                type: auto.type,
+                                config: auto.config,
+                            });
+                        }
+                    }
                 }
             }
         }
@@ -589,6 +672,14 @@ export class KanbanService implements OnModuleInit {
         return saved;
     }
 
+    async findCardsBySquadId(squadId: string): Promise<Card[]> {
+        return this.cardRepository.find({
+            where: { lane: { sprint: { squadId: squadId } } },
+            relations: ['lane', 'lane.sprint', 'type'],
+            order: { order: 'ASC' }
+        });
+    }
+
     async findCardsByLaneId(laneId: string): Promise<Card[]> {
         return this.cardRepository.find({
             where: { laneId },
@@ -600,7 +691,7 @@ export class KanbanService implements OnModuleInit {
     async findCardById(id: string): Promise<Card> {
         const card = await this.cardRepository.findOne({
             where: { id },
-            relations: ['assignee', 'reporter', 'comments', 'comments.author', 'lane', 'lane.sprint'],
+            relations: ['assignee', 'reporter', 'comments', 'comments.author', 'lane', 'lane.sprint', 'lane.sprint.squad', 'type'],
         });
         if (!card) {
             throw new NotFoundException('Card not found');
@@ -623,6 +714,8 @@ export class KanbanService implements OnModuleInit {
         if (dto.points !== undefined) card.points = dto.points;
         if (dto.isCommunity !== undefined) card.isCommunity = dto.isCommunity;
         if (dto.assigneeId !== undefined) card.assigneeId = dto.assigneeId;
+        if (dto.typeId !== undefined) card.typeId = dto.typeId;
+        if (dto.parentId !== undefined) card.parentId = dto.parentId;
         if (dto.laneId !== undefined) {
             console.log(`[KanbanService] Updating card ${id} lane from ${card.laneId} to ${dto.laneId}`);
             card.laneId = dto.laneId;

@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
-import { Modal, Button, Input, TextArea, useToast, DatePicker, Checkbox } from '../../../core/ui';
+import React, { useState, useEffect } from 'react';
+import { Modal, Button, Input, TextArea, useToast, DatePicker, Checkbox, Select, AsyncSelect } from '../../../core/ui';
 import { kanbanApi } from '../api/kanbanApi';
-import type { CreateCardDto } from '../api/kanbanApi';
+import type { CreateCardDto, CardType, Card } from '../api/kanbanApi';
 import { useTranslation } from 'react-i18next';
 import { extractErrorMessage } from '../../../core/utils/error';
 
@@ -11,6 +11,7 @@ interface CardFormModalProps {
     onSuccess: () => void;
     laneId: string;
     laneName: string;
+    squadId: string;
 }
 
 export const CardFormModal: React.FC<CardFormModalProps> = ({
@@ -19,17 +20,45 @@ export const CardFormModal: React.FC<CardFormModalProps> = ({
     onSuccess,
     laneId,
     laneName,
+    squadId,
 }) => {
     const { t } = useTranslation(['kanban', 'common']);
     const { success, error: showError } = useToast();
     const [loading, setLoading] = useState(false);
+
+    // Auxiliary Data
+    const [cardTypes, setCardTypes] = useState<CardType[]>([]);
+    const [allSquadCards, setAllSquadCards] = useState<Card[]>([]);
+
+    // Form Data
     const [formData, setFormData] = useState<CreateCardDto>({
         title: '',
         description: '',
         points: 0,
         targetDate: '',
         isCommunity: false,
+        typeId: '',
+        parentId: '',
     });
+
+    useEffect(() => {
+        if (isOpen && squadId) {
+            loadAuxData();
+        }
+    }, [isOpen, squadId]);
+
+    const loadAuxData = async () => {
+        try {
+            const [types, cards] = await Promise.all([
+                kanbanApi.getCardTypesBySquad(squadId),
+                kanbanApi.getCardsBySquad(squadId)
+            ]);
+            setCardTypes(types);
+            setAllSquadCards(cards);
+        } catch (err) {
+            console.error(err);
+        }
+    };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -42,6 +71,8 @@ export const CardFormModal: React.FC<CardFormModalProps> = ({
             if (!payload.targetDate) {
                 delete payload.targetDate;
             }
+            if (!payload.typeId) delete payload.typeId;
+            if (!payload.parentId) delete payload.parentId;
 
             await kanbanApi.createCard(laneId, payload);
             success(t('kanban:card.createSuccess'));
@@ -80,6 +111,35 @@ export const CardFormModal: React.FC<CardFormModalProps> = ({
                     required
                     autoFocus
                 />
+
+                <Select
+                    label={t('kanban:card.type')}
+                    value={formData.typeId || ''}
+                    options={[
+                        { label: t('common:select'), value: '' },
+                        ...cardTypes.map(type => ({ label: type.name, value: type.id }))
+                    ]}
+                    onChange={(e) => setFormData({ ...formData, typeId: e.target.value })}
+                    className="w-full"
+                />
+
+                <AsyncSelect<Card>
+                    label="Parent Card (Optional)"
+                    value={allSquadCards.find(c => c.id === formData.parentId) || null}
+                    onChange={(selected) => setFormData({ ...formData, parentId: selected?.id || '' })}
+                    loadOptions={async (query) => {
+                        return (allSquadCards || []).filter(c =>
+                        (c.title.toLowerCase().includes(query.toLowerCase()) ||
+                            String(c.order).includes(query))
+                        );
+                    }}
+                    getOptionLabel={(c) => `#${c.order} [${c.type?.name || 'No Type'}] ${c.title}`}
+                    getOptionValue={(c) => c.id}
+                    placeholder={allSquadCards.length ? t('common:select') : t('common:loading')}
+                    key={`parent-select-${allSquadCards.length}`}
+                    className="w-full"
+                />
+
                 <TextArea
                     label={t('kanban:card.description')}
                     value={formData.description}

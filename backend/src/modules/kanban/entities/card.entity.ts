@@ -3,6 +3,7 @@ import { BaseEntity } from '../../../shared/base.entity';
 import { Lane } from './lane.entity';
 import { User } from '../../users/user.entity';
 import { CardComment } from './card-comment.entity';
+import { CardType } from './card-type.entity';
 
 @Entity('kanban_cards')
 export class Card extends BaseEntity {
@@ -53,4 +54,18 @@ export class Card extends BaseEntity {
 
     @Column({ type: 'timestamp', nullable: true, name: 'completed_at' })
     completedAt: Date;
+
+    @Column({ type: 'uuid', name: 'type_id', nullable: true })
+    typeId: string;
+
+    @ManyToOne(() => CardType, { nullable: true })
+    @JoinColumn({ name: 'type_id' })
+    type: CardType;
+
+    @Column({ type: 'uuid', name: 'parent_id', nullable: true })
+    parentId: string;
+
+    @ManyToOne(() => Card, { nullable: true })
+    @JoinColumn({ name: 'parent_id' })
+    parent: Card;
 }

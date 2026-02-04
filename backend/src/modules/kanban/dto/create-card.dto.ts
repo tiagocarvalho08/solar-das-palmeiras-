@@ -1,4 +1,5 @@
 import { IsString, IsNotEmpty, IsOptional, IsInt, IsBoolean, IsDateString, IsUUID } from 'class-validator';
+import { Transform } from 'class-transformer';
 
 export class CreateCardDto {
     @IsString()
@@ -28,6 +29,17 @@ export class CreateCardDto {
     @IsUUID()
     @IsOptional()
     assigneeId?: string;
+
+    @IsUUID()
+    @IsOptional()
+    @Transform(({ value }) => value || undefined)
+    typeId?: string;
+
+    @IsUUID()
+    @IsOptional()
+    @Transform(({ value }) => value || undefined)
+    parentId?: string;
+
 
     @IsInt()
     @IsOptional()
