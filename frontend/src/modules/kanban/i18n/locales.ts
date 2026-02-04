@@ -180,6 +180,9 @@ export const kanbanEn = {
         description: 'Description',
         acceptanceCriteria: 'Acceptance Criteria',
         chat: 'Chat / Discussion',
+        newCards: 'New Cards',
+        newCardsTitle: 'Create Child Cards',
+        newCardsDescription: 'The AI must return a JSON with the structure below. Cards will be created as children of the triggering card.',
     },
     config: {
         title: 'Kanban Board',
@@ -187,6 +190,7 @@ export const kanbanEn = {
         openai_api_key: 'OpenAI API Key',
         openai_model: 'OpenAI Model',
         openai_base_url: 'OpenAI Base URL',
+        ai_max_cards_per_execution: 'Max Cards per AI Execution',
     },
     filters: {
         title: 'Filters',
@@ -389,6 +393,9 @@ export const kanbanPt = {
         description: 'Descrição',
         acceptanceCriteria: 'Critérios de Aceite',
         chat: 'Chat / Discussão',
+        newCards: 'Novos Cards',
+        newCardsTitle: 'Criar Cards Filhos',
+        newCardsDescription: 'A IA deve retornar um JSON com a estrutura abaixo. Os cards serão criados como filhos do card que disparou a automação.',
     },
     config: {
         title: 'Quadro Kanban',
@@ -396,6 +403,7 @@ export const kanbanPt = {
         openai_api_key: 'Chave de API OpenAI',
         openai_model: 'Modelo OpenAI',
         openai_base_url: 'Base URL OpenAI',
+        ai_max_cards_per_execution: 'Máx. Cards por Execução de IA',
     },
     filters: {
         title: 'Filtros',

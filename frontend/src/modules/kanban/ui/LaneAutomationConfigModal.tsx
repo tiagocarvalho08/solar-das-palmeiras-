@@ -156,7 +156,32 @@ export const LaneAutomationConfigModal: React.FC<LaneAutomationConfigModalProps>
                             <option value="chat">{t('kanban:automation.chat')}</option>
                             <option value="description">{t('kanban:automation.description')}</option>
                             <option value="acceptanceCriteria">{t('kanban:automation.acceptanceCriteria')}</option>
+                            <option value="newCards">{t('kanban:automation.newCards')}</option>
                         </select>
+
+                        {/* Show instructions when newCards is selected */}
+                        {configData.targetField === 'newCards' && (
+                            <div className="bg-purple-50 border border-purple-200 rounded-lg p-4 space-y-2">
+                                <p className="text-sm font-medium text-purple-800">{t('kanban:automation.newCardsTitle')}</p>
+                                <p className="text-xs text-purple-600">{t('kanban:automation.newCardsDescription')}</p>
+                                <div className="text-xs text-gray-600 bg-white p-2 rounded border font-mono">
+                                    {`{
+  "cards": [
+    {
+      "title": "Card title",
+      "type": "Type name",
+      "lane": "Lane name",
+      "description": "Description",
+      "comments": ["Comment 1"],
+      "status": "TODO",
+      "points": 3,
+      "isCommunity": false
+    }
+  ]
+}`}
+                                </div>
+                            </div>
+                        )}
                     </div>
                 );
             default:
