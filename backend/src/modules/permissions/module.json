@@ -11,7 +11,7 @@
             "icon": "ShieldCheck",
             "route": "/permissions",
             "permissions": {
-                "ALL": "permissions_access",
+                "ALL": "none",
                 "description": "Permite acessar o painel de solicitações e gestão de permissões."
             }
         }
@@ -26,10 +26,10 @@
             "contextPath": "/api/v1/permissions",
             "status": "ativa",
             "permissions": {
-                "GET": "permissions_view",
-                "POST": "permissions_request",
-                "PATCH": "permissions_manage",
-                "DELETE": "permissions_revoke",
+                "GET": "none",
+                "POST": "none",
+                "PATCH": "none",
+                "DELETE": "none",
                 "description": "Permite aprovar, negar e configurar regras de permissões."
             }
         }
@@ -59,6 +59,12 @@
             "notes": [
                 "Correção de inconsistência nas chaves de permissão",
                 "Padronização para formato de permissões por método HTTP"
+            ]
+        },
+        {
+            "version": "1.0.3",
+            "notes": [
+                "O módulo de permissões não deve ser restrito, permitindo que qualquer usuário criar solicitações de permissão."
             ]
         }
     ]

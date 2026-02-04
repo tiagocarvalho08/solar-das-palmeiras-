@@ -516,6 +516,11 @@ export class ApisService implements OnModuleInit {
             const permission = api.apiPermissions.find(p => p.method === methodUpper) ||
                 api.apiPermissions.find(p => p.method === 'ALL');
 
+            // 'none' keyword means no permission required for this method
+            if (permission && permission.permissionKey.toLowerCase() === 'none') {
+                return null;
+            }
+
             return permission ? permission.permissionKey : null;
         }
 

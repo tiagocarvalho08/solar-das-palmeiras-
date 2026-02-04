@@ -72,7 +72,7 @@
             "contextPath": "/api/v1/notifications",
             "status": "ativa",
             "permissions": {
-                "GET": "notifications_view",
+                "GET": "none",
                 "POST": "notifications_send",
                 "PATCH": "notifications_manage",
                 "description": "Permite gerenciar fluxos e disparos automáticos de notificações."
