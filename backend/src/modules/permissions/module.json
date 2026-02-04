@@ -1,7 +1,7 @@
 {
     "id": "a1f9e8d7-c6b5-4a43-9210-8f7e6d5c4b3a",
     "key": "permissions",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "name": "Gestão de Permissões",
     "description": "Controle de solicitações, aprovações e expiração de permissões de acesso.",
     "menuItems": [
@@ -10,8 +10,10 @@
             "title": "Permissões",
             "icon": "ShieldCheck",
             "route": "/permissions",
-            "permission": "access",
-            "permissionDescription": "Permite acessar o painel de solicitações e gestão de permissões."
+            "permissions": {
+                "ALL": "permissions_access",
+                "description": "Permite acessar o painel de solicitações e gestão de permissões."
+            }
         }
     ],
     "apis": [
@@ -23,8 +25,13 @@
             "swaggerUrl": "http://localhost:3000/docs-json",
             "contextPath": "/api/v1/permissions",
             "status": "ativa",
-            "permission": "manage",
-            "permissionDescription": "Permite aprovar, negar e configurar regras de permissões."
+            "permissions": {
+                "GET": "permissions_view",
+                "POST": "permissions_request",
+                "PATCH": "permissions_manage",
+                "DELETE": "permissions_revoke",
+                "description": "Permite aprovar, negar e configurar regras de permissões."
+            }
         }
     ],
     "dependencies": [
@@ -45,6 +52,13 @@
             "notes": [
                 "Implementação de notificações para solicitante na criação da solicitação",
                 "Correção e implementação de notificações para solicitante e aprovador no reenvio (resubmit)"
+            ]
+        },
+        {
+            "version": "1.0.2",
+            "notes": [
+                "Correção de inconsistência nas chaves de permissão",
+                "Padronização para formato de permissões por método HTTP"
             ]
         }
     ]

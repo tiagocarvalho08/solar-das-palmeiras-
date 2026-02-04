@@ -1,7 +1,7 @@
 {
     "id": "3f4e5d6c-7b8a-9012-3456-7890abcdef12",
     "key": "dbeditor",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "name": "Editor de Banco de Dados",
     "description": "Ferramenta administrativa para manutenção e edição direta de registros do banco de dados.",
     "menuItems": [
@@ -10,8 +10,10 @@
             "title": "Editor DB",
             "icon": "Database",
             "route": "/db-editor",
-            "permission": "viewDbEditor",
-            "permissionDescription": "Permite visualizar e buscar tabelas no editor de banco de dados."
+            "permissions": {
+                "ALL": "dbeditor_view",
+                "description": "Permite visualizar e buscar tabelas no editor de banco de dados."
+            }
         }
     ],
     "dependencies": [
@@ -28,6 +30,13 @@
                 "Suporte a exportação de dados em vários formatos",
                 "Logs de auditoria em todas as operações"
             ]
+        },
+        {
+            "version": "1.0.2",
+            "notes": [
+                "Correção de inconsistência nas chaves de permissão",
+                "Padronização para formato de permissões por método HTTP"
+            ]
         }
     ],
     "apis": [
@@ -35,12 +44,15 @@
             "name": "DB Editor API",
             "description": "API administrativa para manipulação direta de banco de dados.",
             "type": "interna",
-            "baseUrl": "http://localhost:3000/api/v1",
+            "baseUrl": "http://localhost:3000/api",
             "swaggerUrl": "http://localhost:3000/docs-json",
             "contextPath": "/api/v1/db-editor",
             "status": "ativa",
-            "permission": "manageDatabase",
-            "permissionDescription": "Permite realizar alterações diretas de registros (INSERT/UPDATE/DELETE) via API."
+            "permissions": {
+                "GET": "dbeditor_view",
+                "PUT": "dbeditor_edit",
+                "description": "Permite realizar alterações diretas de registros (UPDATE) via API."
+            }
         }
     ]
 }

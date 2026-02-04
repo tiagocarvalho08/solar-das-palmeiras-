@@ -1,7 +1,7 @@
 {
     "id": "e6a0d8f0-1234-4567-8901-234567890abc",
     "key": "positions",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "name": "Gestão de Cargos",
     "description": "Administração de cargos, competências e estruturas de carreira.",
     "menuItems": [
@@ -10,8 +10,10 @@
             "title": "Cargos",
             "icon": "Briefcase",
             "route": "/positions",
-            "permission": "viewPositions",
-            "permissionDescription": "Permite visualizar a árvore de cargos e competências da organização."
+            "permissions": {
+                "ALL": "positions_view",
+                "description": "Permite visualizar a árvore de cargos e competências da organização."
+            }
         }
     ],
     "releaseNotes": [
@@ -22,6 +24,13 @@
                 "Suporte a definição de competências e carreiras",
                 "Interface administrativa simplificada"
             ]
+        },
+        {
+            "version": "1.0.1",
+            "notes": [
+                "Correção de inconsistência nas chaves de permissão",
+                "Padronização para formato de permissões por método HTTP"
+            ]
         }
     ],
     "apis": [
@@ -29,12 +38,17 @@
             "name": "Positions API",
             "description": "API para gestão de cargos e competências.",
             "type": "interna",
-            "baseUrl": "http://localhost:3000/api/v1",
+            "baseUrl": "http://localhost:3000/api",
             "swaggerUrl": "http://localhost:3000/docs-json",
             "contextPath": "/api/v1/positions",
             "status": "ativa",
-            "permission": "managePositions",
-            "permissionDescription": "Permite alterar a estrutura de cargos e requisitos de competência."
+            "permissions": {
+                "GET": "positions_view",
+                "POST": "positions_create",
+                "PATCH": "positions_edit",
+                "DELETE": "positions_delete",
+                "description": "Permite alterar a estrutura de cargos e requisitos de competência."
+            }
         }
     ]
 }

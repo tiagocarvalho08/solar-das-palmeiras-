@@ -1,7 +1,7 @@
 {
     "id": "123e4567-e89b-12d3-a456-426614174000",
     "key": "audit",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "name": "Auditoria",
     "description": "Rastreabilidade total e logs de atividades e alterações no sistema.",
     "menuItems": [
@@ -10,8 +10,10 @@
             "title": "Logs de Auditoria",
             "icon": "History",
             "route": "/audit",
-            "permission": "viewLogs",
-            "permissionDescription": "Permite visualizar os logs de auditoria e histórico de alterações."
+            "permissions": {
+                "ALL": "audit_view",
+                "description": "Permite visualizar os logs de auditoria e histórico de alterações."
+            }
         }
     ],
     "dependencies": [
@@ -35,6 +37,13 @@
                 "Snapshots de dados antes e depois das alterações",
                 "Rastreabilidade por ID de correlação"
             ]
+        },
+        {
+            "version": "1.0.4",
+            "notes": [
+                "Correção de inconsistência nas chaves de permissão",
+                "Padronização para formato de permissões por método HTTP"
+            ]
         }
     ],
     "apis": [
@@ -46,8 +55,10 @@
             "swaggerUrl": "http://localhost:3000/docs-json",
             "contextPath": "/api/v1/audit",
             "status": "ativa",
-            "permission": "queryLogs",
-            "permissionDescription": "Permite realizar buscas avançadas nos logs de auditoria via API."
+            "permissions": {
+                "GET": "audit_view",
+                "description": "Permite realizar buscas avançadas nos logs de auditoria via API."
+            }
         }
     ]
 }

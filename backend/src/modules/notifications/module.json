@@ -1,7 +1,7 @@
 {
     "id": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
     "key": "notifications",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "name": "Notificações",
     "description": "Central de comunicações multicanal e gestão de alertas do sistema.",
     "menuItems": [
@@ -10,16 +10,20 @@
             "title": "Notificações",
             "icon": "Bell",
             "route": "/notifications",
-            "permission": "viewNotifications",
-            "permissionDescription": "Permite visualizar o histórico de notificações recebidas."
+            "permissions": {
+                "ALL": "notifications_view",
+                "description": "Permite visualizar o histórico de notificações recebidas."
+            }
         },
         {
             "id": "c5982845-f0d5-430c-99d9-693179294246",
             "title": "Enviar Notificação",
             "icon": "Send",
             "route": "/notifications/send",
-            "permission": "sendNotifications",
-            "permissionDescription": "Permite enviar notificações manuais e via CSV para outros usuários."
+            "permissions": {
+                "ALL": "notifications_send",
+                "description": "Permite enviar notificações manuais e via CSV para outros usuários."
+            }
         }
     ],
     "dependencies": [
@@ -49,6 +53,13 @@
                 "Melhoria na UI: modal de detalhes funcional na listagem",
                 "Correção de erro 401 na API frontend"
             ]
+        },
+        {
+            "version": "1.0.4",
+            "notes": [
+                "Correção de inconsistência nas chaves de permissão",
+                "Padronização para formato de permissões por método HTTP"
+            ]
         }
     ],
     "apis": [
@@ -56,12 +67,16 @@
             "name": "Notifications API",
             "description": "API para envio e gestão de notificações multicanal.",
             "type": "interna",
-            "baseUrl": "http://localhost:3000/api/v1",
+            "baseUrl": "http://localhost:3000/api",
             "swaggerUrl": "http://localhost:3000/docs-json",
             "contextPath": "/api/v1/notifications",
             "status": "ativa",
-            "permission": "manageNotifications",
-            "permissionDescription": "Permite gerenciar fluxos e disparos automáticos de notificações."
+            "permissions": {
+                "GET": "notifications_view",
+                "POST": "notifications_send",
+                "PATCH": "notifications_manage",
+                "description": "Permite gerenciar fluxos e disparos automáticos de notificações."
+            }
         }
     ]
 }
