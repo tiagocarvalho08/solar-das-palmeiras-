@@ -38,7 +38,17 @@ Se preferir rodar os serviços individualmente:
     ```
 
 
-## 🔄 Changelog Recente (2026-01-23)
+## 🔄 Changelog Recente (2026-02-04)
+
+### Correções e Melhorias
+1.  **Módulo Kanban (v1.3.0)**:
+    - **Filtros Avançados**: Implementada barra de filtros expansível no header do board.
+        - Filtros por Título/Descrição, Responsável (Assignee), Status (TODO, DOING...), Pontos (Range) e Card Pai.
+        - Filtros aplicados localmente com debounce para alta performance.
+    - **UI/UX**:
+        - Correção do background do workspace para respeitar a variável CSS global (`--background-color`) configurável via módulo de Customization.
+        - Desabilitado drag-and-drop enquanto filtros estão ativos para evitar inconsistências visuais.
+    - **Internacionalização**: Adicionada tradução completa para os Status do Kanban (Todo, Doing, etc) e labels dos filtros.
 
 ### Correções e Melhorias
 1.  **Módulo Drive (v1.1.0)**:
