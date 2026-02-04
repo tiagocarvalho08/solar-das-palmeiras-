@@ -73,7 +73,7 @@ export class KanbanService implements OnModuleInit {
             items: [
                 { key: 'ai_enabled', type: 'boolean', labelI18nKey: 'kanban:config.ai_enabled', defaultValue: 'false', scope: 'GLOBAL' },
                 { key: 'openai_api_key', type: 'password', labelI18nKey: 'kanban:config.openai_api_key', scope: 'GLOBAL', condition: { key: 'ai_enabled', operator: 'eq', value: true } },
-                { key: 'openai_model', type: 'select', labelI18nKey: 'kanban:config.openai_model', options: ['gpt-4o', 'gpt-4-turbo', 'gpt-3.5-turbo'], defaultValue: 'gpt-4o', scope: 'GLOBAL', condition: { key: 'ai_enabled', operator: 'eq', value: true } },
+                { key: 'openai_model', type: 'select', labelI18nKey: 'kanban:config.openai_model', options: ['gpt-4o', 'gpt-4-turbo', 'gpt-3.5-turbo', 'gpt-5.2'], defaultValue: 'gpt-4o', scope: 'GLOBAL', condition: { key: 'ai_enabled', operator: 'eq', value: true } },
                 { key: 'openai_base_url', type: 'text', labelI18nKey: 'kanban:config.openai_base_url', defaultValue: 'https://api.openai.com/v1', scope: 'GLOBAL', condition: { key: 'ai_enabled', operator: 'eq', value: true } },
             ]
         });

@@ -179,6 +179,7 @@ export const kanbanEn = {
         targetField: 'Target Field',
         description: 'Description',
         acceptanceCriteria: 'Acceptance Criteria',
+        chat: 'Chat / Discussion',
     },
     config: {
         title: 'Kanban Board',
@@ -370,6 +371,7 @@ export const kanbanPt = {
         targetField: 'Campo de Destino',
         description: 'Descrição',
         acceptanceCriteria: 'Critérios de Aceite',
+        chat: 'Chat / Discussão',
     },
     config: {
         title: 'Quadro Kanban',
