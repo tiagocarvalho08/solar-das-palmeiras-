@@ -54,7 +54,22 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = (propProps) => {
 
         const onWheel = (e: WheelEvent) => {
             if (e.deltaY !== 0) {
-                // If it's a vertical scroll, move horizontally
+                // Check if the mouse is over a card element
+                const target = e.target as HTMLElement;
+                const isOverCard = target.closest('[data-card-item]') !== null;
+
+                if (isOverCard) {
+                    // Mouse is over a card: let the lane scroll vertically (native behavior)
+                    // Find the lane container and ensure it scrolls
+                    const laneContainer = target.closest('[data-lane-droppable]') as HTMLElement;
+                    if (laneContainer) {
+                        // Let the native scroll happen on the lane
+                        // Don't prevent default - allow vertical scroll on the lane
+                        return;
+                    }
+                }
+
+                // Mouse is NOT over a card: scroll the board horizontally
                 container.scrollLeft += e.deltaY;
                 e.preventDefault();
             }
@@ -265,6 +280,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = (propProps) => {
                                             <div
                                                 {...provided.droppableProps}
                                                 ref={provided.innerRef}
+                                                data-lane-droppable="true"
                                                 className={`flex-1 overflow-y-auto p-3 space-y-3 transition-colors ${snapshot.isDraggingOver ? 'bg-blue-50/30' : ''
                                                     }`}
                                             >
@@ -280,6 +296,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = (propProps) => {
                                                                 ref={provided.innerRef}
                                                                 {...provided.draggableProps}
                                                                 {...provided.dragHandleProps}
+                                                                data-card-item="true"
                                                                 style={{
                                                                     ...provided.draggableProps.style,
                                                                     opacity: snapshot.isDragging ? 0.9 : 1,
