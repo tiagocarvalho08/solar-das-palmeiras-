@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
-import { Modal, Button, Input, TextArea, useToast, ConfirmDialog, DatePicker, Checkbox, Select } from '../../../core/ui';
-import { kanbanApi, type Lane, type SquadMember } from '../api/kanbanApi';
-import type { Card, CardComment } from '../api/kanbanApi';
+import { Modal, Button, Input, TextArea, useToast, ConfirmDialog, DatePicker, Checkbox, Select, AsyncSelect } from '../../../core/ui';
+import { kanbanApi } from '../api/kanbanApi';
+import type { Lane, SquadMember, CardType, Card, CardComment } from '../api/kanbanApi';
 import { useTranslation } from 'react-i18next';
 import { User, MessageSquare, Trash2, Clock, ShieldCheck, Layout } from 'lucide-react';
 import { format } from 'date-fns';
@@ -26,6 +26,8 @@ export const CardModal: React.FC<CardModalProps> = ({ cardId, isOpen, onClose, o
 
     const [availableLanes, setAvailableLanes] = useState<Lane[]>([]);
     const [squadMembers, setSquadMembers] = useState<SquadMember[]>([]);
+    const [cardTypes, setCardTypes] = useState<CardType[]>([]);
+    const [allCards, setAllCards] = useState<Card[]>([]);
 
     // Comments state
     const [commentContent, setCommentContent] = useState('');
@@ -51,7 +53,10 @@ export const CardModal: React.FC<CardModalProps> = ({ cardId, isOpen, onClose, o
                 kanbanApi.getLanesBySprintId(cardData.lane.sprintId).then(setAvailableLanes).catch(console.error);
             }
             if (cardData.lane?.sprint?.squadId) {
-                kanbanApi.getSquadMembers(cardData.lane.sprint.squadId).then(setSquadMembers).catch(console.error);
+                const squadId = cardData.lane.sprint.squadId;
+                kanbanApi.getSquadMembers(squadId).then(setSquadMembers).catch(console.error);
+                kanbanApi.getCardTypesBySquad(squadId).then(setCardTypes).catch(console.error);
+                kanbanApi.getCardsBySquad(squadId).then(setAllCards).catch(console.error);
             }
         } catch (error) {
             const errorMessage = extractErrorMessage(error, t);
@@ -307,6 +312,22 @@ export const CardModal: React.FC<CardModalProps> = ({ cardId, isOpen, onClose, o
 
                                     <div className="flex flex-col gap-1">
                                         <label className="text-xs font-medium text-gray-500 flex items-center gap-1">
+                                            <div className="w-3 h-3 rounded bg-blue-500 opacity-60" />
+                                            {t('kanban:card.type')}
+                                        </label>
+                                        <Select
+                                            value={card.typeId || ''}
+                                            options={[
+                                                { label: t('common:select'), value: '' },
+                                                ...cardTypes.map(t => ({ label: t.name, value: t.id }))
+                                            ]}
+                                            onChange={(e) => handleUpdateField('typeId', e.target.value)}
+                                            className="w-full"
+                                        />
+                                    </div>
+
+                                    <div className="flex flex-col gap-1">
+                                        <label className="text-xs font-medium text-gray-500 flex items-center gap-1">
                                             <div className="w-3 h-3 rounded-full border border-current opacity-60" />
                                             {t('kanban:card.status')}
                                         </label>
@@ -317,8 +338,32 @@ export const CardModal: React.FC<CardModalProps> = ({ cardId, isOpen, onClose, o
                                                 { label: 'DOING', value: 'DOING' },
                                                 { label: 'DONE', value: 'DONE' },
                                                 { label: 'CANCELED', value: 'CANCELED' },
+                                                { label: 'BLOCKED', value: 'BLOCKED' },
                                             ]}
                                             onChange={(e) => handleUpdateField('status', e.target.value)}
+                                            className="w-full"
+                                        />
+                                    </div>
+
+                                    <div className="flex flex-col gap-1">
+                                        <label className="text-xs font-medium text-gray-500 flex items-center gap-1">
+                                            <div className="w-3 h-3 border border-gray-400 rounded-sm" />
+                                            Parent Card
+                                        </label>
+                                        <AsyncSelect<Card>
+                                            value={allCards.find(c => c.id === card.parentId) || null}
+                                            onChange={(selected) => handleUpdateField('parentId', selected?.id || null)}
+                                            loadOptions={async (query) => {
+                                                return allCards.filter(c =>
+                                                    c.id !== card.id &&
+                                                    (c.title.toLowerCase().includes(query.toLowerCase()) ||
+                                                        String(c.order).includes(query))
+                                                );
+                                            }}
+                                            getOptionLabel={(c) => `#${c.order} [${c.type?.name || 'No Type'}] ${c.title}`}
+                                            getOptionValue={(c) => c.id}
+                                            placeholder={allCards.length ? t('common:select') : t('common:loading')}
+                                            key={`parent-select-${allCards.length}`}
                                             className="w-full"
                                         />
                                     </div>

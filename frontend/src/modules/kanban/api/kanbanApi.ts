@@ -25,6 +25,14 @@ export interface SquadMember {
     lastReadChatAt?: string;
 }
 
+export interface CardType {
+    id: string;
+    name: string;
+    color: string;
+    squadId: string;
+    isSystemDefault?: boolean;
+}
+
 export interface Sprint {
     id: string;
     name: string;
@@ -71,6 +79,10 @@ export interface Card {
         id: string;
         fullName: string;
     };
+    typeId?: string;
+    type?: CardType;
+    parentId?: string;
+    parent?: Card;
     createdAt: string;
     updatedAt: string;
 }
@@ -98,6 +110,8 @@ export interface CreateCardDto {
     points?: number;
     isCommunity?: boolean;
     assigneeId?: string;
+    typeId?: string;
+    parentId?: string;
     order?: number;
 }
 
@@ -108,6 +122,17 @@ export interface UpdateCardDto extends Partial<CreateCardDto> {
 export interface CreateCardCommentDto {
     content: string;
     type?: 'PUBLIC' | 'INTERNAL';
+}
+
+export interface CreateCardTypeDto {
+    name: string;
+    color: string;
+    squadId: string;
+}
+
+export interface UpdateCardTypeDto {
+    name?: string;
+    color?: string;
 }
 
 export interface PaginatedResponse<T> {
@@ -357,6 +382,11 @@ export const kanbanApi = {
     },
 
     // Cards
+    getCardsBySquad: async (squadId: string): Promise<Card[]> => {
+        const response = await apiClient.get(`/kanban/squads/${squadId}/cards`);
+        return response.data;
+    },
+
     getCardsByLane: async (laneId: string): Promise<Card[]> => {
         const response = await apiClient.get(`/kanban/lanes/${laneId}/cards`);
         return response.data;
@@ -424,6 +454,28 @@ export const kanbanApi = {
     },
     markChatRead: async (squadId: string): Promise<void> => {
         await apiClient.post(`/kanban/squads/${squadId}/chat/read`);
+    },
+
+
+
+    // Card Types
+    getCardTypesBySquad: async (squadId: string): Promise<CardType[]> => {
+        const response = await apiClient.get(`/kanban/card-types/squad/${squadId}`);
+        return response.data;
+    },
+
+    createCardType: async (data: CreateCardTypeDto): Promise<CardType> => {
+        const response = await apiClient.post('/kanban/card-types', data);
+        return response.data;
+    },
+
+    updateCardType: async (id: string, data: UpdateCardTypeDto): Promise<CardType> => {
+        const response = await apiClient.patch(`/kanban/card-types/${id}`, data);
+        return response.data;
+    },
+
+    deleteCardType: async (id: string): Promise<void> => {
+        await apiClient.delete(`/kanban/card-types/${id}`);
     },
 
     moveCardsToSprint: async (targetSprintId: string, cardIds: string[]): Promise<void> => {

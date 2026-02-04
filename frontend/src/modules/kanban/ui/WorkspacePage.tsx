@@ -7,7 +7,7 @@ import type { Squad, Sprint, SprintMetrics } from '../api/kanbanApi';
 import { KanbanBoard } from './KanbanBoard';
 import { SquadChat } from './SquadChat';
 import { BurndownChart } from './BurndownChart';
-import { MessageSquare, ChevronDown, Activity, Calendar, Award, AlertCircle, Settings, Users } from 'lucide-react';
+import { MessageSquare, ChevronDown, Activity, Calendar, Award, AlertCircle, Settings, Users, Tag } from 'lucide-react';
 import { Menu, Transition } from '@headlessui/react';
 import { useAuth } from '../../auth/context/AuthContext';
 import { Plus } from 'lucide-react';
@@ -364,6 +364,17 @@ export const WorkspacePage: React.FC = () => {
                                                     >
                                                         <Settings size={16} className="mr-3" />
                                                         {t('kanban:lane.title')}
+                                                    </button>
+                                                )}
+                                            </Menu.Item>
+                                            <Menu.Item>
+                                                {({ active }) => (
+                                                    <button
+                                                        onClick={() => navigate('/kanban/card-types')}
+                                                        className={`${active ? 'bg-gray-100' : ''} flex w-full items-center px-4 py-2 text-sm text-gray-700`}
+                                                    >
+                                                        <Tag size={16} className="mr-3" />
+                                                        {t('kanban:card.types')}
                                                     </button>
                                                 )}
                                             </Menu.Item>

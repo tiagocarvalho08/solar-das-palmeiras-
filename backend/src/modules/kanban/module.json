@@ -14,6 +14,16 @@
                 "GET": "kanban_view",
                 "description": "Permite visualizar a lista de squads e seus membros."
             }
+        },
+        {
+            "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567892",
+            "title": "Tipos de Card",
+            "icon": "Tags",
+            "route": "/kanban/card-types",
+            "permissions": {
+                "GET": "viewCardTypes",
+                "description": "Permite visualizar e gerenciar tipos de card."
+            }
         }
     ],
     "apis": [
@@ -120,6 +130,22 @@
             "permissions": {
                 "GET": "kanban_view",
                 "description": "Permite visualizar cards em uma raia."
+            }
+        },
+        {
+            "name": "Kanban Card Types API",
+            "description": "API para gestão de tipos de cards do Kanban.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/kanban/card-types",
+            "status": "ativa",
+            "permissions": {
+                "GET": "viewCardTypes",
+                "POST": "manageCardTypes",
+                "PATCH": "manageCardTypes",
+                "DELETE": "manageCardTypes",
+                "description": "Permite gerenciar tipos de card (criar, editar, excluir)."
             }
         }
     ],

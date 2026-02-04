@@ -29,7 +29,16 @@ export const CardItem: React.FC<CardItemProps> = ({ card, onClick }) => {
         >
             <div className="flex justify-between items-start mb-2">
                 <div className="flex flex-col gap-1 w-full mr-2">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
+                        {card.type && (
+                            <span
+                                className="text-[10px] px-1.5 py-0.5 rounded font-bold uppercase tracking-wider w-fit"
+                                style={{ backgroundColor: `${card.type.color}20`, color: card.type.color }}
+                                title="Type"
+                            >
+                                {card.type.name}
+                            </span>
+                        )}
                         {card.isCommunity && (
                             <span title={t('kanban:card.isCommunity')} className="text-amber-500 flex-shrink-0">
                                 <Share2Icon size={14} />
@@ -38,7 +47,8 @@ export const CardItem: React.FC<CardItemProps> = ({ card, onClick }) => {
                         <span className={`text-[10px] px-1.5 py-0.5 rounded font-bold uppercase tracking-wider w-fit ${card.status === 'DONE' ? 'bg-green-100 text-green-700' :
                             card.status === 'DOING' ? 'bg-blue-100 text-blue-700' :
                                 card.status === 'CANCELED' ? 'bg-red-100 text-red-700' :
-                                    'bg-gray-100 text-gray-600'
+                                    card.status === 'BLOCKED' ? 'bg-red-600 text-white' :
+                                        'bg-gray-100 text-gray-600'
                             }`}>
                             {card.status}
                         </span>
@@ -46,6 +56,11 @@ export const CardItem: React.FC<CardItemProps> = ({ card, onClick }) => {
                     <h4 className="text-sm font-medium text-gray-800 line-clamp-2 transition-colors group-hover:text-blue-600">
                         {card.title}
                     </h4>
+                    {card.parent && (
+                        <div className="text-[10px] text-gray-400 flex items-center gap-1">
+                            <span className="font-bold">Parent:</span> #{card.parent.order || '?'}: {card.parent.title.substring(0, 15)}...
+                        </div>
+                    )}
                 </div>
             </div>
 

@@ -22,6 +22,12 @@ export class CardController {
         return this.kanbanService.createCard(laneId, dto, req.user.id);
     }
 
+    @Get('squads/:squadId/cards')
+    @RequirePermissions('kanban_view')
+    async getCardsBySquad(@Param('squadId') squadId: string) {
+        return this.kanbanService.findCardsBySquadId(squadId);
+    }
+
     @Get('lanes/:laneId/cards')
     @RequirePermissions('kanban_view')
     async getCardsByLane(@Param('laneId') laneId: string) {
