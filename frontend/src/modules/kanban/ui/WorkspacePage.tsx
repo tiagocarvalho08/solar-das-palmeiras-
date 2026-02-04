@@ -78,8 +78,14 @@ export const WorkspacePage: React.FC = () => {
             try {
                 const res = await kanbanApi.getSprintsBySquadId(selectedSquad.id);
                 setSprints(res);
-                const active = res.find(s => s.isActive) || res[0];
+
+                // Prioritize: Active > Open > First in list
+                const active = res.find(s => s.isActive || s.status === 'active');
+                const open = res.find(s => s.status === 'open');
+
                 if (active) setSelectedSprint(active);
+                else if (open) setSelectedSprint(open);
+                else if (res.length > 0) setSelectedSprint(res[0]);
                 else setSelectedSprint(null);
             } catch (err) { error(t('common:error')); }
         };
