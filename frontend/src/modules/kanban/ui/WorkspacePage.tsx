@@ -48,7 +48,7 @@ export const WorkspacePage: React.FC = () => {
 
     // Filters State
     const [isFilterOpen, setIsFilterOpen] = useState(false);
-    const [filters, setFilters] = useState<KanbanFilters>({});
+    const [filters, setFilters] = useState<KanbanFilters>({ status: [] });
     const [members, setMembers] = useState<SquadMember[]>([]);
 
     // Initial Load: Squads
@@ -430,6 +430,7 @@ export const WorkspacePage: React.FC = () => {
                     filters={filters}
                     onFilterChange={setFilters}
                     members={members}
+                    squadId={selectedSquad?.id || ''}
                 />
 
                 {/* Content Area */}

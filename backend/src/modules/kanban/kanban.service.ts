@@ -28,6 +28,7 @@ import { TypeORMQueryBuilder } from '../../common/utils/typeorm-query-builder';
 import { AuditService } from '../audit/audit.service';
 import { User } from '../users/user.entity';
 import { AutomationService } from './automation.service';
+import { getKanbanTranslation } from './kanban.i18n';
 
 export interface ChatThreadItem {
     type: 'MESSAGE' | 'CARD';
@@ -763,9 +764,14 @@ export class KanbanService implements OnModuleInit {
             if (oldData.status !== updated.status) {
                 const user = await this.userRepository.findOne({ where: { id: userId } });
                 const userName = user?.preferredName || user?.fullName || 'User';
+                const msg = getKanbanTranslation('pt-BR', 'system.statusChanged')
+                    .replace('{{user}}', userName)
+                    .replace('{{old}}', oldData.status)
+                    .replace('{{new}}', updated.status);
+
                 await this.createCardComment(id, {
-                    content: `${userName} changed status from ${oldData.status} to ${updated.status}`,
-                    type: CommentType.INTERNAL
+                    content: msg,
+                    type: CommentType.PUBLIC
                 }, userId);
             }
 
@@ -776,9 +782,14 @@ export class KanbanService implements OnModuleInit {
                 const oldLane = oldData.lane?.name || 'Previous Lane';
                 const newLane = (await this.laneRepository.findOne({ where: { id: updated.laneId } }))?.name || 'New Lane';
 
+                const msg = getKanbanTranslation('pt-BR', 'system.cardMoved')
+                    .replace('{{user}}', userName)
+                    .replace('{{old}}', oldLane)
+                    .replace('{{new}}', newLane);
+
                 await this.createCardComment(id, {
-                    content: `${userName} moved card from ${oldLane} to ${newLane}`,
-                    type: CommentType.INTERNAL
+                    content: msg,
+                    type: CommentType.PUBLIC
                 }, userId);
             }
         }

@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Patch, Delete, Body, Param, UseGuards, Req } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Delete, Body, Param, UseGuards, Req, ForbiddenException } from '@nestjs/common';
 import { KanbanService } from './kanban.service';
 import { CreateCardDto, UpdateCardDto, CreateCardCommentDto } from './dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -54,12 +54,15 @@ export class CardController {
 
     // Comentários
     @Post('cards/:id/comments')
-    @RequirePermissions('kanban_view') // Qualquer um que vê pode comentar? Ou kanban_edit? Assumindo view por enquanto.
+    @RequirePermissions('kanban_view') // View is enough to comment publicly, but check internal below
     async addComment(
         @Param('id') id: string,
         @Body() dto: CreateCardCommentDto,
         @Req() req: any,
     ) {
+        if (dto.type === 'INTERNAL' && !req.user.permissions?.includes('kanban_private_chat') && !req.user.permissions?.includes('kanban_edit')) {
+            throw new ForbiddenException('You do not have permission to post internal notes');
+        }
         return this.kanbanService.createCardComment(id, dto, req.user.id);
     }
 
@@ -67,7 +70,7 @@ export class CardController {
     @RequirePermissions('kanban_view')
     async getComments(@Param('id') id: string, @Req() req: any) {
 
-        const canViewInternal = req.user.permissions?.includes('kanban_view_internal_notes');
+        const canViewInternal = req.user.permissions?.includes('kanban_private_chat') || req.user.permissions?.includes('kanban_edit');
         return this.kanbanService.findCommentsByCardId(id, canViewInternal);
     }
 }

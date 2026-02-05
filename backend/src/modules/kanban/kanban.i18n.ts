@@ -9,6 +9,10 @@ export const KanbanI18n = {
             newCardsValidationError: 'Um ou mais cards possuem dados inválidos e a operação foi abortada.',
             laneNotFound: 'Raia "{{lane}}" não encontrada na sprint atual.',
             maxCardsExceeded: 'O limite máximo de {{max}} cards foi atingido. Apenas os primeiros {{max}} foram criados.',
+        },
+        system: {
+            statusChanged: '{{user}} alterou o status de {{old}} para {{new}}',
+            cardMoved: '{{user}} moveu o card de {{old}} para {{new}}',
         }
     },
     'en-US': {
@@ -21,6 +25,10 @@ export const KanbanI18n = {
             newCardsValidationError: 'One or more cards have invalid data and the operation was aborted.',
             laneNotFound: 'Lane "{{lane}}" not found in the current sprint.',
             maxCardsExceeded: 'The maximum limit of {{max}} cards was reached. Only the first {{max}} were created.',
+        },
+        system: {
+            statusChanged: '{{user}} changed status from {{old}} to {{new}}',
+            cardMoved: '{{user}} moved card from {{old}} to {{new}}',
         }
     }
 };

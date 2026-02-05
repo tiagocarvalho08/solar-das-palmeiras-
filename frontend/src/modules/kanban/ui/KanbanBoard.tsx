@@ -43,7 +43,10 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = (propProps) => {
     const scrollContainerRef = useRef<HTMLDivElement>(null);
 
     // Helper to check if any filter is active
-    const isFiltered = filters && Object.values(filters).some(v => v !== undefined && v !== '');
+    const isFiltered = filters && Object.values(filters).some((v) => {
+        if (Array.isArray(v)) return v.length > 0;
+        return v !== undefined && v !== '';
+    });
 
     useEffect(() => {
         // If loading, the element is not rendered yet
@@ -185,7 +188,9 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = (propProps) => {
                     return false;
                 }
             }
-            if (filters.status && card.status !== filters.status) return false;
+            if (filters.status && filters.status.length > 0) {
+                if (!filters.status.includes(card.status)) return false;
+            }
 
             if (filters.pointsMin !== undefined && card.points <= filters.pointsMin) return false;
             if (filters.pointsMax !== undefined && card.points >= filters.pointsMax) return false;

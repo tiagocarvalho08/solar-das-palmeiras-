@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Input, Select } from '../../../core/ui';
+import { Input, Select, AsyncSelect, MultiSelect } from '../../../core/ui';
 import { X, Filter as FilterIcon } from 'lucide-react';
-import type { SquadMember } from '../api/kanbanApi';
+import { kanbanApi } from '../api/kanbanApi';
+import type { SquadMember, Card } from '../api/kanbanApi';
 
 export interface KanbanFilters {
     text?: string;
     assigneeId?: string;
-    status?: string;
+    status?: string[];
     parentId?: string;
     pointsMin?: number;
     pointsMax?: number;
@@ -19,6 +20,7 @@ interface KanbanFiltersBarProps {
     filters: KanbanFilters;
     onFilterChange: (filters: KanbanFilters) => void;
     members: SquadMember[];
+    squadId: string;
 }
 
 export const KanbanFiltersBar: React.FC<KanbanFiltersBarProps> = ({
@@ -27,14 +29,35 @@ export const KanbanFiltersBar: React.FC<KanbanFiltersBarProps> = ({
     filters,
     onFilterChange,
     members,
+    squadId,
 }) => {
     const { t } = useTranslation(['kanban', 'common']);
     const [localFilters, setLocalFilters] = useState<KanbanFilters>(filters);
+    const [allCards, setAllCards] = useState<Card[]>([]);
 
     // Sync external changes
     useEffect(() => {
-        setLocalFilters(filters);
+        setLocalFilters({
+            ...filters,
+            status: filters.status || []
+        });
     }, [filters]);
+
+    // Load cards for Parent Filter
+    useEffect(() => {
+        if (isOpen && squadId) {
+            const fetchCards = async () => {
+                try {
+                    const cards = await kanbanApi.getCardsBySquad(squadId);
+                    setAllCards(cards);
+                } catch (error) {
+                    console.error('Failed to load cards for filter', error);
+                }
+            };
+            // Only fetch if empty or likely stale? For now fetch on open to be fresh
+            fetchCards();
+        }
+    }, [isOpen, squadId]);
 
     // Apply changes immediately for Selects, debounce for Inputs
     const handleChange = (key: keyof KanbanFilters, value: any) => {
@@ -43,7 +66,7 @@ export const KanbanFiltersBar: React.FC<KanbanFiltersBarProps> = ({
 
         // Se for select, aplica logo. Se for texto, o efeito debounce pega.
         // Nota: O Select do DS dispara onChange com evento nativo
-        if (key === 'assigneeId' || key === 'status') {
+        if (key === 'assigneeId' || key === 'status' || key === 'parentId') {
             onFilterChange(newFilters);
         }
     };
@@ -54,14 +77,13 @@ export const KanbanFiltersBar: React.FC<KanbanFiltersBarProps> = ({
             if (
                 localFilters.text !== filters.text ||
                 localFilters.pointsMin !== filters.pointsMin ||
-                localFilters.pointsMax !== filters.pointsMax ||
-                localFilters.parentId !== filters.parentId
+                localFilters.pointsMax !== filters.pointsMax
             ) {
                 onFilterChange(localFilters);
             }
         }, 500);
         return () => clearTimeout(timer);
-    }, [localFilters.text, localFilters.pointsMin, localFilters.pointsMax, localFilters.parentId]);
+    }, [localFilters.text, localFilters.pointsMin, localFilters.pointsMax]);
 
     if (!isOpen) return null;
 
@@ -80,7 +102,6 @@ export const KanbanFiltersBar: React.FC<KanbanFiltersBarProps> = ({
     ];
 
     const statusOptions = [
-        { value: '', label: t('common:all') },
         { value: 'TODO', label: t('kanban:status.TODO') },
         { value: 'DOING', label: t('kanban:status.DOING') },
         { value: 'DONE', label: t('kanban:status.DONE') },
@@ -132,11 +153,12 @@ export const KanbanFiltersBar: React.FC<KanbanFiltersBarProps> = ({
 
                 {/* Status Filter */}
                 <div>
-                    <Select
+                    <MultiSelect
                         label={t('kanban:filters.status')}
-                        value={localFilters.status || ''}
-                        onChange={(e) => handleChange('status', e.target.value)}
+                        value={localFilters.status || []}
+                        onChange={(value) => handleChange('status', value)}
                         options={statusOptions}
+                        placeholder={t('common:all')}
                     />
                 </div>
 
@@ -162,16 +184,23 @@ export const KanbanFiltersBar: React.FC<KanbanFiltersBarProps> = ({
                     />
                 </div>
 
-                {/* Parent Filter (Simple Input for now as loading all cards is heavy) */}
-                {/* Or maybe a text input for Parent ID/Title search? */}
-                {/* User asked for Parent Filter. Usually requires a dropdown. */}
-                {/* I'll use a text input for now as implementing a async select for cards is out of scope/too complex without a proper endpoint */}
+                {/* Parent Filter */}
                 <div>
-                    <Input
+                    <AsyncSelect<Card>
                         label={t('kanban:filters.parent')}
-                        value={localFilters.parentId || ''}
-                        onChange={(e) => handleChange('parentId', e.target.value)}
-                        placeholder="ID..."
+                        value={allCards.find(c => c.id === localFilters.parentId) || null}
+                        onChange={(selected) => handleChange('parentId', selected?.id || '')}
+                        loadOptions={async (query) => {
+                            return (allCards || []).filter(c =>
+                            (c.title.toLowerCase().includes(query.toLowerCase()) ||
+                                String(c.order).includes(query))
+                            );
+                        }}
+                        getOptionLabel={(c) => `#${c.order} ${c.title}`}
+                        getOptionValue={(c) => c.id}
+                        placeholder={allCards.length ? t('common:all') : t('common:loading')}
+                        key={`parent-filter-${allCards.length}`}
+                        className="w-full"
                     />
                 </div>
 

@@ -80,6 +80,11 @@ export class PermissionsGuard implements CanActivate {
         // Buscar permissões ativas do usuário
         const userPermissions = await this.permissionsService.findActiveByUser(user.id);
 
+        // Attach permissions to request for Controllers usage
+        if (request.user) {
+            request.user.permissions = userPermissions.map(up => up.permissionId);
+        }
+
         // Verificar se tem a permissão exata
         const hasPermission = userPermissions.some(up => up.permissionId === requiredPermissionKey);
 
