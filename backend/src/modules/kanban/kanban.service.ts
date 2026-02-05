@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException, ConflictException, BadRequestException, OnModuleInit, Logger } from '@nestjs/common';
 import { ConfigurationService } from '../configuration/configuration.service';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, ILike, Not } from 'typeorm';
+import { Repository, ILike, Not, In } from 'typeorm';
 import { Squad } from './entities/squad.entity';
 import { SquadMember } from './entities/squad-member.entity';
 import { Sprint, SprintStatus } from './entities/sprint.entity';
@@ -929,39 +929,41 @@ export class KanbanService implements OnModuleInit {
                 .getMany();
         }
 
-        const totalPoints = cards.reduce((acc, card) => acc + (card.points || 0), 0);
+        const backlogLaneIds = lanes.filter(l => l.isBacklog).map(l => l.id);
+        const totalPoints = cards.reduce((acc, card) => {
+            if (card.status === 'CANCELED') return acc;
+            if (backlogLaneIds.includes(card.laneId)) return acc;
+            return acc + (card.points || 0);
+        }, 0);
         const donePoints = cards.filter(c => c.status === 'DONE').reduce((acc, card) => acc + (card.points || 0), 0);
         const unscoredCards = cards.filter(c => c.points === 0).length;
 
-        // Average Velocity (Last 5 Closed Sprints)
-        const closedSprints = await this.sprintRepository.find({
-            where: {
-                squadId: sprint.squadId,
-                status: SprintStatus.CLOSED
-            },
-            order: { endDate: 'DESC' }, // Most recent first
-            take: 5
+        // Average Velocity (All Sprints of the Squad)
+        const allSprints = await this.sprintRepository.find({
+            where: { squadId: sprint.squadId }
         });
 
-        // We need to calculate points for those sprints. This might be heavy if not optimized.
-        // For now, let's just do it. Ideally we should store 'velocity' on Sprint entity when closing.
+        const allSprintsIds = allSprints.map(s => s.id);
         let totalVelocity = 0;
-        let count = 0;
+        const sprintCount = allSprints.length;
 
-        for (const s of closedSprints) {
-            const sLanes = await this.laneRepository.find({ where: { sprintId: s.id } });
-            const sLaneIds = sLanes.map(l => l.id);
-            if (sLaneIds.length > 0) {
-                const sCards = await this.cardRepository.createQueryBuilder('card')
-                    .where('card.laneId IN (:...sLaneIds)', { sLaneIds: sLaneIds })
-                    .andWhere('card.status = :status', { status: 'DONE' }) // Simplified velocity check
-                    .getMany();
-                totalVelocity += sCards.reduce((acc, c) => acc + (c.points || 0), 0);
-                count++;
+        if (allSprintsIds.length > 0) {
+            const allLanesResults = await this.laneRepository.find({
+                where: { sprintId: In(allSprintsIds) }
+            });
+            const allLaneIds = allLanesResults.map(l => l.id);
+
+            if (allLaneIds.length > 0) {
+                const result = await this.cardRepository.createQueryBuilder('card')
+                    .select('SUM(card.points)', 'sum')
+                    .where('card.laneId IN (:...allLaneIds)', { allLaneIds })
+                    .andWhere('card.status = :status', { status: 'DONE' })
+                    .getRawOne();
+                totalVelocity = Number(result.sum || 0);
             }
         }
 
-        const averageSprintPoints = count > 0 ? Math.round(totalVelocity / count) : 0;
+        const averageSprintPoints = sprintCount > 0 ? Math.round(totalVelocity / sprintCount) : 0;
 
         // Burndown Calculation
         const startDate = new Date(sprint.startDate);
