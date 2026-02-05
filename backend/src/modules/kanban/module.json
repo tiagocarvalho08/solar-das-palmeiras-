@@ -1,7 +1,7 @@
 {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
     "key": "kanban",
-    "version": "1.4.2",
+    "version": "1.5.0",
     "name": "Kanban",
     "description": "Gerenciamento de quadros Kanban, Squads, Sprints, Raias e Cards.",
     "menuItems": [
@@ -117,6 +117,19 @@
                 "PATCH": "kanban_edit",
                 "DELETE": "kanban_edit",
                 "description": "Permite gerenciar cards (criar, editar, excluir, comentar)."
+            }
+        },
+        {
+            "name": "Kanban Cards API v2",
+            "description": "API v2 para criação de cards no topo da raia.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v2/kanban/lanes/:laneId/cards",
+            "status": "ativa",
+            "permissions": {
+                "POST": "kanban_create_card_at_top",
+                "description": "Permite criar cards diretamente no topo da raia (Posição 1)."
             }
         },
         {

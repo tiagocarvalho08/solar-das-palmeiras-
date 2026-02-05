@@ -402,6 +402,13 @@ export const kanbanApi = {
         return response.data;
     },
 
+    createCardV2: async (laneId: string, data: CreateCardDto): Promise<Card> => {
+        const response = await apiClient.post(`/kanban/lanes/${laneId}/cards`, data, {
+            headers: { 'x-api-version': '2' }
+        });
+        return response.data;
+    },
+
     updateCard: async (id: string, data: UpdateCardDto): Promise<Card> => {
         const response = await apiClient.patch(`/kanban/cards/${id}`, data);
         return response.data;

@@ -674,6 +674,47 @@ export class KanbanService implements OnModuleInit {
         return saved;
     }
 
+    async createCardAtTop(laneId: string, dto: CreateCardDto, reporterId: string): Promise<Card> {
+        const lane = await this.findLaneById(laneId);
+
+        // Incrementar a ordem de todos os cards existentes nesta raia
+        await this.cardRepository
+            .createQueryBuilder()
+            .update(Card)
+            .set({ order: () => '"order" + 1' })
+            .where('laneId = :laneId', { laneId })
+            .execute();
+
+        const card = this.cardRepository.create({
+            ...dto,
+            laneId,
+            reporterId,
+            order: 1, // Sempre a primeira posição
+            status: dto.status || 'TODO',
+        });
+
+        const saved = await this.cardRepository.save(card);
+
+        // Registro de Auditoria detalhado confore contrato
+        await this.auditService.registerEvent({
+            operation: 'CARD_CREATED_AT_TOP',
+            moduleName: 'kanban',
+            detail: {
+                cardId: saved.id,
+                cardTitle: saved.title,
+                laneId: laneId,
+                laneName: lane.name,
+                reporterId: reporterId,
+                initialOrder: 1,
+                action: 'New card inserted at top, existing cards shifted downstream'
+            },
+        });
+
+        await this.auditService.logDataChange('kanban_cards', saved.id, 'INSERT', null, saved);
+
+        return saved;
+    }
+
     async findCardsBySquadId(squadId: string): Promise<Card[]> {
         return this.cardRepository.find({
             where: { lane: { sprint: { squadId: squadId } } },
