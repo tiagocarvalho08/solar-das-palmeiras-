@@ -9,6 +9,7 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { extractErrorMessage } from '../../../core/utils/error';
 
+
 interface CardModalProps {
     cardId: string;
     isOpen: boolean;
@@ -180,7 +181,7 @@ export const CardModal: React.FC<CardModalProps> = ({ cardId, isOpen, onClose, o
             ) : card && (
                 <div className="flex flex-col md:flex-row gap-6">
                     {/* Main Content */}
-                    <div className="flex-1 space-y-6">
+                    <div className="flex-1 min-w-0 space-y-6">
                         {/* Description */}
                         <div>
                             <div className="flex items-center justify-between mb-2">
@@ -210,7 +211,7 @@ export const CardModal: React.FC<CardModalProps> = ({ cardId, isOpen, onClose, o
                                 </div>
                             ) : (
                                 <div
-                                    className="text-gray-700 whitespace-pre-wrap bg-gray-50 p-3 rounded-md border border-gray-200 text-sm min-h-[100px] cursor-text hover:bg-gray-100 transition-colors prose prose-sm max-w-none"
+                                    className="text-gray-700 whitespace-pre-wrap bg-gray-50 p-3 rounded-md border border-gray-200 text-sm min-h-[100px] cursor-text hover:bg-gray-100 transition-colors prose prose-sm max-w-none break-all"
                                     onClick={() => {
                                         setTempValue(card.description || '');
                                         setEditingField('description');
@@ -237,7 +238,7 @@ export const CardModal: React.FC<CardModalProps> = ({ cardId, isOpen, onClose, o
                                         </div>
 
                                         {/* Content */}
-                                        <div className="flex-1">
+                                        <div className="flex-1 min-w-0">
                                             <div className="flex items-center gap-2 mb-0.5">
                                                 <span className="text-sm font-bold text-gray-900">
                                                     {comment.author.fullName}
@@ -252,7 +253,7 @@ export const CardModal: React.FC<CardModalProps> = ({ cardId, isOpen, onClose, o
                                                     </span>
                                                 )}
                                             </div>
-                                            <div className={`text-sm text-gray-700 leading-relaxed ${comment.type === 'INTERNAL' ? 'bg-amber-50 p-2 rounded border border-amber-100' : ''} prose prose-sm max-w-none`}>
+                                            <div className={`text-sm text-gray-700 leading-relaxed ${comment.type === 'INTERNAL' ? 'bg-amber-50 p-2 rounded border border-amber-100' : ''} prose prose-sm max-w-none break-all`}>
                                                 <ReactMarkdown>{comment.content}</ReactMarkdown>
                                             </div>
                                         </div>

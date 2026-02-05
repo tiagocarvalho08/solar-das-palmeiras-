@@ -270,6 +270,14 @@ You MUST respond ONLY with valid JSON in the following format:
                         await this.automationRepository.manager.getRepository(Card).update(card.id, updatePayload);
                         this.logger.log(`[Automation] Card updated with AI response (Field: ${targetField}).`);
                     }
+
+                    // 5c. Always post AI response as Internal Comment for audit
+                    await this.commentRepository.save({
+                        content: `🤖 **AI Response (${targetField}):**\n\n${reply}`,
+                        type: CommentType.INTERNAL,
+                        cardId: card.id,
+                        authorId: botUser.id,
+                    });
                 }
             }
         } catch (err) {
@@ -282,6 +290,18 @@ You MUST respond ONLY with valid JSON in the following format:
      * Creates child cards from the AI response with comments
      */
     private async executeAiNewCards(parentCard: Card, aiReply: string, botUser: User): Promise<void> {
+        // 0. Log AI Raw Response immediately (independent of transaction)
+        try {
+            await this.commentRepository.save({
+                content: `🤖 **AI Raw Response:**\n\n${aiReply}`,
+                type: CommentType.INTERNAL,
+                cardId: parentCard.id,
+                authorId: botUser.id,
+            });
+        } catch (e) {
+            this.logger.error('Failed to save AI raw response log', e);
+        }
+
         const queryRunner = this.dataSource.createQueryRunner();
         await queryRunner.connect();
         await queryRunner.startTransaction();
@@ -477,6 +497,8 @@ You MUST respond ONLY with valid JSON in the following format:
                 cardId: parentCard.id,
                 authorId: botUser.id,
             });
+
+
 
             // 12. Register audit success
             await this.auditService.registerEvent({
