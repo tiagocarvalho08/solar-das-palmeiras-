@@ -158,6 +158,11 @@ export class AutomationService {
                 .replace(/\$cardPoints/g, String(card.points || 0));
 
             this.logger.log(`[Automation] Sending prompt to OpenAI (${model}): ${prompt.substring(0, 50)}...`);
+            this.auditService.registerEvent({
+                operation: 'AI_AGENT_REQUEST',
+                moduleName: 'kanban',
+                detail: { cardId: card.id, model, targetField: config.targetField, prompt: prompt.substring(0, 500) }
+            }).catch(() => { });
 
             // 4. Pre-process Update (Assign to DumontIA, Status DOING, Initial Comment)
             const botUser = await this.getOrCreateDumontIA();
@@ -186,10 +191,11 @@ export class AutomationService {
             this.logger.log(`[Automation] Initial AI comment posted.`);
 
             // 5. Build system prompt based on target field
-            let systemPrompt = 'You are a helpful project management assistant named DumontIA.';
+            let systemPrompt = 'You are a helpful project management assistant named DumontIA. You can use markdown to format your response.';
             if (targetField === 'newCards') {
                 systemPrompt = `You are a helpful project management assistant named DumontIA. 
-You MUST respond ONLY with valid JSON in the following format:
+You can explain your reasoning in text and then provide the data.
+HOWEVER, you MUST include a valid JSON block in your response using the following format:
 {
   "cards": [
     {
@@ -209,7 +215,7 @@ You MUST respond ONLY with valid JSON in the following format:
 - "isCommunity" must be a boolean
 - "comments" must be an array of strings (can be empty)
 - "lane" must match an existing lane name in the sprint
-- Do NOT include any text before or after the JSON object.`;
+- IMPORTANT: Ensure the JSON is valid. If you provide explanation text, put the JSON block at the end.`;
             }
 
             // 6. Call OpenAI
@@ -225,8 +231,7 @@ You MUST respond ONLY with valid JSON in the following format:
                         { role: 'system', content: systemPrompt },
                         { role: 'user', content: prompt }
                     ],
-                    temperature: 0.7,
-                    ...(targetField === 'newCards' ? { response_format: { type: 'json_object' } } : {})
+                    temperature: 0.7
                 })
             });
 
@@ -271,7 +276,7 @@ You MUST respond ONLY with valid JSON in the following format:
                         this.logger.log(`[Automation] Card updated with AI response (Field: ${targetField}).`);
                     }
 
-                    // 5c. Always post AI response as Internal Comment for audit
+                    // 5c. Always post AI response as Internal Comment for audit (preserving full text + JSON)
                     await this.commentRepository.save({
                         content: `🤖 **AI Response (${targetField}):**\n\n${reply}`,
                         type: CommentType.INTERNAL,
@@ -282,6 +287,11 @@ You MUST respond ONLY with valid JSON in the following format:
             }
         } catch (err) {
             this.logger.error('[Automation] Failed to execute AI Agent', err);
+            this.auditService.registerEvent({
+                operation: 'AI_AGENT_ERROR',
+                moduleName: 'kanban',
+                detail: { cardId: card.id, error: err.message }
+            }).catch(() => { });
         }
     }
 
@@ -307,10 +317,16 @@ You MUST respond ONLY with valid JSON in the following format:
         await queryRunner.startTransaction();
 
         try {
-            // 1. Parse and validate JSON
+            // 1. Parse and validate JSON (using extraction helper)
             let payload: AiNewCardsPayload;
+            const jsonString = this.extractJson(aiReply);
+
+            if (!jsonString) {
+                throw new Error('No valid JSON found in AI response');
+            }
+
             try {
-                payload = JSON.parse(aiReply);
+                payload = JSON.parse(jsonString);
             } catch (parseError) {
                 this.logger.error('[Automation] Failed to parse AI JSON response', parseError);
                 await this.postFailureComment(parentCard.id, botUser.id, 'newCardsFailed');
@@ -320,7 +336,7 @@ You MUST respond ONLY with valid JSON in the following format:
                     detail: {
                         parentCardId: parentCard.id,
                         reason: 'JSON parse error',
-                        rawResponse: aiReply.substring(0, 500),
+                        rawResponse: aiReply.substring(0, 1000),
                     },
                 });
                 return;
@@ -634,5 +650,33 @@ You MUST respond ONLY with valid JSON in the following format:
             await this.userRepository.save(user);
         }
         return user;
+    }
+
+    /**
+     * Extracts the first JSON object from a string
+     * Useful when AI returns text explanation followed by JSON
+     */
+    private extractJson(input: string): string | null {
+        try {
+            // Priority 1: Check for markdown code blocks
+            const codeBlockRegex = /```(?:json)?\s*([\s\S]*?)```/i;
+            const match = input.match(codeBlockRegex);
+            if (match && match[1]) {
+                return match[1].trim();
+            }
+
+            // Priority 2: Find the first '{' and last '}'
+            const firstBrace = input.indexOf('{');
+            const lastBrace = input.lastIndexOf('}');
+
+            if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+                return input.substring(firstBrace, lastBrace + 1);
+            }
+
+            return null;
+        } catch (e) {
+            this.logger.error('Error extracting JSON from string', e);
+            return null;
+        }
     }
 }

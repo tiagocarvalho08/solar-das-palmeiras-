@@ -25,6 +25,10 @@
 
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
+### 🔄 Changelog Recente (v1.5.1)
+- **Módulo Kanban**: Implementação de extração de JSON via Regex para permitir respostas de IA conversacionais (Texto + JSON).
+- **IA**: Desativado `json_object` mode para suporte a explicações textuais integradas.
+
 ## Permissions System (RBAC)
 
 The application implements a granular permissions system based on the `module.json` configuration of each module.
