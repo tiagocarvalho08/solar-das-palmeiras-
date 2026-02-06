@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Patch, Delete, Body, Param, UseGuards, Req, ForbiddenException } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Delete, Body, Param, UseGuards, Req, ForbiddenException, Version } from '@nestjs/common';
 import { KanbanService } from './kanban.service';
 import { CreateCardDto, UpdateCardDto, CreateCardCommentDto } from './dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -13,13 +13,23 @@ export class CardController {
 
     @Post('lanes/:laneId/cards')
     @RequirePermissions('kanban_create_card')
-
     async createCard(
         @Param('laneId') laneId: string,
         @Body() dto: CreateCardDto,
         @Req() req: any,
     ) {
         return this.kanbanService.createCard(laneId, dto, req.user.id);
+    }
+
+    @Version('2')
+    @Post('lanes/:laneId/cards')
+    @RequirePermissions('kanban_create_card_at_top')
+    async createCardV2(
+        @Param('laneId') laneId: string,
+        @Body() dto: CreateCardDto,
+        @Req() req: any,
+    ) {
+        return this.kanbanService.createCardAtTop(laneId, dto, req.user.id);
     }
 
     @Get('squads/:squadId/cards')

@@ -244,7 +244,7 @@ export const CardModal: React.FC<CardModalProps> = ({ cardId, isOpen, onClose, o
                                                     {comment.author.fullName}
                                                 </span>
                                                 <span className="text-xs text-gray-400">
-                                                    {format(new Date(comment.createdAt), 'HH:mm', { locale: ptBR })}
+                                                    {format(new Date(comment.createdAt), 'dd/MM/yyyy HH:mm', { locale: ptBR })}
                                                 </span>
                                                 {comment.type === 'INTERNAL' && (
                                                     <span className="ml-auto flex items-center gap-1 text-[10px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded font-medium" title={t('kanban:comment.internal')}>

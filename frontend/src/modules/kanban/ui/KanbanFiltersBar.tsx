@@ -94,6 +94,7 @@ export const KanbanFiltersBar: React.FC<KanbanFiltersBarProps> = ({
     };
 
     const assigneeOptions = [
+        { value: '', label: t('common:all') },
         { value: 'unassigned', label: t('kanban:common.unassigned') },
         ...members.map(m => ({
             value: m.userId,
@@ -147,7 +148,6 @@ export const KanbanFiltersBar: React.FC<KanbanFiltersBarProps> = ({
                         value={localFilters.assigneeId || ''}
                         onChange={(e) => handleChange('assigneeId', e.target.value)}
                         options={assigneeOptions}
-                        placeholder={t('common:all')}
                     />
                 </div>
 
@@ -198,7 +198,6 @@ export const KanbanFiltersBar: React.FC<KanbanFiltersBarProps> = ({
                         }}
                         getOptionLabel={(c) => `#${c.order} ${c.title}`}
                         getOptionValue={(c) => c.id}
-                        placeholder={allCards.length ? t('common:all') : t('common:loading')}
                         key={`parent-filter-${allCards.length}`}
                         className="w-full"
                     />

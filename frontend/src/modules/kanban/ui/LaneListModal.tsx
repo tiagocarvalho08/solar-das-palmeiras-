@@ -159,7 +159,14 @@ export const LaneListModal: React.FC<LaneListModalProps> = ({
                     </div>
 
                     {showForm && (
-                        <form onSubmit={handleSubmit} className="space-y-4 p-4 border border-slate-700 rounded bg-slate-800/50">
+                        <form
+                            onSubmit={handleSubmit}
+                            className="space-y-4 p-4 border rounded shadow-sm"
+                            style={{
+                                backgroundColor: 'var(--input-bg-color)',
+                                borderColor: 'var(--primary-color)40',
+                            }}
+                        >
                             <div>
                                 <Input
                                     label={t('kanban:lane.name')}
@@ -183,7 +190,7 @@ export const LaneListModal: React.FC<LaneListModalProps> = ({
                     {loading ? (
                         <div className="text-center py-4">{t('common:loading')}</div>
                     ) : lanes.length === 0 ? (
-                        <div className="text-center py-8 text-slate-500">{t('kanban:lane.noLanes')}</div>
+                        <div className="text-center py-8 opacity-50" style={{ color: 'var(--text-secondary)' }}>{t('kanban:lane.noLanes')}</div>
                     ) : (
                         <DragDropContext onDragEnd={handleDragEnd}>
                             <Droppable droppableId="lanes-list">
@@ -199,22 +206,22 @@ export const LaneListModal: React.FC<LaneListModalProps> = ({
                                                     <div
                                                         ref={provided.innerRef}
                                                         {...provided.draggableProps}
-                                                        className={`flex items-center justify-between p-4 border rounded transition-all ${snapshot.isDragging
-                                                            ? 'bg-slate-700 border-blue-500 shadow-lg scale-[1.02]'
-                                                            : lane.isBacklog
-                                                                ? 'bg-blue-900/30 border-blue-700/50 hover:bg-blue-900/40'
-                                                                : 'bg-slate-800/50 border-slate-700 hover:bg-slate-800'
-                                                            }`}
+                                                        className={`flex items-center justify-between p-4 border rounded transition-all shadow-sm ${snapshot.isDragging ? 'scale-[1.02] shadow-lg' : ''}`}
+                                                        style={{
+                                                            backgroundColor: snapshot.isDragging ? 'var(--input-bg-color)' : (lane.isBacklog ? 'var(--primary-color)10' : 'var(--input-bg-color)'),
+                                                            borderColor: snapshot.isDragging ? 'var(--primary-color)' : (lane.isBacklog ? 'var(--primary-color)40' : 'var(--tertiary-color)'),
+                                                            color: 'var(--text-main)',
+                                                        }}
                                                     >
                                                         <div className="flex items-center gap-3">
                                                             <div
                                                                 {...provided.dragHandleProps}
-                                                                className="cursor-grab active:cursor-grabbing p-1 rounded hover:bg-slate-700/50"
+                                                                className="cursor-grab active:cursor-grabbing p-1 rounded hover:bg-black/5"
                                                             >
-                                                                <GripVertical size={16} className="text-slate-500" />
+                                                                <GripVertical size={16} style={{ color: 'var(--text-secondary)' }} />
                                                             </div>
                                                             <div>
-                                                                <span className="font-medium text-slate-200">{lane.name}</span>
+                                                                <span className="font-medium" style={{ color: 'var(--text-main)' }}>{lane.name}</span>
                                                                 {lane.isBacklog && (
                                                                     <span className="ml-2 px-2 py-0.5 text-xs rounded-full bg-blue-500 text-white">
                                                                         {t('kanban:lane.backlog')}

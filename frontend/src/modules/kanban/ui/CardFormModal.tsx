@@ -99,7 +99,7 @@ export const CardFormModal: React.FC<CardFormModalProps> = ({
             if (!payload.typeId) delete payload.typeId;
             if (!payload.parentId) delete payload.parentId;
 
-            await kanbanApi.createCard(laneId, payload);
+            await kanbanApi.createCardV2(laneId, payload);
             success(t('kanban:card.createSuccess'));
             onSuccess();
             onClose();

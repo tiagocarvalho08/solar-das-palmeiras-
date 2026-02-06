@@ -161,10 +161,23 @@ export const LaneAutomationConfigModal: React.FC<LaneAutomationConfigModalProps>
 
                         {/* Show instructions when newCards is selected */}
                         {configData.targetField === 'newCards' && (
-                            <div className="bg-purple-50 border border-purple-200 rounded-lg p-4 space-y-2">
-                                <p className="text-sm font-medium text-purple-800">{t('kanban:automation.newCardsTitle')}</p>
-                                <p className="text-xs text-purple-600">{t('kanban:automation.newCardsDescription')}</p>
-                                <div className="text-xs text-gray-600 bg-white p-2 rounded border font-mono">
+                            <div
+                                className="border rounded-lg p-4 space-y-2 shadow-inner"
+                                style={{
+                                    backgroundColor: 'var(--primary-color)05',
+                                    borderColor: 'var(--primary-color)20',
+                                }}
+                            >
+                                <p className="text-sm font-medium" style={{ color: 'var(--primary-color)' }}>{t('kanban:automation.newCardsTitle')}</p>
+                                <p className="text-xs opacity-80" style={{ color: 'var(--text-secondary)' }}>{t('kanban:automation.newCardsDescription')}</p>
+                                <div
+                                    className="text-xs p-2 rounded border font-mono overflow-x-auto"
+                                    style={{
+                                        backgroundColor: 'var(--input-bg-color)',
+                                        color: 'var(--text-main)',
+                                        borderColor: 'var(--tertiary-color)',
+                                    }}
+                                >
                                     {`{
   "cards": [
     {
@@ -209,7 +222,14 @@ export const LaneAutomationConfigModal: React.FC<LaneAutomationConfigModalProps>
                                     <div className="text-center text-gray-500 py-8">{t('kanban:automation.noAutomations')}</div>
                                 )}
                                 {automations.map(auto => (
-                                    <div key={auto.id} className="border p-4 rounded flex justify-between items-center bg-gray-50">
+                                    <div
+                                        key={auto.id}
+                                        className="border p-4 rounded flex justify-between items-center shadow-sm"
+                                        style={{
+                                            backgroundColor: 'var(--input-bg-color)',
+                                            borderColor: 'var(--tertiary-color)',
+                                        }}
+                                    >
                                         <div className="flex items-center gap-3">
                                             {auto.type === AutomationType.STATUS_CHANGE && <Zap className="text-yellow-500" />}
                                             {auto.type === AutomationType.NOTIFICATION && <Bell className="text-blue-500" />}
@@ -239,7 +259,13 @@ export const LaneAutomationConfigModal: React.FC<LaneAutomationConfigModalProps>
                         )}
                     </>
                 ) : (
-                    <div className="bg-gray-50 p-4 rounded-lg border">
+                    <div
+                        className="p-4 rounded-lg border shadow-sm"
+                        style={{
+                            backgroundColor: 'var(--input-bg-color)',
+                            borderColor: 'var(--primary-color)40',
+                        }}
+                    >
                         <h4 className="font-medium mb-4">{editingId ? t('common:edit') : t('kanban:automation.new')}</h4>
 
                         {!selectedType ? (
@@ -269,13 +295,21 @@ export const LaneAutomationConfigModal: React.FC<LaneAutomationConfigModalProps>
                         ) : (
                             <div className="space-y-4">
                                 <div className="flex items-center justify-between">
-                                    <span className="font-medium text-sm text-gray-500">
+                                    <span className="font-medium text-sm opacity-70" style={{ color: 'var(--text-secondary)' }}>
                                         {t('kanban:automation.type')}: {' '}
-                                        {selectedType === AutomationType.STATUS_CHANGE && t('kanban:automation.autoStatus')}
-                                        {selectedType === AutomationType.NOTIFICATION && t('kanban:automation.notification')}
-                                        {selectedType === AutomationType.AI_UPDATE && t('kanban:automation.aiAgent')}
+                                        <span style={{ color: 'var(--text-main)' }}>
+                                            {selectedType === AutomationType.STATUS_CHANGE && t('kanban:automation.autoStatus')}
+                                            {selectedType === AutomationType.NOTIFICATION && t('kanban:automation.notification')}
+                                            {selectedType === AutomationType.AI_UPDATE && t('kanban:automation.aiAgent')}
+                                        </span>
                                     </span>
-                                    <button onClick={() => { setSelectedType(null); setConfigData({}); }} className="text-xs text-blue-600 hover:underline">{t('kanban:automation.changeType')}</button>
+                                    <button
+                                        onClick={() => { setSelectedType(null); setConfigData({}); }}
+                                        className="text-xs hover:underline"
+                                        style={{ color: 'var(--primary-color)' }}
+                                    >
+                                        {t('kanban:automation.changeType')}
+                                    </button>
                                 </div>
 
                                 {renderConfigForm()}
