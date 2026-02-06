@@ -10,8 +10,9 @@ import { BurndownChart } from './BurndownChart';
 import { MessageSquare, ChevronDown, Activity, Calendar, Award, AlertCircle, Settings, Users, Tag } from 'lucide-react';
 import { Menu, Transition } from '@headlessui/react';
 import { useAuth } from '../../auth/context/AuthContext';
-import { Plus } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { SprintListModal } from './SprintListModal';
+import { KanbanTrashModal } from './KanbanTrashModal';
 import { LaneListModal } from './LaneListModal';
 import { SquadMembersModal } from './SquadMembersModal';
 import { KanbanFiltersBar, type KanbanFilters } from './KanbanFiltersBar';
@@ -44,6 +45,7 @@ export const WorkspacePage: React.FC = () => {
     // Modal States for Gear Menu
     const [isLaneModalOpen, setIsLaneModalOpen] = useState(false);
     const [isMembersModalOpen, setIsMembersModalOpen] = useState(false);
+    const [isTrashModalOpen, setIsTrashModalOpen] = useState(false);
     const [kanbanRefreshKey, setKanbanRefreshKey] = useState(0);
 
     // Filters State
@@ -393,6 +395,17 @@ export const WorkspacePage: React.FC = () => {
                                                     </button>
                                                 )}
                                             </Menu.Item>
+                                            <Menu.Item>
+                                                {({ active }) => (
+                                                    <button
+                                                        onClick={() => setIsTrashModalOpen(true)}
+                                                        className={`${active ? 'bg-gray-100' : ''} flex w-full items-center px-4 py-2 text-sm text-red-600`}
+                                                    >
+                                                        <Trash2 size={16} className="mr-3" />
+                                                        {t('kanban:trash.title')}
+                                                    </button>
+                                                )}
+                                            </Menu.Item>
                                         </div>
                                     </Menu.Items>
                                 </Transition>
@@ -574,6 +587,16 @@ export const WorkspacePage: React.FC = () => {
                     onClose={() => setIsMembersModalOpen(false)}
                     squadId={selectedSquad.id}
                     squadName={selectedSquad.name}
+                />
+            )}
+
+            {selectedSquad && (
+                <KanbanTrashModal
+                    isOpen={isTrashModalOpen}
+                    onClose={() => setIsTrashModalOpen(false)}
+                    squadId={selectedSquad.id}
+                    squadName={selectedSquad.name}
+                    onRestore={() => setKanbanRefreshKey(prev => prev + 1)}
                 />
             )}
         </div>

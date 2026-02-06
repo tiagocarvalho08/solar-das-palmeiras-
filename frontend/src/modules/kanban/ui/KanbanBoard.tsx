@@ -109,7 +109,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = (propProps) => {
 
             const newCardsPerLane: Record<string, Card[]> = {};
             sortedLanes.forEach((lane, index) => {
-                newCardsPerLane[lane.id] = cardsResults[index];
+                newCardsPerLane[lane.id] = cardsResults[index].filter(c => c.status !== 'CANCELED');
             });
 
             setCardsPerLane(newCardsPerLane);

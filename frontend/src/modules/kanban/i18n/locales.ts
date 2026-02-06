@@ -138,6 +138,7 @@ export const kanbanEn = {
         by: 'By',
         card: 'CARD',
         chat: 'CHAT',
+        trash: 'Trash',
     },
     workspace: {
         movePending: 'Move Pending Cards',
@@ -351,6 +352,7 @@ export const kanbanPt = {
         by: 'Por',
         card: 'CARD',
         chat: 'CHAT',
+        trash: 'Lixeira',
     },
     workspace: {
         movePending: 'Mover Cards Pendentes',
@@ -414,6 +416,12 @@ export const kanbanPt = {
         parent: 'Card Pai',
         pointsMin: 'Pontos >',
         pointsMax: 'Pontos <',
+    },
+    trash: {
+        title: 'Cards Cancelados',
+        searchPlaceholder: 'Buscar por título ou descrição...',
+        noCards: 'Nenhum card cancelado encontrado.',
+        restore: 'Restaurar',
     },
     status: {
         TODO: 'A Fazer',
