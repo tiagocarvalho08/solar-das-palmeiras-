@@ -41,6 +41,11 @@ Se preferir rodar os serviços individualmente:
 ## 🔄 Changelog Recente (2026-02-04)
 
 ### Correções e Melhorias
+1.  **Módulo Kanban (v1.5.1)**:
+    - **IA & Automação**: Corrigida a persistência das respostas do ChatGPT.
+        - Implementada extração robusta de JSON, permitindo que a IA envie texto explicativo e dados técnicos na mesma mensagem.
+        - Desativado o modo JSON estrito da API para conversas mais ricas.
+        - Garantida a gravação integral de texto e JSON no chat (comentários).
 1.  **Módulo Kanban (v1.3.0)**:
     - **Filtros Avançados**: Implementada barra de filtros expansível no header do board.
         - Filtros por Título/Descrição, Responsável (Assignee), Status (TODO, DOING...), Pontos (Range) e Card Pai.
