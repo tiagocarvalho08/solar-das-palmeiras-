@@ -1,0 +1,665 @@
+import React, { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { portalApi } from '../api/portalApi';
+import { Button, Input, useToast, ConfirmDialog, IconSelector, ColorPicker, FontSelector } from '../../../core/ui';
+import { extractErrorMessage } from '../../../core/utils/error';
+import { Save, Eye, Layout, Plus, GripVertical, Trash, Settings2, Image, CheckCircle, TrendingUp, Users } from 'lucide-react';
+import {
+    DndContext,
+    closestCenter,
+    KeyboardSensor,
+    PointerSensor,
+    useSensor,
+    useSensors,
+} from '@dnd-kit/core';
+import type { DragEndEvent } from '@dnd-kit/core';
+import {
+    arrayMove,
+    SortableContext,
+    sortableKeyboardCoordinates,
+    verticalListSortingStrategy,
+    useSortable
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+
+interface PortalField {
+    field_key: string;
+    field_type: string;
+    text_value?: string;
+    image_id?: string;
+}
+
+interface PortalSession {
+    id?: string;
+    _tempId?: string;
+    session_type: string;
+    fields: PortalField[];
+}
+
+interface PortalPage {
+    id?: string;
+    title: string;
+    slug: string;
+    status: string;
+    sessions: PortalSession[];
+}
+
+interface SortableItemProps {
+    id: string;
+    session: PortalSession;
+    onRemove: (id: string) => void;
+    onEdit: (session: PortalSession) => void;
+}
+
+const SortableSession = ({ id, session, onRemove, onEdit }: SortableItemProps) => {
+    const {
+        attributes,
+        listeners,
+        setNodeRef,
+        transform,
+        transition,
+        isDragging
+    } = useSortable({ id });
+
+    const style = {
+        transform: CSS.Transform.toString(transform),
+        transition,
+        zIndex: isDragging ? 10 : 1,
+    };
+
+    return (
+        <div ref={setNodeRef} style={style} className="mb-4 group relative">
+            <div className="bg-white border rounded-xl shadow-sm hover:border-blue-300 transition-colors overflow-hidden">
+                <div className="flex items-center justify-between p-3 border-b bg-gray-50">
+                    <div className="flex items-center gap-3">
+                        <div {...attributes} {...listeners} className="cursor-grab active:cursor-grabbing p-1 hover:bg-gray-200 rounded">
+                            <GripVertical className="w-4 h-4 text-gray-400" />
+                        </div>
+                        <span className="text-sm font-semibold capitalize bg-blue-100 text-blue-700 px-2 py-0.5 rounded">
+                            {session.session_type}
+                        </span>
+                    </div>
+                    <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <Button variant="ghost" size="sm" onClick={() => onEdit(session)}>
+                            <Settings2 className="w-4 h-4 mr-1" /> Configurar
+                        </Button>
+                        <Button variant="ghost" size="sm" className="text-red-600 hover:bg-red-50" onClick={() => onRemove(id)}>
+                            <Trash className="w-4 h-4" />
+                        </Button>
+                    </div>
+                </div>
+                <div className="p-4 bg-gray-50/50 min-h-[60px] flex items-center justify-center text-gray-400 italic text-sm">
+                    {session.fields?.find((f: PortalField) => f.field_key === 'title')?.text_value || 'Sem título'}
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export const PageEditor: React.FC<{ isNew?: boolean }> = ({ isNew }) => {
+    const { id } = useParams();
+    const navigate = useNavigate();
+    const { t } = useTranslation(['portal', 'common']);
+
+    const [page, setPage] = useState<PortalPage>({ title: '', slug: '', status: 'DRAFT', sessions: [] });
+    const [loading, setLoading] = useState(!isNew);
+    const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
+    const [errorMsg, setErrorMsg] = useState<string | null>(null);
+    const { success } = useToast();
+
+    const sensors = useSensors(
+        useSensor(PointerSensor),
+        useSensor(KeyboardSensor, {
+            coordinateGetter: sortableKeyboardCoordinates,
+        })
+    );
+
+    // Definição dos templates de campos para cada tipo de sessão
+    const SESSION_TEMPLATES: Record<string, PortalField[]> = {
+        hero: [
+            { field_key: 'title', field_type: 'TEXT', text_value: 'Título Principal' },
+            { field_key: 'titleFont', field_type: 'FONT', text_value: 'Inter' },
+            { field_key: 'subtitle', field_type: 'TEXT', text_value: 'Subtítulo atraente aqui para engajar seu público.' },
+            { field_key: 'subtitleFont', field_type: 'FONT', text_value: 'Inter' },
+            { field_key: 'imageUrl', field_type: 'TEXT', text_value: 'https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=1600&q=80' },
+            { field_key: 'ctaText', field_type: 'TEXT', text_value: 'Começar Agora' },
+            { field_key: 'ctaFont', field_type: 'FONT', text_value: 'Inter' },
+            { field_key: 'ctaLink', field_type: 'TEXT', text_value: '#' },
+            { field_key: 'titleColor', field_type: 'COLOR', text_value: '#ffffff' },
+            { field_key: 'subtitleColor', field_type: 'COLOR', text_value: '#e5e7eb' },
+            { field_key: 'btnColor', field_type: 'COLOR', text_value: '#2563eb' },
+            { field_key: 'btnTextColor', field_type: 'COLOR', text_value: '#ffffff' },
+            { field_key: 'bgColor', field_type: 'COLOR', text_value: '#1f2937' },
+        ],
+        features: [
+            { field_key: 'title', field_type: 'TEXT', text_value: 'Nossas Funcionalidades' },
+            { field_key: 'titleFont', field_type: 'FONT', text_value: 'Inter' },
+            { field_key: 'titleColor', field_type: 'COLOR', text_value: '#111827' },
+            { field_key: 'cardBgColor', field_type: 'COLOR', text_value: '#ffffff' },
+            // Feat 1
+            { field_key: 'feat1_title', field_type: 'TEXT', text_value: 'Alta Performance' },
+            { field_key: 'feat1_titleFont', field_type: 'FONT', text_value: 'Inter' },
+            { field_key: 'feat1_desc', field_type: 'TEXT', text_value: 'Sua plataforma rodando com a máxima velocidade sempre.' },
+            { field_key: 'feat1_descFont', field_type: 'FONT', text_value: 'Inter' },
+            { field_key: 'feat1_icon', field_type: 'TEXT', text_value: 'Zap' },
+            { field_key: 'feat1_iconColor', field_type: 'COLOR', text_value: '#2563eb' },
+            // Feat 2
+            { field_key: 'feat2_title', field_type: 'TEXT', text_value: 'Segurança Total' },
+            { field_key: 'feat2_titleFont', field_type: 'FONT', text_value: 'Inter' },
+            { field_key: 'feat2_desc', field_type: 'TEXT', text_value: 'Dados criptografados e protegidos com tecnologia de ponta.' },
+            { field_key: 'feat2_descFont', field_type: 'FONT', text_value: 'Inter' },
+            { field_key: 'feat2_icon', field_type: 'TEXT', text_value: 'Shield' },
+            { field_key: 'feat2_iconColor', field_type: 'COLOR', text_value: '#2563eb' },
+            // Feat 3
+            { field_key: 'feat3_title', field_type: 'TEXT', text_value: 'Suporte 24/7' },
+            { field_key: 'feat3_titleFont', field_type: 'FONT', text_value: 'Inter' },
+            { field_key: 'feat3_desc', field_type: 'TEXT', text_value: 'Nossa equipe está sempre pronta para te ajudar.' },
+            { field_key: 'feat3_descFont', field_type: 'FONT', text_value: 'Inter' },
+            { field_key: 'feat3_icon', field_type: 'TEXT', text_value: 'Headphones' },
+            { field_key: 'feat3_iconColor', field_type: 'COLOR', text_value: '#2563eb' },
+        ],
+        banner: [
+            { field_key: 'title', field_type: 'TEXT', text_value: 'Título de Impacto' },
+            { field_key: 'description', field_type: 'TEXT', text_value: 'Descrição curta para convencer o usuário.' },
+            { field_key: 'ctaText', field_type: 'TEXT', text_value: 'Clique Aqui' },
+            { field_key: 'ctaLink', field_type: 'TEXT', text_value: '#' },
+            { field_key: 'bgColor', field_type: 'COLOR', text_value: '#1f2937' },
+            { field_key: 'titleColor', field_type: 'COLOR', text_value: '#ffffff' },
+            { field_key: 'descColor', field_type: 'COLOR', text_value: '#d1d5db' },
+            { field_key: 'btnColor', field_type: 'COLOR', text_value: '#3b82f6' },
+            { field_key: 'btnTextColor', field_type: 'COLOR', text_value: '#ffffff' },
+        ],
+        'card-grid': [
+            { field_key: 'title', field_type: 'TEXT', text_value: 'Nossos Serviços' },
+            { field_key: 'titleColor', field_type: 'COLOR', text_value: '#111827' },
+            { field_key: 'cardBgColor', field_type: 'COLOR', text_value: '#ffffff' },
+            // Card 1
+            { field_key: 'card_1_title', field_type: 'TEXT', text_value: 'Serviço 1' },
+            { field_key: 'card_1_desc', field_type: 'TEXT', text_value: 'Descrição do serviço 1.' },
+            { field_key: 'card_1_icon', field_type: 'TEXT', text_value: 'Zap' },
+            { field_key: 'card_1_iconColor', field_type: 'COLOR', text_value: '#4f46e5' },
+            // Card 2
+            { field_key: 'card_2_title', field_type: 'TEXT', text_value: 'Serviço 2' },
+            { field_key: 'card_2_desc', field_type: 'TEXT', text_value: 'Descrição do serviço 2.' },
+            { field_key: 'card_2_icon', field_type: 'TEXT', text_value: 'Shield' },
+            { field_key: 'card_2_iconColor', field_type: 'COLOR', text_value: '#4f46e5' },
+            // Card 3
+            { field_key: 'card_3_title', field_type: 'TEXT', text_value: 'Serviço 3' },
+            { field_key: 'card_3_desc', field_type: 'TEXT', text_value: 'Descrição do serviço 3.' },
+            { field_key: 'card_3_icon', field_type: 'TEXT', text_value: 'Smile' },
+            { field_key: 'card_3_iconColor', field_type: 'COLOR', text_value: '#4f46e5' },
+            // Card 4
+            { field_key: 'card_4_title', field_type: 'TEXT', text_value: 'Serviço 4' },
+            { field_key: 'card_4_desc', field_type: 'TEXT', text_value: 'Descrição do serviço 4.' },
+            { field_key: 'card_4_icon', field_type: 'TEXT', text_value: 'Settings' },
+            { field_key: 'card_4_iconColor', field_type: 'COLOR', text_value: '#4f46e5' },
+            // Card 5
+            { field_key: 'card_5_title', field_type: 'TEXT', text_value: 'Serviço 5' },
+            { field_key: 'card_5_desc', field_type: 'TEXT', text_value: 'Descrição do serviço 5.' },
+            { field_key: 'card_5_icon', field_type: 'TEXT', text_value: 'Users' },
+            { field_key: 'card_5_iconColor', field_type: 'COLOR', text_value: '#4f46e5' },
+            // Card 6
+            { field_key: 'card_6_title', field_type: 'TEXT', text_value: 'Serviço 6' },
+            { field_key: 'card_6_desc', field_type: 'TEXT', text_value: 'Descrição do serviço 6.' },
+            { field_key: 'card_6_icon', field_type: 'TEXT', text_value: 'Search' },
+            { field_key: 'card_6_iconColor', field_type: 'COLOR', text_value: '#4f46e5' },
+        ],
+        testimonials: [
+            { field_key: 'title', field_type: 'TEXT', text_value: 'O que dizem sobre nós' },
+            { field_key: 'titleColor', field_type: 'COLOR', text_value: '#111827' },
+            { field_key: 'cardBgColor', field_type: 'COLOR', text_value: '#ffffff' },
+            // Testimonial 1
+            { field_key: 'testim_1_name', field_type: 'TEXT', text_value: 'João Silva' },
+            { field_key: 'testim_1_role', field_type: 'TEXT', text_value: 'CEO da Empresa X' },
+            { field_key: 'testim_1_text', field_type: 'TEXT', text_value: 'Excelente serviço, super recomendo!' },
+            { field_key: 'testim_1_avatar', field_type: 'TEXT', text_value: 'https://i.pravatar.cc/150?u=1' },
+            // Testimonial 2
+            { field_key: 'testim_2_name', field_type: 'TEXT', text_value: 'Maria Souza' },
+            { field_key: 'testim_2_role', field_type: 'TEXT', text_value: 'Diretora de Marketing' },
+            { field_key: 'testim_2_text', field_type: 'TEXT', text_value: 'Mudou nosso negócio para melhor.' },
+            { field_key: 'testim_2_avatar', field_type: 'TEXT', text_value: 'https://i.pravatar.cc/150?u=2' },
+            // Testimonial 3
+            { field_key: 'testim_3_name', field_type: 'TEXT', text_value: 'Carlos Pereira' },
+            { field_key: 'testim_3_role', field_type: 'TEXT', text_value: 'CTO' },
+            { field_key: 'testim_3_text', field_type: 'TEXT', text_value: 'A plataforma é robusta e confiável.' },
+            { field_key: 'testim_3_avatar', field_type: 'TEXT', text_value: 'https://i.pravatar.cc/150?u=3' },
+            // Testimonial 4
+            { field_key: 'testim_4_name', field_type: 'TEXT', text_value: 'Ana Clara' },
+            { field_key: 'testim_4_role', field_type: 'TEXT', text_value: 'Gerente de Produto' },
+            { field_key: 'testim_4_text', field_type: 'TEXT', text_value: 'Facilitou muito nosso dia a dia.' },
+            { field_key: 'testim_4_avatar', field_type: 'TEXT', text_value: 'https://i.pravatar.cc/150?u=4' },
+            // Testimonial 5
+            { field_key: 'testim_5_name', field_type: 'TEXT', text_value: 'Pedro Santos' },
+            { field_key: 'testim_5_role', field_type: 'TEXT', text_value: 'Designer' },
+            { field_key: 'testim_5_text', field_type: 'TEXT', text_value: 'Interface intuitiva e bonita.' },
+            { field_key: 'testim_5_avatar', field_type: 'TEXT', text_value: 'https://i.pravatar.cc/150?u=5' },
+            // Testimonial 6
+            { field_key: 'testim_6_name', field_type: 'TEXT', text_value: 'Juliana Costa' },
+            { field_key: 'testim_6_role', field_type: 'TEXT', text_value: 'Analista de Vendas' },
+            { field_key: 'testim_6_text', field_type: 'TEXT', text_value: 'Aumentamos nossas vendas em 30%.' },
+            { field_key: 'testim_6_avatar', field_type: 'TEXT', text_value: 'https://i.pravatar.cc/150?u=6' },
+        ],
+        menu: [
+            { field_key: 'logoUrl', field_type: 'TEXT', text_value: 'https://via.placeholder.com/150x50?text=Logo' },
+            { field_key: 'fontFamily', field_type: 'FONT', text_value: 'Inter' },
+            { field_key: 'bgColor', field_type: 'COLOR', text_value: '#ffffff' },
+            { field_key: 'textColor', field_type: 'COLOR', text_value: '#1f2937' },
+            { field_key: 'btnColor', field_type: 'COLOR', text_value: '#2563eb' },
+            { field_key: 'btnTextColor', field_type: 'COLOR', text_value: '#ffffff' },
+            { field_key: 'ctaText', field_type: 'TEXT', text_value: 'Fale Conosco' },
+            { field_key: 'ctaLink', field_type: 'TEXT', text_value: '#' },
+            { field_key: 'link_1_label', field_type: 'TEXT', text_value: 'Início' },
+            { field_key: 'link_1_url', field_type: 'TEXT', text_value: '#' },
+            { field_key: 'link_2_label', field_type: 'TEXT', text_value: 'Sobre' },
+            { field_key: 'link_2_url', field_type: 'TEXT', text_value: '#' },
+            { field_key: 'link_3_label', field_type: 'TEXT', text_value: 'Serviços' },
+            { field_key: 'link_3_url', field_type: 'TEXT', text_value: '#' },
+            { field_key: 'link_4_label', field_type: 'TEXT', text_value: 'Contato' },
+            { field_key: 'link_4_url', field_type: 'TEXT', text_value: '#' },
+        ],
+        'checklist': [
+            { field_key: 'title', field_type: 'TEXT', text_value: 'Por que nos escolher?' },
+            { field_key: 'titleColor', field_type: 'COLOR', text_value: '#111827' },
+            { field_key: 'titleFont', field_type: 'FONT', text_value: 'Inter' },
+            { field_key: 'bgColor', field_type: 'COLOR', text_value: '#ffffff' },
+            { field_key: 'item_1', field_type: 'TEXT', text_value: 'Alta disponibilidade e performance' },
+            { field_key: 'item_2', field_type: 'TEXT', text_value: 'Suporte técnico especializado 24/7' },
+            { field_key: 'item_3', field_type: 'TEXT', text_value: 'Segurança de dados de ponta a ponta' },
+            { field_key: 'item_4', field_type: 'TEXT', text_value: 'Integração fácil com outras ferramentas' },
+            { field_key: 'iconColor', field_type: 'COLOR', text_value: '#10b981' },
+            { field_key: 'textColor', field_type: 'COLOR', text_value: '#374151' },
+        ],
+        'split-content': [
+            { field_key: 'title', field_type: 'TEXT', text_value: 'Transforme seu negócio' },
+            { field_key: 'description', field_type: 'TEXT', text_value: 'Nossa solução oferece as ferramentas necessárias para escalar sua operação com eficiência.' },
+            { field_key: 'imageUrl', field_type: 'TEXT', text_value: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80' },
+            { field_key: 'ctaText', field_type: 'TEXT', text_value: 'Saiba Mais' },
+            { field_key: 'ctaLink', field_type: 'TEXT', text_value: '#' },
+            { field_key: 'imagePosition', field_type: 'TEXT', text_value: 'right' },
+            { field_key: 'bgColor', field_type: 'COLOR', text_value: '#ffffff' },
+            { field_key: 'textColor', field_type: 'COLOR', text_value: '#1f2937' },
+            { field_key: 'btnColor', field_type: 'COLOR', text_value: '#2563eb' },
+            { field_key: 'btnTextColor', field_type: 'COLOR', text_value: '#ffffff' },
+        ],
+        'stats': [
+            { field_key: 'stat_1_number', field_type: 'TEXT', text_value: '+10k' },
+            { field_key: 'stat_1_label', field_type: 'TEXT', text_value: 'Clientes Satisfeitos' },
+            { field_key: 'stat_2_number', field_type: 'TEXT', text_value: '99.9%' },
+            { field_key: 'stat_2_label', field_type: 'TEXT', text_value: 'Uptime Garantido' },
+            { field_key: 'stat_3_number', field_type: 'TEXT', text_value: '24/7' },
+            { field_key: 'stat_3_label', field_type: 'TEXT', text_value: 'Suporte' },
+            { field_key: 'stat_4_number', field_type: 'TEXT', text_value: '50+' },
+            { field_key: 'stat_4_label', field_type: 'TEXT', text_value: 'Países Atendidos' },
+            { field_key: 'bgColor', field_type: 'COLOR', text_value: '#1f2937' },
+            { field_key: 'numberColor', field_type: 'COLOR', text_value: '#ffffff' },
+            { field_key: 'labelColor', field_type: 'COLOR', text_value: '#9ca3af' },
+        ],
+        'footer-menu': [
+            { field_key: 'logoUrl', field_type: 'TEXT', text_value: 'https://via.placeholder.com/150x50?text=Logo' },
+            { field_key: 'description', field_type: 'TEXT', text_value: 'Sua empresa de confiança para soluções digitais.' },
+            { field_key: 'col_1_title', field_type: 'TEXT', text_value: 'Produto' },
+            { field_key: 'col_1_link_1_label', field_type: 'TEXT', text_value: 'Funcionalidades' },
+            { field_key: 'col_1_link_1_url', field_type: 'TEXT', text_value: '#' },
+            { field_key: 'col_1_link_2_label', field_type: 'TEXT', text_value: 'Preços' },
+            { field_key: 'col_1_link_2_url', field_type: 'TEXT', text_value: '#' },
+            { field_key: 'col_2_title', field_type: 'TEXT', text_value: 'Empresa' },
+            { field_key: 'col_2_link_1_label', field_type: 'TEXT', text_value: 'Sobre Nós' },
+            { field_key: 'col_2_link_1_url', field_type: 'TEXT', text_value: '#' },
+            { field_key: 'col_2_link_2_label', field_type: 'TEXT', text_value: 'Carreiras' },
+            { field_key: 'col_2_link_2_url', field_type: 'TEXT', text_value: '#' },
+            { field_key: 'col_3_title', field_type: 'TEXT', text_value: 'Recursos' },
+            { field_key: 'col_3_link_1_label', field_type: 'TEXT', text_value: 'Blog' },
+            { field_key: 'col_3_link_1_url', field_type: 'TEXT', text_value: '#' },
+            { field_key: 'col_3_link_2_label', field_type: 'TEXT', text_value: 'Ajuda' },
+            { field_key: 'col_3_link_2_url', field_type: 'TEXT', text_value: '#' },
+            { field_key: 'bgColor', field_type: 'COLOR', text_value: '#000000' },
+            { field_key: 'textColor', field_type: 'COLOR', text_value: '#d1d5db' },
+            { field_key: 'titleColor', field_type: 'COLOR', text_value: '#ffffff' },
+        ],
+        'team': [
+            { field_key: 'member_1_name', field_type: 'TEXT', text_value: 'Ana Silva' },
+            { field_key: 'member_1_role', field_type: 'TEXT', text_value: 'CEO & Founder' },
+            { field_key: 'member_1_bio', field_type: 'TEXT', text_value: 'Apaixonada por tecnologia e inovação.' },
+            { field_key: 'member_1_linkedin', field_type: 'TEXT', text_value: 'https://linkedin.com' },
+            { field_key: 'member_2_name', field_type: 'TEXT', text_value: 'Carlos Souza' },
+            { field_key: 'member_2_role', field_type: 'TEXT', text_value: 'CTO' },
+            { field_key: 'member_2_bio', field_type: 'TEXT', text_value: 'Liderando a equipe técnica com excelência.' },
+            { field_key: 'member_2_linkedin', field_type: 'TEXT', text_value: 'https://linkedin.com' },
+            { field_key: 'member_3_name', field_type: 'TEXT', text_value: 'Mariana Costa' },
+            { field_key: 'member_3_role', field_type: 'TEXT', text_value: 'Head of Product' },
+            { field_key: 'member_3_bio', field_type: 'TEXT', text_value: 'Focada na melhor experiência do usuário.' },
+            { field_key: 'member_3_linkedin', field_type: 'TEXT', text_value: 'https://linkedin.com' },
+            { field_key: 'cardBgColor', field_type: 'COLOR', text_value: '#ffffff' },
+            { field_key: 'nameColor', field_type: 'COLOR', text_value: '#1f2937' },
+            { field_key: 'roleColor', field_type: 'COLOR', text_value: '#2563eb' },
+        ],
+        footer: [
+            { field_key: 'companyName', field_type: 'TEXT', text_value: 'Minha Empresa © 2024' },
+            { field_key: 'bgColor', field_type: 'COLOR', text_value: '#1f2937' },
+            { field_key: 'textColor', field_type: 'COLOR', text_value: '#d1d5db' },
+            { field_key: 'linkColor', field_type: 'COLOR', text_value: '#60a5fa' },
+            { field_key: 'link_1_label', field_type: 'TEXT', text_value: 'Termos de Uso' },
+            { field_key: 'link_1_url', field_type: 'TEXT', text_value: '#' },
+            { field_key: 'link_2_label', field_type: 'TEXT', text_value: 'Privacidade' },
+            { field_key: 'link_2_url', field_type: 'TEXT', text_value: '#' },
+        ],
+        'module-embed': [
+            { field_key: 'title', field_type: 'TEXT', text_value: 'Explorar Módulo' },
+            { field_key: 'route', field_type: 'TEXT', text_value: '/kanban' },
+        ]
+    };
+
+    useEffect(() => {
+        if (!isNew && id) {
+            portalApi.getAdminPage(id).then(res => {
+                // Migração on-the-fly para adicionar campos faltantes em sessões antigas
+                const sessionsWithMissingFields = res.data.sessions.map((session: PortalSession) => {
+                    const template = SESSION_TEMPLATES[session.session_type];
+                    if (!template) return session;
+
+                    const existingKeys = new Set(session.fields.map(f => f.field_key));
+                    const missingFields = template.filter(tf => !existingKeys.has(tf.field_key));
+
+                    if (missingFields.length > 0) {
+                        return {
+                            ...session,
+                            fields: [...session.fields, ...missingFields]
+                        };
+                    }
+                    return session;
+                });
+
+                setPage({ ...res.data, sessions: sessionsWithMissingFields });
+                setLoading(false);
+            }).catch(err => {
+                console.error('Falha ao carregar página:', err);
+                setLoading(false);
+            });
+        }
+    }, [id, isNew]);
+
+    const handleDragEnd = (event: DragEndEvent) => {
+        const { active, over } = event;
+        if (over && active.id !== over.id) {
+            setPage((prev) => {
+                const oldIndex = prev.sessions.findIndex((s) => (s.id || s._tempId) === active.id);
+                const newIndex = prev.sessions.findIndex((s) => (s.id || s._tempId) === over.id);
+                return {
+                    ...prev,
+                    sessions: arrayMove(prev.sessions, oldIndex, newIndex),
+                };
+            });
+        }
+    };
+
+    const addSession = (type: string) => {
+        const template = SESSION_TEMPLATES[type] || [];
+        // Deep copy para evitar mutações no template original
+        const fields = JSON.parse(JSON.stringify(template));
+
+        const newSession: PortalSession = {
+            _tempId: `new-${Date.now()}`,
+            session_type: type,
+            fields
+        };
+        setPage(prev => ({
+            ...prev,
+            sessions: [...prev.sessions, newSession]
+        }));
+    };
+
+    const removeSession = (sessionId: string) => {
+        setPage(prev => ({
+            ...prev,
+            sessions: prev.sessions.filter(s => (s.id || s._tempId) !== sessionId)
+        }));
+    };
+
+    const handleSave = async () => {
+        try {
+            const sessionsToSave = page.sessions.map(s => {
+                const { _tempId, ...rest } = s;
+                // Se id começar com 'new-', remova-o pois é um ID temporário do frontend
+                if (rest.id && rest.id.startsWith('new-')) {
+                    delete rest.id;
+                }
+                return rest;
+            });
+
+            if (isNew) {
+                const { data } = await portalApi.createPage({ title: page.title, slug: page.slug });
+                await portalApi.updatePage(data.id, { sessions: sessionsToSave });
+                navigate(`/portal/editor/${data.id}`);
+            } else {
+                await portalApi.updatePage(id!, {
+                    title: page.title,
+                    slug: page.slug,
+                    status: page.status,
+                    sessions: sessionsToSave
+                });
+            }
+            success(t('common:notifications.saveSuccess'));
+        } catch (error: any) {
+            console.error('Erro ao salvar página:', error);
+            setErrorMsg(extractErrorMessage(error, t));
+        }
+    };
+
+    if (loading) return <div className="p-8">Carregando editor...</div>;
+
+    return (
+        <div className="flex flex-col h-screen bg-gray-100">
+            <div className="bg-white border-b px-6 py-3 flex items-center justify-between shadow-sm z-30">
+                <div className="flex items-center gap-4 flex-1">
+                    <Input
+                        value={page.title}
+                        onChange={e => setPage({ ...page, title: e.target.value })}
+                        placeholder="Título da Página"
+                        className="max-w-xs border-none text-xl font-bold focus:ring-0"
+                    />
+                    <span className="text-gray-300">/</span>
+                    <Input
+                        value={page.slug}
+                        onChange={e => setPage({ ...page, slug: e.target.value })}
+                        placeholder="slug-da-pagina"
+                        className="max-w-xs border-none text-gray-500 focus:ring-0"
+                    />
+                </div>
+                <div className="flex items-center gap-3">
+                    <Button variant="ghost" onClick={() => window.open(`/p/${page.slug}`, '_blank')}>
+                        <Eye className="w-4 h-4 mr-2" /> Preview
+                    </Button>
+                    <Button onClick={handleSave}>
+                        <Save className="w-4 h-4 mr-2" /> Salvar
+                    </Button>
+                </div>
+            </div>
+
+            <div className="flex-1 flex overflow-hidden">
+                {/* Biblioteca de Componentes */}
+                <div className="w-72 bg-white border-r overflow-y-auto p-4 flex flex-col gap-4">
+                    <h3 className="font-bold text-gray-500 text-xs uppercase tracking-wider mb-2">Biblioteca</h3>
+
+                    <button onClick={() => addSession('hero')} className="flex items-center gap-3 p-3 rounded-xl border-2 border-dashed border-gray-200 hover:border-blue-400 hover:bg-blue-50 transition-all text-left">
+                        <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center text-blue-600"><Layout className="w-5 h-5" /></div>
+                        <div><span className="block font-semibold text-sm">Hero Section</span><span className="text-xs text-gray-400">Banner principal com CTA</span></div>
+                    </button>
+
+                    <button onClick={() => addSession('features')} className="flex items-center gap-3 p-3 rounded-xl border-2 border-dashed border-gray-200 hover:border-blue-400 hover:bg-blue-50 transition-all text-left">
+                        <div className="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center text-indigo-600"><Layout className="w-5 h-5" /></div>
+                        <div><span className="block font-semibold text-sm">Features</span><span className="text-xs text-gray-400">Lista de benefícios</span></div>
+                    </button>
+
+                    <button onClick={() => addSession('banner')} className="flex items-center gap-3 p-3 rounded-xl border-2 border-dashed border-gray-200 hover:border-blue-400 hover:bg-blue-50 transition-all text-left">
+                        <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center text-green-600"><Layout className="w-5 h-5" /></div>
+                        <div><span className="block font-semibold text-sm">Banner CTA</span><span className="text-xs text-gray-400">Chamada para ação</span></div>
+                    </button>
+
+                    <button onClick={() => addSession('card-grid')} className="flex items-center gap-3 p-3 rounded-xl border-2 border-dashed border-gray-200 hover:border-blue-400 hover:bg-blue-50 transition-all text-left">
+                        <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center text-orange-600"><Layout className="w-5 h-5" /></div>
+                        <div><span className="block font-semibold text-sm">Grid de Cards</span><span className="text-xs text-gray-400">Cards com ícones</span></div>
+                    </button>
+
+                    <button onClick={() => addSession('testimonials')} className="flex items-center gap-3 p-3 rounded-xl border-2 border-dashed border-gray-200 hover:border-blue-400 hover:bg-blue-50 transition-all text-left">
+                        <div className="w-10 h-10 bg-pink-100 rounded-lg flex items-center justify-center text-pink-600"><Layout className="w-5 h-5" /></div>
+                        <div><span className="block font-semibold text-sm">Depoimentos</span><span className="text-xs text-gray-400">Prova social</span></div>
+                    </button>
+
+                    <button onClick={() => addSession('footer')} className="flex items-center gap-3 p-3 rounded-xl border-2 border-dashed border-gray-200 hover:border-blue-400 hover:bg-blue-50 transition-all text-left">
+                        <div className="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center text-gray-600"><Layout className="w-5 h-5" /></div>
+                        <div><span className="block font-semibold text-sm">Rodapé</span><span className="text-xs text-gray-400">Links e Copyright</span></div>
+                    </button>
+
+                    <button onClick={() => addSession('module-embed')} className="flex items-center gap-3 p-3 rounded-xl border-2 border-dashed border-gray-200 hover:border-blue-400 hover:bg-blue-50 transition-all text-left">
+                        <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center text-purple-600"><Layout className="w-5 h-5" /></div>
+                        <div><span className="block font-semibold text-sm">Embebedar Módulo</span><span className="text-xs text-gray-400">Inserir tela de módulo</span></div>
+                    </button>
+
+                    <button onClick={() => addSession('menu')} className="flex items-center gap-3 p-3 rounded-xl border-2 border-dashed border-gray-200 hover:border-blue-400 hover:bg-blue-50 transition-all text-left">
+                        <div className="w-10 h-10 bg-teal-100 rounded-lg flex items-center justify-center text-teal-600"><Layout className="w-5 h-5" /></div>
+                        <div><span className="block font-semibold text-sm">Menu Superior</span><span className="text-xs text-gray-400">Logo e Links</span></div>
+                    </button>
+
+                    <h4 className="font-bold text-gray-900 mt-6 mb-3 px-1">Geral</h4>
+                    <button onClick={() => addSession('split-content')} className="flex items-center gap-3 p-3 rounded-xl border-2 border-dashed border-gray-200 hover:border-blue-400 hover:bg-blue-50 transition-all text-left mb-2">
+                        <div className="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center text-indigo-600"><Image className="w-5 h-5" /></div>
+                        <div><span className="block font-semibold text-sm">Texto + Imagem</span><span className="text-xs text-gray-400">Conteúdo dividido</span></div>
+                    </button>
+                    <button onClick={() => addSession('checklist')} className="flex items-center gap-3 p-3 rounded-xl border-2 border-dashed border-gray-200 hover:border-blue-400 hover:bg-blue-50 transition-all text-left mb-2">
+                        <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center text-green-600"><CheckCircle className="w-5 h-5" /></div>
+                        <div><span className="block font-semibold text-sm">Checklist</span><span className="text-xs text-gray-400">Lista de benefícios</span></div>
+                    </button>
+                    <button onClick={() => addSession('stats')} className="flex items-center gap-3 p-3 rounded-xl border-2 border-dashed border-gray-200 hover:border-blue-400 hover:bg-blue-50 transition-all text-left mb-2">
+                        <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center text-orange-600"><TrendingUp className="w-5 h-5" /></div>
+                        <div><span className="block font-semibold text-sm">Estatísticas</span><span className="text-xs text-gray-400">Números de impacto</span></div>
+                    </button>
+                    <button onClick={() => addSession('team')} className="flex items-center gap-3 p-3 rounded-xl border-2 border-dashed border-gray-200 hover:border-blue-400 hover:bg-blue-50 transition-all text-left mb-2">
+                        <div className="w-10 h-10 bg-pink-100 rounded-lg flex items-center justify-center text-pink-600"><Users className="w-5 h-5" /></div>
+                        <div><span className="block font-semibold text-sm">Time</span><span className="text-xs text-gray-400">Cards de membros</span></div>
+                    </button>
+                    <button onClick={() => addSession('footer-menu')} className="flex items-center gap-3 p-3 rounded-xl border-2 border-dashed border-gray-200 hover:border-blue-400 hover:bg-blue-50 transition-all text-left mb-2">
+                        <div className="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center text-gray-600"><Layout className="w-5 h-5" /></div>
+                        <div><span className="block font-semibold text-sm">Rodapé Completo</span><span className="text-xs text-gray-400">Colunas e Links</span></div>
+                    </button>
+                </div>
+
+                {/* Canvas de Edição */}
+                <div className="flex-1 overflow-y-auto p-12 bg-gray-50 flex justify-center">
+                    <div className="w-full max-w-4xl">
+                        <DndContext
+                            sensors={sensors}
+                            collisionDetection={closestCenter}
+                            onDragEnd={handleDragEnd}
+                        >
+                            <SortableContext
+                                items={page.sessions.map(s => (s.id || s._tempId) as string)}
+                                strategy={verticalListSortingStrategy}
+                            >
+                                {page.sessions.length === 0 && (
+                                    <div className="border-4 border-dashed rounded-3xl p-20 text-center flex flex-col items-center gap-4 text-gray-300">
+                                        <Plus className="w-12 h-12" />
+                                        <p className="text-xl">Arraste ou clique em um componente para começar</p>
+                                    </div>
+                                )}
+                                {page.sessions.map((sess) => (
+                                    <SortableSession
+                                        key={sess.id || sess._tempId}
+                                        id={(sess.id || sess._tempId) as string}
+                                        session={sess}
+                                        onRemove={removeSession}
+                                        onEdit={(s) => setActiveSessionId((s.id || s._tempId) as string)}
+                                    />
+                                ))}
+                            </SortableContext>
+                        </DndContext>
+                    </div>
+                </div>
+
+                {/* Painel de Propriedades */}
+                {activeSessionId && (
+                    <div className="w-96 bg-white border-l shadow-2xl z-20 flex flex-col h-full">
+                        <div className="p-4 border-b flex items-center justify-between bg-gray-50">
+                            <h3 className="font-bold">Propriedades</h3>
+                            <Button variant="ghost" size="sm" onClick={() => setActiveSessionId(null)}>×</Button>
+                        </div>
+                        <div className="p-4 flex flex-col gap-4 overflow-y-auto flex-1">
+                            {page.sessions.find(s => (s.id || s._tempId) === activeSessionId)?.fields.map((field: PortalField, idx: number) => {
+                                const isColor = field.field_type === 'COLOR' || field.field_key.toLowerCase().includes('color');
+                                const isFont = field.field_type === 'FONT' || field.field_key.toLowerCase().includes('font');
+                                const isIcon = field.field_key.toLowerCase().includes('icon') && !field.field_key.toLowerCase().includes('color') && !field.field_key.includes('imageUrl');
+
+                                const handleFieldChange = (val: string) => {
+                                    const newSessions = [...page.sessions];
+                                    const sIdx = newSessions.findIndex(s => (s.id || s._tempId) === activeSessionId);
+                                    newSessions[sIdx].fields[idx].text_value = val;
+                                    setPage({ ...page, sessions: newSessions });
+                                };
+
+                                if (isColor) {
+                                    return (
+                                        <div key={idx} className="mb-2">
+                                            <ColorPicker
+                                                label={field.field_key.replace(/_/g, ' ')}
+                                                value={field.text_value || '#ffffff'}
+                                                onChange={handleFieldChange}
+                                            />
+                                        </div>
+                                    );
+                                }
+
+                                if (isFont) {
+                                    return (
+                                        <div key={idx} className="mb-2">
+                                            <FontSelector
+                                                label={field.field_key.replace(/_/g, ' ')}
+                                                value={field.text_value || 'Inter'}
+                                                onChange={handleFieldChange}
+                                            />
+                                        </div>
+                                    );
+                                }
+
+                                if (isIcon) {
+                                    return (
+                                        <div key={idx} className="mb-2">
+                                            <label className="text-xs font-bold text-gray-500 uppercase mb-1 block">
+                                                {field.field_key.replace(/_/g, ' ')}
+                                            </label>
+                                            <IconSelector
+                                                value={field.text_value || ''}
+                                                onChange={handleFieldChange}
+                                            />
+                                        </div>
+                                    );
+                                }
+
+                                return (
+                                    <div key={idx} className="mb-2">
+                                        <label className="text-xs font-bold text-gray-500 uppercase mb-1 block">
+                                            {field.field_key.replace(/_/g, ' ')}
+                                        </label>
+                                        <Input
+                                            value={field.text_value || ''}
+                                            onChange={(e: any) => handleFieldChange(e.target.value)}
+                                        />
+                                    </div>
+                                )
+                            })}
+                        </div>
+                    </div>
+                )}
+            </div>
+
+            <ConfirmDialog
+                isOpen={!!errorMsg}
+                title="Erro ao Salvar"
+                description={errorMsg || ''}
+                confirmLabel="Entendi"
+                onConfirm={() => setErrorMsg(null)}
+                onCancel={() => setErrorMsg(null)}
+                variant="danger"
+            />
+        </div>
+    );
+};

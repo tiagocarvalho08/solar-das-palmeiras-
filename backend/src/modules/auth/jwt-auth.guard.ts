@@ -1,6 +1,6 @@
 import { Injectable, CanActivate, ExecutionContext, UnauthorizedException } from '@nestjs/common';
 import * as jwt from 'jsonwebtoken';
-import { ApisService } from '../modules/apis.service';
+import { ApisService } from '../../modules/modules/apis.service';
 
 import { ModuleRef } from '@nestjs/core';
 

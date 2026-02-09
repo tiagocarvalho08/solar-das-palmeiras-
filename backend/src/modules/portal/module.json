@@ -1,0 +1,62 @@
+{
+    "id": "e8d9c0a1-b2c3-4d4e-8f56-06173829424e",
+    "key": "portal",
+    "version": "1.0.0",
+    "name": "Portal CMS",
+    "description": "Gerenciamento de páginas institucionais com editor visual de sessões.",
+    "menuItems": [
+        {
+            "id": "e8d9c0a1-b2c3-4d4e-8f56-061738294241",
+            "title": "Portal CMS",
+            "icon": "Globe",
+            "route": "/portal",
+            "permissions": {
+                "GET": "PORTAL_PAGE_VIEW",
+                "description": "Permite visualizar a lista de páginas do portal."
+            }
+        }
+    ],
+    "apis": [
+        {
+            "name": "Portal Public API",
+            "description": "API para visualização de páginas do portal (Pública)",
+            "type": "publica",
+            "baseUrl": "http://localhost:3000/api",
+            "contextPath": "/api/v1/portal/pages",
+            "status": "ativa",
+            "permissions": {
+                "GET": "none"
+            }
+        },
+        {
+            "name": "Portal Admin API",
+            "description": "API administrativa para gestão de páginas",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "contextPath": "/api/v1/portal/pages",
+            "status": "ativa",
+            "permissions": {
+                "POST": "PORTAL_PAGE_EDIT",
+                "PUT": "PORTAL_PAGE_EDIT",
+                "DELETE": "PORTAL_PAGE_EDIT"
+            }
+        }
+    ],
+    "dependencies": [
+        {
+            "id": "c5982845-f0d5-430c-99d9-69317929424e",
+            "name": "Gestão de Usuários"
+        }
+    ],
+    "releaseNotes": [
+        {
+            "version": "1.0.0",
+            "notes": [
+                "Release inicial do módulo Portal",
+                "Gestão de páginas via slug único",
+                "Editor de sessões (Hero, Features, CTA)",
+                "Integração com Auditoria e Drive"
+            ]
+        }
+    ]
+}

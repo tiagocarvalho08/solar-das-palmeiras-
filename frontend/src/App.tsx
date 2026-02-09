@@ -24,6 +24,8 @@ import { UIProvider } from './core/contexts/UIContext';
 import { EmailModule } from './modules/email/EmailModule';
 import DriveModule from './modules/drive/DriveModule';
 import { KanbanModule } from './modules/kanban/ui/KanbanModule';
+import { PortalModule } from './modules/portal/PortalModule';
+import { PortalRenderer } from './modules/portal/ui/PortalRenderer';
 import { UnsubscribePage } from './modules/email/UnsubscribePage';
 import { AuthProvider, useAuth } from './modules/auth/context/AuthContext';
 import { LoginPage } from './modules/auth/ui/LoginPage';
@@ -55,6 +57,7 @@ function App() {
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/unauthorized" element={<UnauthorizedPage />} />
                 <Route path="/unsubscribe" element={<UnsubscribePage />} />
+                <Route path="/p/:slug" element={<PortalRenderer />} />
 
                 <Route path="/" element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
                   <Route index element={<HomePage />} />
@@ -76,6 +79,7 @@ function App() {
                   <Route path="email/*" element={<EmailModule />} />
                   <Route path="drive/*" element={<DriveModule />} />
                   <Route path="kanban/*" element={<KanbanModule />} />
+                  <Route path="portal/*" element={<PortalModule />} />
 
                   <Route path="/admin/users" element={<UserList />} />
                   <Route path="/admin/users/new" element={<UserForm />} />

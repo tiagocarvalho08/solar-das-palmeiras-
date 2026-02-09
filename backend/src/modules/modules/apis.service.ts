@@ -487,26 +487,10 @@ export class ApisService implements OnModuleInit {
 
     async getPermissionForRoute(path: string, method: string): Promise<string | null> {
         const normalizedPath = this.normalizePath(path);
-
-        // Buscar todas as APIs ativas
-        const apis = await this.apiRepository.find({
-            relations: ['apiPermissions'],
-            where: { status: ApiStatus.ACTIVE }
-        });
-
-        // Ordenar por especificidade de contextPath (maior primeiro)
-        const matches = apis
-            .filter(api => api.contextPath)
-            .map(api => {
-                const apiPath = this.normalizePath(api.contextPath);
-                return { api, apiPath };
-            })
-            .filter(m => normalizedPath.startsWith(m.apiPath))
-            .sort((a, b) => b.apiPath.length - a.apiPath.length);
+        const matches = await this.getApisMatchingPath(normalizedPath);
 
         if (matches.length > 0) {
-            const api = matches[0].api;
-
+            const api = matches[0];
             // Se a API for pública, não exige permissão dinâmica
             if (api.type === ApiType.PUBLIC) {
                 return null;
@@ -527,30 +511,48 @@ export class ApisService implements OnModuleInit {
         return null;
     }
 
-    async isPublicRoute(path: string, method: string): Promise<boolean> {
-        const normalizedPath = this.normalizePath(path);
+    private async getApisMatchingPath(normalizedPath: string): Promise<ModuleApi[]> {
+        // Buscar todas as APIs ativas
         const apis = await this.apiRepository.find({
-            where: { status: ApiStatus.ACTIVE, type: ApiType.PUBLIC }
+            relations: ['apiPermissions'],
+            where: { status: ApiStatus.ACTIVE }
         });
 
-        for (const api of apis) {
-            if (!api.contextPath) continue;
-            const apiPath = this.normalizePath(api.contextPath);
-            if (normalizedPath.startsWith(apiPath)) return true;
+        // Ordenar por especificidade de contextPath (maior primeiro)
+        return apis
+            .filter(api => api.contextPath)
+            .map(api => ({ api, apiPath: this.normalizePath(api.contextPath) }))
+            .filter(m => normalizedPath.startsWith(m.apiPath))
+            .sort((a, b) => b.apiPath.length - a.apiPath.length)
+            .map(m => m.api);
+    }
+
+    async isPublicRoute(path: string, method: string): Promise<boolean> {
+        const normalizedPath = this.normalizePath(path);
+        const matches = await this.getApisMatchingPath(normalizedPath);
+
+        for (const api of matches) {
+            // Se a API inteira é pública
+            if (api.type === ApiType.PUBLIC) return true;
+
+            // Se o método específico é público ('none')
+            const methodUpper = method.toUpperCase();
+            const permission = api.apiPermissions.find(p => p.method === methodUpper) ||
+                api.apiPermissions.find(p => p.method === 'ALL');
+
+            if (permission && permission.permissionKey.toLowerCase() === 'none') {
+                return true;
+            }
         }
         return false;
     }
 
     async isManagedInternalApi(path: string, method: string): Promise<boolean> {
         const normalizedPath = this.normalizePath(path);
-        const apis = await this.apiRepository.find({
-            where: { status: ApiStatus.ACTIVE, type: ApiType.INTERNAL }
-        });
+        const matches = await this.getApisMatchingPath(normalizedPath);
 
-        for (const api of apis) {
-            if (!api.contextPath) continue;
-            const apiPath = this.normalizePath(api.contextPath);
-            if (normalizedPath.startsWith(apiPath)) return true;
+        for (const api of matches) {
+            if (api.type === ApiType.INTERNAL) return true;
         }
         return false;
     }
