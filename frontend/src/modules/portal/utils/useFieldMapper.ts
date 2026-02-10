@@ -1,0 +1,233 @@
+
+export const useFieldMapper = () => {
+    const mapFieldsToProps = (sessionType: string, fields: any) => {
+        switch (sessionType) {
+            case 'hero':
+                return {
+                    title: fields.title,
+                    subtitle: fields.subtitle,
+                    imageUrl: fields.imageUrl,
+                    ctaText: fields.ctaText,
+                    ctaLink: fields.ctaLink,
+                    titleColor: fields.titleColor,
+                    subtitleColor: fields.subtitleColor,
+                    btnColor: fields.btnColor,
+                    btnTextColor: fields.btnTextColor,
+                    bgColor: fields.bgColor,
+                    titleFont: fields.titleFont,
+                    subtitleFont: fields.subtitleFont,
+                    ctaFont: fields.ctaFont
+                };
+            case 'features':
+                const featItems = [
+                    {
+                        title: fields.feat1_title,
+                        description: fields.feat1_desc,
+                        icon: fields.feat1_icon,
+                        iconColor: fields.feat1_iconColor,
+                        titleFont: fields.feat1_titleFont,
+                        descFont: fields.feat1_descFont
+                    },
+                    {
+                        title: fields.feat2_title,
+                        description: fields.feat2_desc,
+                        icon: fields.feat2_icon,
+                        iconColor: fields.feat2_iconColor,
+                        titleFont: fields.feat2_titleFont,
+                        descFont: fields.feat2_descFont
+                    },
+                    {
+                        title: fields.feat3_title,
+                        description: fields.feat3_desc,
+                        icon: fields.feat3_icon,
+                        iconColor: fields.feat3_iconColor,
+                        titleFont: fields.feat3_titleFont,
+                        descFont: fields.feat3_descFont
+                    },
+                ].filter(i => i.title);
+                return {
+                    title: fields.title,
+                    titleColor: fields.titleColor,
+                    cardBgColor: fields.cardBgColor,
+                    titleFont: fields.titleFont,
+                    items: featItems
+                };
+            case 'banner':
+                return { ...fields };
+            case 'card-grid':
+                const cardItems = [];
+                for (let i = 1; i <= 6; i++) {
+                    if (fields[`card_${i}_title`]) {
+                        cardItems.push({
+                            title: fields[`card_${i}_title`],
+                            description: fields[`card_${i}_desc`],
+                            icon: fields[`card_${i}_icon`],
+                            iconColor: fields[`card_${i}_iconColor`],
+                            titleColor: fields[`card_${i}_titleColor`],
+                            descColor: fields[`card_${i}_descColor`]
+                        });
+                    }
+                }
+                return {
+                    title: fields.title,
+                    titleColor: fields.titleColor,
+                    cardBgColor: fields.cardBgColor,
+                    items: cardItems
+                };
+            case 'testimonials':
+                const testimItems = [];
+                for (let i = 1; i <= 6; i++) {
+                    if (fields[`testim_${i}_name`]) {
+                        testimItems.push({
+                            name: fields[`testim_${i}_name`],
+                            role: fields[`testim_${i}_role`],
+                            text: fields[`testim_${i}_text`],
+                            avatar: fields[`testim_${i}_avatar`],
+                            nameColor: fields[`testim_${i}_nameColor`],
+                            roleColor: fields[`testim_${i}_roleColor`],
+                            textColor: fields[`testim_${i}_textColor`]
+                        });
+                    }
+                }
+                return {
+                    title: fields.title,
+                    titleColor: fields.titleColor,
+                    cardBgColor: fields.cardBgColor,
+                    items: testimItems
+                };
+            case 'menu':
+                const menuLinks = [];
+                for (let i = 1; i <= 4; i++) {
+                    if (fields[`link_${i}_label`] && fields[`link_${i}_url`]) {
+                        menuLinks.push({
+                            label: fields[`link_${i}_label`],
+                            url: fields[`link_${i}_url`]
+                        });
+                    }
+                }
+                return {
+                    logoUrl: fields.logoUrl,
+                    links: menuLinks,
+                    ctaText: fields.ctaText,
+                    ctaLink: fields.ctaLink,
+                    bgColor: fields.bgColor,
+                    textColor: fields.textColor,
+                    btnColor: fields.btnColor,
+                    btnTextColor: fields.btnTextColor,
+                    fontFamily: fields.fontFamily,
+                    companyName: fields.companyName,
+                    companyNameColor: fields.companyNameColor,
+                    companyNameFont: fields.companyNameFont,
+                    companyNameSize: fields.companyNameSize
+                };
+            case 'footer':
+                const footerLinks = [];
+                for (let i = 1; i <= 4; i++) {
+                    if (fields[`link_${i}_label`] && fields[`link_${i}_url`]) {
+                        footerLinks.push({
+                            label: fields[`link_${i}_label`],
+                            url: fields[`link_${i}_url`]
+                        });
+                    }
+                }
+                return {
+                    companyName: fields.companyName,
+                    bgColor: fields.bgColor,
+                    textColor: fields.textColor,
+                    linkColor: fields.linkColor,
+                    links: footerLinks
+                };
+            case 'module-embed':
+                return {
+                    title: fields.title,
+                    moduleRoute: fields.route
+                };
+            case 'checklist':
+                const checklistItems = [];
+                for (let i = 1; i <= 6; i++) {
+                    if (fields[`item_${i}`]) checklistItems.push(fields[`item_${i}`]);
+                }
+                return { ...fields, items: checklistItems };
+            case 'split-content':
+                return { ...fields };
+            case 'stats':
+                const statItems = [];
+                for (let i = 1; i <= 4; i++) {
+                    if (fields[`stat_${i}_number`]) {
+                        statItems.push({
+                            number: fields[`stat_${i}_number`],
+                            label: fields[`stat_${i}_label`],
+                            description: fields[`stat_${i}_desc`]
+                        });
+                    }
+                }
+                return { ...fields, stats: statItems };
+            case 'team':
+                const teamMembers = [];
+                for (let i = 1; i <= 6; i++) {
+                    if (fields[`member_${i}_name`]) {
+                        teamMembers.push({
+                            name: fields[`member_${i}_name`],
+                            role: fields[`member_${i}_role`],
+                            imageUrl: fields[`member_${i}_avatar`],
+                            bio: fields[`member_${i}_bio`],
+                            linkedinUrl: fields[`member_${i}_linkedin`]
+                        });
+                    }
+                }
+                return { ...fields, members: teamMembers };
+            case 'footer-menu':
+                const footerCols = [];
+                for (let c = 1; c <= 3; c++) {
+                    if (fields[`col_${c}_title`]) {
+                        const links = [];
+                        for (let l = 1; l <= 4; l++) {
+                            if (fields[`col_${c}_link_${l}_label`]) {
+                                links.push({
+                                    label: fields[`col_${c}_link_${l}_label`],
+                                    url: fields[`col_${c}_link_${l}_url`]
+                                });
+                            }
+                        }
+                        footerCols.push({ title: fields[`col_${c}_title`], links });
+                    }
+                }
+                return { ...fields, columns: footerCols };
+            case 'faq':
+                const faqItems = [];
+                for (let i = 1; i <= 10; i++) {
+                    if (fields[`item_${i}_question`]) {
+                        faqItems.push({
+                            question: fields[`item_${i}_question`],
+                            answer: fields[`item_${i}_answer`]
+                        });
+                    }
+                }
+                return { ...fields, items: faqItems };
+            case 'pricing':
+                const plans = [];
+                for (let i = 1; i <= 3; i++) {
+                    if (fields[`plan_${i}_name`]) {
+                        plans.push({
+                            name: fields[`plan_${i}_name`],
+                            description: fields[`plan_${i}_desc`],
+                            priceMonthly: fields[`plan_${i}_price_monthly`],
+                            priceAnnual: fields[`plan_${i}_price_annual`],
+                            features: fields[`plan_${i}_features`] ? fields[`plan_${i}_features`].split(',').map((f: string) => f.trim()) : [],
+                            ctaText: fields[`plan_${i}_cta`],
+                            ctaLink: fields[`plan_${i}_link`],
+                            isPopular: fields[`plan_${i}_popular`] === 'true',
+                            buttonColor: fields.btnColor // Opcional se quiser override por plano
+                        });
+                    }
+                }
+                return { ...fields, plans };
+            case 'cookie-consent':
+                return { ...fields };
+            default:
+                return {};
+        }
+    };
+
+    return { mapFieldsToProps };
+};

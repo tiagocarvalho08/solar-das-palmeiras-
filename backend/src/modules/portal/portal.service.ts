@@ -196,4 +196,66 @@ export class PortalService {
             detail: { pageId: id, slug: page.slug }
         });
     }
+
+    async duplicate(id: string, newSlug: string, user: any): Promise<any> {
+        const originalPage = await this.findBySlug((await this.findOne(id)).slug, true);
+        const queryRunner = this.dataSource.createQueryRunner();
+
+        await queryRunner.connect();
+        await queryRunner.startTransaction();
+
+        try {
+            // Check if slug exists
+            const existing = await queryRunner.manager.findOne(PortalPage, { where: { slug: newSlug } });
+            if (existing) throw new BadRequestException('portal:errors.slugAlreadyExists');
+
+            // 1. Create New Page
+            const newPage = queryRunner.manager.create(PortalPage, {
+                title: `${originalPage.title} (Cópia)`,
+                slug: newSlug,
+                status: PortalPageStatus.DRAFT
+            });
+            const savedPage = await queryRunner.manager.save(newPage);
+
+            // 2. Duplicate Sessions
+            if (originalPage.sessions && originalPage.sessions.length > 0) {
+                for (const sess of originalPage.sessions) {
+                    const newSession = queryRunner.manager.create(PortalSession, {
+                        page_id: savedPage.id,
+                        session_type: sess.session_type,
+                        order_index: sess.order_index
+                    });
+                    const savedSession = await queryRunner.manager.save(newSession);
+
+                    // 3. Duplicate Fields
+                    if (sess.fields && sess.fields.length > 0) {
+                        const newFields = sess.fields.map((f: any) => queryRunner.manager.create(PortalField, {
+                            field_key: f.field_key,
+                            field_type: f.field_type,
+                            text_value: f.text_value,
+                            session_id: savedSession.id
+                        }));
+                        await queryRunner.manager.save(newFields);
+                    }
+                }
+            }
+
+            await queryRunner.commitTransaction();
+
+            await this.auditService.registerEvent({
+                operation: 'PORTAL_PAGE_DUPLICATED',
+                moduleName: 'portal',
+                user: { id: user.id, name: user.fullName },
+                detail: { originalPageId: id, newPageId: savedPage.id, newSlug }
+            });
+
+            return this.findBySlug(savedPage.slug, true);
+
+        } catch (err) {
+            await queryRunner.rollbackTransaction();
+            throw err;
+        } finally {
+            await queryRunner.release();
+        }
+    }
 }

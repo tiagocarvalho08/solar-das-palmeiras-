@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useFieldMapper } from '../utils/useFieldMapper';
 import { portalApi } from '../api/portalApi';
 import { Button, Input, useToast, ConfirmDialog, IconSelector, ColorPicker, FontSelector } from '../../../core/ui';
 import { extractErrorMessage } from '../../../core/utils/error';
@@ -101,6 +102,7 @@ export const PageEditor: React.FC<{ isNew?: boolean }> = ({ isNew }) => {
     const { id } = useParams();
     const navigate = useNavigate();
     const { t } = useTranslation(['portal', 'common']);
+    const { mapFieldsToProps } = useFieldMapper();
 
     const [page, setPage] = useState<PortalPage>({ title: '', slug: '', status: 'DRAFT', sessions: [] });
     const [loading, setLoading] = useState(!isNew);
@@ -245,6 +247,10 @@ export const PageEditor: React.FC<{ isNew?: boolean }> = ({ isNew }) => {
             { field_key: 'fontFamily', field_type: 'FONT', text_value: 'Inter' },
             { field_key: 'bgColor', field_type: 'COLOR', text_value: '#ffffff' },
             { field_key: 'textColor', field_type: 'COLOR', text_value: '#1f2937' },
+            { field_key: 'companyName', field_type: 'TEXT', text_value: 'Minha Empresa' },
+            { field_key: 'companyNameColor', field_type: 'COLOR', text_value: '#1f2937' },
+            { field_key: 'companyNameFont', field_type: 'FONT', text_value: 'Inter' },
+            { field_key: 'companyNameSize', field_type: 'TEXT', text_value: 'text-xl' },
             { field_key: 'btnColor', field_type: 'COLOR', text_value: '#2563eb' },
             { field_key: 'btnTextColor', field_type: 'COLOR', text_value: '#ffffff' },
             { field_key: 'ctaText', field_type: 'TEXT', text_value: 'Fale Conosco' },
@@ -347,6 +353,66 @@ export const PageEditor: React.FC<{ isNew?: boolean }> = ({ isNew }) => {
         'module-embed': [
             { field_key: 'title', field_type: 'TEXT', text_value: 'Explorar Módulo' },
             { field_key: 'route', field_type: 'TEXT', text_value: '/kanban' },
+        ],
+        faq: [
+            { field_key: 'title', field_type: 'TEXT', text_value: 'Perguntas Frequentes' },
+            { field_key: 'titleColor', field_type: 'COLOR', text_value: '#111827' },
+            { field_key: 'subtitle', field_type: 'TEXT', text_value: 'Tire suas dúvidas sobre nossa plataforma.' },
+            { field_key: 'textColor', field_type: 'COLOR', text_value: '#4b5563' },
+            { field_key: 'bgColor', field_type: 'COLOR', text_value: '#ffffff' },
+            { field_key: 'questionColor', field_type: 'COLOR', text_value: '#1f2937' },
+            { field_key: 'answerColor', field_type: 'COLOR', text_value: '#4b5563' },
+            { field_key: 'item_1_question', field_type: 'TEXT', text_value: 'Como funcionam os planos?' },
+            { field_key: 'item_1_answer', field_type: 'TEXT', text_value: 'Nossos planos são flexíveis e podem ser cancelados a qualquer momento.' },
+            { field_key: 'item_2_question', field_type: 'TEXT', text_value: 'Posso testar grátis?' },
+            { field_key: 'item_2_answer', field_type: 'TEXT', text_value: 'Sim! Oferecemos 14 dias de teste gratuito.' },
+            { field_key: 'item_3_question', field_type: 'TEXT', text_value: 'Preciso de cartão de crédito?' },
+            { field_key: 'item_3_answer', field_type: 'TEXT', text_value: 'Não para começar o teste gratuito.' },
+        ],
+        pricing: [
+            { field_key: 'title', field_type: 'TEXT', text_value: 'Nossos Planos' },
+            { field_key: 'titleColor', field_type: 'COLOR', text_value: '#111827' },
+            { field_key: 'subtitle', field_type: 'TEXT', text_value: 'Escolha o plano ideal para sua empresa.' },
+            { field_key: 'textColor', field_type: 'COLOR', text_value: '#4b5563' },
+            { field_key: 'bgColor', field_type: 'COLOR', text_value: '#f9fafb' },
+            { field_key: 'cardBgColor', field_type: 'COLOR', text_value: '#ffffff' },
+            // Plan 1
+            { field_key: 'plan_1_name', field_type: 'TEXT', text_value: 'Básico' },
+            { field_key: 'plan_1_desc', field_type: 'TEXT', text_value: 'Para quem está começando.' },
+            { field_key: 'plan_1_price_monthly', field_type: 'TEXT', text_value: 'R$ 49' },
+            { field_key: 'plan_1_price_annual', field_type: 'TEXT', text_value: 'R$ 39' },
+            { field_key: 'plan_1_features', field_type: 'TEXT', text_value: 'Até 5 usuários, 10GB Armazenamento, Suporte por Email' },
+            { field_key: 'plan_1_cta', field_type: 'TEXT', text_value: 'Começar Agora' },
+            { field_key: 'plan_1_link', field_type: 'TEXT', text_value: '#' },
+            // Plan 2
+            { field_key: 'plan_2_name', field_type: 'TEXT', text_value: 'Pro' },
+            { field_key: 'plan_2_desc', field_type: 'TEXT', text_value: 'Para empresas em crescimento.' },
+            { field_key: 'plan_2_price_monthly', field_type: 'TEXT', text_value: 'R$ 99' },
+            { field_key: 'plan_2_price_annual', field_type: 'TEXT', text_value: 'R$ 79' },
+            { field_key: 'plan_2_features', field_type: 'TEXT', text_value: 'Usuários Ilimitados, 100GB Armazenamento, Suporte Prioritário' },
+            { field_key: 'plan_2_cta', field_type: 'TEXT', text_value: 'Escolher Pro' },
+            { field_key: 'plan_2_link', field_type: 'TEXT', text_value: '#' },
+            { field_key: 'plan_2_popular', field_type: 'BOOLEAN', text_value: 'true' },
+            // Plan 3
+            { field_key: 'plan_3_name', field_type: 'TEXT', text_value: 'Enterprise' },
+            { field_key: 'plan_3_desc', field_type: 'TEXT', text_value: 'Para grandes operações.' },
+            { field_key: 'plan_3_price_monthly', field_type: 'TEXT', text_value: 'Sob Consulta' },
+            { field_key: 'plan_3_price_annual', field_type: 'TEXT', text_value: 'Sob Consulta' },
+            { field_key: 'plan_3_features', field_type: 'TEXT', text_value: 'Tudo Ilimitado, Gerente de Conta Dedicado, SLA 99.9%' },
+            { field_key: 'plan_3_cta', field_type: 'TEXT', text_value: 'Falar com Vendas' },
+            { field_key: 'plan_3_link', field_type: 'TEXT', text_value: '#' },
+        ],
+        'cookie-consent': [
+            { field_key: 'title', field_type: 'TEXT', text_value: 'Controle sua privacidade' },
+            { field_key: 'text', field_type: 'TEXT', text_value: 'Nosso site usa cookies para melhorar a navegação e personalizar sua experiência.' },
+            { field_key: 'acceptText', field_type: 'TEXT', text_value: 'Aceitar e Fechar' },
+            { field_key: 'rejectText', field_type: 'TEXT', text_value: 'Rejeitar' },
+            { field_key: 'policyText', field_type: 'TEXT', text_value: 'Política de Privacidade' },
+            { field_key: 'policyLink', field_type: 'TEXT', text_value: '#' },
+            { field_key: 'bgColor', field_type: 'COLOR', text_value: '#ffffff' },
+            { field_key: 'textColor', field_type: 'COLOR', text_value: '#1f2937' },
+            { field_key: 'btnColor', field_type: 'COLOR', text_value: '#2563eb' },
+            { field_key: 'btnTextColor', field_type: 'COLOR', text_value: '#ffffff' },
         ]
     };
 
@@ -539,8 +605,22 @@ export const PageEditor: React.FC<{ isNew?: boolean }> = ({ isNew }) => {
                         <div><span className="block font-semibold text-sm">Time</span><span className="text-xs text-gray-400">Cards de membros</span></div>
                     </button>
                     <button onClick={() => addSession('footer-menu')} className="flex items-center gap-3 p-3 rounded-xl border-2 border-dashed border-gray-200 hover:border-blue-400 hover:bg-blue-50 transition-all text-left mb-2">
-                        <div className="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center text-gray-600"><Layout className="w-5 h-5" /></div>
                         <div><span className="block font-semibold text-sm">Rodapé Completo</span><span className="text-xs text-gray-400">Colunas e Links</span></div>
+                    </button>
+
+                    <button onClick={() => addSession('pricing')} className="flex items-center gap-3 p-3 rounded-xl border-2 border-dashed border-gray-200 hover:border-blue-400 hover:bg-blue-50 transition-all text-left mb-2">
+                        <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center text-green-600"><span className="font-bold text-lg">$</span></div>
+                        <div><span className="block font-semibold text-sm">Planos & Preços</span><span className="text-xs text-gray-400">Tabela de preços</span></div>
+                    </button>
+
+                    <button onClick={() => addSession('faq')} className="flex items-center gap-3 p-3 rounded-xl border-2 border-dashed border-gray-200 hover:border-blue-400 hover:bg-blue-50 transition-all text-left mb-2">
+                        <div className="w-10 h-10 bg-yellow-100 rounded-lg flex items-center justify-center text-yellow-600"><span className="font-bold text-lg">?</span></div>
+                        <div><span className="block font-semibold text-sm">FAQ</span><span className="text-xs text-gray-400">Perguntas frequentes</span></div>
+                    </button>
+
+                    <button onClick={() => addSession('cookie-consent')} className="flex items-center gap-3 p-3 rounded-xl border-2 border-dashed border-gray-200 hover:border-blue-400 hover:bg-blue-50 transition-all text-left mb-2">
+                        <div className="w-10 h-10 bg-gray-200 rounded-lg flex items-center justify-center text-gray-600"><span className="font-bold text-lg">C</span></div>
+                        <div><span className="block font-semibold text-sm">Privacidade (Cookies)</span><span className="text-xs text-gray-400">Banner LGPD/GDPR</span></div>
                     </button>
                 </div>
 
@@ -584,10 +664,151 @@ export const PageEditor: React.FC<{ isNew?: boolean }> = ({ isNew }) => {
                             <Button variant="ghost" size="sm" onClick={() => setActiveSessionId(null)}>×</Button>
                         </div>
                         <div className="p-4 flex flex-col gap-4 overflow-y-auto flex-1">
+                            {/* Fonte de Dados Control */}
+                            {(() => {
+                                const session = page.sessions.find(s => (s.id || s._tempId) === activeSessionId)!;
+                                const isJsonMode = session.fields.find(f => f.field_key === 'data_source_mode')?.text_value === 'json';
+                                const jsonContent = session.fields.find(f => f.field_key === 'json_content')?.text_value;
+                                const apiUrl = session.fields.find(f => f.field_key === 'api_url')?.text_value;
+                                const useToken = session.fields.find(f => f.field_key === 'api_use_token')?.text_value === 'true';
+
+                                const updateField = (key: string, value: string, type: string = 'TEXT') => {
+                                    const newSessions = [...page.sessions];
+                                    const sIdx = newSessions.findIndex(s => (s.id || s._tempId) === activeSessionId);
+                                    const fieldIdx = newSessions[sIdx].fields.findIndex(f => f.field_key === key);
+
+                                    if (fieldIdx >= 0) {
+                                        newSessions[sIdx].fields[fieldIdx].text_value = value;
+                                    } else {
+                                        newSessions[sIdx].fields.push({ field_key: key, field_type: type, text_value: value });
+                                    }
+                                    setPage({ ...page, sessions: newSessions });
+                                };
+
+                                return (
+                                    <div className="mb-6 p-4 bg-blue-50 rounded-xl border border-blue-100">
+                                        <div className="flex items-center gap-2 mb-4">
+                                            <input
+                                                type="checkbox"
+                                                checked={isJsonMode}
+                                                onChange={(e) => {
+                                                    const isChecked = e.target.checked;
+                                                    updateField('data_source_mode', isChecked ? 'json' : 'manual');
+
+                                                    // Se ativar JSON e estiver vazio, preencher com dados atuais mapeados
+                                                    if (isChecked && !jsonContent) {
+                                                        const currentFields = session.fields.reduce((acc: any, f) => {
+                                                            acc[f.field_key] = f.text_value;
+                                                            return acc;
+                                                        }, {});
+
+                                                        // Mapear campos crus para props do componente
+                                                        const mappedProps = mapFieldsToProps(session.session_type, currentFields);
+
+                                                        // Exemplo de Submenu se for Menu
+                                                        if (session.session_type === 'menu' && mappedProps.links && mappedProps.links.length > 0) {
+                                                            mappedProps.links[0].items = [
+                                                                { label: 'Submenu Exemplo 1', url: '#' },
+                                                                { label: 'Submenu Exemplo 2', url: '#' }
+                                                            ];
+                                                        }
+
+                                                        updateField('json_content', JSON.stringify(mappedProps, null, 2), 'JSON');
+                                                    }
+                                                }}
+                                                className="w-4 h-4 text-blue-600 rounded"
+                                            />
+                                            <label className="text-sm font-bold text-blue-800">Usar Fonte de Dados Externa (JSON/API)</label>
+                                        </div>
+
+                                        {isJsonMode && (
+                                            <div className="flex flex-col gap-3">
+                                                <div>
+                                                    <label className="text-xs font-bold text-gray-500 uppercase mb-1 block">Conteúdo JSON (Estático)</label>
+                                                    <textarea
+                                                        value={jsonContent || ''}
+                                                        onChange={(e) => updateField('json_content', e.target.value, 'JSON')}
+                                                        className="w-full h-32 p-2 text-xs font-mono border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+                                                        placeholder="{ ... }"
+                                                    />
+
+                                                    {session.session_type === 'menu' && (
+                                                        <details className="mt-2 group">
+                                                            <summary className="text-xs text-blue-600 cursor-pointer hover:underline list-none select-none flex items-center gap-1">
+                                                                <span className="group-open:hidden">▶</span>
+                                                                <span className="hidden group-open:inline">▼</span>
+                                                                Ver Exemplo de Estrutura (Submenu)
+                                                            </summary>
+                                                            <div className="mt-2 bg-gray-50 p-2 rounded border border-gray-200">
+                                                                <pre className="text-[10px] font-mono text-gray-600 overflow-x-auto whitespace-pre-wrap">
+                                                                    {`{
+  "logoUrl": "...",
+  "links": [
+    { "label": "Home", "url": "/" },
+    {
+      "label": "Serviços",
+      "url": "#",
+      "items": [
+        { "label": "Consultoria", "url": "/consultoria" },
+        { "label": "Desenvolvimento", "url": "/dev" }
+      ]
+    }
+  ],
+  "ctaText": "Contato",
+  "ctaLink": "/contato"
+}`}
+                                                                </pre>
+                                                            </div>
+                                                        </details>
+                                                    )}
+                                                </div>
+
+                                                <div className="relative">
+                                                    <div className="absolute inset-0 flex items-center">
+                                                        <div className="w-full border-t border-gray-300"></div>
+                                                    </div>
+                                                    <div className="relative flex justify-center text-sm">
+                                                        <span className="px-2 bg-blue-50 text-gray-500">OU</span>
+                                                    </div>
+                                                </div>
+
+                                                <div>
+                                                    <label className="text-xs font-bold text-gray-500 uppercase mb-1 block">URL da API (Dinâmico)</label>
+                                                    <Input
+                                                        value={apiUrl || ''}
+                                                        onChange={(e) => updateField('api_url', e.target.value)}
+                                                        placeholder="https://api.exemplo.com/dados"
+                                                    />
+                                                </div>
+
+                                                <div className="flex items-center gap-2">
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={useToken}
+                                                        onChange={(e) => updateField('api_use_token', e.target.checked ? 'true' : 'false', 'BOOLEAN')}
+                                                        className="w-4 h-4 text-blue-600 rounded"
+                                                    />
+                                                    <label className="text-xs text-gray-700">Enviar Token de Autenticação (Bear)</label>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+                                );
+                            })()}
+
+                            {/* Campos Normais (Só exibe se NÃO estiver em modo JSON) */}
                             {page.sessions.find(s => (s.id || s._tempId) === activeSessionId)?.fields.map((field: PortalField, idx: number) => {
+                                const session = page.sessions.find(s => (s.id || s._tempId) === activeSessionId)!;
+                                const isJsonMode = session.fields.find(f => f.field_key === 'data_source_mode')?.text_value === 'json';
+
+                                if (isJsonMode) return null; // Esconde campos em modo JSON
+
                                 const isColor = field.field_type === 'COLOR' || field.field_key.toLowerCase().includes('color');
                                 const isFont = field.field_type === 'FONT' || field.field_key.toLowerCase().includes('font');
                                 const isIcon = field.field_key.toLowerCase().includes('icon') && !field.field_key.toLowerCase().includes('color') && !field.field_key.includes('imageUrl');
+                                // Ignorar campos de controle interno na lista normal
+                                if (['data_source_mode', 'json_content', 'api_url', 'api_use_token'].includes(field.field_key)) return null;
+
 
                                 const handleFieldChange = (val: string) => {
                                     const newSessions = [...page.sessions];

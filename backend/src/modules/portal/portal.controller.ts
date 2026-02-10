@@ -59,4 +59,11 @@ export class PortalController {
     async remove(@Param('id') id: string, @Req() req: any) {
         return this.portalService.remove(id, req.user);
     }
+
+    @Post('pages/:id/duplicate')
+    @ApiOperation({ summary: 'Duplicate a portal page' })
+    @Permissions('PORTAL_PAGE_EDIT')
+    async duplicate(@Param('id') id: string, @Body('slug') newSlug: string, @Req() req: any) {
+        return this.portalService.duplicate(id, newSlug, req.user);
+    }
 }

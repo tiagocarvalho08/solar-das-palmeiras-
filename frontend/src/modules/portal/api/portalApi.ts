@@ -19,5 +19,6 @@ export const portalApi = {
     getAdminPage: (id: string) => api.get(`/pages/admin/${id}`),
     createPage: (data: any) => api.post('/pages', data),
     updatePage: (id: string, data: any) => api.put(`/pages/${id}`, data),
+    duplicatePage: (id: string, newSlug: string) => api.post(`/pages/${id}/duplicate`, { slug: newSlug }),
     deletePage: (id: string) => api.delete(`/pages/${id}`)
 };
