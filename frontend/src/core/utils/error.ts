@@ -12,15 +12,21 @@ export const extractErrorMessage = (error: any, t?: TFunction, customMappings?: 
     if (customMappings && customMappings[message]) {
         mainMessage = customMappings[message];
     } else if (t) {
-        // Fallback para erros genéricos comuns
-        if (message === 'Validation failed') {
-            mainMessage = t('common:errors.validationFailed', 'Falha na validação');
-        } else if (message === 'Unauthorized') {
-            mainMessage = t('common:errors.unauthorized', 'Não autorizado');
-        } else if (message === 'Forbidden') {
-            mainMessage = t('common:errors.forbidden', 'Acesso negado');
-        } else if (message === 'Bad Request') {
-            mainMessage = t('common:errors.badRequest', 'Requisição inválida');
+        // Tenta traduzir a mensagem principal (ex: portal:errors.pageNotFound)
+        const translated = t(message);
+        if (translated !== message) {
+            mainMessage = translated;
+        } else {
+            // Fallback para erros genéricos comuns se a tradução direta falhar
+            if (message === 'Validation failed') {
+                mainMessage = t('common:errors.validationFailed', 'Falha na validação');
+            } else if (message === 'Unauthorized') {
+                mainMessage = t('common:errors.unauthorized', 'Não autorizado');
+            } else if (message === 'Forbidden') {
+                mainMessage = t('common:errors.forbidden', 'Acesso negado');
+            } else if (message === 'Bad Request') {
+                mainMessage = t('common:errors.badRequest', 'Requisição inválida');
+            }
         }
     }
 

@@ -114,6 +114,15 @@ export class CustomizationService implements OnModuleInit {
                     (settings.menuItems as any[]).push(posItem);
                     await this.settingsRepository.save(settings);
                 }
+
+                // Check if Portal exists (NEW)
+                const hasPortal = settings.menuItems?.some(item => item.path === '/portal');
+                if (!hasPortal) {
+                    const portalItem = { label: 'Portal', path: '/portal', icon: 'Globe', order: 12 };
+                    if (!settings.menuItems) settings.menuItems = [];
+                    (settings.menuItems as any[]).push(portalItem);
+                    await this.settingsRepository.save(settings);
+                }
             }
         }
     }

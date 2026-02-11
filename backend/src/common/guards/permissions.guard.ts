@@ -37,7 +37,22 @@ export class PermissionsGuard implements CanActivate {
             return true;
         }
 
-        // Bypass para rotas públicas (Login, etc)
+        // Se usuário estiver autenticado, carrega suas permissões (mesmo para rotas públicas)
+        if (request.user) {
+            try {
+                // Bypass para Super Admin
+                if (request.user.username === 'admin') {
+                    request.user.permissions = ['ALL', 'PORTAL_PAGE_EDIT']; // Admin tem tudo
+                } else {
+                    const userPermissions = await this.permissionsService.findActiveByUser(request.user.id);
+                    request.user.permissions = userPermissions.map(up => up.permissionId);
+                }
+            } catch (e) {
+                this.logger.warn(`Failed to load permissions for user ${request.user.id}: ${e.message}`);
+            }
+        }
+
+        // Bypass para rotas públicas (Login, etc) - MAS agora com permissions carregadas se user existir
         const isPublic = await this.apisService.isPublicRoute(path, method);
         if (isPublic) {
             return true;

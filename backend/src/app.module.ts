@@ -51,6 +51,7 @@ import { DriveFileVersion } from './modules/drive/entities/drive-file-version.en
 import { KanbanModule } from './modules/kanban/kanban.module';
 import { Squad } from './modules/kanban/entities/squad.entity';
 import { SquadMember } from './modules/kanban/entities/squad-member.entity';
+import { PortalModule } from './modules/portal/portal.module';
 
 @Module({
   imports: [
@@ -116,6 +117,7 @@ import { SquadMember } from './modules/kanban/entities/squad-member.entity';
     EmailModule,
     DriveModule,
     KanbanModule,
+    PortalModule,
   ],
   controllers: [AppController],
   providers: [

@@ -20,6 +20,7 @@ import { permissionsEn, permissionsPt } from '../../modules/permissions/i18n/per
 import { emailLocales } from '../../modules/email/i18n/locales';
 import { driveEn, drivePt } from '../../modules/drive/i18n/locales';
 import { kanbanEn, kanbanPt } from '../../modules/kanban/i18n/locales';
+import { portalEn, portalPt } from '../../modules/portal/i18n/locales';
 
 // Module translations will be added here
 export const resources = {
@@ -42,6 +43,7 @@ export const resources = {
         email: emailLocales.en,
         drive: driveEn,
         kanban: kanbanEn,
+        portal: portalEn,
     },
     pt: {
         common: commonPt,
@@ -62,6 +64,7 @@ export const resources = {
         email: emailLocales.pt,
         drive: drivePt,
         kanban: kanbanPt,
+        portal: portalPt,
     },
 } as const;
 
