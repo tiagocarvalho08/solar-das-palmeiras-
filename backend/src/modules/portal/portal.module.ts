@@ -8,15 +8,18 @@ import { PortalField } from './entities/portal-field.entity';
 import { PortalHistory } from './entities/portal-history.entity';
 import { PermissionsModule } from '../permissions/permissions.module';
 import { AuditModule } from '../audit/audit.module';
+import { ConfigurationModule } from '../configuration/configuration.module';
+import { PortalAiService } from './portal-ai.service';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([PortalPage, PortalSession, PortalField, PortalHistory]),
     AuditModule,
-    PermissionsModule
+    PermissionsModule,
+    ConfigurationModule
   ],
   controllers: [PortalController],
-  providers: [PortalService],
+  providers: [PortalService, PortalAiService],
   exports: [PortalService]
 })
 export class PortalModule { }

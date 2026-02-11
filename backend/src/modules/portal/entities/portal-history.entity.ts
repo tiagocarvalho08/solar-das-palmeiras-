@@ -27,4 +27,7 @@ export class PortalHistory {
 
     @Column({ type: 'text', nullable: true })
     description: string;
+
+    @Column({ type: 'text', nullable: true }) // Using text for compatibility, ideally jsonb
+    snapshot: string; // JSON stringified
 }

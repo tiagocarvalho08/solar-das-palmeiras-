@@ -129,6 +129,10 @@ export class PortalService {
                         if (session) {
                             session.order_index = i;
                             session.deleted_at = null;
+                            // Update anchor if provided, or if missing in DB but needed? 
+                            // Actually, let's allow updating it from DTO
+                            if (sessDto.anchor_id) session.anchor_id = sessDto.anchor_id;
+                            else if (!session.anchor_id) session.anchor_id = `${sessDto.session_type}_${i + 1}`;
                         }
                     }
 
@@ -138,6 +142,15 @@ export class PortalService {
                             session_type: sessDto.session_type,
                             order_index: i
                         });
+                    }
+
+                    // Handle Anchor ID
+                    if (!sessDto.anchor_id) {
+                        // Generate default: type_index (e.g. hero_1, features_2)
+                        // Use loop index + 1 to be 1-based
+                        session.anchor_id = `${sessDto.session_type}_${i + 1}`;
+                    } else {
+                        session.anchor_id = sessDto.anchor_id;
                     }
 
                     const savedSession = await queryRunner.manager.save(session);
@@ -163,7 +176,8 @@ export class PortalService {
                 page_id: id,
                 version_number: newVersion,
                 created_by_user_id: user.id,
-                created_by_user_name: user.fullName
+                created_by_user_name: user.fullName,
+                snapshot: JSON.stringify(await this.getJson(id)) // Save snapshot
             });
             await queryRunner.manager.save(history);
 
@@ -257,5 +271,65 @@ export class PortalService {
         } finally {
             await queryRunner.release();
         }
+    }
+
+    async getJson(id: string): Promise<any> {
+        const page = await this.findBySlug((await this.findOne(id)).slug, true);
+
+        const clean = (obj: any, keysToRemove: string[]) => {
+            const newObj = { ...obj };
+            keysToRemove.forEach(key => delete newObj[key]);
+            return newObj;
+        };
+
+        const commonToRemove = ['id', 'created_at', 'updated_at', 'deleted_at'];
+
+        const cleanSessions = page.sessions.map((sess: any) => {
+            const cleanedSess = clean(sess, [...commonToRemove, 'page_id', 'order_index']);
+            if (cleanedSess.fields) {
+                cleanedSess.fields = cleanedSess.fields.map((f: any) => clean(f, [...commonToRemove, 'session_id']));
+            }
+            return cleanedSess;
+        });
+
+        const cleanedPage = clean(page, [...commonToRemove, 'status']);
+        // We might want to keep status or not? Usually export/import keeps content, not state state. 
+        // But user asked for "configuration". Let's keep status but maybe it forces DRAFT on import? 
+        // The Prompt says "le a página e gera um JSON". Let's keep status in JSON but importing might override it.
+
+        return {
+            ...cleanedPage,
+            sessions: cleanSessions
+        };
+    }
+
+    async getHistory(pageId: string): Promise<PortalHistory[]> {
+        return this.historyRepo.find({
+            where: { page_id: pageId },
+            order: { version_number: 'DESC' },
+            select: ['id', 'version_number', 'created_at', 'created_by_user_name', 'description'] // Exclude snapshot for list
+        });
+    }
+
+    async getHistoryVersion(id: string): Promise<PortalHistory> {
+        const history = await this.historyRepo.findOne({ where: { id } });
+        if (!history) throw new NotFoundException('portal:errors.historyNotFound');
+        return history;
+    }
+
+    async restoreVersion(historyId: string, user: any): Promise<any> {
+        const history = await this.getHistoryVersion(historyId);
+        if (!history.snapshot) throw new BadRequestException('portal:errors.snapshotMissing');
+
+        const snapshot = JSON.parse(history.snapshot);
+        // Reuse update logic to restore. 
+        // We need to map snapshot back to UpdateDto or just use internal logic?
+        // restore is basically an update with the snapshot data.
+
+        // Snapshot is the result of getJson, which has { title, slug, status, sessions: [...] }
+        // UpdateDto expects { title?, slug?, status?, sessions: [...] }
+        // It matches mostly.
+
+        return this.update(history.page_id, snapshot, user);
     }
 }

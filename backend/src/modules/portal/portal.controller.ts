@@ -1,6 +1,7 @@
 import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards, Req } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { PortalService } from './portal.service';
+import { PortalAiService } from './portal-ai.service';
 import { CreatePortalPageDto, UpdatePortalPageDto } from './dto/portal.dto';
 import { PaginationDto } from '../../common/dto/pagination.dto';
 import { PermissionsGuard } from '../../common/guards/permissions.guard';
@@ -12,7 +13,10 @@ import { JwtAuthGuard as AuthGuard } from '../auth/jwt-auth.guard';
 @UseGuards(AuthGuard, PermissionsGuard)
 @Controller({ path: 'portal', version: '1' })
 export class PortalController {
-    constructor(private readonly portalService: PortalService) { }
+    constructor(
+        private readonly portalService: PortalService,
+        private readonly aiService: PortalAiService
+    ) { }
 
     @Get('pages')
     @ApiOperation({ summary: 'List all portal pages' })
@@ -65,5 +69,48 @@ export class PortalController {
     @Permissions('PORTAL_PAGE_EDIT')
     async duplicate(@Param('id') id: string, @Body('slug') newSlug: string, @Req() req: any) {
         return this.portalService.duplicate(id, newSlug, req.user);
+    }
+
+    @Get('pages/:id/json')
+    @ApiOperation({ summary: 'Get page structure as JSON' })
+    @Permissions('PORTAL_PAGE_EDIT')
+    async getJson(@Param('id') id: string) {
+        return this.portalService.getJson(id);
+    }
+
+    @Put('pages/:id/json')
+    @ApiOperation({ summary: 'Update page from JSON structure' })
+    @Permissions('PORTAL_PAGE_EDIT')
+    async updateJson(@Param('id') id: string, @Body() dto: UpdatePortalPageDto, @Req() req: any) {
+        // Reuse update logic as it handles replacement of sessions
+        return this.portalService.update(id, dto, req.user);
+    }
+
+    @Get('pages/:id/history')
+    @ApiOperation({ summary: 'Get page history' })
+    @Permissions('PORTAL_PAGE_VIEW')
+    async getHistory(@Param('id') id: string) {
+        return this.portalService.getHistory(id);
+    }
+
+    @Get('history/:id')
+    @ApiOperation({ summary: 'Get history version detail' })
+    @Permissions('PORTAL_PAGE_VIEW')
+    async getHistoryVersion(@Param('id') id: string) {
+        return this.portalService.getHistoryVersion(id);
+    }
+
+    @Post('history/:id/restore')
+    @ApiOperation({ summary: 'Restore a history version' })
+    @Permissions('PORTAL_PAGE_EDIT')
+    async restoreVersion(@Param('id') id: string, @Req() req: any) {
+        return this.portalService.restoreVersion(id, req.user);
+    }
+
+    @Post('pages/:id/ai-update')
+    @ApiOperation({ summary: 'Generate page update with AI' })
+    @Permissions('PORTAL_PAGE_EDIT')
+    async generateAiUpdate(@Param('id') id: string, @Body() body: { instruction: string; currentSessions: any[] }) {
+        return this.aiService.generatePageUpdate(body.currentSessions, body.instruction);
     }
 }

@@ -3,9 +3,9 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useFieldMapper } from '../utils/useFieldMapper';
 import { portalApi } from '../api/portalApi';
-import { Button, Input, useToast, ConfirmDialog, IconSelector, ColorPicker, FontSelector } from '../../../core/ui';
+import { Button, Input, useToast, ConfirmDialog, IconSelector, ColorPicker, FontSelector, Modal } from '../../../core/ui';
 import { extractErrorMessage } from '../../../core/utils/error';
-import { Save, Eye, Layout, Plus, GripVertical, Trash, Settings2, Image, CheckCircle, TrendingUp, Users } from 'lucide-react';
+import { Save, Eye, Layout, Plus, GripVertical, Trash, Settings2, Image, CheckCircle, TrendingUp, Users, FileJson, Sparkles, Clock } from 'lucide-react';
 import {
     DndContext,
     closestCenter,
@@ -35,6 +35,7 @@ interface PortalSession {
     id?: string;
     _tempId?: string;
     session_type: string;
+    anchor_id?: string;
     fields: PortalField[];
 }
 
@@ -51,9 +52,10 @@ interface SortableItemProps {
     session: PortalSession;
     onRemove: (id: string) => void;
     onEdit: (session: PortalSession) => void;
+    onUpdateAnchor: (id: string, newAnchor: string) => void;
 }
 
-const SortableSession = ({ id, session, onRemove, onEdit }: SortableItemProps) => {
+const SortableSession = ({ id, session, onRemove, onEdit, onUpdateAnchor }: SortableItemProps) => {
     const {
         attributes,
         listeners,
@@ -80,6 +82,17 @@ const SortableSession = ({ id, session, onRemove, onEdit }: SortableItemProps) =
                         <span className="text-sm font-semibold capitalize bg-blue-100 text-blue-700 px-2 py-0.5 rounded">
                             {session.session_type}
                         </span>
+
+                        <div className="flex items-center gap-1 ml-2 bg-gray-100 px-2 py-0.5 rounded border border-gray-200 group/anchor">
+                            <span className="text-xs text-gray-400 select-none">#</span>
+                            <input
+                                type="text"
+                                value={session.anchor_id || ''}
+                                onChange={(e) => onUpdateAnchor(id, e.target.value)}
+                                placeholder="anchor-id"
+                                className="text-xs bg-transparent border-none focus:ring-0 p-0 text-gray-600 font-mono w-24 focus:w-40 transition-all placeholder-gray-300"
+                            />
+                        </div>
                     </div>
                     <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                         <Button variant="ghost" size="sm" onClick={() => onEdit(session)}>
@@ -109,6 +122,56 @@ export const PageEditor: React.FC<{ isNew?: boolean }> = ({ isNew }) => {
     const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
     const [errorMsg, setErrorMsg] = useState<string | null>(null);
     const { success } = useToast();
+
+    // JSON Editor State
+    const [isJsonEditorOpen, setIsJsonEditorOpen] = useState(false);
+    const [jsonEditorContent, setJsonEditorContent] = useState('');
+    const [jsonEditorError, setJsonEditorError] = useState<string | null>(null);
+
+    // AI Editor State
+    const [isAiEditorOpen, setIsAiEditorOpen] = useState(false);
+    const [aiInstruction, setAiInstruction] = useState('');
+    const [aiLoading, setAiLoading] = useState(false);
+
+    const openJsonEditor = async () => {
+        try {
+            if (id) {
+                const { data } = await portalApi.getJsonPage(id);
+                setJsonEditorContent(JSON.stringify(data, null, 2));
+                setIsJsonEditorOpen(true);
+                setJsonEditorError(null);
+            }
+        } catch (error) {
+            console.error('Failed to load JSON', error);
+            setErrorMsg('Falha ao carregar JSON da página.');
+        }
+    };
+
+    const handleSaveJson = async () => {
+        try {
+            setJsonEditorError(null);
+            const parsed = JSON.parse(jsonEditorContent);
+
+            if (id) {
+                await portalApi.updateJsonPage(id, parsed);
+                success(t('common:notifications.saveSuccess'));
+                setIsJsonEditorOpen(false);
+
+                // Reload page data
+                setLoading(true);
+                const { data } = await portalApi.getAdminPage(id);
+                setPage(data);
+                setLoading(false);
+            }
+        } catch (error: any) {
+            console.error('Failed to save JSON', error);
+            if (error instanceof SyntaxError) {
+                setJsonEditorError('JSON Inválido: Verifique a sintaxe.');
+            } else {
+                setJsonEditorError(extractErrorMessage(error, t));
+            }
+        }
+    };
 
     const sensors = useSensors(
         useSensor(PointerSensor),
@@ -326,14 +389,17 @@ export const PageEditor: React.FC<{ isNew?: boolean }> = ({ isNew }) => {
         'team': [
             { field_key: 'member_1_name', field_type: 'TEXT', text_value: 'Ana Silva' },
             { field_key: 'member_1_role', field_type: 'TEXT', text_value: 'CEO & Founder' },
+            { field_key: 'member_1_avatar', field_type: 'TEXT', text_value: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&q=80' },
             { field_key: 'member_1_bio', field_type: 'TEXT', text_value: 'Apaixonada por tecnologia e inovação.' },
             { field_key: 'member_1_linkedin', field_type: 'TEXT', text_value: 'https://linkedin.com' },
             { field_key: 'member_2_name', field_type: 'TEXT', text_value: 'Carlos Souza' },
             { field_key: 'member_2_role', field_type: 'TEXT', text_value: 'CTO' },
+            { field_key: 'member_2_avatar', field_type: 'TEXT', text_value: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=150&q=80' },
             { field_key: 'member_2_bio', field_type: 'TEXT', text_value: 'Liderando a equipe técnica com excelência.' },
             { field_key: 'member_2_linkedin', field_type: 'TEXT', text_value: 'https://linkedin.com' },
             { field_key: 'member_3_name', field_type: 'TEXT', text_value: 'Mariana Costa' },
             { field_key: 'member_3_role', field_type: 'TEXT', text_value: 'Head of Product' },
+            { field_key: 'member_3_avatar', field_type: 'TEXT', text_value: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=150&q=80' },
             { field_key: 'member_3_bio', field_type: 'TEXT', text_value: 'Focada na melhor experiência do usuário.' },
             { field_key: 'member_3_linkedin', field_type: 'TEXT', text_value: 'https://linkedin.com' },
             { field_key: 'cardBgColor', field_type: 'COLOR', text_value: '#ffffff' },
@@ -464,15 +530,19 @@ export const PageEditor: React.FC<{ isNew?: boolean }> = ({ isNew }) => {
         // Deep copy para evitar mutações no template original
         const fields = JSON.parse(JSON.stringify(template));
 
-        const newSession: PortalSession = {
-            _tempId: `new-${Date.now()}`,
-            session_type: type,
-            fields
-        };
-        setPage(prev => ({
-            ...prev,
-            sessions: [...prev.sessions, newSession]
-        }));
+        setPage(prev => {
+            const count = prev.sessions.filter(s => s.session_type === type).length + 1;
+            const newSession: PortalSession = {
+                _tempId: `new-${Date.now()}`,
+                session_type: type,
+                anchor_id: `${type}_${count}`,
+                fields
+            };
+            return {
+                ...prev,
+                sessions: [...prev.sessions, newSession]
+            };
+        });
     };
 
     const removeSession = (sessionId: string) => {
@@ -482,9 +552,9 @@ export const PageEditor: React.FC<{ isNew?: boolean }> = ({ isNew }) => {
         }));
     };
 
-    const handleSave = async () => {
+    const savePageData = async (pageData: any) => {
         try {
-            const sessionsToSave = page.sessions.map(s => {
+            const sessionsToSave = pageData.sessions.map((s: any) => {
                 const { _tempId, ...rest } = s;
                 // Se id começar com 'new-', remova-o pois é um ID temporário do frontend
                 if (rest.id && rest.id.startsWith('new-')) {
@@ -494,14 +564,14 @@ export const PageEditor: React.FC<{ isNew?: boolean }> = ({ isNew }) => {
             });
 
             if (isNew) {
-                const { data } = await portalApi.createPage({ title: page.title, slug: page.slug });
+                const { data } = await portalApi.createPage({ title: pageData.title, slug: pageData.slug });
                 await portalApi.updatePage(data.id, { sessions: sessionsToSave });
                 navigate(`/portal/editor/${data.id}`);
             } else {
                 await portalApi.updatePage(id!, {
-                    title: page.title,
-                    slug: page.slug,
-                    status: page.status,
+                    title: pageData.title,
+                    slug: pageData.slug,
+                    status: pageData.status,
                     sessions: sessionsToSave
                 });
             }
@@ -509,6 +579,36 @@ export const PageEditor: React.FC<{ isNew?: boolean }> = ({ isNew }) => {
         } catch (error: any) {
             console.error('Erro ao salvar página:', error);
             setErrorMsg(extractErrorMessage(error, t));
+        }
+    };
+
+    const handleSave = async () => {
+        await savePageData(page);
+    };
+
+    const handleAiGenerate = async () => {
+        if (!aiInstruction.trim()) return;
+
+        try {
+            setAiLoading(true);
+            const { data } = await portalApi.generateAiUpdate(id || 'new', aiInstruction, page.sessions);
+
+            if (data && data.sessions) {
+                const newPage = { ...page, sessions: data.sessions };
+                setPage(newPage);
+                success('Página atualizada com IA!');
+
+                // Auto-save to ensure preview works and history is created
+                await savePageData(newPage);
+
+                setIsAiEditorOpen(false);
+                setAiInstruction('');
+            }
+        } catch (err) {
+            console.error(err);
+            setErrorMsg(extractErrorMessage(err, t));
+        } finally {
+            setAiLoading(false);
         }
     };
 
@@ -533,6 +633,15 @@ export const PageEditor: React.FC<{ isNew?: boolean }> = ({ isNew }) => {
                     />
                 </div>
                 <div className="flex items-center gap-3">
+                    <Button variant="ghost" onClick={() => navigate(`/portal/pages/${id}/history`)} disabled={isNew} title="Histórico">
+                        <Clock className="w-4 h-4 text-gray-500" />
+                    </Button>
+                    <Button variant="ghost" className="text-purple-600 hover:text-purple-700 hover:bg-purple-50" onClick={() => setIsAiEditorOpen(true)}>
+                        <Sparkles className="w-4 h-4 mr-2" /> Editar com IA
+                    </Button>
+                    <Button variant="ghost" onClick={openJsonEditor}>
+                        <FileJson className="w-4 h-4 mr-2" /> Editar JSON
+                    </Button>
                     <Button variant="ghost" onClick={() => window.open(`/p/${page.slug}`, '_blank')}>
                         <Eye className="w-4 h-4 mr-2" /> Preview
                     </Button>
@@ -541,6 +650,95 @@ export const PageEditor: React.FC<{ isNew?: boolean }> = ({ isNew }) => {
                     </Button>
                 </div>
             </div>
+
+            <Modal
+                isOpen={isJsonEditorOpen}
+                onClose={() => setIsJsonEditorOpen(false)}
+                title="Editor Avançado de Página (JSON)"
+                size="xl"
+                footer={
+                    <div className="flex justify-between items-center w-full">
+                        <span className="text-xs text-red-500 font-bold">{jsonEditorError}</span>
+                        <div className="flex gap-2">
+                            <Button variant="ghost" onClick={() => setIsJsonEditorOpen(false)}>Cancelar</Button>
+                            <Button onClick={handleSaveJson}>Salvar Alterações</Button>
+                        </div>
+                    </div>
+                }
+            >
+                <div className="space-y-2">
+                    <p className="text-sm text-gray-500">
+                        Edite a estrutura completa da página. Cuidado: alterações inválidas podem quebrar a renderização.
+                    </p>
+                    <textarea
+                        value={jsonEditorContent}
+                        onChange={(e) => setJsonEditorContent(e.target.value)}
+                        className="w-full h-[60vh] font-mono text-sm p-4 border rounded-lg bg-gray-50 focus:ring-2 focus:ring-blue-500 outline-none"
+                        spellCheck={false}
+                    />
+                </div>
+
+            </Modal >
+
+            <Modal
+                isOpen={isAiEditorOpen}
+                onClose={() => setIsAiEditorOpen(false)}
+                title="Editar com Inteligência Artificial"
+                size="lg"
+                footer={
+                    <div className="flex justify-end gap-2">
+                        <Button variant="ghost" onClick={() => setIsAiEditorOpen(false)}>Cancelar</Button>
+                        <Button
+                            onClick={handleAiGenerate}
+                            disabled={aiLoading || !aiInstruction.trim()}
+                            className="bg-purple-600 hover:bg-purple-700 text-white"
+                        >
+                            {aiLoading ? (
+                                <>
+                                    <Sparkles className="w-4 h-4 mr-2 animate-spin" /> Gerando...
+                                </>
+                            ) : (
+                                <>
+                                    <Sparkles className="w-4 h-4 mr-2" /> Gerar Alterações
+                                </>
+                            )}
+                        </Button>
+                    </div>
+                }
+            >
+                <div className="space-y-4">
+                    <div className="bg-purple-50 p-4 rounded-lg border border-purple-100 flex gap-3 text-sm text-purple-800">
+                        <Sparkles className="w-5 h-5 text-purple-600 flex-shrink-0" />
+                        <p>
+                            Descreva o que você deseja mudar na página. A IA irá analisar a estrutura atual e propor as alterações.
+                            <br /><span className="text-xs opacity-75">Ex: "Mude todos os títulos para azul", "Traduza o rodapé para Inglês", "Adicione um card de serviço sobre Consultoria".</span>
+                        </p>
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">Instrução</label>
+                        <textarea
+                            value={aiInstruction}
+                            onChange={(e) => setAiInstruction(e.target.value)}
+                            className="w-full h-32 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
+                            placeholder="Ex: Altere o título da seção Hero para 'Bem Vindo' e mude a cor de fundo para preto..."
+                        />
+                    </div>
+
+                    <div className="border-t pt-4 mt-4">
+                        <details className="group">
+                            <summary className="text-xs text-gray-400 cursor-pointer list-none select-none hover:text-gray-600">
+                                Ver Prompt do Sistema (Avançado)
+                            </summary>
+                            <div className="mt-2 text-xs font-mono bg-gray-50 p-3 rounded border text-gray-500 whitespace-pre-wrap">
+                                {`// System Prompt is defined in PortalAiService.ts backend
+// It instructs the AI to receive CURRENT JSON + USER INSTRUCTION
+// And return { sessions: [...] } with updates.`}
+                            </div>
+                        </details>
+                    </div>
+                </div>
+            </Modal>
 
             <div className="flex-1 flex overflow-hidden">
                 {/* Biblioteca de Componentes */}
@@ -649,6 +847,14 @@ export const PageEditor: React.FC<{ isNew?: boolean }> = ({ isNew }) => {
                                         session={sess}
                                         onRemove={removeSession}
                                         onEdit={(s) => setActiveSessionId((s.id || s._tempId) as string)}
+                                        onUpdateAnchor={(id, newAnchor) => {
+                                            const newSessions = [...page.sessions];
+                                            const sessionIndex = newSessions.findIndex(s => (s.id || s._tempId) === id);
+                                            if (sessionIndex >= 0) {
+                                                newSessions[sessionIndex].anchor_id = newAnchor;
+                                                setPage({ ...page, sessions: newSessions });
+                                            }
+                                        }}
                                     />
                                 ))}
                             </SortableContext>
@@ -881,6 +1087,6 @@ export const PageEditor: React.FC<{ isNew?: boolean }> = ({ isNew }) => {
                 onCancel={() => setErrorMsg(null)}
                 variant="danger"
             />
-        </div>
+        </div >
     );
 };

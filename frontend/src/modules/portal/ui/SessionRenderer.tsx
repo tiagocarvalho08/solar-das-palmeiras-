@@ -90,23 +90,33 @@ export const SessionRenderer: React.FC<SessionRendererProps> = ({ session }) => 
     // Opcional: Renderizar erro se houver, ou apenas renderizar o componente com fallback
     if (!finalProps) return null;
 
-    switch (session.session_type) {
-        case 'menu': return <MenuSession key={session.id} {...finalProps} />;
-        case 'checklist': return <ChecklistSession key={session.id} {...finalProps} />;
-        case 'split-content': return <SplitContentSession key={session.id} {...finalProps} />;
-        case 'stats': return <StatsSession key={session.id} {...finalProps} />;
-        case 'team': return <TeamSession key={session.id} {...finalProps} />;
-        case 'footer-menu': return <FooterMenuSession key={session.id} {...finalProps} />;
-        case 'hero': return <HeroSession key={session.id} {...finalProps} />;
-        case 'features': return <FeaturesSession key={session.id} {...finalProps} />;
-        case 'banner': return <BannerSession key={session.id} {...finalProps} />;
-        case 'card-grid': return <CardGridSession key={session.id} {...finalProps} />;
-        case 'testimonials': return <TestimonialsSession key={session.id} {...finalProps} />;
-        case 'footer': return <FooterSession key={session.id} {...finalProps} />;
-        case 'module-embed': return <ModuleEmbedSession key={session.id} {...finalProps} />;
-        case 'faq': return <FaqSession key={session.id} {...finalProps} />;
-        case 'pricing': return <PricingSession key={session.id} {...finalProps} />;
-        case 'cookie-consent': return <CookieConsentSession key={session.id} {...finalProps} />;
-        default: return null;
-    }
+    const anchorId = (session as any).anchor_id || `${session.session_type}_${(session as any).order_index + 1}`;
+
+    const renderSession = () => {
+        switch (session.session_type) {
+            case 'menu': return <MenuSession key={session.id} {...finalProps} />;
+            case 'checklist': return <ChecklistSession key={session.id} {...finalProps} />;
+            case 'split-content': return <SplitContentSession key={session.id} {...finalProps} />;
+            case 'stats': return <StatsSession key={session.id} {...finalProps} />;
+            case 'team': return <TeamSession key={session.id} {...finalProps} />;
+            case 'footer-menu': return <FooterMenuSession key={session.id} {...finalProps} />;
+            case 'hero': return <HeroSession key={session.id} {...finalProps} />;
+            case 'features': return <FeaturesSession key={session.id} {...finalProps} />;
+            case 'banner': return <BannerSession key={session.id} {...finalProps} />;
+            case 'card-grid': return <CardGridSession key={session.id} {...finalProps} />;
+            case 'testimonials': return <TestimonialsSession key={session.id} {...finalProps} />;
+            case 'footer': return <FooterSession key={session.id} {...finalProps} />;
+            case 'module-embed': return <ModuleEmbedSession key={session.id} {...finalProps} />;
+            case 'faq': return <FaqSession key={session.id} {...finalProps} />;
+            case 'pricing': return <PricingSession key={session.id} {...finalProps} />;
+            case 'cookie-consent': return <CookieConsentSession key={session.id} {...finalProps} />;
+            default: return null;
+        }
+    };
+
+    return (
+        <section id={anchorId} className="relative scroll-mt-20">
+            {renderSession()}
+        </section>
+    );
 };

@@ -20,5 +20,11 @@ export const portalApi = {
     createPage: (data: any) => api.post('/pages', data),
     updatePage: (id: string, data: any) => api.put(`/pages/${id}`, data),
     duplicatePage: (id: string, newSlug: string) => api.post(`/pages/${id}/duplicate`, { slug: newSlug }),
-    deletePage: (id: string) => api.delete(`/pages/${id}`)
+    deletePage: (id: string) => api.delete(`/pages/${id}`),
+    getJsonPage: (id: string) => api.get(`/pages/${id}/json`),
+    updateJsonPage: (id: string, data: any) => api.put(`/pages/${id}/json`, data),
+    getHistory: (id: string) => api.get(`/pages/${id}/history`),
+    getHistoryVersion: (historyId: string) => api.get(`/history/${historyId}`),
+    restoreVersion: (historyId: string) => api.post(`/history/${historyId}/restore`, {}),
+    generateAiUpdate: (id: string, instruction: string, currentSessions: any[]) => api.post(`/pages/${id}/ai-update`, { instruction, currentSessions })
 };

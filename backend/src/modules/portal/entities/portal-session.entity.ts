@@ -16,6 +16,9 @@ export class PortalSession {
     @Column()
     session_type: string;
 
+    @Column({ nullable: true })
+    anchor_id: string;
+
     @Column({ default: 0 })
     order_index: number;
 

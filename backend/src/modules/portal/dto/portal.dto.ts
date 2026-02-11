@@ -27,6 +27,10 @@ export class PortalSessionDto {
     @IsString()
     session_type: string;
 
+    @IsOptional()
+    @IsString()
+    anchor_id?: string;
+
     @IsArray()
     @ValidateNested({ each: true })
     @Type(() => PortalFieldDto)

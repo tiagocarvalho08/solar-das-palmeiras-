@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { portalApi } from '../api/portalApi';
 import { DataTable, Button, PageHeader, Badge, useToast, Modal, Input } from '../../../core/ui';
-import { Plus, Edit, Trash2, Globe, Copy } from 'lucide-react';
+import { Plus, Edit, Trash2, Globe, Copy, Clock } from 'lucide-react';
 
 interface PortalPage {
     id: string;
@@ -101,6 +101,14 @@ export const PageList: React.FC = () => {
                         title={t('common:duplicate')}
                     >
                         <Copy className="w-4 h-4 text-gray-500" />
+                    </Button>
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => navigate(`/portal/pages/${row.id}/history`)}
+                        title={t('portal:actions.versionHistory')}
+                    >
+                        <Clock className="w-4 h-4 text-blue-500" />
                     </Button>
                     <Button
                         variant="ghost"
