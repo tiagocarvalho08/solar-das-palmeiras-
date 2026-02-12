@@ -55,6 +55,9 @@ jobs:
           # Stop host nginx if running (to free up port 80/443 for Docker)
           sudo systemctl stop nginx || true
           
+          # Create external network if it doesn't exist
+          docker network create eixo-gateway || true
+          
           # Build and Start Containers
           # Using docker-compose.core.yml which maps to the correct folder structure
           docker compose -f docker-compose.core.yml up -d --build --remove-orphans
