@@ -46,6 +46,9 @@ jobs:
           FRONTEND_URL=https://admin.eixotech.com.br
           EOF
           
+          # Stop host nginx if running (to free up port 80/443 for Docker)
+          sudo systemctl stop nginx || true
+          
           # Build and Start Containers
           # Using docker-compose.core.yml which maps to the correct folder structure
           docker-compose -f docker-compose.core.yml up -d --build --remove-orphans
