@@ -1,0 +1,40 @@
+name: Deploy Client 1
+
+on:
+  push:
+    branches: [ "cliente1" ]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Deploy to EC2 via SSH
+      uses: appleboy/ssh-action@v1.0.3
+      with:
+        host: ${{ secrets.HOST_DNS }}
+        username: ${{ secrets.USERNAME }}
+        key: ${{ secrets.EC2_SSH_KEY }}
+        script: |
+          # Create directory if it doesn't exist
+          sudo mkdir -p /opt/eixo-client1
+          sudo chown ${{ secrets.USERNAME }}:${{ secrets.USERNAME }} /opt/eixo-client1
+          
+          # Initialize git if not present
+          if [ ! -d "/opt/eixo-client1/.git" ]; then
+            # Clone specific branch
+            git clone -b cliente1 https://github.com/ulissesmc/SquadForgeDigitalPlataform.git /opt/eixo-client1
+            cd /opt/eixo-client1
+          else
+            cd /opt/eixo-client1
+            git fetch origin
+            git reset --hard origin/cliente1
+          fi
+
+          # Build and Start Containers
+          # Using docker-compose.client1.yml
+          docker-compose -f docker-compose.client1.yml up -d --build --remove-orphans
+          
+          # Cleanup
+          docker system prune -f
