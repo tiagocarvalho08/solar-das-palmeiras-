@@ -51,7 +51,7 @@ jobs:
           
           # Build and Start Containers
           # Using docker-compose.core.yml which maps to the correct folder structure
-          docker-compose -f docker-compose.core.yml up -d --build --remove-orphans
+          docker compose -f docker-compose.core.yml up -d --build --remove-orphans
           
           # Cleanup unused images to save space
           docker system prune -f
