@@ -28,7 +28,8 @@ jobs:
             sudo mkdir -p /opt/eixo-core
             sudo chown ${{ secrets.USERNAME }}:${{ secrets.USERNAME }} /opt/eixo-core
             
-            git clone -b core https://github.com/ulissesmc/SquadForgeDigitalPlataform.git /opt/eixo-core
+            # Authenticated clone using GITHUB_TOKEN
+            git clone -b core https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git /opt/eixo-core
             cd /opt/eixo-core
           else
             cd /opt/eixo-core
