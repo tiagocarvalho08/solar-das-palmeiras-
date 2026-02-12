@@ -47,6 +47,9 @@ jobs:
           FRONTEND_URL=https://cliente1.eixotech.com.br
           EOF
 
+          # Create external network if it doesn't exist
+          docker network create eixo-gateway || true
+          
           # Build and Start Containers
           # Using docker-compose.client1.yml
           docker compose -f docker-compose.client1.yml up -d --build --remove-orphans

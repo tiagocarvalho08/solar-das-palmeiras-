@@ -25,6 +25,10 @@ jobs:
           
           echo "==== TRYING MANUAL UP (DRY RUN) ===="
           cd /opt/eixo-core
+          
+          # Create network for debug
+          docker network create eixo-gateway || true
+          
           # Tentativa de rodar para ver o erro na cara
           sudo docker compose -f docker-compose.core.yml config || echo "Config check failed"
           sudo docker compose -f docker-compose.core.yml up -d 2>&1 || echo "Manual UP failed"
