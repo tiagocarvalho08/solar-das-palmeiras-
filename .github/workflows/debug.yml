@@ -1,0 +1,27 @@
+name: Debug Remote Server
+
+on:
+  workflow_dispatch: # Permite rodar manualmente pelo botão no GitHub
+
+jobs:
+  debug:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Debug Commands via SSH
+      uses: appleboy/ssh-action@v1.0.3
+      with:
+        host: ${{ secrets.HOST_DNS }}
+        username: ${{ secrets.USERNAME }}
+        key: ${{ secrets.EC2_SSH_KEY }}
+        script: |
+          echo "==== DOCKER PS ===="
+          sudo docker ps -a
+          
+          echo "==== NGINX LOGS ===="
+          sudo docker logs axis_nginx_proxy || sudo docker logs eixo_nginx_proxy || echo "Container nginx not found"
+          
+          echo "==== NETSTAT (PORTS) ===="
+          sudo netstat -tulpn | grep :80 || echo "Nothing on port 80"
+          
+          echo "==== CURL LOCALHOST ===="
+          curl -v http://localhost || echo "Curl failed"
