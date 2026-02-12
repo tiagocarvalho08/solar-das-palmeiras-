@@ -48,7 +48,7 @@ jobs:
 
           # Build and Start Containers
           # Using docker-compose.client1.yml
-          docker-compose -f docker-compose.client1.yml up -d --build --remove-orphans
+          docker compose -f docker-compose.client1.yml up -d --build --remove-orphans
           
           # Cleanup
           docker system prune -f

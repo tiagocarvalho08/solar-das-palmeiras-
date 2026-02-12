@@ -21,8 +21,13 @@ jobs:
           sudo mkdir -p /opt/eixo-core
           sudo chown ${{ secrets.USERNAME }}:${{ secrets.USERNAME }} /opt/eixo-core
           
-          # Initialize git if not present (first time setup)
+          # Initialize git if not present (first time setup or corrupt state)
           if [ ! -d "/opt/eixo-core/.git" ]; then
+            echo "Directory exists but is not a git repo. Cleaning up..."
+            sudo rm -rf /opt/eixo-core
+            sudo mkdir -p /opt/eixo-core
+            sudo chown ${{ secrets.USERNAME }}:${{ secrets.USERNAME }} /opt/eixo-core
+            
             git clone -b core https://github.com/ulissesmc/SquadForgeDigitalPlataform.git /opt/eixo-core
             cd /opt/eixo-core
           else
@@ -51,7 +56,7 @@ jobs:
           
           # Build and Start Containers
           # Using docker-compose.core.yml which maps to the correct folder structure
-          docker-compose -f docker-compose.core.yml up -d --build --remove-orphans
+          docker compose -f docker-compose.core.yml up -d --build --remove-orphans
           
           # Cleanup unused images to save space
           docker system prune -f
