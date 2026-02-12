@@ -176,7 +176,7 @@ export const LoginPage: React.FC = () => {
 
                 <div className="mt-8 text-center">
                     <p className="text-slate-500 text-xs">
-                        &copy; 2026 SquadForge Digital Platform. Todos os direitos reservados.
+                        &copy; 2026 Eixo Tecnologia. Todos os direitos reservados.
                     </p>
                 </div>
             </Card>

@@ -3,7 +3,7 @@ version: '3.8'
 services:
   postgres:
     image: postgres:15-alpine
-    container_name: tuhe2_postgres
+    container_name: eixo_postgres
     restart: always
     environment:
       POSTGRES_USER: admin
@@ -16,7 +16,7 @@ services:
 
   backend:
     build: ./backend
-    container_name: tuhe2_backend
+    container_name: eixo_backend
     volumes:
       - ./backend:/app
       - /app/node_modules
@@ -39,7 +39,7 @@ services:
 
   frontend:
     build: ./frontend
-    container_name: tuhe2_frontend
+    container_name: eixo_frontend
     ports:
       - "8080:80"
       - "8443:443"

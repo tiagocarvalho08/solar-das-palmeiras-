@@ -39,7 +39,7 @@ export function ModuleDetailsPage() {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        fetch(`http://localhost:3000/api/v1/modules/${key}`)
+        fetch(`/api/v1/modules/${key}`)
             .then(res => res.json())
             .then(data => {
                 setModule(data);

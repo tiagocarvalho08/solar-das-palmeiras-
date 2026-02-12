@@ -13,11 +13,11 @@ export class SeedDefaultMenu1767661397015 implements MigrationInterface {
             await queryRunner.query(`
                 INSERT INTO "settings" ("id", "title", "primaryColor", "inputBackgroundColor", "tertiaryColor", "secondaryColor", "titleFontFamily", "titleFontSize", "subtitleFontFamily", "subtitleFontSize", "generalFontFamily", "generalFontSize", "mainTextColor", "secondaryTextColor", "logoUrl")
                 VALUES
-                ('${settingsId}', 'SquadForge Digital Plataform2', '#2563eb', '#ffffff', '#10b981', '#ffffff', 'Inter', '1.5rem', 'Inter', '1rem', 'Inter', '1rem', '#111827', '#6b7280', NULL);
+                ('${settingsId}', 'Eixo Tecnologia', '#2563eb', '#ffffff', '#10b981', '#ffffff', 'Inter', '1.5rem', 'Inter', '1rem', 'Inter', '1rem', '#111827', '#6b7280', NULL);
             `);
         } else {
             // Optional: Update title to match if it exists
-            await queryRunner.query(`UPDATE "settings" SET "title" = 'SquadForge Digital Plataform2' WHERE "id" = '${settingsId}'`);
+            await queryRunner.query(`UPDATE "settings" SET "title" = 'Eixo Tecnologia' WHERE "id" = '${settingsId}'`);
         }
 
         // 2. Insert Menu Items (Clear existing for this settingsId first to ensure exact state)

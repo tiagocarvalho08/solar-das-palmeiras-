@@ -46,7 +46,7 @@ export function ModulesPage() {
             ...(debouncedSearch && { q: debouncedSearch })
         });
 
-        fetch(`http://localhost:3000/api/v1/modules?${queryParams}`)
+        fetch(`/api/v1/modules?${queryParams}`)
             .then(res => res.json())
             .then(data => {
                 setRecentModules(data.data || []);

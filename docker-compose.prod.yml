@@ -1,0 +1,118 @@
+name: eixo
+
+services:
+  # ============================================
+  # BANCO DE DADOS (Compartilhado)
+  # ============================================
+  postgres:
+    image: postgres:15-alpine
+    container_name: eixo_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: ${DB_USER:-admin}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-password}
+      POSTGRES_DB: ${DB_NAME:-eixo_db}
+      POSTGRES_MULTIPLE_DATABASES: cliente1_db
+    volumes:
+      - ./postgres_data:/var/lib/postgresql/data
+      - ./scripts/init-multiple-dbs.sh:/docker-entrypoint-initdb.d/init-multiple-dbs.sh
+    networks:
+      - eixo-network
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${DB_USER:-admin} -d ${DB_NAME:-eixo_db}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ============================================
+  # CORE / EIXO (branch: core)
+  # ============================================
+  eixo_backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.prod
+    container_name: eixo_backend
+    restart: always
+    environment:
+      NODE_ENV: production
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-admin}
+      DB_PASSWORD: ${DB_PASSWORD:-password}
+      DB_NAME: ${DB_NAME:-eixo_db}
+      DB_SYNCHRONIZE: "true"
+      FRONTEND_URL: ${EIXO_FRONTEND_URL:-https://eixo.localhost}
+      JWT_SECRET: ${JWT_SECRET:-supersecretkey}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - eixo-network
+
+  eixo_frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+    container_name: eixo_frontend
+    restart: always
+    networks:
+      - eixo-network
+
+  # ============================================
+  # CLIENTE 1 (branch: client1)
+  # Local: usa o mesmo código. EC2: clone da branch client1.
+  # ============================================
+  cliente1_backend:
+    build:
+      context: ./backend # Local: mesmo código. EC2: ./client1/backend
+      dockerfile: Dockerfile.prod
+    container_name: cliente1_backend
+    restart: always
+    environment:
+      NODE_ENV: production
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-admin}
+      DB_PASSWORD: ${DB_PASSWORD:-password}
+      DB_NAME: cliente1_db
+      DB_SYNCHRONIZE: "true"
+      FRONTEND_URL: ${C1_FRONTEND_URL:-https://cliente1.eixo.localhost}
+      JWT_SECRET: ${JWT_SECRET:-supersecretkey}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - eixo-network
+
+  cliente1_frontend:
+    build:
+      context: ./frontend # Local: mesmo código. EC2: ./client1/frontend
+      dockerfile: Dockerfile.prod
+    container_name: cliente1_frontend
+    restart: always
+    networks:
+      - eixo-network
+
+  # ============================================
+  # NGINX PROXY (Roteamento por Subdomínio)
+  # ============================================
+  nginx-proxy:
+    build:
+      context: .
+      dockerfile: nginx-proxy.Dockerfile
+    container_name: eixo_nginx_proxy
+    restart: always
+    ports:
+      - "8080:80"
+      - "443:443"
+    depends_on:
+      - eixo_backend
+      - eixo_frontend
+      - cliente1_backend
+      - cliente1_frontend
+    networks:
+      - eixo-network
+
+networks:
+  eixo-network:
+    driver: bridge

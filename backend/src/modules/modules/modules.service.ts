@@ -139,7 +139,13 @@ export class ModulesService implements OnModuleInit {
 
     private async scanAndRegisterModules() {
         this.logger.log('Scanning for modules...');
-        const modulesDir = path.join(process.cwd(), 'src/modules');
+
+        // Dynamic path detection: priority to src (dev), fallback to dist (prod)
+        const srcPath = path.join(process.cwd(), 'src', 'modules');
+        const distPath = path.join(process.cwd(), 'dist', 'modules');
+
+        const modulesDir = fs.existsSync(srcPath) ? srcPath : distPath;
+        this.logger.log(`Using modules directory: ${modulesDir}`);
 
         if (!fs.existsSync(modulesDir)) {
             this.logger.warn(`Modules directory not found at ${modulesDir}`);

@@ -125,7 +125,7 @@ export const ApiPortal: React.FC = () => {
         <div className="p-6 space-y-6 animate-in fade-in duration-500 max-w-7xl mx-auto pb-20">
             <PageHeader
                 title={t('apis:portal.title', 'Portal de APIs')}
-                subtitle={t('apis:portal.description', 'Explore e teste as APIs disponíveis na plataforma SquadForge.')}
+                subtitle={t('apis:portal.description', 'Explore e teste as APIs disponíveis na plataforma Eixo.')}
             />
 
             <Card className="p-4 shadow-sm border-none bg-white/50 backdrop-blur-sm sticky top-4 z-10">

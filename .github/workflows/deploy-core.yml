@@ -1,0 +1,54 @@
+name: Deploy Core (Main)
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Deploy to EC2 via SSH
+      uses: appleboy/ssh-action@v1.0.3
+      with:
+        host: ${{ secrets.HOST_DNS }}
+        username: ${{ secrets.USERNAME }}
+        key: ${{ secrets.EC2_SSH_KEY }}
+        script: |
+          # Create directory if it doesn't exist
+          sudo mkdir -p /opt/eixo-core
+          sudo chown ${{ secrets.USERNAME }}:${{ secrets.USERNAME }} /opt/eixo-core
+          
+          # Initialize git if not present (first time setup)
+          if [ ! -d "/opt/eixo-core/.git" ]; then
+            git clone https://github.com/ulissesmc/SquadForgeDigitalPlataform.git /opt/eixo-core
+            cd /opt/eixo-core
+          else
+            cd /opt/eixo-core
+            git fetch origin
+            git reset --hard origin/main
+          fi
+
+          # Create .env file securely on the server
+          # This file contains sensitive data and is not committed to git
+          cat <<EOF > .env
+          NODE_ENV=production
+          DB_HOST=eixo_postgres
+          DB_PORT=5432
+          DB_USER=${{ secrets.POSTGRES_USER }}
+          DB_PASSWORD=${{ secrets.POSTGRES_PASSWORD }}
+          DB_NAME=eixo_db
+          JWT_SECRET=${{ secrets.JWT_SECRET }}
+          ADMIN_EMAIL=${{ secrets.ADMIN_EMAIL }}
+          ADMIN_PASSWORD=${{ secrets.ADMIN_PASSWORD }}
+          FRONTEND_URL=https://admin.eixotech.com.br
+          EOF
+          
+          # Build and Start Containers
+          # Using docker-compose.core.yml which maps to the correct folder structure
+          docker-compose -f docker-compose.core.yml up -d --build --remove-orphans
+          
+          # Cleanup unused images to save space
+          docker system prune -f
