@@ -1,0 +1,85 @@
+version: '3.8'
+
+name: eixo-core
+
+services:
+  # ---------------------------------------------------------------------------
+  # REVERSE PROXY (Core only)
+  # ---------------------------------------------------------------------------
+  nginx-proxy:
+    build:
+      context: .
+      dockerfile: nginx-proxy.Dockerfile
+    container_name: nginx-proxy
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      - eixo_frontend
+      - eixo_backend
+    networks:
+      - eixo-gateway
+
+  # ---------------------------------------------------------------------------
+  # DATABASE (Shared or Core-specific)
+  # ---------------------------------------------------------------------------
+  eixo_postgres:
+    image: postgres:15-alpine
+    container_name: eixo_postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-admin}
+      POSTGRES_DB: ${DB_NAME:-eixo_db}
+      POSTGRES_MULTIPLE_DATABASES: ${POSTGRES_MULTIPLE_DATABASES:-cliente1_db}
+    volumes:
+      - ./postgres_data:/var/lib/postgresql/data
+      - ./scripts/init-multiple-dbs.sh:/docker-entrypoint-initdb.d/init-multiple-dbs.sh
+    networks:
+      - eixo-gateway
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U admin -d eixo_db" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ---------------------------------------------------------------------------
+  # CORE SERVICES
+  # ---------------------------------------------------------------------------
+  eixo_backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.prod
+    container_name: eixo_backend
+    environment:
+      NODE_ENV: production
+      DB_HOST: eixo_postgres
+      DB_PORT: 5432
+      DB_USER: ${POSTGRES_USER:-admin}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-password}
+      DB_NAME: ${DB_NAME:-eixo_db}
+      JWT_SECRET: ${JWT_SECRET:-supersecret}
+      FRONTEND_URL: https://admin.eixo.localhost
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@eixo.io}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
+      PORT: 3000
+    depends_on:
+      eixo_postgres:
+        condition: service_healthy
+    networks:
+      - eixo-gateway
+
+  eixo_frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+      args:
+        VITE_API_URL: https://admin.eixo.localhost/api
+    container_name: eixo_frontend
+    depends_on:
+      - eixo_backend
+    networks:
+      - eixo-gateway
+
+networks:
+  eixo-gateway:
+    external: true
