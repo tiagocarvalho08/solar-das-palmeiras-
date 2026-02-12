@@ -24,7 +24,8 @@ jobs:
           # Initialize git if not present
           if [ ! -d "/opt/eixo-client1/.git" ]; then
             # Clone specific branch
-            git clone -b cliente1 https://github.com/ulissesmc/SquadForgeDigitalPlataform.git /opt/eixo-client1
+            # Authenticated clone using GITHUB_TOKEN
+            git clone -b cliente1 https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git /opt/eixo-client1
             cd /opt/eixo-client1
           else
             cd /opt/eixo-client1
