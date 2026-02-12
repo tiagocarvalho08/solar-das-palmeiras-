@@ -1,6 +1,7 @@
 import { Module, forwardRef } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsersService } from './users.service';
+import { UsersSeedService } from './users.seed.service';
 import { UsersController } from './users.controller';
 import { User } from './user.entity';
 import { UserSocialLink } from './user-social-link.entity';
@@ -18,7 +19,7 @@ import { AuditModule } from '../audit/audit.module';
         OrganizationalUnitModule,
     ],
     controllers: [UsersController],
-    providers: [UsersService],
+    providers: [UsersService, UsersSeedService],
     exports: [UsersService],
 })
 export class UsersModule { }
