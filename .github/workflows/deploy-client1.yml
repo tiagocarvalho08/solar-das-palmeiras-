@@ -32,6 +32,20 @@ jobs:
             git reset --hard origin/cliente1
           fi
 
+          # Create .env file securely on the server
+          cat <<EOF > .env
+          NODE_ENV=production
+          DB_HOST=eixo_postgres
+          DB_PORT=5432
+          DB_USER=${{ secrets.POSTGRES_USER }}
+          DB_PASSWORD=${{ secrets.POSTGRES_PASSWORD }}
+          DB_NAME=cliente1_db
+          JWT_SECRET=${{ secrets.JWT_SECRET }}
+          ADMIN_EMAIL=client1@eixo.io
+          ADMIN_PASSWORD=${{ secrets.CLIENT1_ADMIN_PASSWORD }}
+          FRONTEND_URL=https://cliente1.eixotech.com.br
+          EOF
+
           # Build and Start Containers
           # Using docker-compose.client1.yml
           docker-compose -f docker-compose.client1.yml up -d --build --remove-orphans

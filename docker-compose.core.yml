@@ -54,13 +54,13 @@ services:
       NODE_ENV: production
       DB_HOST: eixo_postgres
       DB_PORT: 5432
-      DB_USER: ${POSTGRES_USER:-admin}
-      DB_PASSWORD: ${POSTGRES_PASSWORD:-password}
-      DB_NAME: ${DB_NAME:-eixo_db}
-      JWT_SECRET: ${JWT_SECRET:-supersecret}
-      FRONTEND_URL: https://admin.eixo.localhost
-      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@eixo.io}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
+      JWT_SECRET: ${JWT_SECRET}
+      FRONTEND_URL: ${FRONTEND_URL}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
       PORT: 3000
     depends_on:
       eixo_postgres:

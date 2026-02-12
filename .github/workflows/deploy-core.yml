@@ -31,8 +31,20 @@ jobs:
             git reset --hard origin/main
           fi
 
-          # Create .env file from secrets (Optional but recommended for sensitive data)
-          # echo "DB_PASSWORD=${{ secrets.DB_PASSWORD }}" > .env
+          # Create .env file securely on the server
+          # This file contains sensitive data and is not committed to git
+          cat <<EOF > .env
+          NODE_ENV=production
+          DB_HOST=eixo_postgres
+          DB_PORT=5432
+          DB_USER=${{ secrets.POSTGRES_USER }}
+          DB_PASSWORD=${{ secrets.POSTGRES_PASSWORD }}
+          DB_NAME=eixo_db
+          JWT_SECRET=${{ secrets.JWT_SECRET }}
+          ADMIN_EMAIL=${{ secrets.ADMIN_EMAIL }}
+          ADMIN_PASSWORD=${{ secrets.ADMIN_PASSWORD }}
+          FRONTEND_URL=https://admin.eixotech.com.br
+          EOF
           
           # Build and Start Containers
           # Using docker-compose.core.yml which maps to the correct folder structure
