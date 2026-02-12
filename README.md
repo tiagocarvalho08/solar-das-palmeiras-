@@ -20,6 +20,181 @@ O projeto está configurado para rodar preferencialmente via **Docker**, garanti
 
 ---
 
+## 🏗️ Infraestrutura Docker (Produção Multi-Cliente)
+
+A plataforma Eixo utiliza uma arquitetura **multi-cliente** onde cada cliente possui **containers separados** (backend + frontend), construídos a partir de sua **branch Git** específica. Todos compartilham um único PostgreSQL com **bancos de dados isolados** por cliente.
+
+### Arquitetura
+
+```
+                    Nginx Proxy (:80)
+                   ┌─────────────────────────────────────┐
+                   │                                     │
+  eixo.localhost ──│──→ eixo_frontend + eixo_backend     │
+                   │                                     │
+  cliente1.eixo. ──│──→ cliente1_frontend + cliente1_be  │
+  localhost        │                                     │
+                   └─────────────────────────────────────┘
+                              │
+                    ┌─────────┴──────────┐
+                    │   PostgreSQL       │
+                    │  ├── eixo_db       │
+                    │  └── cliente1_db   │
+                    └────────────────────┘
+```
+
+### Mapeamento Branch → Containers → Banco
+
+| Branch Git | Frontend | Backend | Banco | Subdomínio |
+|:---|:---|:---|:---|:---|
+| `core` | `eixo_frontend` | `eixo_backend` | `eixo_db` | `eixo.localhost` |
+| `client1` | `cliente1_frontend` | `cliente1_backend` | `cliente1_db` | `cliente1.eixo.localhost` |
+
+### Como funciona
+
+1. O **Nginx Proxy** recebe todas as requisições na porta 80 (ou 8080 localmente).
+2. Baseado no **subdomínio** (`Host` header), roteia para o par `frontend + backend` do cliente correto.
+3. Cada par de containers é construído a partir da **branch do cliente** no Git.
+4. Cada backend conecta ao seu **banco de dados isolado** no PostgreSQL compartilhado.
+5. Chamadas `/api/*` são encaminhadas ao backend; todo o resto vai para o frontend (SPA).
+
+### Estrutura de Diretórios (EC2 / Produção)
+
+```
+/opt/eixo/
+├── core/                           # git clone (branch: core)
+│   ├── backend/
+│   ├── frontend/
+│   └── Dockerfile.prod (em ambos)
+├── client1/                        # git clone (branch: client1)
+│   ├── backend/
+│   └── frontend/
+├── docker-compose.prod.yml         # Orquestra todos os serviços
+├── nginx-proxy-v2.conf             # Roteamento por subdomínio
+├── nginx-proxy.Dockerfile          # Build do container proxy
+├── scripts/
+│   └── init-multiple-dbs.sh        # Cria bancos de clientes automaticamente
+└── postgres_data/                  # Volume persistente do PostgreSQL
+```
+
+### 🆕 Adicionar um Novo Cliente
+
+Para adicionar um novo cliente (ex: `cliente2`), siga estes passos:
+
+#### 1. Git: Criar branch do cliente
+```bash
+git checkout core
+git pull origin core
+git checkout -b client2
+git push -u origin client2
+```
+
+#### 2. EC2: Clonar a branch
+```bash
+cd /opt/eixo
+git clone -b client2 <repo-url> client2
+```
+
+#### 3. PostgreSQL: Adicionar banco
+No `docker-compose.prod.yml`, adicione o nome do banco na variável:
+```yaml
+POSTGRES_MULTIPLE_DATABASES: cliente1_db,cliente2_db
+```
+
+#### 4. Docker Compose: Adicionar services
+Adicione no `docker-compose.prod.yml`:
+```yaml
+  cliente2_backend:
+    build:
+      context: ./client2/backend
+      dockerfile: Dockerfile.prod
+    container_name: cliente2_backend
+    restart: always
+    environment:
+      NODE_ENV: production
+      DB_HOST: postgres
+      DB_NAME: cliente2_db
+      # ... demais variáveis (copie do template)
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - eixo-network
+
+  cliente2_frontend:
+    build:
+      context: ./client2/frontend
+      dockerfile: Dockerfile.prod
+    container_name: cliente2_frontend
+    restart: always
+    networks:
+      - eixo-network
+```
+
+#### 5. Nginx: Adicionar bloco de roteamento
+No `nginx-proxy-v2.conf`:
+```nginx
+upstream cliente2_backend_upstream {
+    server cliente2_backend:3000;
+}
+upstream cliente2_frontend_upstream {
+    server cliente2_frontend:80;
+}
+
+server {
+    listen 80;
+    server_name cliente2.eixo.localhost cliente2.eixotech.com.br;
+
+    location /api/ {
+        proxy_pass http://cliente2_backend_upstream;
+        # ... headers de proxy (copie do template)
+    }
+    location / {
+        proxy_pass http://cliente2_frontend_upstream;
+        # ... headers de proxy
+    }
+}
+```
+
+#### 6. Rebuild e Deploy
+```bash
+docker-compose -f docker-compose.prod.yml up -d --build cliente2_backend cliente2_frontend
+docker-compose -f docker-compose.prod.yml restart nginx-proxy
+```
+
+### 🔄 CI/CD (Deploy Automático)
+
+O deploy é automatizado via **GitHub Actions**. Ao fazer **merge para a branch de um cliente**, o workflow:
+
+1. Conecta via SSH na EC2
+2. Faz `git pull` na pasta do cliente
+3. Rebuilda os containers do cliente
+4. Roda migrations no banco do cliente
+5. Reinicia o Nginx Proxy
+
+**Branches monitoradas:**
+- `core` → rebuild `eixo_backend` + `eixo_frontend`
+- `client1` → rebuild `cliente1_backend` + `cliente1_frontend`
+
+### 🧪 Teste Local
+
+1. Adicione ao arquivo `hosts` (`C:\Windows\System32\drivers\etc\hosts`):
+   ```
+   127.0.0.1 eixo.localhost
+   127.0.0.1 cliente1.eixo.localhost
+   ```
+
+2. Inicie os containers:
+   ```bash
+   docker-compose -f docker-compose.prod.yml up -d --build
+   ```
+
+3. Acesse:
+   - **Eixo (Core):** `http://eixo.localhost:8080`
+   - **Cliente 1:** `http://cliente1.eixo.localhost:8080`
+
+---
+
 ### 💻 Instalação Local (Sem Docker)
 
 Se preferir rodar os serviços individualmente:
