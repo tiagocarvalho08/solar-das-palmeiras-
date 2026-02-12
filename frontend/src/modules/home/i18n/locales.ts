@@ -1,5 +1,5 @@
 export const homeEn = {
-    title: 'Welcome to SquadForge',
+    title: 'Welcome to Eixo Tecnologia',
     subtitle: 'Explore the modules recently added to the platform.',
     searchModules: 'Search modules...',
     loading: 'Loading modules...',
@@ -23,7 +23,7 @@ export const homeEn = {
 };
 
 export const homePt = {
-    title: 'Bem-vindo ao SquadForge',
+    title: 'Bem-vindo ao Eixo Tecnologia',
     subtitle: 'Explore os módulos adicionados recentemente à plataforma.',
     searchModules: 'Buscar módulos...',
     loading: 'Carregando módulos...',

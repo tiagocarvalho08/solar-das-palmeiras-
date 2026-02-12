@@ -28,7 +28,7 @@ async function bootstrap() {
   });
 
   const config = new DocumentBuilder()
-    .setTitle('SquadForge Digital Platform API')
+    .setTitle('Eixo Tecnologia')
     .setDescription('Documentação das APIs de todos os módulos da plataforma.')
     .setVersion('1.0')
     .addBearerAuth()
