@@ -1,7 +1,9 @@
 name: Debug Remote Server
 
 on:
-  workflow_dispatch: # Permite rodar manualmente pelo botão no GitHub
+  push:
+    paths:
+      - '.github/workflows/debug.yml'
 
 jobs:
   debug:
