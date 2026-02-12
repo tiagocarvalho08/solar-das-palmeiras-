@@ -1,8 +1,8 @@
-name: Deploy Core (Main)
+name: Deploy Core (Core Branch)
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "core" ]
 
 jobs:
   deploy:
@@ -23,12 +23,12 @@ jobs:
           
           # Initialize git if not present (first time setup)
           if [ ! -d "/opt/eixo-core/.git" ]; then
-            git clone https://github.com/ulissesmc/SquadForgeDigitalPlataform.git /opt/eixo-core
+            git clone -b core https://github.com/ulissesmc/SquadForgeDigitalPlataform.git /opt/eixo-core
             cd /opt/eixo-core
           else
             cd /opt/eixo-core
             git fetch origin
-            git reset --hard origin/main
+            git reset --hard origin/core
           fi
 
           # Create .env file securely on the server
