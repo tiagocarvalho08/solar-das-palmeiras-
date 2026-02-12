@@ -16,14 +16,18 @@ jobs:
         username: ${{ secrets.USERNAME }}
         key: ${{ secrets.EC2_SSH_KEY }}
         script: |
-          echo "==== DOCKER PS ===="
+          echo "==== DIRECTORY CHECK ===="
+          ls -la /opt/eixo-core
+          
+          echo "==== DOCKER & COMPOSE VERSION ===="
+          docker --version
+          docker-compose --version || echo "docker-compose not found in path"
+          
+          echo "==== TRYING MANUAL UP (DRY RUN) ===="
+          cd /opt/eixo-core
+          # Tentativa de rodar para ver o erro na cara
+          sudo docker-compose -f docker-compose.core.yml config || echo "Config check failed"
+          sudo docker-compose -f docker-compose.core.yml up -d 2>&1 || echo "Manual UP failed"
+          
+          echo "==== DOCKER PS AGAIN ===="
           sudo docker ps -a
-          
-          echo "==== NGINX LOGS ===="
-          sudo docker logs axis_nginx_proxy || sudo docker logs eixo_nginx_proxy || echo "Container nginx not found"
-          
-          echo "==== NETSTAT (PORTS) ===="
-          sudo netstat -tulpn | grep :80 || echo "Nothing on port 80"
-          
-          echo "==== CURL LOCALHOST ===="
-          curl -v http://localhost || echo "Curl failed"
