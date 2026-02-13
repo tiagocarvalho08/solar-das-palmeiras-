@@ -26,6 +26,11 @@ jobs:
           echo "==== DIRECTORY CHECK ===="
           ls -la /opt/eixo-core
           
+          echo "==== FORCE GIT PULL WITH TOKEN ===="
+          cd /opt/eixo-core
+          # Use default token to pull current repo
+          git pull https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git core || echo "Auth Pull Failed"
+
           echo "==== GIT DEEP CHECK ===="
           cd /opt/eixo-core
           echo "Remote URL:"
@@ -34,12 +39,11 @@ jobs:
           cat .git/refs/heads/core || cat .git/HEAD
           
           echo "==== SCRIPT CHECK ===="
-          ls -la backend/scripts || echo "backend/scripts folder MISSING!"
-          cat backend/scripts/run-migrations.js || echo "Script file MISSING!"
+          ls -la backend/start.js || echo "backend/start.js MISSING!"
 
           echo "==== FILE CHECK ===="
           cat docker-compose.core.yml
-          ls -la /opt/eixo-core/backend/scripts || echo "Scripts dir not found"
+          ls -la /opt/eixo-core/backend/start.js || echo "Start script not found"
           
           echo "==== DOCKER & COMPOSE VERSION ===="
           docker --version
@@ -53,7 +57,7 @@ jobs:
           
           # Tentativa de rodar para ver o erro na cara
           sudo docker compose -f docker-compose.core.yml config || echo "Config check failed"
-          sudo docker compose -f docker-compose.core.yml up -d 2>&1 || echo "Manual UP failed"
+          sudo docker compose -f docker-compose.core.yml up -d --build 2>&1 || echo "Manual UP failed"
           
           echo "==== DOCKER PS AGAIN ===="
           sudo docker ps -a
