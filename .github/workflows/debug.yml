@@ -18,45 +18,21 @@ jobs:
         script: |
           cd /opt/eixo-core
 
-          # 1. PULL LATEST from core (production branch)
-          git pull https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git core || echo "Auth Pull Failed, using existing code"
-
-          echo "==== 1. FULL KANBAN RESET ===="
-          # Drop ALL kanban tables and their migration records so they recreate cleanly
-          if [ "$(sudo docker ps -q -f name=eixo_postgres)" ]; then
-            sudo docker exec eixo_postgres psql -U admin -d eixo_db -c "
-              -- Drop all kanban tables (order matters for FKs, CASCADE handles the rest)
-              DROP TABLE IF EXISTS kanban_card_comments CASCADE;
-              DROP TABLE IF EXISTS kanban_lane_automations CASCADE;
-              DROP TABLE IF EXISTS kanban_squad_messages CASCADE;
-              DROP TABLE IF EXISTS kanban_card_types CASCADE;
-              DROP TABLE IF EXISTS kanban_cards CASCADE;
-              DROP TABLE IF EXISTS kanban_lanes CASCADE;
-              DROP TABLE IF EXISTS kanban_sprints CASCADE;
-              DROP TABLE IF EXISTS kanban_squad_members CASCADE;
-              DROP TABLE IF EXISTS kanban_squads CASCADE;
-              -- Drop enum types created by kanban migrations
-              DROP TYPE IF EXISTS kanban_card_comments_type_enum CASCADE;
-              DROP TYPE IF EXISTS kanban_lane_automations_type_enum CASCADE;
-              -- Remove ALL kanban migration records so they re-run from scratch
-              DELETE FROM migrations WHERE name LIKE '%Kanban%' OR name LIKE '%Squad%' OR name LIKE '%Sprint%' OR name LIKE '%Card%' OR name LIKE '%Lane%' OR name LIKE '%LastReadChat%';
-              -- Handle renamed customization migration (timestamp changed, same columns)
-              UPDATE migrations SET name = 'AddBackgroundAndSectionTextColor1767800300000', timestamp = 1767800300000 WHERE name = 'AddBackgroundAndSectionTextColor1738072200000';
-            " && echo "Kanban tables and migration records cleaned!" || echo "Cleanup query failed"
-          else
-            echo "Postgres not running, skipping cleanup"
-          fi
+          echo "==== 1. GIT STATE ===="
+          git log --oneline -3
 
           echo ""
-          echo "==== 2. FORCE RECREATE BACKEND ===="
-          # Force recreate to pick up new code and start fresh
-          sudo docker compose -f docker-compose.core.yml up -d --build --force-recreate eixo_backend
-          sleep 10
-          
-          echo ""
-          echo "==== 3. CONTAINER STATUS ===="
+          echo "==== 2. CONTAINER STATUS ===="
           sudo docker ps -a --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
 
           echo ""
-          echo "==== 4. BACKEND LOGS ===="
-          sudo docker logs --tail 200 eixo_backend 2>&1 || echo "No logs"
+          echo "==== 3. BACKEND LOGS (last 300 lines) ===="
+          sudo docker logs --tail 300 eixo_backend 2>&1 || echo "No backend container"
+
+          echo ""
+          echo "==== 4. DB MIGRATION STATE ===="
+          if [ "$(sudo docker ps -q -f name=eixo_postgres)" ]; then
+            sudo docker exec eixo_postgres psql -U admin -d eixo_db -c "SELECT name FROM migrations ORDER BY timestamp;" 2>&1 || echo "Cannot query migrations"
+          else
+            echo "Postgres not running"
+          fi
