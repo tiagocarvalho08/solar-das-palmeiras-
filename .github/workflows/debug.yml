@@ -35,6 +35,7 @@ jobs:
           
           echo "==== SCRIPT CHECK ===="
           ls -la backend/scripts || echo "backend/scripts folder MISSING!"
+          cat backend/scripts/run-migrations.js || echo "Script file MISSING!"
 
           echo "==== FILE CHECK ===="
           cat docker-compose.core.yml
