@@ -35,3 +35,7 @@ jobs:
           
           echo "==== DOCKER PS AGAIN ===="
           sudo docker ps -a
+          
+          echo "==== BACKEND LOGS ===="
+          sudo docker logs --tail 50 eixo_backend || echo "No eixo_backend logs"
+          sudo docker logs --tail 50 cliente1_backend || echo "No cliente1_backend logs"
