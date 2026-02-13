@@ -26,6 +26,10 @@ jobs:
           echo "==== DIRECTORY CHECK ===="
           ls -la /opt/eixo-core
           
+          echo "==== FORCE GIT PULL ===="
+          cd /opt/eixo-core
+          git pull origin core || echo "Git Pull Failed"
+
           echo "==== GIT DEEP CHECK ===="
           cd /opt/eixo-core
           echo "Remote URL:"
@@ -34,8 +38,7 @@ jobs:
           cat .git/refs/heads/core || cat .git/HEAD
           
           echo "==== SCRIPT CHECK ===="
-          ls -la backend/scripts || echo "backend/scripts folder MISSING!"
-          cat backend/scripts/run-migrations.js || echo "Script file MISSING!"
+          ls -la backend/start.js || echo "backend/start.js MISSING!"
 
           echo "==== FILE CHECK ===="
           cat docker-compose.core.yml
