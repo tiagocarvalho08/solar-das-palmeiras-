@@ -16,56 +16,23 @@ jobs:
         username: ${{ secrets.USERNAME }}
         key: ${{ secrets.EC2_SSH_KEY }}
         script: |
-          # ==== NUKE OPTION (Uncomment only if needed) ====
-          # echo "💥 NUKING DEPLOY FOLDER..."
-          # sudo rm -rf /opt/eixo-core
-          # echo "✅ Folder removed. Run Deploy again to clone fresh."
-          # exit 0
-          # ================================================
-
-          echo "==== DIRECTORY CHECK ===="
-          ls -la /opt/eixo-core
-          
-          echo "==== FORCE GIT PULL WITH TOKEN ===="
           cd /opt/eixo-core
-          # Use default token to pull current repo
-          git pull https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git core || echo "Auth Pull Failed"
 
-          echo "==== GIT DEEP CHECK ===="
-          cd /opt/eixo-core
-          echo "Remote URL:"
-          cat .git/config | grep url
-          echo "Current Commit Hash (HEAD):"
-          cat .git/refs/heads/core || cat .git/HEAD
-          
-          echo "==== SCRIPT CHECK ===="
-          ls -la backend/start.js || echo "backend/start.js MISSING!"
+          echo "==== 1. CLEANUP ORPHAN TABLES ===="
+          sudo docker exec eixo_postgres psql -U admin -d eixo_db -c "DROP TABLE IF EXISTS kanban_squad_members CASCADE;"
+          sudo docker exec eixo_postgres psql -U admin -d eixo_db -c "DROP TABLE IF EXISTS kanban_squads CASCADE;"
+          sudo docker exec eixo_postgres psql -U admin -d eixo_db -c "DROP TABLE IF EXISTS migrations CASCADE;"
+          echo "Orphan tables cleaned!"
 
-          echo "==== FILE CHECK ===="
-          cat docker-compose.core.yml
-          ls -la /opt/eixo-core/backend/start.js || echo "Start script not found"
-          
-          echo "==== DOCKER & COMPOSE VERSION ===="
-          docker --version
-          docker compose version || echo "docker compose plugin not found"
-          
-          echo "==== TRYING MANUAL UP (DRY RUN) ===="
-          cd /opt/eixo-core
-          
-          # Create network for debug
-          docker network create eixo-gateway || true
-          
-          # Tentativa de rodar para ver o erro na cara
-          sudo docker compose -f docker-compose.core.yml config || echo "Config check failed"
-          sudo docker compose -f docker-compose.core.yml up -d --build 2>&1 || echo "Manual UP failed"
-          
-          echo "==== DOCKER PS AGAIN ===="
-          sudo docker ps -a
-          
-          echo "==== BACKEND FILES ===="
-          sudo docker exec eixo_backend ls -la /app || echo "Cannot list /app"
-          sudo docker exec eixo_backend ls -la /app/scripts || echo "Cannot list /app/scripts"
-          
-          echo "==== BACKEND LOGS ===="
-          sudo docker logs --tail 500 eixo_backend || echo "No eixo_backend logs"
-          sudo docker logs --tail 500 cliente1_backend || echo "No cliente1_backend logs"
+          echo ""
+          echo "==== 2. RESTART BACKEND ===="
+          sudo docker restart eixo_backend
+          sleep 10
+
+          echo ""
+          echo "==== 3. CONTAINER STATUS ===="
+          sudo docker ps -a --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
+
+          echo ""
+          echo "==== 4. BACKEND LOGS ===="
+          sudo docker logs --tail 200 eixo_backend 2>&1 || echo "No logs"
