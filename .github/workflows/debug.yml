@@ -58,7 +58,8 @@ jobs:
           sudo docker ps -a
           
           echo "==== BACKEND FILES ===="
-          sudo docker exec eixo_backend ls -R /app/dist/modules || echo "Cannot list backend files"
+          sudo docker exec eixo_backend ls -la /app || echo "Cannot list /app"
+          sudo docker exec eixo_backend ls -la /app/scripts || echo "Cannot list /app/scripts"
           
           echo "==== BACKEND LOGS ===="
           sudo docker logs --tail 500 eixo_backend || echo "No eixo_backend logs"
