@@ -57,7 +57,18 @@ jobs:
           
           # Create external network if it doesn't exist
           docker network create eixo-gateway || true
-          
+
+          # ── TEMPORARY: Kanban migration reset (remove after successful deploy) ──
+          if [ "$(sudo docker ps -q -f name=eixo_postgres)" ]; then
+            sudo docker exec eixo_postgres psql -U ${{ secrets.POSTGRES_USER }} -d eixo_db -c "
+              DROP TABLE IF EXISTS kanban_card_comments, kanban_lane_automations, kanban_squad_messages, kanban_card_types, kanban_cards, kanban_lanes, kanban_sprints, kanban_squad_members, kanban_squads CASCADE;
+              DROP TYPE IF EXISTS kanban_card_comments_type_enum, kanban_lane_automations_type_enum CASCADE;
+              DELETE FROM migrations WHERE name LIKE '%Kanban%' OR name LIKE '%Squad%' OR name LIKE '%Sprint%' OR name LIKE '%Card%' OR name LIKE '%Lane%' OR name LIKE '%LastReadChat%';
+              UPDATE migrations SET name = 'AddBackgroundAndSectionTextColor1767800300000', timestamp = 1767800300000 WHERE name = 'AddBackgroundAndSectionTextColor1738072200000';
+            " && echo "Kanban cleanup OK" || echo "Cleanup skipped (DB not ready yet)"
+          fi
+          # ── END TEMPORARY ──
+
           # Build and Start Containers
           # Using docker-compose.core.yml which maps to the correct folder structure
           docker compose -f docker-compose.core.yml up -d --build --remove-orphans
