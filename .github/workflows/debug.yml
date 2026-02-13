@@ -19,6 +19,10 @@ jobs:
           echo "==== DIRECTORY CHECK ===="
           ls -la /opt/eixo-core
           
+          echo "==== FILE CHECK ===="
+          cat docker-compose.core.yml
+          ls -la /opt/eixo-core/backend/scripts || echo "Scripts dir not found"
+          
           echo "==== DOCKER & COMPOSE VERSION ===="
           docker --version
           docker compose version || echo "docker compose plugin not found"
