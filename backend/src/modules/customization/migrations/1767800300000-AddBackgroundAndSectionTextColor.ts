@@ -1,6 +1,6 @@
 import { MigrationInterface, QueryRunner, TableColumn } from 'typeorm';
 
-export class AddBackgroundAndSectionTextColor1738072200000 implements MigrationInterface {
+export class AddBackgroundAndSectionTextColor1767800300000 implements MigrationInterface {
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.addColumn('settings', new TableColumn({
             name: 'backgroundColor',
