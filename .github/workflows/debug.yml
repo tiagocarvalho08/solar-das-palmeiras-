@@ -17,10 +17,10 @@ jobs:
         key: ${{ secrets.EC2_SSH_KEY }}
         script: |
           # ==== NUKE OPTION (Uncomment only if needed) ====
-          echo "💥 NUKING DEPLOY FOLDER..."
-          sudo rm -rf /opt/eixo-core
-          echo "✅ Folder removed. Run Deploy again to clone fresh."
-          exit 0
+          # echo "💥 NUKING DEPLOY FOLDER..."
+          # sudo rm -rf /opt/eixo-core
+          # echo "✅ Folder removed. Run Deploy again to clone fresh."
+          # exit 0
           # ================================================
 
           echo "==== DIRECTORY CHECK ===="
