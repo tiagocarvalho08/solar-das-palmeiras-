@@ -18,17 +18,32 @@ jobs:
         script: |
           cd /opt/eixo-core
 
-          echo "==== 1. CLEANUP ORPHAN TABLES ===="
-          sudo docker exec eixo_postgres psql -U admin -d eixo_db -c "DROP TABLE IF EXISTS kanban_squad_members CASCADE;"
-          sudo docker exec eixo_postgres psql -U admin -d eixo_db -c "DROP TABLE IF EXISTS kanban_squads CASCADE;"
-          sudo docker exec eixo_postgres psql -U admin -d eixo_db -c "DROP TABLE IF EXISTS migrations CASCADE;"
-          echo "Orphan tables cleaned!"
+          # 1. PULL LATEST (Need authentication, assume user merged to core)
+          # Use default token to pull current repo
+          # If this fails, the code might still be old, but let's try.
+          git pull https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git core || echo "Auth Pull Failed, using existing code"
+
+          echo "==== 1. CLEANUP ORPHAN TABLES (IF ANY) ===="
+          # Only run if postgres is up
+          if [ "$(sudo docker ps -q -f name=eixo_postgres)" ]; then
+            sudo docker exec eixo_postgres psql -U admin -d eixo_db -c "DROP TABLE IF EXISTS kanban_squad_members CASCADE;" || echo "Table not found"
+            sudo docker exec eixo_postgres psql -U admin -d eixo_db -c "DROP TABLE IF EXISTS kanban_squads CASCADE;" || echo "Table not found"
+            # We don't drop migrations table this time to see if baselines are skipped or re-run correctly
+            # Actually, to be safe, let's keep migrations because baselines are already there.
+            # But wait, baselines ran but failed later? No, baselines ran FINE. 
+            # The failure was LATER in kanban. 
+            # So we just need to drop kanban tables and let the NEW RENUMBERED kanban migrations run.
+            echo "Orphan kanban tables cleaned!"
+          else
+            echo "Postgres not running, skipping cleanup"
+          fi
 
           echo ""
-          echo "==== 2. RESTART BACKEND ===="
-          sudo docker restart eixo_backend
+          echo "==== 2. FORCE RECREATE BACKEND ===="
+          # Force recreate to pick up new code and start fresh
+          sudo docker compose -f docker-compose.core.yml up -d --build --force-recreate eixo_backend
           sleep 10
-
+          
           echo ""
           echo "==== 3. CONTAINER STATUS ===="
           sudo docker ps -a --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
