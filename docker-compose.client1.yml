@@ -23,7 +23,7 @@ services:
       ADMIN_EMAIL: client1@eixo.io
       ADMIN_PASSWORD: client123
       PORT: 3000
-    command: sh -c "./node_modules/.bin/typeorm migration:run -d dist/data-source.js && node dist/main"
+    command: sh -c "node scripts/run-migrations.js && node dist/main"
     networks:
       - eixo-gateway
 

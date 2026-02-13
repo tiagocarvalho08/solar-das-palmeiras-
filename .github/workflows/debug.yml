@@ -40,5 +40,5 @@ jobs:
           sudo docker exec eixo_backend ls -R /app/dist/modules || echo "Cannot list backend files"
           
           echo "==== BACKEND LOGS ===="
-          sudo docker logs --tail 50 eixo_backend || echo "No eixo_backend logs"
-          sudo docker logs --tail 50 cliente1_backend || echo "No cliente1_backend logs"
+          sudo docker logs --tail 500 eixo_backend || echo "No eixo_backend logs"
+          sudo docker logs --tail 500 cliente1_backend || echo "No cliente1_backend logs"
