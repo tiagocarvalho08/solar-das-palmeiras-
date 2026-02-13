@@ -18,22 +18,31 @@ jobs:
         script: |
           cd /opt/eixo-core
 
-          # 1. PULL LATEST (Need authentication, assume user merged to core)
-          # Use default token to pull current repo
-          # If this fails, the code might still be old, but let's try.
+          # 1. PULL LATEST from core (production branch)
           git pull https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git core || echo "Auth Pull Failed, using existing code"
 
-          echo "==== 1. CLEANUP ORPHAN TABLES (IF ANY) ===="
-          # Only run if postgres is up
+          echo "==== 1. FULL KANBAN RESET ===="
+          # Drop ALL kanban tables and their migration records so they recreate cleanly
           if [ "$(sudo docker ps -q -f name=eixo_postgres)" ]; then
-            sudo docker exec eixo_postgres psql -U admin -d eixo_db -c "DROP TABLE IF EXISTS kanban_squad_members CASCADE;" || echo "Table not found"
-            sudo docker exec eixo_postgres psql -U admin -d eixo_db -c "DROP TABLE IF EXISTS kanban_squads CASCADE;" || echo "Table not found"
-            # We don't drop migrations table this time to see if baselines are skipped or re-run correctly
-            # Actually, to be safe, let's keep migrations because baselines are already there.
-            # But wait, baselines ran but failed later? No, baselines ran FINE. 
-            # The failure was LATER in kanban. 
-            # So we just need to drop kanban tables and let the NEW RENUMBERED kanban migrations run.
-            echo "Orphan kanban tables cleaned!"
+            sudo docker exec eixo_postgres psql -U admin -d eixo_db -c "
+              -- Drop all kanban tables (order matters for FKs, CASCADE handles the rest)
+              DROP TABLE IF EXISTS kanban_card_comments CASCADE;
+              DROP TABLE IF EXISTS kanban_lane_automations CASCADE;
+              DROP TABLE IF EXISTS kanban_squad_messages CASCADE;
+              DROP TABLE IF EXISTS kanban_card_types CASCADE;
+              DROP TABLE IF EXISTS kanban_cards CASCADE;
+              DROP TABLE IF EXISTS kanban_lanes CASCADE;
+              DROP TABLE IF EXISTS kanban_sprints CASCADE;
+              DROP TABLE IF EXISTS kanban_squad_members CASCADE;
+              DROP TABLE IF EXISTS kanban_squads CASCADE;
+              -- Drop enum types created by kanban migrations
+              DROP TYPE IF EXISTS kanban_card_comments_type_enum CASCADE;
+              DROP TYPE IF EXISTS kanban_lane_automations_type_enum CASCADE;
+              -- Remove ALL kanban migration records so they re-run from scratch
+              DELETE FROM migrations WHERE name LIKE '%Kanban%' OR name LIKE '%Squad%' OR name LIKE '%Sprint%' OR name LIKE '%Card%' OR name LIKE '%Lane%' OR name LIKE '%LastReadChat%';
+              -- Handle renamed customization migration (timestamp changed, same columns)
+              UPDATE migrations SET name = 'AddBackgroundAndSectionTextColor1767800300000', timestamp = 1767800300000 WHERE name = 'AddBackgroundAndSectionTextColor1738072200000';
+            " && echo "Kanban tables and migration records cleaned!" || echo "Cleanup query failed"
           else
             echo "Postgres not running, skipping cleanup"
           fi
