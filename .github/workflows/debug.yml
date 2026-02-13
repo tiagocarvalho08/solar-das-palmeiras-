@@ -26,12 +26,17 @@ jobs:
           echo "==== DIRECTORY CHECK ===="
           ls -la /opt/eixo-core
           
-          echo "==== GIT INFO ===="
+          echo "==== GIT DEEP CHECK ===="
           cd /opt/eixo-core
-          git log -1 --format="%h - %s (%ci)"
-          git status
-          cat docker-compose.core.yml | grep "command:" || echo "Command directive not found in docker-compose.core.yml"
+          echo "Remote URL:"
+          cat .git/config | grep url
+          echo "Current Commit Hash (HEAD):"
+          cat .git/refs/heads/core || cat .git/HEAD
           
+          echo "==== SCRIPT CHECK ===="
+          ls -la backend/scripts || echo "backend/scripts folder MISSING!"
+          cat backend/scripts/run-migrations.js || echo "Script file MISSING!"
+
           echo "==== FILE CHECK ===="
           cat docker-compose.core.yml
           ls -la /opt/eixo-core/backend/scripts || echo "Scripts dir not found"
@@ -54,7 +59,8 @@ jobs:
           sudo docker ps -a
           
           echo "==== BACKEND FILES ===="
-          sudo docker exec eixo_backend ls -R /app/dist/modules || echo "Cannot list backend files"
+          sudo docker exec eixo_backend ls -la /app || echo "Cannot list /app"
+          sudo docker exec eixo_backend ls -la /app/scripts || echo "Cannot list /app/scripts"
           
           echo "==== BACKEND LOGS ===="
           sudo docker logs --tail 500 eixo_backend || echo "No eixo_backend logs"
