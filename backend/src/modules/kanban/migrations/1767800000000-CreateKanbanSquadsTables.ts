@@ -1,7 +1,7 @@
 import { MigrationInterface, QueryRunner, Table, TableForeignKey, TableUnique } from 'typeorm';
 
-export class CreateKanbanSquadsTables1706644000000 implements MigrationInterface {
-    name = 'CreateKanbanSquadsTables1706644000000';
+export class CreateKanbanSquadsTables1767800000000 implements MigrationInterface {
+    name = 'CreateKanbanSquadsTables1767800000000';
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         // Criar tabela kanban_squads

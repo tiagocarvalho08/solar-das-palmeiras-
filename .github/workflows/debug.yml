@@ -18,24 +18,21 @@ jobs:
         script: |
           cd /opt/eixo-core
 
-          echo "==== 1. CONTAINER STATUS ===="
+          echo "==== 1. CLEANUP ORPHAN TABLES ===="
+          sudo docker exec eixo_postgres psql -U admin -d eixo_db -c "DROP TABLE IF EXISTS kanban_squad_members CASCADE;"
+          sudo docker exec eixo_postgres psql -U admin -d eixo_db -c "DROP TABLE IF EXISTS kanban_squads CASCADE;"
+          sudo docker exec eixo_postgres psql -U admin -d eixo_db -c "DROP TABLE IF EXISTS migrations CASCADE;"
+          echo "Orphan tables cleaned!"
+
+          echo ""
+          echo "==== 2. RESTART BACKEND ===="
+          sudo docker restart eixo_backend
+          sleep 10
+
+          echo ""
+          echo "==== 3. CONTAINER STATUS ===="
           sudo docker ps -a --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
 
           echo ""
-          echo "==== 2. BACKEND LOGS (FULL) ===="
-          sudo docker logs --tail 200 eixo_backend 2>&1 || echo "No eixo_backend container"
-
-          echo ""
-          echo "==== 3. NGINX LOGS ===="
-          sudo docker logs --tail 50 nginx-proxy 2>&1 || echo "No nginx-proxy container"
-
-          echo ""
-          echo "==== 4. BACKEND RESTART TEST ===="
-          echo "Restarting backend..."
-          sudo docker restart eixo_backend 2>&1 || echo "Restart failed"
-          sleep 5
-          echo "Status after restart:"
-          sudo docker ps -a --filter name=eixo_backend --format "table {{.Names}}\t{{.Status}}"
-          echo ""
-          echo "Logs after restart:"
-          sudo docker logs --tail 100 eixo_backend 2>&1 || echo "No logs"
+          echo "==== 4. BACKEND LOGS ===="
+          sudo docker logs --tail 200 eixo_backend 2>&1 || echo "No logs"

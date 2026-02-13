@@ -1,6 +1,6 @@
 import { MigrationInterface, QueryRunner, Table, TableForeignKey } from 'typeorm';
 
-export class CreateKanbanSprintsAndLanesTables1706645000000 implements MigrationInterface {
+export class CreateKanbanSprintsAndLanesTables1767800100000 implements MigrationInterface {
     public async up(queryRunner: QueryRunner): Promise<void> {
         // Criar tabela kanban_sprints
         await queryRunner.createTable(
