@@ -9,6 +9,8 @@ RUN npm ci
 
 # Copy source code and build
 COPY . .
+RUN ls -la /app
+RUN ls -la /app/start.js || echo "start.js MISSING IN BUILDER"
 RUN npm run build
 
 # Production Stage
