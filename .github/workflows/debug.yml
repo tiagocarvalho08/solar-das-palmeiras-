@@ -50,6 +50,9 @@ jobs:
             # Since we are dropping tables, we should also DELETE the old migration entries from the table to avoid confusion.
             sudo docker exec eixo_postgres psql -U admin -d eixo_db -c "DELETE FROM migrations WHERE name LIKE '%1706%';" || echo "No old migrations to delete"
             
+            # CRITICAL FIX: Force re-run of the Settings migration because previous run was incomplete (missing columns)
+            sudo docker exec eixo_postgres psql -U admin -d eixo_db -c "DELETE FROM migrations WHERE name LIKE '%17678003%';" || echo "No settings migration to delete"
+            
             echo "Orphan tables and old migration entries cleaned!"
           else
             echo "Postgres not running, skipping cleanup"
