@@ -15,9 +15,24 @@ export class AddBackgroundAndSectionTextColor1767800300000 implements MigrationI
             default: `'#ffffff'`,
             isNullable: true,
         }));
+
+        await queryRunner.addColumn('settings', new TableColumn({
+            name: 'sectionHeaderColor',
+            type: 'varchar',
+            default: `'#2563eb'`,
+            isNullable: true,
+        }));
+
+        await queryRunner.addColumn('settings', new TableColumn({
+            name: 'allowedApiTestEnvironments',
+            type: 'text',
+            isNullable: true,
+        }));
     }
 
     public async down(queryRunner: QueryRunner): Promise<void> {
+        await queryRunner.dropColumn('settings', 'allowedApiTestEnvironments');
+        await queryRunner.dropColumn('settings', 'sectionHeaderColor');
         await queryRunner.dropColumn('settings', 'sectionTextColor');
         await queryRunner.dropColumn('settings', 'backgroundColor');
     }
