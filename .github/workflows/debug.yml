@@ -23,37 +23,19 @@ jobs:
           # Use GITHUB_TOKEN to ensure we can pull
           git remote set-url origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
           git fetch origin
-          # Reset to origin/infra/ec2-fixes (to test fixes directly)
-          git reset --hard origin/infra/ec2-fixes
+          # Reset to origin/core
+          git reset --hard origin/core
           echo "Current Commit Check:"
           git log --oneline -1
 
           echo ""
           echo "==== 1. CLEANUP ORPHAN TABLES (IF ANY) ===="
           if [ "$(sudo docker ps -q -f name=eixo_postgres)" ]; then
+            # Clean possible orphan tables if any
             sudo docker exec eixo_postgres psql -U admin -d eixo_db -c "DROP TABLE IF EXISTS kanban_squad_members CASCADE;" || echo "Table not found"
             sudo docker exec eixo_postgres psql -U admin -d eixo_db -c "DROP TABLE IF EXISTS kanban_squads CASCADE;" || echo "Table not found"
             
-            # Since migrations might have changed drastically (renames), maybe drop migration table?
-            # NO! If we drop migration table, all migrations will rerun.
-            # But the backend code CHANGED baseline timestamps? No, Baselines are fixed 176764...
-            # We only renamed Kanban migrations.
-            # So if migration table has old kanban entries (1706...), TypeORM will see new files (1767800...) as NEW migrations and run them again.
-            # This is fine IF the old tables are gone.
-            
-            # But wait: if old migrations ran, they are in 'migrations' table.
-            # If we renamed files, TypeORM won't find old files.
-            # It might complain about "missing migrations" or treat them as deleted.
-            # And it will see new files as PENDING.
-            # Running new files will create tables again.
-            
-            # Since we are dropping tables, we should also DELETE the old migration entries from the table to avoid confusion.
-            sudo docker exec eixo_postgres psql -U admin -d eixo_db -c "DELETE FROM migrations WHERE name LIKE '%1706%';" || echo "No old migrations to delete"
-            
-            # CRITICAL FIX: Force re-run of the Settings migration because previous run was incomplete (missing columns)
-            sudo docker exec eixo_postgres psql -U admin -d eixo_db -c "DELETE FROM migrations WHERE name LIKE '%17678003%';" || echo "No settings migration to delete"
-            
-            echo "Orphan tables and old migration entries cleaned!"
+            echo "Orphan tables cleanup check done!"
           else
             echo "Postgres not running, skipping cleanup"
           fi
