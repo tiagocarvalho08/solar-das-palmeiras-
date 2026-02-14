@@ -28,7 +28,7 @@ services:
       DB_USER: admin
       DB_PASSWORD: password
       DB_NAME: platform_db
-      DB_SYNCHRONIZE: "true"
+      DB_SYNCHRONIZE: "false"
       REQUEST_TIMEOUT_DAYS: "7"
       STORAGE_PATH: /app/storage
     ports:
