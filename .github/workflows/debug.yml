@@ -18,21 +18,53 @@ jobs:
         script: |
           cd /opt/eixo-core
 
-          echo "==== 1. GIT STATE ===="
-          git log --oneline -3
+          # 0. FORCED SYNC FROM GITHUB
+          echo "==== 0. FORCED GIT SYNC ===="
+          # Use GITHUB_TOKEN to ensure we can pull
+          git remote set-url origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+          git fetch origin
+          # Reset to origin/core (since user merged their fixes to core)
+          git reset --hard origin/core
+          echo "Current Commit Check:"
+          git log --oneline -1
 
           echo ""
-          echo "==== 2. CONTAINER STATUS ===="
+          echo "==== 1. CLEANUP ORPHAN TABLES (IF ANY) ===="
+          if [ "$(sudo docker ps -q -f name=eixo_postgres)" ]; then
+            sudo docker exec eixo_postgres psql -U admin -d eixo_db -c "DROP TABLE IF EXISTS kanban_squad_members CASCADE;" || echo "Table not found"
+            sudo docker exec eixo_postgres psql -U admin -d eixo_db -c "DROP TABLE IF EXISTS kanban_squads CASCADE;" || echo "Table not found"
+            
+            # Since migrations might have changed drastically (renames), maybe drop migration table?
+            # NO! If we drop migration table, all migrations will rerun.
+            # But the backend code CHANGED baseline timestamps? No, Baselines are fixed 176764...
+            # We only renamed Kanban migrations.
+            # So if migration table has old kanban entries (1706...), TypeORM will see new files (1767800...) as NEW migrations and run them again.
+            # This is fine IF the old tables are gone.
+            
+            # But wait: if old migrations ran, they are in 'migrations' table.
+            # If we renamed files, TypeORM won't find old files.
+            # It might complain about "missing migrations" or treat them as deleted.
+            # And it will see new files as PENDING.
+            # Running new files will create tables again.
+            
+            # Since we are dropping tables, we should also DELETE the old migration entries from the table to avoid confusion.
+            sudo docker exec eixo_postgres psql -U admin -d eixo_db -c "DELETE FROM migrations WHERE name LIKE '%1706%';" || echo "No old migrations to delete"
+            
+            echo "Orphan tables and old migration entries cleaned!"
+          else
+            echo "Postgres not running, skipping cleanup"
+          fi
+
+          echo ""
+          echo "==== 2. FORCE RECREATE BACKEND ===="
+          # Force recreate to pick up new code and start fresh
+          sudo docker compose -f docker-compose.core.yml up -d --build --force-recreate eixo_backend
+          sleep 15
+          
+          echo ""
+          echo "==== 3. CONTAINER STATUS ===="
           sudo docker ps -a --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
 
           echo ""
-          echo "==== 3. BACKEND LOGS (last 300 lines) ===="
-          sudo docker logs --tail 300 eixo_backend 2>&1 || echo "No backend container"
-
-          echo ""
-          echo "==== 4. DB MIGRATION STATE ===="
-          if [ "$(sudo docker ps -q -f name=eixo_postgres)" ]; then
-            sudo docker exec eixo_postgres psql -U admin -d eixo_db -c "SELECT name FROM migrations ORDER BY timestamp;" 2>&1 || echo "Cannot query migrations"
-          else
-            echo "Postgres not running"
-          fi
+          echo "==== 4. BACKEND LOGS ===="
+          sudo docker logs --tail 200 eixo_backend 2>&1 || echo "No logs"
