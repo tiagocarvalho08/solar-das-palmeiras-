@@ -52,7 +52,8 @@ jobs:
           
           echo ""
           echo "==== 3.1. INSPECT EXIT CAUSE ===="
-          sudo docker inspect eixo_backend --format 'State: {{.State.Status}} | OOMKilled: {{.State.OOMKilled}} | ExitCode: {{.State.ExitCode}} | Error: {{.State.Error}}'
+          echo "==== 3.1. INSPECT EXIT CAUSE ===="
+          sudo docker inspect eixo_backend | grep -E "Status|ExitCode|OOMKilled|Error"
 
           echo ""
           echo "==== 4. BACKEND LOGS ===="
