@@ -67,6 +67,10 @@ jobs:
           echo ""
           echo "==== 3. CONTAINER STATUS ===="
           sudo docker ps -a --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
+          
+          echo ""
+          echo "==== 3.1. INSPECT EXIT CAUSE ===="
+          sudo docker inspect eixo_backend --format 'State: {{.State.Status}} | OOMKilled: {{.State.OOMKilled}} | ExitCode: {{.State.ExitCode}} | Error: {{.State.Error}}'
 
           echo ""
           echo "==== 4. BACKEND LOGS ===="
