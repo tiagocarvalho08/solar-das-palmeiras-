@@ -18,33 +18,7 @@ jobs:
         script: |
           cd /opt/eixo-core
 
-#          # 0. FORCED SYNC FROM GITHUB
-#          echo "==== 0. FORCED GIT SYNC ===="
-#          # Use GITHUB_TOKEN to ensure we can pull
-#          git remote set-url origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
-#          git fetch origin
-#          # Reset to origin/core
-#          git reset --hard origin/core
-#          echo "Current Commit Check:"
-#          git log --oneline -1
-#
-#          echo ""
-#          echo "==== 1. CLEANUP ORPHAN TABLES (IF ANY) ===="
-#          if [ "$(sudo docker ps -q -f name=eixo_postgres)" ]; then
-#            # Clean possible orphan tables if any
-#            # sudo docker exec eixo_postgres psql -U admin -d eixo_db -c "DROP TABLE IF EXISTS kanban_squad_members CASCADE;" || echo "Table not found"
-#            # sudo docker exec eixo_postgres psql -U admin -d eixo_db -c "DROP TABLE IF EXISTS kanban_squads CASCADE;" || echo "Table not found"
-#            
-#            echo "Orphan tables cleanup check done!"
-#          else
-#            echo "Postgres not running, skipping cleanup"
-#          fi
-#
-#          echo ""
-#          echo "==== 2. FORCE RECREATE BACKEND ===="
-#          # Force recreate to pick up new code and start fresh
-#          # sudo docker compose -f docker-compose.core.yml up -d --build --force-recreate eixo_backend
-#          # sleep 15
+          # 0. SKIP SYNC AND RECREATE FOR LOGS
           
           echo ""
           echo "==== 3. CONTAINER STATUS ===="
@@ -52,7 +26,7 @@ jobs:
           
           echo ""
           echo "==== 3.1. INSPECT EXIT CAUSE ===="
-          echo "==== 3.1. INSPECT EXIT CAUSE ===="
+          # Use grep to avoid template parsing issues in GitHub Actions
           sudo docker inspect eixo_backend | grep -E "Status|ExitCode|OOMKilled|Error"
 
           echo ""
