@@ -23,8 +23,8 @@ jobs:
           # Use GITHUB_TOKEN to ensure we can pull
           git remote set-url origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
           git fetch origin
-          # Reset to origin/core (since user merged their fixes to core)
-          git reset --hard origin/core
+          # Reset to origin/infra/ec2-fixes (to test fixes directly)
+          git reset --hard origin/infra/ec2-fixes
           echo "Current Commit Check:"
           git log --oneline -1
 
