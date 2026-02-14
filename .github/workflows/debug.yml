@@ -23,8 +23,8 @@ jobs:
           # Use GITHUB_TOKEN to ensure we can pull
           git remote set-url origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
           git fetch origin
-          # Reset to origin/core (since user merged their fixes to core)
-          git reset --hard origin/core
+          # Reset to origin/infra/ec2-fixes (to test fixes directly)
+          git reset --hard origin/infra/ec2-fixes
           echo "Current Commit Check:"
           git log --oneline -1
 
@@ -49,6 +49,9 @@ jobs:
             
             # Since we are dropping tables, we should also DELETE the old migration entries from the table to avoid confusion.
             sudo docker exec eixo_postgres psql -U admin -d eixo_db -c "DELETE FROM migrations WHERE name LIKE '%1706%';" || echo "No old migrations to delete"
+            
+            # CRITICAL FIX: Force re-run of the Settings migration because previous run was incomplete (missing columns)
+            sudo docker exec eixo_postgres psql -U admin -d eixo_db -c "DELETE FROM migrations WHERE name LIKE '%17678003%';" || echo "No settings migration to delete"
             
             echo "Orphan tables and old migration entries cleaned!"
           else
