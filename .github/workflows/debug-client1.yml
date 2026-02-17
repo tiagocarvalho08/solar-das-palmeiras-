@@ -1,0 +1,39 @@
+name: Debug Client1 Server
+
+on:
+  workflow_dispatch:
+
+jobs:
+  debug:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Deploy Client1 Updates via SSH
+      uses: appleboy/ssh-action@v1.0.3
+      with:
+        host: ${{ secrets.HOST_DNS }}
+        username: ${{ secrets.USERNAME }}
+        key: ${{ secrets.EC2_SSH_KEY }}
+        script: |
+          cd /opt/eixo-core
+
+          # 1. SYNC CODE (Já feito pelo outro job, mas garantindo)
+          # git fetch origin infra/ec2-fixes
+          # git checkout infra/ec2-fixes
+          # git pull origin infra/ec2-fixes
+
+          echo ""
+          echo "==== 1. REBUILD CLIENT1 BACKEND ===="
+          # Reconstrói apenas o cliente1 para pegar novas migrations e codigo
+          sudo docker-compose -f docker-compose.client1.yml build cliente1_backend
+
+          echo ""
+          echo "==== 2. RESTART CLIENT1 BACKEND ===="
+          sudo docker-compose -f docker-compose.client1.yml up -d cliente1_backend
+
+          echo ""
+          echo "==== 3. WAIT FOR STARTUP ===="
+          sleep 10
+
+          echo ""
+          echo "==== 4. CLIENT1 LOGS ===="
+          sudo docker logs --tail 200 cliente1_backend 2>&1 || echo "No logs"
