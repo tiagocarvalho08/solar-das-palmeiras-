@@ -1,46 +1,57 @@
-name: Maintenance and Cleanup (Emergency)
+name: Emergency Fix Sandbox Login
 
 on:
   push:
     paths:
       - '.github/workflows/debug.yml'
-  workflow_dispatch: # Permite rodar manualmente pelo GitHub Actions
+  workflow_dispatch:
 
 jobs:
-  maintenance:
+  fix-login:
     runs-on: ubuntu-latest
     steps:
-    - name: Run Deep Cleanup via SSH
+    - name: Apply SQL Fix via SSH
       uses: appleboy/ssh-action@v1.0.3
       with:
         host: ${{ secrets.HOST_DNS }}
         username: ${{ secrets.USERNAME }}
         key: ${{ secrets.EC2_SSH_KEY }}
         script: |
-          echo "==== 1. DISK USAGE BEFORE ===="
-          df -h
-
-          echo ""
-          echo "==== 2. DEEP CLEANUP STARTING ===="
+          echo "==== APPLYING COMPREHENSIVE REGISTRY REPAIR ===="
           
-          # Force clean Docker (Images, Volumes, Cache)
-          docker system prune -af --volumes || true
-          docker builder prune -af || true
+          # 1. module_apis
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_apis\" ADD COLUMN IF NOT EXISTS \"name\" varchar;"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_apis\" ADD COLUMN IF NOT EXISTS \"description\" text;"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_apis\" ADD COLUMN IF NOT EXISTS \"base_url\" varchar;"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_apis\" ADD COLUMN IF NOT EXISTS \"version\" varchar DEFAULT '1.0.0';"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "UPDATE \"module_apis\" SET \"name\" = 'Default API' WHERE \"name\" IS NULL;"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "UPDATE \"module_apis\" SET \"base_url\" = 'http://localhost' WHERE \"base_url\" IS NULL;"
 
-          # Vacuum logs to 100MB
-          sudo journalctl --vacuum-size=100M || true
+          # 2. module_api_endpoints
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_endpoints\" ADD COLUMN IF NOT EXISTS \"method\" varchar;"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_endpoints\" ADD COLUMN IF NOT EXISTS \"path\" varchar;"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_endpoints\" ADD COLUMN IF NOT EXISTS \"description\" text;"
 
-          # Clean apt cache
-          sudo apt-get clean || true
+          # 3. module_api_parameters
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_parameters\" ADD COLUMN IF NOT EXISTS \"name\" varchar;"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_parameters\" ADD COLUMN IF NOT EXISTS \"description\" text;"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_parameters\" ADD COLUMN IF NOT EXISTS \"required\" boolean DEFAULT false;"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_parameters\" ADD COLUMN IF NOT EXISTS \"example\" text;"
+
+          # 4. module_api_headers
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_headers\" ADD COLUMN IF NOT EXISTS \"name\" varchar;"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_headers\" ADD COLUMN IF NOT EXISTS \"description\" text;"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_headers\" ADD COLUMN IF NOT EXISTS \"required\" boolean DEFAULT false;"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_headers\" ADD COLUMN IF NOT EXISTS \"example\" text;"
+
+          # 5. module_api_responses
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_responses\" ADD COLUMN IF NOT EXISTS \"statusCode\" integer;"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_responses\" ADD COLUMN IF NOT EXISTS \"description\" text;"
 
           echo ""
-          echo "==== 3. DISK USAGE AFTER ===="
-          df -h
+          echo "==== RESTARTING BACKEND ===="
+          docker restart sandbox_backend
 
           echo ""
-          echo "==== 4. BIGGEST DIRECTORIES ===="
-          sudo du -h / --max-depth=1 2>/dev/null | sort -hr | head -n 10
-
-          echo ""
-          echo "==== 5. CONTAINER STATUS ===="
-          sudo docker ps -a --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
+          echo "==== FINAL SCHEMA VERIFICATION (Summary) ===="
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "SELECT table_name, count(column_name) FROM information_schema.columns WHERE table_name LIKE 'module_api%' GROUP BY table_name;"

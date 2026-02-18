@@ -11,7 +11,7 @@ export class ModuleApiParameter {
     @PrimaryGeneratedColumn('uuid')
     id: string;
 
-    @Column()
+    @Column({ name: 'endpointId' })
     endpointId: string;
 
     @ManyToOne(() => ModuleApiEndpoint, (endpoint) => endpoint.parameters, { onDelete: 'CASCADE' })

@@ -11,7 +11,7 @@ export class ModuleApiHeader {
     @PrimaryGeneratedColumn('uuid')
     id: string;
 
-    @Column()
+    @Column({ name: 'endpointId' })
     endpointId: string;
 
     @ManyToOne(() => ModuleApiEndpoint, (endpoint) => endpoint.headers, { onDelete: 'CASCADE' })

@@ -97,7 +97,7 @@ import { PortalModule } from './modules/portal/portal.module';
         Squad,
         SquadMember
       ],
-      synchronize: process.env.DB_SYNCHRONIZE === 'true', // Auto-create tables (dev only)
+      synchronize: false, // Auto-create tables disabled (use migrations)
       autoLoadEntities: true,
     }),
     CustomizationModule,

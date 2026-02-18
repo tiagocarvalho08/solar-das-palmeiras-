@@ -40,7 +40,7 @@ services:
       DB_USER: ${DB_USER:-admin}
       DB_PASSWORD: ${DB_PASSWORD:-password}
       DB_NAME: ${DB_NAME:-eixo_db}
-      DB_SYNCHRONIZE: "true"
+      DB_SYNCHRONIZE: "false"
       FRONTEND_URL: ${EIXO_FRONTEND_URL:-https://eixo.localhost}
       JWT_SECRET: ${JWT_SECRET:-supersecretkey}
     depends_on:
@@ -75,7 +75,7 @@ services:
       DB_USER: ${DB_USER:-admin}
       DB_PASSWORD: ${DB_PASSWORD:-password}
       DB_NAME: cliente1_db
-      DB_SYNCHRONIZE: "true"
+      DB_SYNCHRONIZE: "false"
       FRONTEND_URL: ${C1_FRONTEND_URL:-https://cliente1.eixo.localhost}
       JWT_SECRET: ${JWT_SECRET:-supersecretkey}
     depends_on:

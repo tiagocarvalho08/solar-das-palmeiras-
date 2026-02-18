@@ -25,7 +25,7 @@ export class ModuleApi {
     @PrimaryGeneratedColumn('uuid')
     id: string;
 
-    @Column()
+    @Column({ name: 'moduleId' })
     moduleId: string;
 
     @ManyToOne(() => Module, { onDelete: 'CASCADE' })
