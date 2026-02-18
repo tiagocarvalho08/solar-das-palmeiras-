@@ -40,7 +40,8 @@ jobs:
           echo ""
           echo "==== 1. ENSURE DATABASE EXISTS ===="
           # Tenta criar o banco se não existir (ignora erro se já existir)
-          sudo docker exec eixo_postgres psql -U admin -c "CREATE DATABASE sandbox_db;" || echo "Database might already exist"
+          # Usa -u postgres (usuario OS) para evitar senha e -d template1 para garantir conexao
+          sudo docker exec -u postgres eixo_postgres psql -U admin -d template1 -c "CREATE DATABASE sandbox_db;" || echo "Database might already exist"
 
           echo ""
           echo "==== 2. REBUILD SANDBOX BACKEND ===="
