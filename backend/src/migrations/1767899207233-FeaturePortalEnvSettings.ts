@@ -9,7 +9,13 @@ export class FeaturePortalEnvSettings1767899207233 implements MigrationInterface
         await queryRunner.query(`ALTER TABLE "module_api_responses" DROP CONSTRAINT "FK_module_api_responses_endpoint"`);
         await queryRunner.query(`ALTER TABLE "module_api_endpoints" DROP CONSTRAINT "FK_module_api_endpoints_api"`);
         await queryRunner.query(`ALTER TABLE "module_apis" DROP CONSTRAINT "FK_module_apis_module"`);
-        await queryRunner.query(`ALTER TABLE "settings" ADD "allowedApiTestEnvironments" text`);
+
+        // Check if column exists before adding to avoid error
+        const table = await queryRunner.getTable("settings");
+        const column = table?.findColumnByName("allowedApiTestEnvironments");
+        if (!column) {
+            await queryRunner.query(`ALTER TABLE "settings" ADD "allowedApiTestEnvironments" text`);
+        }
         await queryRunner.query(`ALTER TABLE "module_api_parameters" DROP COLUMN "source"`);
         await queryRunner.query(`CREATE TYPE "public"."module_api_parameters_source_enum" AS ENUM('query', 'path')`);
         await queryRunner.query(`ALTER TABLE "module_api_parameters" ADD "source" "public"."module_api_parameters_source_enum" NOT NULL DEFAULT 'query'`);
