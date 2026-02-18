@@ -44,6 +44,11 @@ export class SyncKanbanSchema1767810200000 implements MigrationInterface {
         await this.syncTable(queryRunner, 'kanban_lane_automations', [
             { name: 'is_active', type: 'boolean', default: true }
         ]);
+
+        // 8. Sync 'kanban_squad_messages'
+        await this.syncTable(queryRunner, 'kanban_squad_messages', [
+            { name: 'sprint_id', type: 'uuid', isNullable: true }
+        ]);
     }
 
     private async syncTable(queryRunner: QueryRunner, tableName: string, columns: any[]) {

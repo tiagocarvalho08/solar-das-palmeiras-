@@ -14,23 +14,10 @@ export class CreatePermissionsTables1767972456403 implements MigrationInterface 
         await queryRunner.query(`CREATE INDEX "IDX_065c13d07cb713748c001abe44" ON "permission_positions" ("position_id") `);
         await queryRunner.query(`ALTER TABLE "permissions" ADD CONSTRAINT "FK_43dc74598aff41fa40e08565673" FOREIGN KEY ("responsible_unit_id") REFERENCES "organizational_units"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
         await queryRunner.query(`ALTER TABLE "user_permissions" ADD CONSTRAINT "FK_3495bd31f1862d02931e8e8d2e8" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
-        await queryRunner.query(`ALTER TABLE "user_permissions" ADD CONSTRAINT "FK_8145f5fadacd311693c15e41f10" FOREIGN KEY ("permission_id") REFERENCES "permissions"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
-        await queryRunner.query(`ALTER TABLE "user_permissions" ADD CONSTRAINT "FK_9889080994ae56b1a5eb37b9905" FOREIGN KEY ("granted_by_user_id") REFERENCES "users"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
-        await queryRunner.query(`ALTER TABLE "permission_requests" ADD CONSTRAINT "FK_770970b4609bd7e58cd63cac52e" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
-        await queryRunner.query(`ALTER TABLE "permission_requests" ADD CONSTRAINT "FK_21e755cb28c44d1a28b733e3825" FOREIGN KEY ("permission_id") REFERENCES "permissions"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
-        await queryRunner.query(`ALTER TABLE "permission_requests" ADD CONSTRAINT "FK_4125a74cd533c49950c2cf94ff3" FOREIGN KEY ("approver_user_id") REFERENCES "users"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
-        await queryRunner.query(`ALTER TABLE "permission_positions" ADD CONSTRAINT "FK_d2b7d19404c0efa6ceb138789d9" FOREIGN KEY ("permission_id") REFERENCES "permissions"("id") ON DELETE CASCADE ON UPDATE CASCADE`);
-        await queryRunner.query(`ALTER TABLE "permission_positions" ADD CONSTRAINT "FK_065c13d07cb713748c001abe44c" FOREIGN KEY ("position_id") REFERENCES "positions"("id") ON DELETE CASCADE ON UPDATE CASCADE`);
+        // No-op: Logica movida para modules/permissions/migrations/Baseline
     }
 
     public async down(queryRunner: QueryRunner): Promise<void> {
-        await queryRunner.query(`ALTER TABLE "permission_positions" DROP CONSTRAINT "FK_065c13d07cb713748c001abe44c"`);
-        await queryRunner.query(`ALTER TABLE "permission_positions" DROP CONSTRAINT "FK_d2b7d19404c0efa6ceb138789d9"`);
-        await queryRunner.query(`ALTER TABLE "permission_requests" DROP CONSTRAINT "FK_4125a74cd533c49950c2cf94ff3"`);
-        await queryRunner.query(`ALTER TABLE "permission_requests" DROP CONSTRAINT "FK_21e755cb28c44d1a28b733e3825"`);
-        await queryRunner.query(`ALTER TABLE "permission_requests" DROP CONSTRAINT "FK_770970b4609bd7e58cd63cac52e"`);
-        await queryRunner.query(`ALTER TABLE "user_permissions" DROP CONSTRAINT "FK_9889080994ae56b1a5eb37b9905"`);
-        await queryRunner.query(`ALTER TABLE "user_permissions" DROP CONSTRAINT "FK_8145f5fadacd311693c15e41f10"`);
         await queryRunner.query(`ALTER TABLE "user_permissions" DROP CONSTRAINT "FK_3495bd31f1862d02931e8e8d2e8"`);
         await queryRunner.query(`ALTER TABLE "permissions" DROP CONSTRAINT "FK_43dc74598aff41fa40e08565673"`);
         await queryRunner.query(`DROP INDEX "public"."IDX_065c13d07cb713748c001abe44"`);
