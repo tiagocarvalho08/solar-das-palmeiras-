@@ -17,26 +17,13 @@ jobs:
         username: ${{ secrets.USERNAME }}
         key: ${{ secrets.EC2_SSH_KEY }}
         script: |
-          echo "==== APPLYING ROBUST SCHEMA FIX ===="
-          # 1. module_apis
-          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_apis\" ADD COLUMN IF NOT EXISTS \"moduleId\" uuid;"
-          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "UPDATE \"module_apis\" SET \"moduleId\" = (SELECT id FROM modules LIMIT 1) WHERE \"moduleId\" IS NULL;"
-
-          # 2. module_api_endpoints
-          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_endpoints\" ADD COLUMN IF NOT EXISTS \"apiId\" uuid;"
-
-          # 3. module_api_parameters / headers / responses
-          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_parameters\" ADD COLUMN IF NOT EXISTS \"endpointId\" uuid;"
-          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_headers\" ADD COLUMN IF NOT EXISTS \"endpointId\" uuid;"
-          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_responses\" ADD COLUMN IF NOT EXISTS \"endpointId\" uuid;"
-
-          # 4. audit_entry (Insurance)
-          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "CREATE TABLE IF NOT EXISTS audit_entry (id uuid NOT NULL DEFAULT uuid_generate_v4(), entry_type varchar(50) NOT NULL, operation varchar(100) NOT NULL, timestamp_utc timestamptz DEFAULT now(), CONSTRAINT PK_audit PRIMARY KEY (id));"
+          echo "==== 1. COMPREHENSIVE REGISTRY AUDIT ===="
+          for table in module_apis module_api_endpoints module_api_permissions module_api_parameters module_api_headers module_api_responses; do
+            echo "--- Table: $table ---"
+            docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "SELECT column_name, data_type FROM information_schema.columns WHERE table_name = '$table';"
+          done
 
           echo ""
-          echo "==== RESTARTING BACKEND ===="
-          docker restart sandbox_backend
-
-          echo ""
-          echo "==== FINAL VERIFICATION (module_apis) ===="
-          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "\d module_apis"
+          echo "==== 2. CHECKING CASE-SENSITIVE HINT ===="
+          # Verifica se existem colunas que só diferem por case (improvavel mas possível erro de migração)
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "SELECT table_name, column_name FROM information_schema.columns WHERE table_schema = 'public' AND lower(column_name) LIKE '%id%';"
