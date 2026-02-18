@@ -38,7 +38,12 @@ jobs:
           # sudo cp .env.example .env
 
           echo ""
-          echo "==== 1. REBUILD SANDBOX BACKEND ===="
+          echo "==== 1. ENSURE DATABASE EXISTS ===="
+          # Tenta criar o banco se não existir (ignora erro se já existir)
+          sudo docker exec eixo_postgres psql -U admin -c "CREATE DATABASE sandbox_db;" || echo "Database might already exist"
+
+          echo ""
+          echo "==== 2. REBUILD SANDBOX BACKEND ===="
           sudo docker-compose -f docker-compose.sandbox.yml build sandbox_backend
 
           echo ""
