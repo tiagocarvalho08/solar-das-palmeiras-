@@ -47,18 +47,46 @@ export class SyncModulesSchema1767810000000 implements MigrationInterface {
         await this.syncTable(queryRunner, 'module_api_responses', [
             { name: 'body_example', type: 'text', isNullable: true }
         ]);
+
+        // 7. Sync 'module_api_permissions'
+        await this.syncTable(queryRunner, 'module_api_permissions', [
+            { name: 'apiId', type: 'uuid', isNullable: false },
+            { name: 'method', type: 'varchar', isNullable: false },
+            { name: 'permissionKey', type: 'varchar', isNullable: false }
+        ]);
+
+        // 8. Sync Foreign Keys
+        await this.syncFK(queryRunner, 'module_api_permissions', 'FK_module_api_permissions_api', 'apiId', 'module_apis', 'id', 'CASCADE');
+    }
+
+    private async syncFK(queryRunner: QueryRunner, table: string, name: string, column: string, refTable: string, refColumn: string, onDelete: string = 'NO ACTION') {
+        const hasFK = await queryRunner.query(`
+            SELECT 1 FROM information_schema.table_constraints 
+            WHERE constraint_name = '${name}' AND table_name = '${table}'
+        `);
+        if (hasFK.length === 0) {
+            await queryRunner.query(`ALTER TABLE "${table}" ADD COLUMN IF NOT EXISTS "${column}" uuid`); // Ensure column exists for base tables
+            await queryRunner.query(`ALTER TABLE "${table}" ADD CONSTRAINT "${name}" FOREIGN KEY ("${column}") REFERENCES "${refTable}"("${refColumn}") ON DELETE ${onDelete}`);
+        }
     }
 
     private async syncTable(queryRunner: QueryRunner, tableName: string, columns: any[]) {
+        // Ensure table exists (except for core tables like 'modules')
+        if (tableName !== 'modules') {
+            await queryRunner.query(`CREATE TABLE IF NOT EXISTS "${tableName}" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), CONSTRAINT "PK_${tableName}" PRIMARY KEY ("id"))`);
+        }
+
         const table = await queryRunner.getTable(tableName);
-        if (!table) return; // Se a tabela não existe, a migration de criação deve rodar antes (ou assumimos que tables base existem)
+        if (!table) return;
 
         for (const col of columns) {
             if (!table.findColumnByName(col.name)) {
                 await queryRunner.addColumn(tableName, new TableColumn({
                     name: col.name,
                     type: col.type,
-                    isNullable: col.isNullable,
+                    isNullable: col.isNullable !== undefined ? col.isNullable : true,
+                    default: col.default,
+                    length: col.length,
                     isUnique: col.isUnique
                 }));
             }
