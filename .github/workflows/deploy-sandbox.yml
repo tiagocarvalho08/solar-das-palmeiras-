@@ -38,7 +38,9 @@ jobs:
           echo "==== 1. ENSURE DATABASE EXISTS ===="
           # Usa -u postgres (usuario OS) para evitar senha e -d template1 para garantir conexao
           # Removido sudo, usando docker direct (assumindo user no grupo docker igual ao core)
-          docker exec -u postgres eixo_postgres psql -U admin -d template1 -c "CREATE DATABASE sandbox_db;" || echo "Database might already exist"
+          # RESET solicitado pelo usuario: Drop e Create
+          docker exec -u postgres eixo_postgres psql -U admin -d template1 -c "DROP DATABASE IF EXISTS sandbox_db;"
+          docker exec -u postgres eixo_postgres psql -U admin -d template1 -c "CREATE DATABASE sandbox_db;"
 
           # 3. CREATE ENV FILE
           cat <<EOF > .env
