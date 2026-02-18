@@ -17,17 +17,27 @@ jobs:
         username: ${{ secrets.USERNAME }}
         key: ${{ secrets.EC2_SSH_KEY }}
         script: |
-          echo "==== 1. SANDBOX BACKEND LOGS (ERROR SEARCH) ===="
-          docker logs sandbox_backend 2>&1 | grep -C 5 "ERROR" || docker logs --tail 50 sandbox_backend
+          echo "==== APPLYING COMPREHENSIVE SCHEMAREGISTRY FIX ===="
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db <<EOF
+          -- 1. Fix module_apis (Missing moduleId)
+          ALTER TABLE "module_apis" ADD COLUMN IF NOT EXISTS "moduleId" uuid;
+          -- Tenta linkar com base no ID se houver apenas um modulo (fallback seguro para sandbox)
+          UPDATE "module_apis" SET "moduleId" = (SELECT id FROM modules LIMIT 1) WHERE "moduleId" IS NULL;
+
+          -- 2. Fix sub-tables (Missing apiId/endpointId)
+          ALTER TABLE "module_api_endpoints" ADD COLUMN IF NOT EXISTS "apiId" uuid;
+          ALTER TABLE "module_api_parameters" ADD COLUMN IF NOT EXISTS "endpointId" uuid;
+          ALTER TABLE "module_api_headers" ADD COLUMN IF NOT EXISTS "endpointId" uuid;
+          ALTER TABLE "module_api_responses" ADD COLUMN IF NOT EXISTS "endpointId" uuid;
+
+          -- 3. Cleanup: Se as tabelas de auditoria sumiram de novo (raro), recria
+          CREATE TABLE IF NOT EXISTS "audit_entry" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "entry_type" varchar(50) NOT NULL, "operation" varchar(100) NOT NULL, "timestamp_utc" timestamptz DEFAULT now(), CONSTRAINT "PK_audit" PRIMARY KEY ("id"));
+          EOF
 
           echo ""
-          echo "==== 2. SETTINGS DATA CHECK ===="
-          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "SELECT id, title, \"primaryColor\" FROM settings;" || echo "Settings table issue"
-          
-          echo ""
-          echo "==== 3. MENU ITEMS COUNT ===="
-          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "SELECT count(*) FROM menu_item;" || echo "MenuItems table issue"
+          echo "==== RESTARTING BACKEND TO SYNC ===="
+          docker restart sandbox_backend
 
           echo ""
-          echo "==== 4. TABLE LIST (ALL) ===="
-          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "\dt"
+          echo "==== VERIFYING SCHEMA ===="
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "\d module_apis"
