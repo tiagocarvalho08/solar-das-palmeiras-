@@ -1,11 +1,6 @@
 version: '3.8'
 
-name: eixo-sandbox
-
 services:
-  # ---------------------------------------------------------------------------
-  # SANDBOX SERVICES (Simulating separate deployment)
-  # ---------------------------------------------------------------------------
   sandbox_backend:
     build:
       context: ./backend
@@ -15,15 +10,12 @@ services:
       NODE_ENV: production
       DB_HOST: eixo_postgres
       DB_PORT: 5432
-      DB_USER: ${DB_USER}
-      DB_PASSWORD: ${DB_PASSWORD}
+      DB_USER: admin
+      DB_PASSWORD: password
       DB_NAME: sandbox_db
-      JWT_SECRET: ${JWT_SECRET}
-      FRONTEND_URL: ${FRONTEND_URL}
-      ADMIN_EMAIL: ${ADMIN_EMAIL}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:-super-secret}
+      FRONTEND_URL: http://sandbox.eixo.localhost
       PORT: 3000
-    command: sh -c "node start.js && node dist/main"
     networks:
       - eixo-gateway
 
@@ -32,13 +24,12 @@ services:
       context: ./frontend
       dockerfile: Dockerfile.prod
       args:
-        VITE_API_URL: https://sandbox.eixotech.com.br/api
+        VITE_API_URL: http://sandbox.eixo.localhost/api
     container_name: sandbox_frontend
-    depends_on:
-      - sandbox_backend
     networks:
       - eixo-gateway
 
 networks:
   eixo-gateway:
+    name: eixo-gateway
     external: true
