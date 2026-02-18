@@ -77,90 +77,68 @@ A plataforma Eixo utiliza uma arquitetura **multi-cliente** onde cada cliente po
 └── postgres_data/                  # Volume persistente do PostgreSQL
 ```
 
-### 🆕 Adicionar um Novo Cliente
+### 🆕 Adicionar um Novo Cliente (Ex: `cliente2`)
 
-Para adicionar um novo cliente (ex: `cliente2`), siga estes passos:
+O processo agora é totalmente automatizado via GitOps. Para criar um novo ambiente:
 
-#### 1. Git: Criar branch do cliente
+#### 1. Preparar a Branch e Arquivos
+A partir da branch `core` (ou `main`), crie uma nova branch para o cliente:
+
 ```bash
 git checkout core
-git pull origin core
-git checkout -b client2
-git push -u origin client2
+git pull
+git checkout -b cliente2
 ```
 
-#### 2. EC2: Clonar a branch
+#### 2. Criar Configuração Docker
+Copie o template do sandbox e ajuste para o novo cliente:
+
 ```bash
-cd /opt/eixo
-git clone -b client2 <repo-url> client2
+cp docker-compose.sandbox.yml docker-compose.cliente2.yml
 ```
 
-#### 3. PostgreSQL: Adicionar banco
-No `docker-compose.prod.yml`, adicione o nome do banco na variável:
-```yaml
-POSTGRES_MULTIPLE_DATABASES: cliente1_db,cliente2_db
-```
+Edite `docker-compose.cliente2.yml` e substitua todas as ocorrências de `sandbox` por `cliente2`:
+- Container Names: `cliente2_backend`, `cliente2_frontend`
+- Database: `cliente2_db`
+- Email: `admin@cliente2.com`
+- URL: `https://cliente2.eixo.localhost/api`
 
-#### 4. Docker Compose: Adicionar services
-Adicione no `docker-compose.prod.yml`:
-```yaml
-  cliente2_backend:
-    build:
-      context: ./client2/backend
-      dockerfile: Dockerfile.prod
-    container_name: cliente2_backend
-    restart: always
-    environment:
-      NODE_ENV: production
-      DB_HOST: postgres
-      DB_NAME: cliente2_db
-      # ... demais variáveis (copie do template)
-    depends_on:
-      postgres:
-        condition: service_healthy
-    networks:
-      - eixo-network
+#### 3. Criar Workflow de Deploy
+Copie o workflow do sandbox:
 
-  cliente2_frontend:
-    build:
-      context: ./client2/frontend
-      dockerfile: Dockerfile.prod
-    container_name: cliente2_frontend
-    restart: always
-    networks:
-      - eixo-network
-```
-
-#### 5. Nginx: Adicionar bloco de roteamento
-No `nginx-proxy-v2.conf`:
-```nginx
-upstream cliente2_backend_upstream {
-    server cliente2_backend:3000;
-}
-upstream cliente2_frontend_upstream {
-    server cliente2_frontend:80;
-}
-
-server {
-    listen 80;
-    server_name cliente2.eixo.localhost cliente2.eixotech.com.br;
-
-    location /api/ {
-        proxy_pass http://cliente2_backend_upstream;
-        # ... headers de proxy (copie do template)
-    }
-    location / {
-        proxy_pass http://cliente2_frontend_upstream;
-        # ... headers de proxy
-    }
-}
-```
-
-#### 6. Rebuild e Deploy
 ```bash
-docker-compose -f docker-compose.prod.yml up -d --build cliente2_backend cliente2_frontend
-docker-compose -f docker-compose.prod.yml restart nginx-proxy
+cp .github/workflows/deploy-sandbox.yml .github/workflows/deploy-cliente2.yml
 ```
+
+Edite `.github/workflows/deploy-cliente2.yml` e substitua `sandbox` por `cliente2`:
+- Branch trigger: `cliente2`
+- Diretório no server: `/opt/eixo-cliente2`
+- Arquivo Docker Compose: `docker-compose.cliente2.yml`
+
+#### 4. Atualizar Core (Banco de Dados)
+Volte para a branch `core`, edite `docker-compose.core.yml` e adicione o novo banco na lista:
+
+```yaml
+POSTGRES_MULTIPLE_DATABASES: sandbox_db,cliente2_db
+```
+
+Faça commit e push na `core` para atualizar o provisionamento do banco.
+
+#### 5. Deploy
+Volte para a branch `cliente2`, faça commit dos arquivos novos e push:
+
+```bash
+git add docker-compose.cliente2.yml .github/workflows/deploy-cliente2.yml
+git commit -m "setup: environment for cliente2"
+git push -u origin cliente2
+```
+
+**O que acontece a seguir:**
+1. O GitHub Actions detecta o push na branch `cliente2`.
+2. Cria a pasta `/opt/eixo-cliente2` no servidor.
+3. Clona o repositório e sobe os containers isolados.
+4. O Backend do cliente2 roda as migrations automaticamente no banco `cliente2_db`.
+
 
 ### 🔄 CI/CD (Deploy Automático)
 
