@@ -25,20 +25,20 @@ export class ModuleApi {
     @PrimaryGeneratedColumn('uuid')
     id: string;
 
-    @Column({ name: 'module_id' })
+    @Column({ name: 'moduleId' })
     moduleId: string;
 
     @ManyToOne(() => Module, { onDelete: 'CASCADE' })
-    @JoinColumn({ name: 'module_id' })
+    @JoinColumn({ name: 'moduleId' })
     module: Module;
 
-    @Column({ name: 'name' })
+    @Column()
     name: string;
 
-    @Column({ type: 'text', nullable: true, name: 'description' })
+    @Column({ type: 'text', nullable: true })
     description: string;
 
-    @Column({ nullable: true, name: 'system' })
+    @Column({ nullable: true })
     system: string;
 
     @Column({ nullable: true, name: 'business_domain' })

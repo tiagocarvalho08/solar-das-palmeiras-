@@ -6,17 +6,17 @@ export class ModuleApiPermission {
     @PrimaryGeneratedColumn('uuid')
     id: string;
 
-    @Column({ name: 'api_id' })
+    @Column({ name: 'apiId' })
     apiId: string;
 
     @ManyToOne(() => ModuleApi, (api) => api.apiPermissions, { onDelete: 'CASCADE' })
-    @JoinColumn({ name: 'api_id' })
+    @JoinColumn({ name: 'apiId' })
     api: ModuleApi;
 
     @Column()
     method: string;
 
-    @Column({ name: 'permission_key' })
+    @Column()
     permissionKey: string;
 
     @CreateDateColumn({ name: 'created_at' })

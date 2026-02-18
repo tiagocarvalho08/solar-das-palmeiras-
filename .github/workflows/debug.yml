@@ -17,30 +17,26 @@ jobs:
         username: ${{ secrets.USERNAME }}
         key: ${{ secrets.EC2_SSH_KEY }}
         script: |
-          echo "==== APPLYING SNAKE_CASE HARMONIZATION FIX ===="
+          echo "==== APPLYING CAMELCASE HARMONIZATION FIX ===="
           # 1. module_apis
-          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_apis\" ADD COLUMN IF NOT EXISTS module_id uuid;"
-          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "UPDATE \"module_apis\" SET module_id = \"moduleId\" WHERE module_id IS NULL AND \"moduleId\" IS NOT NULL;"
-          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "UPDATE \"module_apis\" SET module_id = (SELECT id FROM modules LIMIT 1) WHERE module_id IS NULL;"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_apis\" ADD COLUMN IF NOT EXISTS \"moduleId\" uuid;"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "UPDATE \"module_apis\" SET \"moduleId\" = (SELECT id FROM modules LIMIT 1) WHERE \"moduleId\" IS NULL;"
 
           # 2. module_api_endpoints
-          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_endpoints\" ADD COLUMN IF NOT EXISTS api_id uuid;"
-          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "UPDATE \"module_api_endpoints\" SET api_id = \"apiId\" WHERE api_id IS NULL AND \"apiId\" IS NOT NULL;"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_endpoints\" ADD COLUMN IF NOT EXISTS \"apiId\" uuid;"
 
           # 3. module_api_permissions
-          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_permissions\" ADD COLUMN IF NOT EXISTS api_id uuid;"
-          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "UPDATE \"module_api_permissions\" SET api_id = \"apiId\" WHERE api_id IS NULL AND \"apiId\" IS NOT NULL;"
-          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_permissions\" ADD COLUMN IF NOT EXISTS permission_key varchar;"
-          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "UPDATE \"module_api_permissions\" SET permission_key = \"permissionKey\" WHERE permission_key IS NULL AND \"permissionKey\" IS NOT NULL;"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_permissions\" ADD COLUMN IF NOT EXISTS \"apiId\" uuid;"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_permissions\" ADD COLUMN IF NOT EXISTS \"permissionKey\" varchar;"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "UPDATE \"module_api_permissions\" SET \"permissionKey\" = permission_key WHERE \"permissionKey\" IS NULL AND permission_key IS NOT NULL;"
 
-          # 4. sub-tables (endpoint_id)
+          # 4. sub-tables (endpointId)
           for table in module_api_parameters module_api_headers module_api_responses; do
-            docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"$table\" ADD COLUMN IF NOT EXISTS endpoint_id uuid;"
-            docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "UPDATE \"$table\" SET endpoint_id = \"endpointId\" WHERE endpoint_id IS NULL AND \"endpointId\" IS NOT NULL;"
+            docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"$table\" ADD COLUMN IF NOT EXISTS \"endpointId\" uuid;"
           done
 
-          # 5. Clean up old camelCase columns (Optional, for clarity)
-          # docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_apis\" DROP COLUMN IF EXISTS \"moduleId\";"
+          # 5. Clean up old snake_case columns (Insurance for audit)
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "CREATE TABLE IF NOT EXISTS audit_entry (id uuid NOT NULL DEFAULT uuid_generate_v4(), entry_type varchar(50) NOT NULL, operation varchar(100) NOT NULL, timestamp_utc timestamptz DEFAULT now(), CONSTRAINT PK_audit PRIMARY KEY (id));"
 
           echo ""
           echo "==== RESTARTING BACKEND ===="
@@ -48,4 +44,4 @@ jobs:
 
           echo ""
           echo "==== FINAL SCHEMA VERIFICATION ===="
-          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "SELECT table_name, column_name FROM information_schema.columns WHERE table_name LIKE 'module_api%' AND column_name LIKE '%_id%';"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "SELECT table_name, column_name FROM information_schema.columns WHERE table_name LIKE 'module_api%' AND column_name LIKE '%Id%';"
