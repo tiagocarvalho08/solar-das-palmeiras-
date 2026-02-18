@@ -10,9 +10,9 @@ services:
       NODE_ENV: production
       DB_HOST: eixo_postgres
       DB_PORT: 5432
-      DB_USER: admin
-      DB_PASSWORD: password
-      DB_NAME: sandbox_db
+      DB_USER: ${DB_USER:-admin}
+      DB_PASSWORD: ${DB_PASSWORD:-password}
+      DB_NAME: ${DB_NAME:-sandbox_db}
       JWT_SECRET: ${JWT_SECRET:-super-secret}
       FRONTEND_URL: http://sandbox.eixo.localhost
       PORT: 3000

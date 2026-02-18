@@ -12,9 +12,9 @@ services:
     environment:
       FRONTEND_URL: http://admin.eixo.localhost
       DB_HOST: eixo_postgres
-      DB_USER: admin
-      DB_PASSWORD: password
-      DB_NAME: platform_db
+      DB_USER: ${DB_USER:-admin}
+      DB_PASSWORD: ${DB_PASSWORD:-password}
+      DB_NAME: ${DB_NAME:-platform_db}
       DB_SYNCHRONIZE: "false"
       JWT_SECRET: ${JWT_SECRET:-super-secret}
     networks:
