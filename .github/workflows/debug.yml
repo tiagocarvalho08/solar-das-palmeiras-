@@ -17,16 +17,21 @@ jobs:
         username: ${{ secrets.USERNAME }}
         key: ${{ secrets.EC2_SSH_KEY }}
         script: |
-          echo "==== 1. SANDBOX BACKEND LOGS (Last 100 lines) ===="
-          docker logs --tail 100 sandbox_backend
+          echo "==== 1. SANDBOX BACKEND LOGS (ERROR SEARCH) ===="
+          # Mostra apenas linhas com ERROR ou as ultimas 100 se nao houver erro explicito
+          docker logs sandbox_backend 2>&1 | grep -C 5 "ERROR" || docker logs --tail 100 sandbox_backend
 
           echo ""
-          echo "==== 2. CHECK DATABASE USERS TABLE ===="
-          # Verifica se a tabela users existe e se tem o usuario admin
-          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "SELECT username, fullName, status FROM users;" || echo "Tabela users nao encontrada ou erro no banco"
+          echo "==== 2. DATABASE SCHEMA CHECK ===="
+          # Verifica tabelas criticas
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "\dt" || echo "Erro ao listar tabelas"
+          
+          echo ""
+          echo "==== 3. CONFERIR USUARIO ADMIN ===="
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "SELECT username, count(*) FROM users WHERE username = 'admin' GROUP BY username;"
 
           echo ""
-          echo "==== 3. DISK SPACE CHECK ===="
+          echo "==== 4. DISK SPACE CHECK ===="
           df -h | grep -E "Filesystem|/$"
 
           echo ""
