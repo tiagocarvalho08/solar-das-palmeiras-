@@ -1,34 +1,46 @@
-name: Debug Remote Server
+name: Maintenance and Cleanup (Emergency)
 
 on:
   push:
     paths:
       - '.github/workflows/debug.yml'
+  workflow_dispatch: # Permite rodar manualmente pelo GitHub Actions
 
 jobs:
-  debug:
+  maintenance:
     runs-on: ubuntu-latest
     steps:
-    - name: Debug Commands via SSH
+    - name: Run Deep Cleanup via SSH
       uses: appleboy/ssh-action@v1.0.3
       with:
         host: ${{ secrets.HOST_DNS }}
         username: ${{ secrets.USERNAME }}
         key: ${{ secrets.EC2_SSH_KEY }}
         script: |
-          cd /opt/eixo-core
+          echo "==== 1. DISK USAGE BEFORE ===="
+          df -h
 
-          # 0. SKIP SYNC AND RECREATE FOR LOGS
-          
           echo ""
-          echo "==== 3. CONTAINER STATUS ===="
+          echo "==== 2. DEEP CLEANUP STARTING ===="
+          
+          # Force clean Docker (Images, Volumes, Cache)
+          docker system prune -af --volumes || true
+          docker builder prune -af || true
+
+          # Vacuum logs to 100MB
+          sudo journalctl --vacuum-size=100M || true
+
+          # Clean apt cache
+          sudo apt-get clean || true
+
+          echo ""
+          echo "==== 3. DISK USAGE AFTER ===="
+          df -h
+
+          echo ""
+          echo "==== 4. BIGGEST DIRECTORIES ===="
+          sudo du -h / --max-depth=1 2>/dev/null | sort -hr | head -n 10
+
+          echo ""
+          echo "==== 5. CONTAINER STATUS ===="
           sudo docker ps -a --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
-          
-          echo ""
-          echo "==== 3.1. INSPECT EXIT CAUSE ===="
-          # Use grep to avoid template parsing issues in GitHub Actions
-          sudo docker inspect eixo_backend | grep -E "Status|ExitCode|OOMKilled|Error"
-
-          echo ""
-          echo "==== 4. BACKEND LOGS ===="
-          sudo docker logs --tail 200 eixo_backend 2>&1 || echo "No logs"
