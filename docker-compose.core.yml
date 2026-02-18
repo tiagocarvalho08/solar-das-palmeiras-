@@ -30,7 +30,7 @@ services:
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_DB: ${DB_NAME}
-      POSTGRES_MULTIPLE_DATABASES: cliente1_db
+      POSTGRES_MULTIPLE_DATABASES: sandbox_db
     volumes:
       - ./postgres_data:/var/lib/postgresql/data
       - ./scripts/init-multiple-dbs.sh:/docker-entrypoint-initdb.d/init-multiple-dbs.sh

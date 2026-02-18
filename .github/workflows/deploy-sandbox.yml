@@ -1,0 +1,51 @@
+name: Deploy Sandbox Main
+
+on:
+  push:
+    branches:
+      - sandbox
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Deploy Sandbox Updates via SSH
+      uses: appleboy/ssh-action@v1.0.3
+      with:
+        host: ${{ secrets.HOST_DNS }}
+        username: ${{ secrets.USERNAME }}
+        key: ${{ secrets.EC2_SSH_KEY }}
+        script: |
+          # 1. SETUP DIRECTORY
+          # Garantir que a pasta do sandbox existe e está clonada
+          if [ ! -d "/opt/eixo-sandbox" ]; then
+            echo "Cloning sandbox repository..."
+            sudo git clone https://github.com/ulissesmc/SquadForgeDigitalPlataform.git /opt/eixo-sandbox
+            cd /opt/eixo-sandbox
+          else
+            echo "Updating sandbox repository..."
+            cd /opt/eixo-sandbox
+            sudo git reset --hard
+            sudo git clean -fd
+          fi
+
+          # 2. SYNC CODE
+          sudo git fetch origin sandbox
+          sudo git checkout sandbox
+          sudo git pull origin sandbox
+
+          # 3. COPY CONFIG (Optional)
+          # sudo cp .env.example .env
+
+          echo ""
+          echo "==== 1. REBUILD SANDBOX BACKEND ===="
+          sudo docker-compose -f docker-compose.sandbox.yml build sandbox_backend
+
+          echo ""
+          echo "==== 2. DEPLOY SANDBOX BACKEND ===="
+          sudo docker-compose -f docker-compose.sandbox.yml up -d sandbox_backend
+
+          echo ""
+          echo "==== 3. WAIT FOR STARTUP ===="
+          sleep 10
+          sudo docker logs --tail 200 sandbox_backend 2>&1 || echo "No logs"
