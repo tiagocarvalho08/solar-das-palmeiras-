@@ -59,6 +59,12 @@ jobs:
           
           # Create external network if it doesn't exist
           docker network create eixo-gateway || true
+
+          # AGGRESSIVE CLEANUP BEFORE BUILD (Prevent "No space left on device")
+          echo "==== CLEANING DISK SPACE ===="
+          docker system prune -af --volumes || true
+          docker builder prune -af --filter "until=24h" || true
+
           # Build and Start Containers
           # Using docker-compose.core.yml which maps to the correct folder structure
           docker compose -f docker-compose.core.yml up -d --build --remove-orphans

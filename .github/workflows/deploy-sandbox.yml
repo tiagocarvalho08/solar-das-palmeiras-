@@ -56,6 +56,11 @@ jobs:
           FRONTEND_URL=https://sandbox.eixotech.com.br
           EOF
 
+          # AGGRESSIVE CLEANUP BEFORE BUILD (Prevent "No space left on device")
+          echo "==== CLEANING DISK SPACE ===="
+          docker system prune -af --volumes || true
+          docker builder prune -af --filter "until=24h" || true
+
           # 4. REBUILD & DEPLOY
           echo ""
           echo "==== 2. REBUILD SANDBOX ALL ===="
