@@ -17,13 +17,35 @@ jobs:
         username: ${{ secrets.USERNAME }}
         key: ${{ secrets.EC2_SSH_KEY }}
         script: |
-          echo "==== 1. COMPREHENSIVE REGISTRY AUDIT ===="
-          for table in module_apis module_api_endpoints module_api_permissions module_api_parameters module_api_headers module_api_responses; do
-            echo "--- Table: $table ---"
-            docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "SELECT column_name, data_type FROM information_schema.columns WHERE table_name = '$table';"
+          echo "==== APPLYING SNAKE_CASE HARMONIZATION FIX ===="
+          # 1. module_apis
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_apis\" ADD COLUMN IF NOT EXISTS module_id uuid;"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "UPDATE \"module_apis\" SET module_id = \"moduleId\" WHERE module_id IS NULL AND \"moduleId\" IS NOT NULL;"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "UPDATE \"module_apis\" SET module_id = (SELECT id FROM modules LIMIT 1) WHERE module_id IS NULL;"
+
+          # 2. module_api_endpoints
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_endpoints\" ADD COLUMN IF NOT EXISTS api_id uuid;"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "UPDATE \"module_api_endpoints\" SET api_id = \"apiId\" WHERE api_id IS NULL AND \"apiId\" IS NOT NULL;"
+
+          # 3. module_api_permissions
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_permissions\" ADD COLUMN IF NOT EXISTS api_id uuid;"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "UPDATE \"module_api_permissions\" SET api_id = \"apiId\" WHERE api_id IS NULL AND \"apiId\" IS NOT NULL;"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_permissions\" ADD COLUMN IF NOT EXISTS permission_key varchar;"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "UPDATE \"module_api_permissions\" SET permission_key = \"permissionKey\" WHERE permission_key IS NULL AND \"permissionKey\" IS NOT NULL;"
+
+          # 4. sub-tables (endpoint_id)
+          for table in module_api_parameters module_api_headers module_api_responses; do
+            docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"$table\" ADD COLUMN IF NOT EXISTS endpoint_id uuid;"
+            docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "UPDATE \"$table\" SET endpoint_id = \"endpointId\" WHERE endpoint_id IS NULL AND \"endpointId\" IS NOT NULL;"
           done
 
+          # 5. Clean up old camelCase columns (Optional, for clarity)
+          # docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_apis\" DROP COLUMN IF EXISTS \"moduleId\";"
+
           echo ""
-          echo "==== 2. CHECKING CASE-SENSITIVE HINT ===="
-          # Verifica se existem colunas que só diferem por case (improvavel mas possível erro de migração)
-          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "SELECT table_name, column_name FROM information_schema.columns WHERE table_schema = 'public' AND lower(column_name) LIKE '%id%';"
+          echo "==== RESTARTING BACKEND ===="
+          docker restart sandbox_backend
+
+          echo ""
+          echo "==== FINAL SCHEMA VERIFICATION ===="
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "SELECT table_name, column_name FROM information_schema.columns WHERE table_name LIKE 'module_api%' AND column_name LIKE '%_id%';"

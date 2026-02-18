@@ -9,11 +9,11 @@ export class ModuleApiEndpoint {
     @PrimaryGeneratedColumn('uuid')
     id: string;
 
-    @Column()
+    @Column({ name: 'api_id' })
     apiId: string;
 
     @ManyToOne(() => ModuleApi, (api) => api.endpoints, { onDelete: 'CASCADE' })
-    @JoinColumn({ name: 'apiId' })
+    @JoinColumn({ name: 'api_id' })
     api: ModuleApi;
 
     @Column()
