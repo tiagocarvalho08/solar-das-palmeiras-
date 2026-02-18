@@ -17,9 +17,41 @@ jobs:
         username: ${{ secrets.USERNAME }}
         key: ${{ secrets.EC2_SSH_KEY }}
         script: |
-          echo "==== BACKEND ERROR LOGS (Last 100 lines) ===="
-          docker logs sandbox_backend --tail 100
+          echo "==== APPLYING COMPREHENSIVE REGISTRY REPAIR ===="
+          
+          # 1. module_apis
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_apis\" ADD COLUMN IF NOT EXISTS \"name\" varchar;"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_apis\" ADD COLUMN IF NOT EXISTS \"description\" text;"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_apis\" ADD COLUMN IF NOT EXISTS \"base_url\" varchar;"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_apis\" ADD COLUMN IF NOT EXISTS \"version\" varchar DEFAULT '1.0.0';"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "UPDATE \"module_apis\" SET \"name\" = 'Default API' WHERE \"name\" IS NULL;"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "UPDATE \"module_apis\" SET \"base_url\" = 'http://localhost' WHERE \"base_url\" IS NULL;"
+
+          # 2. module_api_endpoints
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_endpoints\" ADD COLUMN IF NOT EXISTS \"method\" varchar;"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_endpoints\" ADD COLUMN IF NOT EXISTS \"path\" varchar;"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_endpoints\" ADD COLUMN IF NOT EXISTS \"description\" text;"
+
+          # 3. module_api_parameters
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_parameters\" ADD COLUMN IF NOT EXISTS \"name\" varchar;"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_parameters\" ADD COLUMN IF NOT EXISTS \"description\" text;"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_parameters\" ADD COLUMN IF NOT EXISTS \"required\" boolean DEFAULT false;"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_parameters\" ADD COLUMN IF NOT EXISTS \"example\" text;"
+
+          # 4. module_api_headers
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_headers\" ADD COLUMN IF NOT EXISTS \"name\" varchar;"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_headers\" ADD COLUMN IF NOT EXISTS \"description\" text;"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_headers\" ADD COLUMN IF NOT EXISTS \"required\" boolean DEFAULT false;"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_headers\" ADD COLUMN IF NOT EXISTS \"example\" text;"
+
+          # 5. module_api_responses
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_responses\" ADD COLUMN IF NOT EXISTS \"statusCode\" integer;"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_responses\" ADD COLUMN IF NOT EXISTS \"description\" text;"
 
           echo ""
-          echo "==== FULL SCHEMA AUDIT (Permissions) ===="
-          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "SELECT column_name, data_type FROM information_schema.columns WHERE table_name = 'module_api_permissions';"
+          echo "==== RESTARTING BACKEND ===="
+          docker restart sandbox_backend
+
+          echo ""
+          echo "==== FINAL SCHEMA VERIFICATION (Summary) ===="
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "SELECT table_name, count(column_name) FROM information_schema.columns WHERE table_name LIKE 'module_api%' GROUP BY table_name;"
