@@ -17,13 +17,26 @@ jobs:
         username: ${{ secrets.USERNAME }}
         key: ${{ secrets.EC2_SSH_KEY }}
         script: |
-          echo "==== 1. DETAILED TABLE DESCRIPTION (module_apis) ===="
+          echo "==== APPLYING ROBUST SCHEMA FIX ===="
+          # 1. module_apis
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_apis\" ADD COLUMN IF NOT EXISTS \"moduleId\" uuid;"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "UPDATE \"module_apis\" SET \"moduleId\" = (SELECT id FROM modules LIMIT 1) WHERE \"moduleId\" IS NULL;"
+
+          # 2. module_api_endpoints
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_endpoints\" ADD COLUMN IF NOT EXISTS \"apiId\" uuid;"
+
+          # 3. module_api_parameters / headers / responses
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_parameters\" ADD COLUMN IF NOT EXISTS \"endpointId\" uuid;"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_headers\" ADD COLUMN IF NOT EXISTS \"endpointId\" uuid;"
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "ALTER TABLE \"module_api_responses\" ADD COLUMN IF NOT EXISTS \"endpointId\" uuid;"
+
+          # 4. audit_entry (Insurance)
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "CREATE TABLE IF NOT EXISTS audit_entry (id uuid NOT NULL DEFAULT uuid_generate_v4(), entry_type varchar(50) NOT NULL, operation varchar(100) NOT NULL, timestamp_utc timestamptz DEFAULT now(), CONSTRAINT PK_audit PRIMARY KEY (id));"
+
+          echo ""
+          echo "==== RESTARTING BACKEND ===="
+          docker restart sandbox_backend
+
+          echo ""
+          echo "==== FINAL VERIFICATION (module_apis) ===="
           docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "\d module_apis"
-
-          echo ""
-          echo "==== 2. CHECKING ALL COLUMNS IN module_apis ===="
-          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "SELECT column_name, data_type FROM information_schema.columns WHERE table_name = 'module_apis';"
-
-          echo ""
-          echo "==== 3. CHECKING IF modules TABLE HAS DATA ===="
-          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "SELECT id, key FROM modules;"
