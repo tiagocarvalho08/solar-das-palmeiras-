@@ -17,52 +17,17 @@ jobs:
         username: ${{ secrets.USERNAME }}
         key: ${{ secrets.EC2_SSH_KEY }}
         script: |
-          echo "==== APPLYING SQL FIX TO SANDBOX_DB ===="
-          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db <<EOF
-          CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
-
-          -- Tabela audit_entry
-          CREATE TABLE IF NOT EXISTS "audit_entry" (
-            "id" uuid NOT NULL DEFAULT uuid_generate_v4(), 
-            "entry_type" character varying(50) NOT NULL, 
-            "table_name" character varying(100), 
-            "record_id" character varying(100), 
-            "operation" character varying(100) NOT NULL, 
-            "timestamp_utc" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), 
-            "user_id" character varying(100), 
-            "user_name" character varying(255), 
-            "user_email" character varying(255), 
-            "module_name" character varying(100), 
-            "correlation_id" character varying(100), 
-            "detail" jsonb, 
-            CONSTRAINT "PK_58a130a4b9da189f46ba2a01801" PRIMARY KEY ("id")
-          );
-
-          CREATE INDEX IF NOT EXISTS "IDX_2d33996f29a8606353ed9b0e77" ON "audit_entry" ("entry_type");
-          CREATE INDEX IF NOT EXISTS "IDX_82ad679b4742ffdf287c0e2ada" ON "audit_entry" ("table_name");
-          CREATE INDEX IF NOT EXISTS "IDX_b07c6d0478537647c1a0d9cef0" ON "audit_entry" ("record_id");
-          CREATE INDEX IF NOT EXISTS "IDX_5d987014df964fe6ae02b9ee63" ON "audit_entry" ("operation");
-          CREATE INDEX IF NOT EXISTS "IDX_7234515583f47ad7fbd2f15ab7" ON "audit_entry" ("timestamp_utc");
-
-          -- Tabela audit_entry_field
-          CREATE TABLE IF NOT EXISTS "audit_entry_field" (
-            "id" uuid NOT NULL DEFAULT uuid_generate_v4(), 
-            "audit_entry_id" uuid NOT NULL, 
-            "field_name" character varying(100) NOT NULL, 
-            "old_value" jsonb, 
-            "new_value" jsonb, 
-            CONSTRAINT "PK_0a657ee8c2f35c11e12131b96a7" PRIMARY KEY ("id")
-          );
-
-          -- FK
-          DO \$\$
-          BEGIN
-            IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'FK_e2688f036a0e6335b2efb3b829a') THEN
-              ALTER TABLE "audit_entry_field" ADD CONSTRAINT "FK_e2688f036a0e6335b2efb3b829a" FOREIGN KEY ("audit_entry_id") REFERENCES "audit_entry"("id") ON DELETE CASCADE ON UPDATE NO ACTION;
-            END IF;
-          END \$\$;
-          EOF
+          echo "==== 1. SANDBOX BACKEND LOGS (ERROR SEARCH) ===="
+          docker logs sandbox_backend 2>&1 | grep -C 5 "ERROR" || docker logs --tail 50 sandbox_backend
 
           echo ""
-          echo "==== VERIFYING TABLES ===="
-          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "\dt audit_entry*"
+          echo "==== 2. SETTINGS DATA CHECK ===="
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "SELECT id, title, \"primaryColor\" FROM settings;" || echo "Settings table issue"
+          
+          echo ""
+          echo "==== 3. MENU ITEMS COUNT ===="
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "SELECT count(*) FROM menu_item;" || echo "MenuItems table issue"
+
+          echo ""
+          echo "==== 4. TABLE LIST (ALL) ===="
+          docker exec -u postgres eixo_postgres psql -U admin -d sandbox_db -c "\dt"
