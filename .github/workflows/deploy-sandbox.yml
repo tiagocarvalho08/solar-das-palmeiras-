@@ -16,7 +16,6 @@ jobs:
         username: ${{ secrets.USERNAME }}
         key: ${{ secrets.EC2_SSH_KEY }}
         script: |
-        script: |
           # 1. SETUP DIRECTORY
           sudo mkdir -p /opt/eixo-sandbox
           sudo chown ${{ secrets.USERNAME }}:${{ secrets.USERNAME }} /opt/eixo-sandbox
