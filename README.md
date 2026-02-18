@@ -6,17 +6,33 @@ A scalable, modular web platform built with **React (Vite)** and **NestJS**.
 
 O projeto está configurado para rodar preferencialmente via **Docker**, garantindo que todas as dependências (Banco de Dados, Backend e Frontend) subam corretamente com uma única linha de comando.
 
-### 🐳 Rodando com Docker (Recomendado)
+### 🐳 Rodando com Docker (Ambiente Local)
 
-1.  **Certifique-se de ter o Docker instalado.**
-2.  **Inicie a aplicação:**
-    ```bash
-    docker-compose up -d --build
-    ```
-3.  **Acessar a Plataforma:**
-    - **Frontend**: `http://localhost:5173`
-    - **Backend (API)**: `http://localhost:3000`
-    - **Banco de Dados (Postgres)**: Porta `5432`
+O ambiente local foi segregado em stacks independentes para permitir flexibilidade total e evitar conflitos:
+
+1.  **Infra (`docker-compose.infra.yml`)**: Base compartilhada (Proxy Nginx + PostgreSQL Multi-DB).
+2.  **Admin / Core (`docker-compose.admin.yml`)**: O painel administrativo principal.
+3.  **Sandbox (`docker-compose.sandbox.yml`)**: Ambiente de testes isolado.
+
+#### Como Iniciar
+
+No terminal da raiz do projeto, execute na ordem:
+
+```bash
+# 1. Iniciar Infra (Obrigatório primeiro para criar rede e banco)
+docker-compose -f docker-compose.infra.yml up -d --build
+
+# 2. Iniciar Admin / Core
+docker-compose -f docker-compose.admin.yml up -d --build
+
+# 3. Iniciar Sandbox (Opcional)
+docker-compose -f docker-compose.sandbox.yml up -d --build
+```
+
+#### Acessar a Plataforma:
+- **Admin**: [http://admin.eixo.localhost](http://admin.eixo.localhost)
+- **Sandbox**: [http://sandbox.eixo.localhost](http://sandbox.eixo.localhost)
+- **Credenciais Iniciais**: `admin` / `admin123`
 
 ---
 
