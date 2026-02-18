@@ -16,42 +16,41 @@ jobs:
         username: ${{ secrets.USERNAME }}
         key: ${{ secrets.EC2_SSH_KEY }}
         script: |
+        script: |
           # 1. SETUP DIRECTORY
-          # Garantir que a pasta do sandbox existe e está clonada
-          if [ ! -d "/opt/eixo-sandbox" ]; then
+          sudo mkdir -p /opt/eixo-sandbox
+          sudo chown ${{ secrets.USERNAME }}:${{ secrets.USERNAME }} /opt/eixo-sandbox
+
+          if [ ! -d "/opt/eixo-sandbox/.git" ]; then
             echo "Cloning sandbox repository..."
-            sudo git clone https://github.com/ulissesmc/SquadForgeDigitalPlataform.git /opt/eixo-sandbox
+            git clone -b sandbox https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git /opt/eixo-sandbox
             cd /opt/eixo-sandbox
           else
             echo "Updating sandbox repository..."
             cd /opt/eixo-sandbox
-            sudo git reset --hard
-            sudo git clean -fd
+            git remote set-url origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+            git fetch origin sandbox
+            git reset --hard origin/sandbox
+            git clean -fd
           fi
 
-          # 2. SYNC CODE
-          sudo git fetch origin sandbox
-          sudo git checkout sandbox
-          sudo git pull origin sandbox
-
-          # 3. COPY CONFIG (Optional)
-          # sudo cp .env.example .env
-
+          # 2. ENSURE DATABASE EXISTS
           echo ""
           echo "==== 1. ENSURE DATABASE EXISTS ===="
-          # Tenta criar o banco se não existir (ignora erro se já existir)
           # Usa -u postgres (usuario OS) para evitar senha e -d template1 para garantir conexao
-          sudo docker exec -u postgres eixo_postgres psql -U admin -d template1 -c "CREATE DATABASE sandbox_db;" || echo "Database might already exist"
+          # Removido sudo, usando docker direct (assumindo user no grupo docker igual ao core)
+          docker exec -u postgres eixo_postgres psql -U admin -d template1 -c "CREATE DATABASE sandbox_db;" || echo "Database might already exist"
 
+          # 3. REBUILD & DEPLOY
           echo ""
           echo "==== 2. REBUILD SANDBOX BACKEND ===="
-          sudo docker-compose -f docker-compose.sandbox.yml build sandbox_backend
+          docker compose -f docker-compose.sandbox.yml build sandbox_backend
 
           echo ""
-          echo "==== 2. DEPLOY SANDBOX BACKEND ===="
-          sudo docker-compose -f docker-compose.sandbox.yml up -d sandbox_backend
+          echo "==== 3. DEPLOY SANDBOX BACKEND ===="
+          docker compose -f docker-compose.sandbox.yml up -d sandbox_backend
 
           echo ""
-          echo "==== 3. WAIT FOR STARTUP ===="
+          echo "==== 4. WAIT FOR STARTUP ===="
           sleep 10
-          sudo docker logs --tail 200 sandbox_backend 2>&1 || echo "No logs"
+          docker logs --tail 200 sandbox_backend 2>&1 || echo "No logs"
