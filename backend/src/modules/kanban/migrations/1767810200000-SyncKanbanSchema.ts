@@ -44,9 +44,47 @@ export class SyncKanbanSchema1767810200000 implements MigrationInterface {
         await this.syncTable(queryRunner, 'kanban_lane_automations', [
             { name: 'is_active', type: 'boolean', default: true }
         ]);
+
+        // 8. Sync 'kanban_card_types'
+        await this.syncTable(queryRunner, 'kanban_card_types', [
+            { name: 'name', type: 'varchar', length: '100', isNullable: false },
+            { name: 'color', type: 'varchar', length: '7', isNullable: false },
+            { name: 'squad_id', type: 'uuid', isNullable: false }
+        ]);
+
+        // 9. Sync 'kanban_squad_messages'
+        await this.syncTable(queryRunner, 'kanban_squad_messages', [
+            { name: 'content', type: 'text', isNullable: false },
+            { name: 'squad_id', type: 'uuid', isNullable: false },
+            { name: 'author_id', type: 'uuid', isNullable: false },
+            { name: 'parent_message_id', type: 'uuid', isNullable: true },
+            { name: 'sprint_id', type: 'uuid', isNullable: true }
+        ]);
+
+        // 10. Sync Foreign Keys
+        await this.syncFK(queryRunner, 'kanban_card_types', 'FK_c878afb91961a174755ac96f170', 'squad_id', 'kanban_squads', 'id', 'CASCADE');
+        await this.syncFK(queryRunner, 'kanban_cards', 'FK_e61ba19d6d58cf348c74cd33b71', 'type_id', 'kanban_card_types', 'id');
+        await this.syncFK(queryRunner, 'kanban_cards', 'FK_95de22629419020d3cb9d1fb609', 'parent_id', 'kanban_cards', 'id');
+        await this.syncFK(queryRunner, 'kanban_squad_messages', 'FK_52dea8dcfa9714bb215120cbde7', 'squad_id', 'kanban_squads', 'id', 'CASCADE');
+        await this.syncFK(queryRunner, 'kanban_squad_messages', 'FK_797fa218d90a56cf63e48effc15', 'author_id', 'users', 'id');
+        await this.syncFK(queryRunner, 'kanban_squad_messages', 'FK_3d987e4cfd6708e019131609bef', 'parent_message_id', 'kanban_squad_messages', 'id', 'CASCADE');
+        await this.syncFK(queryRunner, 'kanban_squad_messages', 'FK_ee0e442e3dd5a8dc4aa798fc112', 'sprint_id', 'kanban_sprints', 'id', 'CASCADE');
+    }
+
+    private async syncFK(queryRunner: QueryRunner, table: string, name: string, column: string, refTable: string, refColumn: string, onDelete: string = 'NO ACTION') {
+        const hasFK = await queryRunner.query(`
+            SELECT 1 FROM information_schema.table_constraints 
+            WHERE constraint_name = '${name}' AND table_name = '${table}'
+        `);
+        if (hasFK.length === 0) {
+            await queryRunner.query(`ALTER TABLE "${table}" ADD CONSTRAINT "${name}" FOREIGN KEY ("${column}") REFERENCES "${refTable}"("${refColumn}") ON DELETE ${onDelete}`);
+        }
     }
 
     private async syncTable(queryRunner: QueryRunner, tableName: string, columns: any[]) {
+        // Ensure table exists
+        await queryRunner.query(`CREATE TABLE IF NOT EXISTS "${tableName}" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), CONSTRAINT "PK_${tableName}" PRIMARY KEY ("id"))`);
+
         const table = await queryRunner.getTable(tableName);
         if (!table) return;
 

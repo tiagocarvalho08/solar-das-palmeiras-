@@ -8,6 +8,8 @@ export class SyncUsersSchema1767810100000 implements MigrationInterface {
             { name: 'mfa_secret', type: 'varchar', isNullable: true },
             { name: 'force_password_reset', type: 'boolean', isNullable: false, default: false },
             { name: 'email_verified', type: 'boolean', isNullable: false, default: false },
+            { name: 'email_verification_token', type: 'varchar', isNullable: true },
+            { name: 'password_updated_at', type: 'timestamp', isNullable: true },
             { name: 'allow_profile_visibility', type: 'boolean', isNullable: false, default: true },
             { name: 'allow_email_notifications', type: 'boolean', isNullable: false, default: true },
             { name: 'allow_marketing_emails', type: 'boolean', isNullable: false, default: false },
