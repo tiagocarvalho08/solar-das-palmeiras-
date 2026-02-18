@@ -40,7 +40,21 @@ jobs:
           # Removido sudo, usando docker direct (assumindo user no grupo docker igual ao core)
           docker exec -u postgres eixo_postgres psql -U admin -d template1 -c "CREATE DATABASE sandbox_db;" || echo "Database might already exist"
 
-          # 3. REBUILD & DEPLOY
+          # 3. CREATE ENV FILE
+          cat <<EOF > .env
+          NODE_ENV=production
+          DB_HOST=eixo_postgres
+          DB_PORT=5432
+          DB_USER=${{ secrets.POSTGRES_USER }}
+          DB_PASSWORD=${{ secrets.POSTGRES_PASSWORD }}
+          DB_NAME=sandbox_db
+          JWT_SECRET=${{ secrets.JWT_SECRET }}
+          ADMIN_EMAIL=sandbox@eixo.io
+          ADMIN_PASSWORD=sandbox123
+          FRONTEND_URL=https://sandbox.eixotech.com.br
+          EOF
+
+          # 4. REBUILD & DEPLOY
           echo ""
           echo "==== 2. REBUILD SANDBOX BACKEND ===="
           docker compose -f docker-compose.sandbox.yml build sandbox_backend
