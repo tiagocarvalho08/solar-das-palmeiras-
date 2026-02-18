@@ -58,14 +58,22 @@ jobs:
 
           # 4. REBUILD & DEPLOY
           echo ""
-          echo "==== 2. REBUILD SANDBOX BACKEND ===="
-          docker compose -f docker-compose.sandbox.yml build sandbox_backend
+          echo "==== 2. REBUILD SANDBOX ALL ===="
+          # Build both backend and frontend
+          docker compose -f docker-compose.sandbox.yml build
 
           echo ""
-          echo "==== 3. DEPLOY SANDBOX BACKEND ===="
-          docker compose -f docker-compose.sandbox.yml up -d sandbox_backend
+          echo "==== 3. DEPLOY SANDBOX ALL ===="
+          # Start both
+          docker compose -f docker-compose.sandbox.yml up -d
 
           echo ""
-          echo "==== 4. WAIT FOR STARTUP ===="
+          echo "==== 4. RESTART GLOBAL PROXY ===="
+          # Restart proxy to pick up new domain routing in nginx-proxy-v2.conf
+          # Assuming it's running in /opt/eixo-core or accessible as 'nginx-proxy'
+          docker restart nginx-proxy || echo "nginx-proxy not found, skipping restart"
+
+          echo ""
+          echo "==== 5. WAIT FOR STARTUP ===="
           sleep 10
           docker logs --tail 200 sandbox_backend 2>&1 || echo "No logs"
