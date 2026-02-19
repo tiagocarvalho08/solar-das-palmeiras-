@@ -13,7 +13,8 @@
             "permissions": {
                 "ALL": "viewApis",
                 "description": "Permite visualizar a documentação das APIs."
-            }
+            },
+            "key": "apis"
         }
     ],
     "dependencies": [

@@ -13,7 +13,8 @@
             "permissions": {
                 "GET": "PORTAL_PAGE_VIEW",
                 "description": "Permite visualizar a lista de páginas do portal."
-            }
+            },
+            "key": "portal"
         }
     ],
     "apis": [

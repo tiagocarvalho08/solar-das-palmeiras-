@@ -69,7 +69,6 @@ export const Modal: React.FC<ModalProps> = ({
         >
             <div
                 ref={modalRef}
-                onClick={(e) => e.stopPropagation()}
                 className={`bg-white rounded-xl shadow-2xl w-full mx-4 md:mx-0 flex flex-col max-h-[90vh] ${disableAnimation ? '' : 'animate-in fade-in zoom-in-95 duration-200'} ${sizeClasses[size]}`}
                 role="dialog"
                 aria-modal="true"

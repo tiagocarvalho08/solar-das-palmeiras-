@@ -16,7 +16,8 @@
             "permissions": {
                 "ALL": "drive_view",
                 "description": "Permite acessar a interface do repositório de arquivos."
-            }
+            },
+            "title": "Drive List"
         }
     ],
     "dependencies": [

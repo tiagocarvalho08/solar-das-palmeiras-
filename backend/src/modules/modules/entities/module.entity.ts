@@ -1,11 +1,11 @@
-import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn, OneToMany } from 'typeorm';
+import { Entity, Column, OneToMany } from 'typeorm';
 import { ModuleRelease } from './module-release.entity';
+import { ModuleMenuItem } from './module-menu-item.entity';
+import { ModuleDependency } from './module-dependency.entity';
+import { BaseEntity } from '../../../shared/base.entity';
 
-@Entity('modules')
-export class Module {
-    @PrimaryGeneratedColumn('uuid')
-    id: string;
-
+@Entity('modules_base_modules')
+export class Module extends BaseEntity {
     @Column({ unique: true })
     key: string;
 
@@ -21,18 +21,12 @@ export class Module {
     @Column({ default: '1.0.0' })
     version: string;
 
-    @Column({ type: 'jsonb', nullable: true })
-    menuItems: any;
+    @OneToMany(() => ModuleMenuItem, (menuItem) => menuItem.module, { cascade: true })
+    menuItems: ModuleMenuItem[];
 
-    @Column({ type: 'jsonb', nullable: true })
-    dependencies: any[];
+    @OneToMany(() => ModuleDependency, (dependency) => dependency.module, { cascade: true })
+    moduleDependencies: ModuleDependency[];
 
     @OneToMany(() => ModuleRelease, (release) => release.module)
     releases: ModuleRelease[];
-
-    @CreateDateColumn({ name: 'created_at' })
-    createdAt: Date;
-
-    @UpdateDateColumn({ name: 'updated_at' })
-    updatedAt: Date;
 }

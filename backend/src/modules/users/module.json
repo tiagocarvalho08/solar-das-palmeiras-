@@ -1,7 +1,7 @@
 {
     "id": "c5982845-f0d5-430c-99d9-69317929424e",
     "key": "users",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "name": "Gestão de Usuários",
     "description": "Gerenciamento completo de usuários, perfis e permissões de acesso.",
     "menuItems": [
@@ -13,7 +13,8 @@
             "permissions": {
                 "GET": "users_view",
                 "description": "Permite visualizar a lista de usuários e detalhes básicos."
-            }
+            },
+            "key": "admin-users"
         }
     ],
     "apis": [
@@ -38,10 +39,11 @@
     "dependencies": [],
     "releaseNotes": [
         {
-            "version": "1.0.0",
+            "version": "1.0.3",
             "notes": [
-                "Implementação inicial do sistema de gestão de usuários",
-                "Funcionalidades de CRUD e controle de permissões"
+                "Consolidação de migrações em baseline idempotente",
+                "Padronização de nomenclatura de tabelas (prefixo users_)",
+                "Inclusão de timestamps obrigatórios em todas as entidades"
             ]
         },
         {

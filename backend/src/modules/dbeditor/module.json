@@ -13,7 +13,8 @@
             "permissions": {
                 "ALL": "dbeditor_view",
                 "description": "Permite visualizar e buscar tabelas no editor de banco de dados."
-            }
+            },
+            "key": "db-editor"
         }
     ],
     "dependencies": [

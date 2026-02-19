@@ -1,19 +1,17 @@
-import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn, ManyToOne, OneToMany, JoinColumn } from 'typeorm';
+import { Entity, Column, ManyToOne, OneToMany, JoinColumn } from 'typeorm';
 import { ModuleApi } from './module-api.entity';
 import { ModuleApiParameter } from './module-api-parameter.entity';
 import { ModuleApiHeader } from './module-api-header.entity';
 import { ModuleApiResponse } from './module-api-response.entity';
+import { BaseEntity } from '../../../shared/base.entity';
 
-@Entity('module_api_endpoints')
-export class ModuleApiEndpoint {
-    @PrimaryGeneratedColumn('uuid')
-    id: string;
-
-    @Column({ name: 'apiId' })
+@Entity('modules_module_api_endpoints')
+export class ModuleApiEndpoint extends BaseEntity {
+    @Column({ name: 'api_id' })
     apiId: string;
 
     @ManyToOne(() => ModuleApi, (api) => api.endpoints, { onDelete: 'CASCADE' })
-    @JoinColumn({ name: 'apiId' })
+    @JoinColumn({ name: 'api_id' })
     api: ModuleApi;
 
     @Column()
@@ -39,10 +37,4 @@ export class ModuleApiEndpoint {
 
     @OneToMany(() => ModuleApiResponse, (response) => response.endpoint, { cascade: true })
     responses: ModuleApiResponse[];
-
-    @CreateDateColumn({ name: 'created_at' })
-    createdAt: Date;
-
-    @UpdateDateColumn({ name: 'updated_at' })
-    updatedAt: Date;
 }

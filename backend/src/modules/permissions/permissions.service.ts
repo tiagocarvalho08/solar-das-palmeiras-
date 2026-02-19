@@ -54,7 +54,7 @@ export class PermissionsService {
         }
 
         // Governance: Only show active permissions
-        qb.andWhere('permission.end_date IS NULL');
+        qb.andWhere('permission.endDate IS NULL');
 
         qb.skip((page - 1) * limit).take(limit);
 
@@ -467,7 +467,7 @@ export class PermissionsService {
 
         // Revoke expired permissions
         const expiredPerms = await this.userPermissionRepo.createQueryBuilder('up')
-            .where('up.expires_at IS NOT NULL AND up.expires_at < :now', { now })
+            .where('up.expiresAt IS NOT NULL AND up.expiresAt < :now', { now })
             .getMany();
 
         for (const up of expiredPerms) {

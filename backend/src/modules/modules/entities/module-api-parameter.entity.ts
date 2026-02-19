@@ -1,21 +1,19 @@
-import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, Column, ManyToOne, JoinColumn } from 'typeorm';
 import { ModuleApiEndpoint } from './module-api-endpoint.entity';
+import { BaseEntity } from '../../../shared/base.entity';
 
 export enum ParameterSource {
     QUERY = 'query',
     PATH = 'path',
 }
 
-@Entity('module_api_parameters')
-export class ModuleApiParameter {
-    @PrimaryGeneratedColumn('uuid')
-    id: string;
-
-    @Column({ name: 'endpointId' })
+@Entity('modules_module_api_parameters')
+export class ModuleApiParameter extends BaseEntity {
+    @Column({ name: 'endpoint_id' })
     endpointId: string;
 
     @ManyToOne(() => ModuleApiEndpoint, (endpoint) => endpoint.parameters, { onDelete: 'CASCADE' })
-    @JoinColumn({ name: 'endpointId' })
+    @JoinColumn({ name: 'endpoint_id' })
     endpoint: ModuleApiEndpoint;
 
     @Column()
@@ -32,10 +30,4 @@ export class ModuleApiParameter {
 
     @Column({ type: 'text', nullable: true })
     example: string;
-
-    @CreateDateColumn({ name: 'created_at' })
-    createdAt: Date;
-
-    @UpdateDateColumn({ name: 'updated_at' })
-    updatedAt: Date;
 }

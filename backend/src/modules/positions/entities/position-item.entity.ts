@@ -10,15 +10,16 @@ export enum PositionItemType {
     DESIRABLE_REQ = 'DESIRABLE_REQ',
 }
 
-@Entity('position_items')
+@Entity('positions_items')
 export class PositionItem extends BaseEntity {
     @Column({
+        name: 'type',
         type: 'enum',
         enum: PositionItemType,
     })
     type: PositionItemType;
 
-    @Column({ type: 'text' })
+    @Column({ name: 'content', type: 'text' })
     content: string;
 
     @ManyToOne(() => Position, (position) => position.items, { onDelete: 'CASCADE' })

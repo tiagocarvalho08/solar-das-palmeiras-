@@ -1,11 +1,12 @@
-import { Entity, Column, PrimaryColumn, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, ManyToMany, JoinTable } from 'typeorm';
+import { Entity, Column, PrimaryColumn, ManyToOne, JoinColumn, ManyToMany, JoinTable } from 'typeorm';
 import { OrganizationalUnit } from '../../organizational-unit/organizational-unit.entity';
 import { Position } from '../../positions/entities/position.entity';
+import { BaseEntity } from '../../../shared/base.entity';
 
-@Entity('permissions')
-export class Permission {
+@Entity('permissions_base_permissions')
+export class Permission extends BaseEntity {
     @PrimaryColumn()
-    id: string; // modulo_nomePermissao
+    declare id: string; // modulo_nomePermissao
 
     @Column()
     module: string;
@@ -28,17 +29,11 @@ export class Permission {
 
     @ManyToMany(() => Position)
     @JoinTable({
-        name: 'permission_positions',
+        name: 'permissions_permission_positions',
         joinColumn: { name: 'permission_id', referencedColumnName: 'id' },
         inverseJoinColumn: { name: 'position_id', referencedColumnName: 'id' }
     })
     allowedPositions: Position[];
-
-    @CreateDateColumn({ name: 'created_at' })
-    createdAt: Date;
-
-    @UpdateDateColumn({ name: 'updated_at' })
-    updatedAt: Date;
 
     @Column({ name: 'end_date', type: 'timestamp', nullable: true })
     endDate: Date | null;

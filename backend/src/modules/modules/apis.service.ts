@@ -93,22 +93,22 @@ export class ApisService implements OnModuleInit {
             "(api.name ILIKE :q OR " +
             "api.description ILIKE :q OR " +
             "api.system ILIKE :q OR " +
-            "api.business_domain ILIKE :q OR " +
+            "api.businessDomain ILIKE :q OR " +
             "api.type::text ILIKE :q OR " +
             "api.environment::text ILIKE :q OR " +
-            "api.base_url ILIKE :q OR " +
+            "api.baseUrl ILIKE :q OR " +
             "api.version ILIKE :q OR " +
             "api.status::text ILIKE :q OR " +
             "endpoint.path ILIKE :q OR " +
             "endpoint.description ILIKE :q OR " +
-            "endpoint.request_payload_schema ILIKE :q OR " +
-            "endpoint.request_example ILIKE :q OR " +
+            "endpoint.requestPayloadSchema ILIKE :q OR " +
+            "endpoint.requestExample ILIKE :q OR " +
             "parameter.name ILIKE :q OR " +
             "parameter.description ILIKE :q OR " +
             "header.name ILIKE :q OR " +
             "header.description ILIKE :q OR " +
             "response.description ILIKE :q OR " +
-            "response.body_example ILIKE :q)",
+            "response.bodyExample ILIKE :q)",
             { q: searchPattern }
         );
 
@@ -135,32 +135,25 @@ export class ApisService implements OnModuleInit {
             for (const def of apisDef) {
                 let api = await manager.findOne(ModuleApi, { where: { moduleId, name: def.name } });
 
+                const apiData = {
+                    moduleId,
+                    name: def.name,
+                    description: def.description,
+                    system: def.system,
+                    businessDomain: def.businessDomain,
+                    type: def.type,
+                    environment: def.environment,
+                    baseUrl: def.baseUrl,
+                    swaggerUrl: def.swaggerUrl,
+                    version: def.version,
+                    status: def.status,
+                    contextPath: def.contextPath,
+                };
+
                 if (!api) {
-                    api = manager.create(ModuleApi, {
-                        moduleId,
-                        name: def.name,
-                        description: def.description,
-                        system: def.system,
-                        businessDomain: def.businessDomain,
-                        type: def.type,
-                        environment: def.environment,
-                        baseUrl: def.baseUrl,
-                        swaggerUrl: def.swaggerUrl,
-                        version: def.version,
-                        status: def.status,
-                        contextPath: def.contextPath,
-                    });
+                    api = manager.create(ModuleApi, apiData);
                 } else {
-                    api.description = def.description;
-                    api.system = def.system;
-                    api.businessDomain = def.businessDomain;
-                    api.type = def.type;
-                    api.environment = def.environment;
-                    api.baseUrl = def.baseUrl;
-                    api.swaggerUrl = def.swaggerUrl;
-                    api.version = def.version;
-                    api.status = def.status;
-                    api.contextPath = def.contextPath;
+                    Object.assign(api, apiData);
                 }
 
                 const savedApi = await manager.save(api);

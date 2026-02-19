@@ -13,7 +13,8 @@
             "permissions": {
                 "ALL": "notifications_view",
                 "description": "Permite visualizar o histórico de notificações recebidas."
-            }
+            },
+            "key": "notifications"
         },
         {
             "id": "c5982845-f0d5-430c-99d9-693179294246",
@@ -23,7 +24,8 @@
             "permissions": {
                 "ALL": "notifications_send",
                 "description": "Permite enviar notificações manuais e via CSV para outros usuários."
-            }
+            },
+            "key": "notifications-send"
         }
     ],
     "dependencies": [

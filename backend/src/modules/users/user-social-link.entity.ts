@@ -1,11 +1,9 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from 'typeorm';
 import { User } from './user.entity';
+import { BaseEntity } from '../../shared/base.entity';
 
-@Entity('user_social_links')
-export class UserSocialLink {
-    @PrimaryGeneratedColumn('uuid')
-    id: string;
-
+@Entity('users_social_links')
+export class UserSocialLink extends BaseEntity {
     @Column()
     network: string;
 
@@ -13,6 +11,6 @@ export class UserSocialLink {
     url: string;
 
     @ManyToOne(() => User, (user) => user.socialLinks, { onDelete: 'CASCADE' })
-    @JoinColumn({ name: 'userId' })
+    @JoinColumn({ name: 'user_id' })
     user: User;
 }

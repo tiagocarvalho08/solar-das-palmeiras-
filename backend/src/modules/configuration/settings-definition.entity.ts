@@ -1,11 +1,9 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Unique } from 'typeorm';
+import { Entity, Column, Unique } from 'typeorm';
+import { BaseEntity } from '../../shared/base.entity';
 
-@Entity('settings_definition')
+@Entity('configuration_settings_definitions')
 @Unique(['moduleKey', 'settingKey'])
-export class SettingsDefinition {
-    @PrimaryGeneratedColumn('uuid')
-    id: string;
-
+export class SettingsDefinition extends BaseEntity {
     @Column({ name: 'module_key' })
     moduleKey: string;
 
@@ -13,7 +11,7 @@ export class SettingsDefinition {
     settingKey: string;
 
     @Column()
-    type: string; // 'boolean', 'date', 'color', 'email', 'money', 'text', 'number', 'select', 'password'
+    type: string;
 
     @Column({ name: 'label_i18n_key' })
     labelI18nKey: string;
@@ -26,10 +24,4 @@ export class SettingsDefinition {
 
     @Column({ default: 'USER' })
     scope: 'GLOBAL' | 'USER';
-
-    @CreateDateColumn({ name: 'created_at' })
-    createdAt: Date;
-
-    @UpdateDateColumn({ name: 'updated_at' })
-    updatedAt: Date;
 }

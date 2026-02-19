@@ -13,7 +13,8 @@
             "permissions": {
                 "ALL": "costCenter_view",
                 "description": "Permite visualizar a lista e saldo dos centros de custo."
-            }
+            },
+            "key": "cost-centers"
         }
     ],
     "dependencies": [],
@@ -31,6 +32,14 @@
             "notes": [
                 "Correção de inconsistência nas chaves de permissão",
                 "Padronização para formato de permissões por método HTTP"
+            ]
+        },
+        {
+            "version": "1.0.3",
+            "notes": [
+                "Migração Baseline do banco de dados",
+                "Renomeação de tabela para cost_centers_base",
+                "Padronização de colunas para snake_case"
             ]
         }
     ],

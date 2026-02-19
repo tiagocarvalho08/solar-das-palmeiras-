@@ -54,6 +54,10 @@ export const organizationalUnitEn = {
     },
     validation: {
         required: 'Please fill all required fields',
+    },
+    errors: {
+        codeExists: 'Unit code already exists',
+        missingField: 'Missing required field'
     }
 };
 
@@ -113,5 +117,9 @@ export const organizationalUnitPt = {
     },
     validation: {
         required: 'Por favor, preencha todos os campos obrigatórios',
+    },
+    errors: {
+        codeExists: 'Código da unidade já existe',
+        missingField: 'Campo obrigatório não preenchido'
     }
 };

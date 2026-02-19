@@ -1,7 +1,7 @@
 {
     "id": "0192e21c-8b8a-7234-93e1-56781234a9b7",
     "key": "modules",
-    "version": "1.0.0",
+    "version": "1.0.4",
     "name": "Registro de Módulos",
     "description": "Catálogo central e registro de todos os módulos do sistema.",
     "menuItems": [
@@ -13,7 +13,8 @@
             "permissions": {
                 "ALL": "viewModules",
                 "description": "Permite visualizar o catálogo de módulos."
-            }
+            },
+            "key": "modules"
         }
     ],
     "dependencies": [],
@@ -21,6 +22,17 @@
         {
             "version": "1.0.0",
             "notes": "Sistema de registro e descoberta de módulos"
+        },
+        {
+            "version": "1.0.4",
+            "notes": [
+                "Migração Baseline do banco de dados",
+                "Renomeação de tabelas para o padrão modules_...",
+                "Padronização de colunas para snake_case",
+                "Refatoração completa: remoção de campos jsonb (menuItems, dependencies, permissions)",
+                "Substituição de jsonb por tabelas relacionais puras",
+                "Integração com AuditService e BaseEntity"
+            ]
         }
     ],
     "apis": [
