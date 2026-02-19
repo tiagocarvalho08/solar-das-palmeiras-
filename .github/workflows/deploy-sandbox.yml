@@ -61,18 +61,18 @@ jobs:
           FRONTEND_URL=https://sandbox.eixotech.com.br
           EOF
 
-          # 4. REBUILD & DEPLOY
-          echo ""
-          echo "==== 2. REBUILD SANDBOX ALL ===="
-          # Build both backend and frontend (from docker-compose.sandbox.yml)
-          docker compose -f docker-compose.sandbox.yml build --parallel=false
+          # 4. REBUILD & DEPLOY (one service at a time to save disk)
+          echo "==== 4a. BUILD BACKEND ===="
+          docker compose -f docker-compose.sandbox.yml build sandbox_backend
+          docker builder prune -af || true
 
-          echo ""
-          echo "==== 3. DEPLOY SANDBOX ALL ===="
-          # Start both containers
+          echo "==== 4b. BUILD FRONTEND ===="
+          docker compose -f docker-compose.sandbox.yml build sandbox_frontend
+          docker builder prune -af || true
+
+          echo "==== 4c. START ALL CONTAINERS ===="
           docker compose -f docker-compose.sandbox.yml up -d
 
-          echo ""
-          echo "==== 4. WAIT FOR STARTUP ===="
+          echo "==== 4d. WAIT FOR STARTUP ===="
           sleep 10
           docker logs --tail 200 sandbox_backend 2>&1 || echo "No logs"

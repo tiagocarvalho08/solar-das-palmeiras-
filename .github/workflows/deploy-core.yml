@@ -76,12 +76,21 @@ jobs:
           # Create external network if it doesn't exist
           docker network create eixo-gateway || true
 
-          # 4. REBUILD & DEPLOY
-          # Build sequentially to save disk space
-          docker compose -f docker-compose.core.yml build --no-cache
+          # 4. REBUILD & DEPLOY (one service at a time to save disk)
+          echo "==== 4a. BUILD NGINX-PROXY ===="
+          docker compose -f docker-compose.core.yml build nginx-proxy
+          docker builder prune -af || true
           
-          # Start containers
+          echo "==== 4b. BUILD BACKEND ===="
+          docker compose -f docker-compose.core.yml build eixo_backend
+          docker builder prune -af || true
+          
+          echo "==== 4c. BUILD FRONTEND ===="
+          docker compose -f docker-compose.core.yml build eixo_frontend
+          docker builder prune -af || true
+          
+          echo "==== 4d. START ALL CONTAINERS ===="
           docker compose -f docker-compose.core.yml up -d --remove-orphans
           
-          # Cleanup unused images to save space
+          # Final cleanup
           docker system prune -f
