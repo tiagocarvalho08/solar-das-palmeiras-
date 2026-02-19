@@ -18,6 +18,7 @@ services:
       PORT: 3000
     networks:
       - eixo-gateway
+    command: sh -c "node start.js && node dist/main"
 
   sandbox_frontend:
     build:
