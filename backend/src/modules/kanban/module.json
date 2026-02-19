@@ -6,6 +6,17 @@
     "description": "Gerenciamento de quadros Kanban, Squads, Sprints, Raias e Cards.",
     "menuItems": [
         {
+            "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567899",
+            "title": "Quadro (Cards)",
+            "icon": "Kanban",
+            "route": "/kanban/workspace",
+            "permissions": {
+                "GET": "kanban_view",
+                "description": "Visualização do workspace."
+            },
+            "key": "kanban-board"
+        },
+        {
             "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567891",
             "title": "Squads",
             "icon": "Users",
