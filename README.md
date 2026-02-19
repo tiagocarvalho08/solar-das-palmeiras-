@@ -36,8 +36,8 @@ O projeto migrou para uma estratégia de **Baseline Único (V0)**. Todas as migr
 #### Resetar Ambiente do Zero
 Se precisar limpar tudo e recomeçar (Cuidado: perda de dados):
 ```bash
-docker-compose -f docker-compose.infra.yml -f docker-compose.yml down -v
-docker-compose -f docker-compose.infra.yml -f docker-compose.yml up -d --build
+docker-compose -f docker-compose.infra.yml -f docker-compose.yml -f docker-compose.override.yml down -v
+docker-compose -f docker-compose.infra.yml -f docker-compose.yml -f docker-compose.override.yml up -d --build
 ```
 
 ---
