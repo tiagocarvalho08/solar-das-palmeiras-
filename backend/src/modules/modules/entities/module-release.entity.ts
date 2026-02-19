@@ -1,16 +1,14 @@
-import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, Column, ManyToOne, JoinColumn } from 'typeorm';
 import { Module } from './module.entity';
+import { BaseEntity } from '../../../shared/base.entity';
 
-@Entity('module_releases')
-export class ModuleRelease {
-    @PrimaryGeneratedColumn('uuid')
-    id: string;
-
-    @Column()
+@Entity('modules_module_releases')
+export class ModuleRelease extends BaseEntity {
+    @Column({ name: 'module_id' })
     moduleId: string;
 
     @ManyToOne(() => Module, { onDelete: 'CASCADE' })
-    @JoinColumn({ name: 'moduleId' })
+    @JoinColumn({ name: 'module_id' })
     module: Module;
 
     @Column()
@@ -18,10 +16,4 @@ export class ModuleRelease {
 
     @Column({ type: 'text' })
     notes: string;
-
-    @CreateDateColumn({ name: 'created_at' })
-    createdAt: Date;
-
-    @UpdateDateColumn({ name: 'updated_at' })
-    updatedAt: Date;
 }

@@ -10,7 +10,7 @@ export enum PermissionRequestStatus {
     EXPIRED = 'EXPIRED',
 }
 
-@Entity('permission_requests')
+@Entity('permissions_request_permissions')
 export class PermissionRequest extends BaseEntity {
     @Column({ name: 'user_id' })
     userId: string;

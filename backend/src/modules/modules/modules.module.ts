@@ -12,6 +12,9 @@ import { ModuleApiHeader } from './entities/module-api-header.entity';
 import { ModuleApiResponse } from './entities/module-api-response.entity';
 import { ApisService } from './apis.service';
 import { ModuleApiPermission } from './entities/module-api-permission.entity';
+import { ModuleMenuItem } from './entities/module-menu-item.entity';
+import { ModuleDependency } from './entities/module-dependency.entity';
+import { ModuleMenuItemPermission } from './entities/module-menu-item-permission.entity';
 
 import { ApisController } from './apis.controller';
 import { AuditModule } from '../audit/audit.module';
@@ -30,6 +33,9 @@ import { PermissionsModule } from '../permissions/permissions.module'; // Added 
             ModuleApiHeader,
             ModuleApiResponse,
             ModuleApiPermission,
+            ModuleMenuItem,
+            ModuleDependency,
+            ModuleMenuItemPermission
         ]),
         AuditModule,
         ConfigurationModule,

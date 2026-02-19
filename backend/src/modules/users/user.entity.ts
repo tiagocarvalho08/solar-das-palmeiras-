@@ -12,7 +12,7 @@ export enum UserStatus {
 
 import { BaseEntity } from '../../shared/base.entity';
 
-@Entity('users')
+@Entity('users_users')
 export class User extends BaseEntity {
 
 

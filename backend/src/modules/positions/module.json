@@ -13,7 +13,8 @@
             "permissions": {
                 "ALL": "positions_view",
                 "description": "Permite visualizar a árvore de cargos e competências da organização."
-            }
+            },
+            "key": "positions"
         }
     ],
     "releaseNotes": [
@@ -30,6 +31,14 @@
             "notes": [
                 "Correção de inconsistência nas chaves de permissão",
                 "Padronização para formato de permissões por método HTTP"
+            ]
+        },
+        {
+            "version": "1.0.2",
+            "notes": [
+                "Migração Baseline do banco de dados",
+                "Renomeação de tabelas para positions_base e positions_items",
+                "Padronização de colunas para snake_case"
             ]
         }
     ],

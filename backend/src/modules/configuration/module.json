@@ -1,7 +1,7 @@
 {
     "id": "2e3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d",
     "key": "configuration",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "name": "Configuração",
     "description": "Gestão de parâmetros globais, chaves de API e variáveis de ambiente.",
     "menuItems": [
@@ -13,7 +13,8 @@
             "permissions": {
                 "ALL": "configuration_manageConfiguration",
                 "description": "Permite alterar configurações globais do sistema."
-            }
+            },
+            "key": "configuration"
         }
     ],
     "dependencies": [],
@@ -58,6 +59,15 @@
             "notes": [
                 "Padronização da chave de permissão para configuration_manageConfiguration",
                 "API marcada como pública para permitir carregamento sem autenticação"
+            ]
+        },
+        {
+            "version": "1.0.4",
+            "notes": [
+                "Migração Baseline do banco de dados",
+                "Renomeação de tabelas para o padrão configuration_...",
+                "Padronização de colunas para snake_case",
+                "Refatoração de entidades para usar BaseEntity"
             ]
         }
     ]

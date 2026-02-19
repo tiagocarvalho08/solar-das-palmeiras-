@@ -1,7 +1,7 @@
 {
     "id": "33445566-7788-9900-1122-ccddeeff0011",
     "key": "organizational-unit",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "name": "Unidades Organizacionais",
     "description": "Estruturação hierárquica e gestão de departamentos e unidades de negócio.",
     "menuItems": [
@@ -13,7 +13,8 @@
             "permissions": {
                 "ALL": "orgUnit_view",
                 "description": "Permite visualizar a árvore e detalhes das unidades organizacionais."
-            }
+            },
+            "key": "organizational-units"
         },
         {
             "id": "c5982845-f0d5-430c-99d9-693179294244",
@@ -23,7 +24,8 @@
             "permissions": {
                 "ALL": "orgUnit_viewHierarchy",
                 "description": "Permite visualizar o organograma completo da empresa."
-            }
+            },
+            "key": "hierarchy"
         }
     ],
     "dependencies": [],
@@ -47,6 +49,15 @@
             "notes": [
                 "Correção de inconsistência nas chaves de permissão",
                 "Padronização para formato de permissões por método HTTP"
+            ]
+        },
+        {
+            "version": "1.0.4",
+            "notes": [
+                "Migração Baseline do banco de dados",
+                "Renomeação de tabelas para o padrão organizational_units_...",
+                "Padronização de colunas para snake_case",
+                "Atualização de queries Raw SQL para compatibilidade"
             ]
         }
     ],

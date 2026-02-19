@@ -1,29 +1,14 @@
 #!/bin/bash
-# Script para criar múltiplos bancos de dados no PostgreSQL
-# Usado pelo docker-entrypoint-initdb.d na inicialização do container
-#
-# A variável POSTGRES_MULTIPLE_DATABASES deve conter os nomes dos bancos
-# separados por vírgula. Ex: "cliente1_db,cliente2_db"
-#
-# O banco principal (POSTGRES_DB) já é criado automaticamente pelo container.
-
+# Script simplificado para criar múltiplos bancos de dados
 set -e
 set -u
-
-function create_user_and_database() {
-    local database=$1
-    echo "  Creating database '$database'"
-    psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" <<-EOSQL
-        SELECT 'CREATE DATABASE $database'
-        WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = '$database')\gexec
-        GRANT ALL PRIVILEGES ON DATABASE $database TO $POSTGRES_USER;
-EOSQL
-}
 
 if [ -n "$POSTGRES_MULTIPLE_DATABASES" ]; then
     echo "Multiple database creation requested: $POSTGRES_MULTIPLE_DATABASES"
     for db in $(echo $POSTGRES_MULTIPLE_DATABASES | tr ',' ' '); do
-        create_user_and_database $db
+        echo "Creating database: $db"
+        psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" -c "SELECT 'CREATE DATABASE $db' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = '$db')\gexec"
+        psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" -c "GRANT ALL PRIVILEGES ON DATABASE $db TO $POSTGRES_USER"
     done
     echo "Multiple databases created"
 fi

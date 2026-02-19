@@ -50,8 +50,8 @@ export class UsersService {
         if (!q) {
             const rawIds = await this.usersRepository.query(`
                 SELECT u.id 
-                FROM users u
-                INNER JOIN user_permissions up ON up.user_id = u.id
+                FROM users_users u
+                INNER JOIN permissions_user_permissions up ON up.user_id = u.id
                 WHERE u.organizational_unit_id = ANY($1)
                   AND u.id != $2
                 GROUP BY u.id
@@ -157,7 +157,7 @@ export class UsersService {
         // Explicitly update organizationalUnitId if present, bypassing insert: false
         if (data.organizationalUnitId) {
             await this.usersRepository.query(
-                `UPDATE users SET organizational_unit_id = $1 WHERE id = $2`,
+                `UPDATE users_users SET organizational_unit_id = $1 WHERE id = $2`,
                 [data.organizationalUnitId, savedUser.id]
             );
             savedUser.organizationalUnitId = data.organizationalUnitId;
@@ -212,7 +212,7 @@ export class UsersService {
         return this.usersRepository.createQueryBuilder('user')
             .addSelect('user.passwordHash')
             .addSelect('user.mfaSecret')
-            .where('user.username = :username', { username })
+            .where('(user.username = :username OR user.personalEmail = :username OR user.corporateEmail = :username)', { username })
             .getOne();
     }
 
@@ -266,12 +266,12 @@ export class UsersService {
             const currentUnitId = user.organizationalUnit?.id || user.organizationalUnitId;
             if (currentUnitId && currentUnitId !== organizationalUnitId) {
                 await this.usersRepository.query(
-                    `UPDATE organizational_units SET manager_id = NULL WHERE id = $1 AND manager_id = $2`,
+                    `UPDATE organizational_units_base SET manager_id = NULL WHERE id = $1 AND manager_id = $2`,
                     [currentUnitId, id]
                 );
             }
             await this.usersRepository.query(
-                `UPDATE users SET organizational_unit_id = $1 WHERE id = $2`,
+                `UPDATE users_users SET organizational_unit_id = $1 WHERE id = $2`,
                 [organizationalUnitId, id]
             );
             user.organizationalUnitId = organizationalUnitId;

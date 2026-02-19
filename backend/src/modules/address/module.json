@@ -13,7 +13,8 @@
             "permissions": {
                 "ALL": "address_view",
                 "description": "Permite visualizar o mestre de endereços e localizações."
-            }
+            },
+            "key": "address-master"
         }
     ],
     "dependencies": [],

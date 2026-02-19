@@ -15,7 +15,8 @@
             "permissions": {
                 "ALL": "email_viewDashboard",
                 "description": "Permite visualizar o dashboard e logs de e-mail."
-            }
+            },
+            "title": "Email Dashboard"
         },
         {
             "key": "email-templates",
@@ -26,7 +27,8 @@
             "permissions": {
                 "ALL": "email_manageTemplates",
                 "description": "Permite criar e editar templates de e-mail."
-            }
+            },
+            "title": "Email Templates"
         },
         {
             "key": "email-styles",
@@ -37,7 +39,8 @@
             "permissions": {
                 "ALL": "email_manageStyles",
                 "description": "Permite criar e editar cabeçalhos e rodapés de e-mail."
-            }
+            },
+            "title": "Email Styles"
         },
         {
             "key": "email-blocklist",
@@ -48,7 +51,8 @@
             "permissions": {
                 "ALL": "email_manageBlocklist",
                 "description": "Permite bloquear e desbloquear endereços de e-mail."
-            }
+            },
+            "title": "Email Blocklist"
         },
         {
             "key": "email-sender",
@@ -59,7 +63,8 @@
             "permissions": {
                 "ALL": "email_send",
                 "description": "Permite enviar e-mails manualmente."
-            }
+            },
+            "title": "Email Sender"
         }
     ],
     "dependencies": [

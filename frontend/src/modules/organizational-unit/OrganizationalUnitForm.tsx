@@ -5,8 +5,10 @@ import { Input } from '../../core/ui/Input';
 import { TextArea } from '../../core/ui/TextArea';
 import { Select } from '../../core/ui/Select';
 import { AddressSelectorSection } from '../../core/ui/address/AddressSelectorSection';
+import { extractErrorMessage } from '../../core/utils/error';
 import { OrganizationalUnitApi } from './api/organizational-unit.api';
 import { CostCenterApi } from '../cost-center/api/cost-center.api';
+import { useToast } from '../../core/ui';
 import type { CreateOrganizationalUnitDto, OrganizationalUnit } from './types';
 import type { CostCenter } from '../cost-center/types';
 
@@ -24,6 +26,7 @@ export const OrganizationalUnitForm: React.FC<OrganizationalUnitFormProps> = ({
     orgUnitId
 }) => {
     const { t } = useTranslation('organizationalUnit');
+    const { error: toastError, success: toastSuccess } = useToast();
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
@@ -68,6 +71,7 @@ export const OrganizationalUnitForm: React.FC<OrganizationalUnitFormProps> = ({
             setPotentialParents(ouRes.data.filter(i => i.id !== orgUnitId)); // Exclude self
         } catch (err) {
             console.error('Failed to load options', err);
+            toastError(t('messages.loadError') || 'Falha ao carregar opções');
         }
     };
 
@@ -90,7 +94,9 @@ export const OrganizationalUnitForm: React.FC<OrganizationalUnitFormProps> = ({
             setCostCenterId(data.costCenterId);
             setParentId(data.parentId || '');
         } catch (err) {
-            setError(t('messages.loadError'));
+            const msg = t('messages.loadError');
+            setError(msg);
+            toastError(msg);
             onClose();
         } finally {
             setLoading(false);
@@ -111,7 +117,8 @@ export const OrganizationalUnitForm: React.FC<OrganizationalUnitFormProps> = ({
     };
 
     const handleSubmit = async () => {
-        if (!code || !name || !acronym || !startDate || addressIds.length === 0 || !costCenterId) {
+        // Address is NO LONGER required
+        if (!code || !name || !acronym || !startDate || !costCenterId) {
             setError(t('validation.required'));
             return;
         }
@@ -126,7 +133,7 @@ export const OrganizationalUnitForm: React.FC<OrganizationalUnitFormProps> = ({
             description,
             startDate,
             endDate: endDate || undefined,
-            addressIds,
+            addressIds, // Can be empty array
             costCenterId,
             parentId: parentId || undefined
         };
@@ -134,13 +141,21 @@ export const OrganizationalUnitForm: React.FC<OrganizationalUnitFormProps> = ({
         try {
             if (orgUnitId) {
                 await OrganizationalUnitApi.update(orgUnitId, payload);
+                toastSuccess(t('messages.updateSuccess') || 'Unidade atualizada com sucesso');
             } else {
                 await OrganizationalUnitApi.create(payload);
+                toastSuccess(t('messages.createSuccess') || 'Unidade criada com sucesso');
             }
             onSuccess();
             onClose();
         } catch (err: any) {
-            setError(err.message || t('messages.operationFailed'));
+            const errorMap = {
+                'Code .* already exists': t('errors.codeExists'),
+                'Missing required field': t('errors.missingField')
+            };
+            const msg = extractErrorMessage(err, t, errorMap);
+            setError(msg);
+            toastError(msg);
         } finally {
             setLoading(false);
         }

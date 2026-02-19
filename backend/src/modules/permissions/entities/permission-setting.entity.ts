@@ -1,16 +1,11 @@
-import { Entity, Column, PrimaryColumn, CreateDateColumn, UpdateDateColumn } from 'typeorm';
+import { Entity, Column, PrimaryColumn } from 'typeorm';
+import { BaseEntity } from '../../../shared/base.entity';
 
-@Entity('permission_settings')
-export class PermissionSetting {
+@Entity('permissions_settings')
+export class PermissionSetting extends BaseEntity {
     @PrimaryColumn()
     key: string;
 
     @Column({ type: 'text', nullable: true })
     value: string;
-
-    @CreateDateColumn({ name: 'created_at' })
-    createdAt: Date;
-
-    @UpdateDateColumn({ name: 'updated_at' })
-    updatedAt: Date;
 }

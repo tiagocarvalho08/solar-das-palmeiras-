@@ -21,7 +21,11 @@
         }
     ],
     "dependencies": [
-        "organizational-unit"
+        {
+            "id": "33445566-7788-9900-1122-ccddeeff0011",
+            "key": "organizational-unit",
+            "name": "Unidades Organizacionais"
+        }
     ],
     "releaseNotes": [
         {

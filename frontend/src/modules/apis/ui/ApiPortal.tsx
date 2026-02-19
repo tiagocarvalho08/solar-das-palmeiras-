@@ -71,7 +71,8 @@ export const ApiPortal: React.FC = () => {
         // But the user strictly said /api/<modulo>/
         const moduleEndpoints = apis.reduce((acc: any[], api) => {
             // Filter APIs that explicitly belong to this module
-            if (api.moduleId !== m.id) return acc;
+            const apiModuleId = api.moduleId || api.module?.id;
+            if (apiModuleId !== m.id) return acc;
 
             const relevantEndpoints = api.endpoints || [];
 

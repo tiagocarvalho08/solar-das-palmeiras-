@@ -6,17 +6,39 @@ A scalable, modular web platform built with **React (Vite)** and **NestJS**.
 
 O projeto está configurado para rodar preferencialmente via **Docker**, garantindo que todas as dependências (Banco de Dados, Backend e Frontend) subam corretamente com uma única linha de comando.
 
-### 🐳 Rodando com Docker (Recomendado)
+### 🐳 Rodando com Docker (Ambiente Local)
 
-1.  **Certifique-se de ter o Docker instalado.**
-2.  **Inicie a aplicação:**
-    ```bash
-    docker-compose up -d --build
-    ```
-3.  **Acessar a Plataforma:**
-    - **Frontend**: `http://localhost:5173`
-    - **Backend (API)**: `http://localhost:3000`
-    - **Banco de Dados (Postgres)**: Porta `5432`
+O ambiente local foi segregado em stacks independentes para permitir flexibilidade total e evitar conflitos:
+
+1.  **Infra (`docker-compose.infra.yml`)**: Base compartilhada (Proxy Nginx + PostgreSQL Multi-DB).
+2.  **Admin / Core (`docker-compose.admin.yml`)**: O painel administrativo principal.
+3.  **Sandbox (`docker-compose.sandbox.yml`)**: Ambiente de testes isolado.
+
+#### Como Iniciar
+
+Para subir o ambiente completo (Proxy Nginx + Banco + Backend + Frontend), utilize a combinação dos arquivos de infraestrutura e aplicação:
+
+```bash
+# Iniciar stack completo (Nginx, Postgres, Backend, Frontend)
+docker-compose -f docker-compose.infra.yml -f docker-compose.yml -f docker-compose.override.yml up -d --build
+```
+
+#### Acessar a Plataforma:
+- **URL Local**: [http://localhost:8080](http://localhost:8080) (ou via proxy se configurado no hosts)
+- **Credenciais Iniciais**: `admin` / `admin123`
+
+---
+
+### 🗄️ Banco de Dados V0 (Global Baseline)
+
+O projeto migrou para uma estratégia de **Baseline Único (V0)**. Todas as migrations legadas foram consolidadas para garantir integridade.
+
+#### Resetar Ambiente do Zero
+Se precisar limpar tudo e recomeçar (Cuidado: perda de dados):
+```bash
+docker-compose -f docker-compose.infra.yml -f docker-compose.yml -f docker-compose.override.yml down -v
+docker-compose -f docker-compose.infra.yml -f docker-compose.yml -f docker-compose.override.yml up -d --build
+```
 
 ---
 

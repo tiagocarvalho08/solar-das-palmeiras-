@@ -1,30 +1,25 @@
-import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, Column, ManyToOne, JoinColumn } from 'typeorm';
 import { ModuleApiEndpoint } from './module-api-endpoint.entity';
+import { BaseEntity } from '../../../shared/base.entity';
 
-@Entity('module_api_responses')
-export class ModuleApiResponse {
-    @PrimaryGeneratedColumn('uuid')
-    id: string;
-
-    @Column({ name: 'endpointId' })
+@Entity('modules_module_api_responses')
+export class ModuleApiResponse extends BaseEntity {
+    @Column({ name: 'endpoint_id' })
     endpointId: string;
 
     @ManyToOne(() => ModuleApiEndpoint, (endpoint) => endpoint.responses, { onDelete: 'CASCADE' })
-    @JoinColumn({ name: 'endpointId' })
+    @JoinColumn({ name: 'endpoint_id' })
     endpoint: ModuleApiEndpoint;
 
-    @Column()
+    @Column({ name: 'status_code' })
     statusCode: number;
 
     @Column({ type: 'text', nullable: true })
     description: string;
 
+    @Column({ type: 'text', nullable: true, name: 'body_schema' })
+    bodySchema: string;
+
     @Column({ type: 'text', nullable: true, name: 'body_example' })
     bodyExample: string;
-
-    @CreateDateColumn({ name: 'created_at' })
-    createdAt: Date;
-
-    @UpdateDateColumn({ name: 'updated_at' })
-    updatedAt: Date;
 }

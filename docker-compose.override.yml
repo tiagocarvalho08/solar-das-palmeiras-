@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  postgres:
+    networks:
+      eixo-gateway:
+        aliases:
+          - postgres
+
+  backend:
+    container_name: eixo_backend
+    networks:
+      eixo-gateway:
+        aliases:
+          - eixo_backend
+
+  frontend:
+    container_name: eixo_frontend
+    ports: []
+    volumes:
+      - ./frontend/nginx.local.conf:/etc/nginx/conf.d/default.conf
+    networks:
+      eixo-gateway:
+        aliases:
+          - eixo_frontend
+
+networks:
+  eixo-gateway:
+    driver: bridge

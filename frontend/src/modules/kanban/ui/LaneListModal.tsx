@@ -4,9 +4,10 @@ import { Modal, Button, Input, useToast, ConfirmDialog } from '../../../core/ui'
 import { kanbanApi } from '../api/kanbanApi';
 import type { Lane, CreateLaneDto } from '../api/kanbanApi';
 import { GripVertical, Pencil, Trash2, ArrowLeft, Settings } from 'lucide-react';
-import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
+import { DragDropContext, Draggable } from '@hello-pangea/dnd';
 import { extractErrorMessage } from '../../../core/utils/error';
 import { LaneAutomationConfigModal } from './LaneAutomationConfigModal';
+import { StrictModeDroppable } from '../../../core/ui/StrictModeDroppable';
 
 interface LaneListModalProps {
     isOpen: boolean;
@@ -193,7 +194,7 @@ export const LaneListModal: React.FC<LaneListModalProps> = ({
                         <div className="text-center py-8 opacity-50" style={{ color: 'var(--text-secondary)' }}>{t('kanban:lane.noLanes')}</div>
                     ) : (
                         <DragDropContext onDragEnd={handleDragEnd}>
-                            <Droppable droppableId="lanes-list">
+                            <StrictModeDroppable droppableId="lanes-list">
                                 {(provided) => (
                                     <div
                                         {...provided.droppableProps}
@@ -208,6 +209,7 @@ export const LaneListModal: React.FC<LaneListModalProps> = ({
                                                         {...provided.draggableProps}
                                                         className={`flex items-center justify-between p-4 border rounded transition-all shadow-sm ${snapshot.isDragging ? 'scale-[1.02] shadow-lg' : ''}`}
                                                         style={{
+                                                            ...provided.draggableProps.style,
                                                             backgroundColor: snapshot.isDragging ? 'var(--input-bg-color)' : (lane.isBacklog ? 'var(--primary-color)10' : 'var(--input-bg-color)'),
                                                             borderColor: snapshot.isDragging ? 'var(--primary-color)' : (lane.isBacklog ? 'var(--primary-color)40' : 'var(--tertiary-color)'),
                                                             color: 'var(--text-main)',
@@ -249,7 +251,7 @@ export const LaneListModal: React.FC<LaneListModalProps> = ({
                                         {provided.placeholder}
                                     </div>
                                 )}
-                            </Droppable>
+                            </StrictModeDroppable>
                         </DragDropContext>
                     )}
                 </div>
