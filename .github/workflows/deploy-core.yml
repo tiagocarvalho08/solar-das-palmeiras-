@@ -17,7 +17,12 @@ jobs:
         username: ${{ secrets.USERNAME }}
         key: ${{ secrets.EC2_SSH_KEY }}
         script: |
-          # Create directory if it doesn't exist
+          # 0. AGGRESSIVE CLEANUP (Prevent "No space left on device")
+          echo "==== 0. CLEANING DISK SPACE BEFORE START ===="
+          docker system prune -af --volumes || true
+          docker builder prune -af --filter "until=2h" || true
+
+          # 1. SETUP DIRECTORY
           sudo mkdir -p /opt/eixo-core
           sudo chown ${{ secrets.USERNAME }}:${{ secrets.USERNAME }} /opt/eixo-core
           
@@ -37,9 +42,10 @@ jobs:
             git remote set-url origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
             git fetch origin
             git reset --hard origin/core
+            git clean -fd
           fi
 
-          # Create .env file securely on the server
+          # 2. CREATE ENV FILE
           # This file contains sensitive data and is not committed to git
           cat <<EOF > .env
           NODE_ENV=production
@@ -54,18 +60,14 @@ jobs:
           FRONTEND_URL=https://admin.eixotech.com.br
           EOF
           
+          # 3. EXTRA PREPARATIONS
           # Stop host nginx if running (to free up port 80/443 for Docker)
           sudo systemctl stop nginx || true
           
           # Create external network if it doesn't exist
           docker network create eixo-gateway || true
 
-          # AGGRESSIVE CLEANUP BEFORE BUILD (Prevent "No space left on device")
-          echo "==== CLEANING DISK SPACE ===="
-          docker system prune -af --volumes || true
-          docker builder prune -af --filter "until=24h" || true
-
-          # Build and Start Containers
+          # 4. REBUILD & DEPLOY
           # Using docker-compose.core.yml which maps to the correct folder structure
           docker compose -f docker-compose.core.yml up -d --build --remove-orphans
           
