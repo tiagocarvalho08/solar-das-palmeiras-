@@ -65,7 +65,7 @@ jobs:
           echo ""
           echo "==== 2. REBUILD SANDBOX ALL ===="
           # Build both backend and frontend (from docker-compose.sandbox.yml)
-          docker compose -f docker-compose.sandbox.yml build
+          docker compose -f docker-compose.sandbox.yml build --parallel=false
 
           echo ""
           echo "==== 3. DEPLOY SANDBOX ALL ===="
