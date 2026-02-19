@@ -16,23 +16,29 @@ O ambiente local foi segregado em stacks independentes para permitir flexibilida
 
 #### Como Iniciar
 
-No terminal da raiz do projeto, execute na ordem:
+Para subir o ambiente completo (Proxy Nginx + Banco + Backend + Frontend), utilize a combinação dos arquivos de infraestrutura e aplicação:
 
 ```bash
-# 1. Iniciar Infra (Obrigatório primeiro para criar rede e banco)
-docker-compose -f docker-compose.infra.yml up -d --build
-
-# 2. Iniciar Admin / Core
-docker-compose -f docker-compose.admin.yml up -d --build
-
-# 3. Iniciar Sandbox (Opcional)
-docker-compose -f docker-compose.sandbox.yml up -d --build
+# Iniciar stack completo (Nginx, Postgres, Backend, Frontend)
+docker-compose -f docker-compose.infra.yml -f docker-compose.yml -f docker-compose.override.yml up -d --build
 ```
 
 #### Acessar a Plataforma:
-- **Admin**: [http://admin.eixo.localhost](http://admin.eixo.localhost)
-- **Sandbox**: [http://sandbox.eixo.localhost](http://sandbox.eixo.localhost)
+- **URL Local**: [http://localhost:8080](http://localhost:8080) (ou via proxy se configurado no hosts)
 - **Credenciais Iniciais**: `admin` / `admin123`
+
+---
+
+### 🗄️ Banco de Dados V0 (Global Baseline)
+
+O projeto migrou para uma estratégia de **Baseline Único (V0)**. Todas as migrations legadas foram consolidadas para garantir integridade.
+
+#### Resetar Ambiente do Zero
+Se precisar limpar tudo e recomeçar (Cuidado: perda de dados):
+```bash
+docker-compose -f docker-compose.infra.yml -f docker-compose.yml down -v
+docker-compose -f docker-compose.infra.yml -f docker-compose.yml up -d --build
+```
 
 ---
 

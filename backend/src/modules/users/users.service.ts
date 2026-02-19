@@ -50,8 +50,8 @@ export class UsersService {
         if (!q) {
             const rawIds = await this.usersRepository.query(`
                 SELECT u.id 
-                FROM users u
-                INNER JOIN user_permissions up ON up.user_id = u.id
+                FROM users_users u
+                INNER JOIN permissions_user_permissions up ON up.user_id = u.id
                 WHERE u.organizational_unit_id = ANY($1)
                   AND u.id != $2
                 GROUP BY u.id
@@ -157,7 +157,7 @@ export class UsersService {
         // Explicitly update organizationalUnitId if present, bypassing insert: false
         if (data.organizationalUnitId) {
             await this.usersRepository.query(
-                `UPDATE users SET organizational_unit_id = $1 WHERE id = $2`,
+                `UPDATE users_users SET organizational_unit_id = $1 WHERE id = $2`,
                 [data.organizationalUnitId, savedUser.id]
             );
             savedUser.organizationalUnitId = data.organizationalUnitId;

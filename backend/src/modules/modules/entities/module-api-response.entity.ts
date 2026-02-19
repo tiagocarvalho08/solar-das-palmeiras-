@@ -17,6 +17,9 @@ export class ModuleApiResponse extends BaseEntity {
     @Column({ type: 'text', nullable: true })
     description: string;
 
+    @Column({ type: 'text', nullable: true, name: 'body_schema' })
+    bodySchema: string;
+
     @Column({ type: 'text', nullable: true, name: 'body_example' })
     bodyExample: string;
 }
