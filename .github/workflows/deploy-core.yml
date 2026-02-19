@@ -45,7 +45,16 @@ jobs:
             git clean -fd
           fi
 
-          # 2. CREATE ENV FILE
+          # 2. EMERGENCY RESET: CORE DATABASE (Admin)
+          echo "==== RESETTING CORE DATABASE: eixo_db ===="
+          docker exec -u postgres eixo_postgres psql -U ${{ secrets.POSTGRES_USER }} -d template1 -c "REVOKE CONNECT ON DATABASE eixo_db FROM public;" || true
+          docker exec -u postgres eixo_postgres psql -U ${{ secrets.POSTGRES_USER }} -d template1 -c "SELECT pg_terminate_backend(pg_stat_activity.pid) FROM pg_stat_activity WHERE pg_stat_activity.datname = 'eixo_db' AND pid <> pg_backend_pid();" || true
+          docker exec -u postgres eixo_postgres psql -U ${{ secrets.POSTGRES_USER }} -d template1 -c "DROP DATABASE IF EXISTS eixo_db;"
+          echo "Creating fresh database eixo_db..."
+          docker exec -u postgres eixo_postgres psql -U ${{ secrets.POSTGRES_USER }} -d template1 -c "CREATE DATABASE eixo_db;"
+          echo "==== CORE DB RESET COMPLETE ===="
+
+          # 3. CREATE ENV FILE
           # This file contains sensitive data and is not committed to git
           cat <<EOF > .env
           NODE_ENV=production
