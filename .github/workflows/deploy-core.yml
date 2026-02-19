@@ -77,8 +77,11 @@ jobs:
           docker network create eixo-gateway || true
 
           # 4. REBUILD & DEPLOY
-          # Using docker-compose.core.yml which maps to the correct folder structure
-          docker compose -f docker-compose.core.yml up -d --build --remove-orphans --parallel=false
+          # Build sequentially to save disk space
+          docker compose -f docker-compose.core.yml build --no-cache
+          
+          # Start containers
+          docker compose -f docker-compose.core.yml up -d --remove-orphans
           
           # Cleanup unused images to save space
           docker system prune -f
