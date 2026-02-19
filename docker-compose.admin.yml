@@ -14,7 +14,7 @@ services:
       DB_HOST: eixo_postgres
       DB_USER: ${DB_USER:-admin}
       DB_PASSWORD: ${DB_PASSWORD:-password}
-      DB_NAME: ${DB_NAME:-platform_db}
+      DB_NAME: ${DB_NAME:-eixo_db}
       DB_SYNCHRONIZE: "false"
       JWT_SECRET: ${JWT_SECRET:-super-secret}
     networks:

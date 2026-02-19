@@ -1,6 +1,12 @@
 version: '3.8'
 
 services:
+  postgres:
+    networks:
+      eixo-gateway:
+        aliases:
+          - postgres
+
   backend:
     container_name: eixo_backend
     networks:
@@ -20,4 +26,4 @@ services:
 
 networks:
   eixo-gateway:
-    external: true
+    driver: bridge
