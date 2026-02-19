@@ -13,7 +13,8 @@
             "permissions": {
                 "GET": "kanban_view",
                 "description": "Permite visualizar a lista de squads e seus membros."
-            }
+            },
+            "key": "kanban-squads"
         },
         {
             "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567892",
@@ -23,7 +24,8 @@
             "permissions": {
                 "GET": "viewCardTypes",
                 "description": "Permite visualizar e gerenciar tipos de card."
-            }
+            },
+            "key": "kanban-card-types"
         }
     ],
     "apis": [

@@ -9,27 +9,25 @@ import { CostCenter } from '../cost-center/cost-center.entity';
 import { BaseEntity } from '../../shared/base.entity';
 import { ApiProperty } from '@nestjs/swagger';
 
-@Entity('organizational_units')
+@Entity('organizational_units_base')
 export class OrganizationalUnit extends BaseEntity {
-
-
     @ApiProperty({ description: 'Código único da UO' })
-    @Column({ length: 20, unique: true })
+    @Column({ name: 'code', length: 20, unique: true })
     @Index()
     code: string;
 
     @ApiProperty({ description: 'Nome da Unidade Organizacional' })
-    @Column({ length: 255 })
+    @Column({ name: 'name', length: 255 })
     @Index()
     name: string;
 
     @ApiProperty({ description: 'Sigla da UO' })
-    @Column({ length: 20 })
+    @Column({ name: 'acronym', length: 20 })
     @Index()
     acronym: string;
 
     @ApiProperty({ description: 'Descrição detalhada', required: false })
-    @Column({ length: 1000, nullable: true })
+    @Column({ name: 'description', length: 1000, nullable: true })
     description: string;
 
     @ApiProperty({ description: 'Data de início de vigência' })
@@ -43,7 +41,7 @@ export class OrganizationalUnit extends BaseEntity {
     @ApiProperty({ description: 'Endereços vinculados', type: [Address], required: false })
     @ManyToMany(() => Address, { cascade: true })
     @JoinTable({
-        name: 'organizational_unit_addresses',
+        name: 'organizational_units_addresses',
         joinColumn: { name: 'organizational_unit_id', referencedColumnName: 'id' },
         inverseJoinColumn: { name: 'address_id', referencedColumnName: 'id' }
     })
@@ -75,7 +73,4 @@ export class OrganizationalUnit extends BaseEntity {
     @ApiProperty({ description: 'ID do Gestor', required: false })
     @Column({ name: 'manager_id', nullable: true, insert: false, update: false })
     managerId: string;
-
-    // @OneToMany(() => OrganizationalUnitManagerHistory, (history) => history.organizationalUnit)
-    // managerHistory: OrganizationalUnitManagerHistory[];
 }

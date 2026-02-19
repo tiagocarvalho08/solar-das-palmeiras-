@@ -8,12 +8,12 @@ export enum PositionStatus {
     INACTIVE = 'INACTIVE',
 }
 
-@Entity('positions')
+@Entity('positions_base')
 export class Position extends BaseEntity {
-    @Column({ unique: true })
+    @Column({ name: 'name', unique: true })
     name: string;
 
-    @Column({ type: 'text', nullable: true })
+    @Column({ name: 'description', type: 'text', nullable: true })
     description?: string;
 
     @Column({ name: 'job_family', nullable: true })
@@ -22,13 +22,13 @@ export class Position extends BaseEntity {
     @Column({ name: 'career_track', nullable: true })
     careerTrack?: string;
 
-    @Column({ nullable: true })
+    @Column({ name: 'level', nullable: true })
     level?: string;
 
-    @Column({ nullable: true })
+    @Column({ name: 'seniority', nullable: true })
     seniority?: string;
 
-    @Column({ type: 'text', nullable: true })
+    @Column({ name: 'scope', type: 'text', nullable: true })
     scope?: string;
 
     // Grau de autonomia
@@ -60,6 +60,7 @@ export class Position extends BaseEntity {
     validTo?: string;
 
     @Column({
+        name: 'status',
         type: 'enum',
         enum: PositionStatus,
         default: PositionStatus.ACTIVE,
@@ -85,10 +86,6 @@ export class Position extends BaseEntity {
     @ManyToOne(() => Position)
     @JoinColumn({ name: 'next_position_id' })
     nextPosition?: Position;
-
-    // Unidade Organizacional (opcional, mas comum em cargos) - Removido pois o prompt não pediu explicitamente vínculo com U.O. no Cargo, 
-    // pediu apenas "unidade organizacional" na lista de atributos da primeira mensagem, mas na segunda detalhou mais atributos de carreira.
-    // O prompt original dizia: "unidade organizacional". Vou adicionar.
 
     @Column({ name: 'organizational_unit_id', nullable: true })
     organizationalUnitId?: string;

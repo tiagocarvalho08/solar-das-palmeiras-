@@ -1,7 +1,7 @@
 {
     "id": "a1f9e8d7-c6b5-4a43-9210-8f7e6d5c4b3a",
     "key": "permissions",
-    "version": "1.0.2",
+    "version": "1.0.4",
     "name": "Gestão de Permissões",
     "description": "Controle de solicitações, aprovações e expiração de permissões de acesso.",
     "menuItems": [
@@ -13,7 +13,8 @@
             "permissions": {
                 "ALL": "none",
                 "description": "Permite acessar o painel de solicitações e gestão de permissões."
-            }
+            },
+            "key": "permissions"
         }
     ],
     "apis": [
@@ -35,8 +36,16 @@
         }
     ],
     "dependencies": [
-        "users",
-        "organizational-unit"
+        {
+            "id": "c5982845-f0d5-430c-99d9-69317929424e",
+            "key": "users",
+            "name": "Gestão de Usuários"
+        },
+        {
+            "id": "33445566-7788-9900-1122-ccddeeff0011",
+            "key": "organizational-unit",
+            "name": "Unidades Organizacionais"
+        }
     ],
     "releaseNotes": [
         {
@@ -50,7 +59,7 @@
         {
             "version": "1.0.1",
             "notes": [
-                "Implementação de notificações para solicitante na criação da solicitação",
+                "Implementação de notificações para solicitante na criação da solicitaçao",
                 "Correção e implementação de notificações para solicitante e aprovador no reenvio (resubmit)"
             ]
         },
@@ -65,6 +74,15 @@
             "version": "1.0.3",
             "notes": [
                 "O módulo de permissões não deve ser restrito, permitindo que qualquer usuário criar solicitações de permissão."
+            ]
+        },
+        {
+            "version": "1.0.4",
+            "notes": [
+                "Migração Baseline do banco de dados",
+                "Renomeação de tabelas para o padrão permissions_...",
+                "Padronização de colunas para snake_case",
+                "Refatoração de entidades para usar BaseEntity"
             ]
         }
     ]

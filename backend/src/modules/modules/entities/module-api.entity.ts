@@ -1,7 +1,8 @@
-import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn, ManyToOne, OneToMany, JoinColumn } from 'typeorm';
+import { Entity, Column, ManyToOne, OneToMany, JoinColumn } from 'typeorm';
 import { Module } from './module.entity';
 import { ModuleApiEndpoint } from './module-api-endpoint.entity';
 import { ModuleApiPermission } from './module-api-permission.entity';
+import { BaseEntity } from '../../../shared/base.entity';
 
 export enum ApiType {
     INTERNAL = 'interna',
@@ -20,16 +21,13 @@ export enum ApiStatus {
     INACTIVE = 'desativada',
 }
 
-@Entity('module_apis')
-export class ModuleApi {
-    @PrimaryGeneratedColumn('uuid')
-    id: string;
-
-    @Column({ name: 'moduleId' })
+@Entity('modules_module_apis')
+export class ModuleApi extends BaseEntity {
+    @Column({ name: 'module_id' })
     moduleId: string;
 
     @ManyToOne(() => Module, { onDelete: 'CASCADE' })
-    @JoinColumn({ name: 'moduleId' })
+    @JoinColumn({ name: 'module_id' })
     module: Module;
 
     @Column()
@@ -70,10 +68,4 @@ export class ModuleApi {
 
     @OneToMany(() => ModuleApiPermission, (permission) => permission.api, { cascade: true })
     apiPermissions: ModuleApiPermission[];
-
-    @CreateDateColumn({ name: 'created_at' })
-    createdAt: Date;
-
-    @UpdateDateColumn({ name: 'updated_at' })
-    updatedAt: Date;
 }

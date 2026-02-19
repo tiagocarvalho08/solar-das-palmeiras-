@@ -73,10 +73,10 @@ export class OrganizationalUnitService {
 
             if (validAt) {
                 const date = new Date(validAt).toISOString().split('T')[0];
-                query.andWhere('ou.start_date <= :date', { date })
+                query.andWhere('ou.startDate <= :date', { date })
                     .andWhere(new Brackets(qb => {
-                        qb.where('ou.end_date IS NULL')
-                            .orWhere('ou.end_date >= :date', { date });
+                        qb.where('ou.endDate IS NULL')
+                            .orWhere('ou.endDate >= :date', { date });
                     }));
             }
 
@@ -164,7 +164,7 @@ export class OrganizationalUnitService {
 
         try {
             const result = await this.ouRepository.query(
-                `INSERT INTO organizational_units (
+                `INSERT INTO organizational_units_base (
                     code, 
                     name, 
                     acronym, 
@@ -194,7 +194,7 @@ export class OrganizationalUnitService {
                 // Construct bulk insert for addresses
                 const addressValues = addressIds.map(addrId => `('${saved.id}', '${addrId}')`).join(',');
                 await this.ouRepository.query(
-                    `INSERT INTO organizational_unit_addresses (organizational_unit_id, address_id) VALUES ${addressValues}`
+                    `INSERT INTO organizational_units_addresses (organizational_unit_id, address_id) VALUES ${addressValues}`
                 );
                 // Reload to get populated addresses if needed, or just return saved
                 // For consistency with TypeORM return, we might want to attach them, but returning the basic object is usually enough for the API response or a subsequent fetch.
@@ -318,7 +318,7 @@ export class OrganizationalUnitService {
                         console.log(`[setManager] Removing user ${managerId} from management of old unit ${currentUnitId}`);
                         // Unset manager in old unit
                         await this.ouRepository.query(
-                            `UPDATE organizational_units SET manager_id = NULL WHERE id = $1`,
+                            `UPDATE organizational_units_base SET manager_id = NULL WHERE id = $1`,
                             [currentUnitId]
                         );
 
@@ -339,7 +339,7 @@ export class OrganizationalUnitService {
 
                 // Auto-assign user to the organizational unit if not already assigned
                 await this.userRepository.query(
-                    `UPDATE users SET organizational_unit_id = $1 WHERE id = $2`,
+                    `UPDATE users_users SET organizational_unit_id = $1 WHERE id = $2`,
                     [unitId, managerId]
                 );
             }
@@ -365,7 +365,7 @@ export class OrganizationalUnitService {
 
             // Use Raw SQL for unit update as well
             await this.ouRepository.query(
-                `UPDATE organizational_units SET manager_id = $1 WHERE id = $2`,
+                `UPDATE organizational_units_base SET manager_id = $1 WHERE id = $2`,
                 [managerId, unitId]
             );
 
@@ -373,7 +373,7 @@ export class OrganizationalUnitService {
             // TypeORM fails with insert: false columns even when using relations
             const historyId = crypto.randomUUID();
             await this.historyRepository.query(
-                `INSERT INTO organizational_unit_manager_history (
+                `INSERT INTO organizational_units_manager_histories (
                     id,
                     organizational_unit_id, 
                     manager_id, 
@@ -396,7 +396,7 @@ export class OrganizationalUnitService {
         this.trace('addUsers', 'start', { unitId, count: userIds.length });
         // Use Raw SQL for bulk update
         await this.userRepository.query(
-            `UPDATE users SET organizational_unit_id = $1 WHERE id = ANY($2)`,
+            `UPDATE users_users SET organizational_unit_id = $1 WHERE id = ANY($2)`,
             [unitId, userIds]
         );
         this.trace('addUsers', 'success');
@@ -413,13 +413,13 @@ export class OrganizationalUnitService {
         // Set manager_id to NULL if manager_id is IN userIds
 
         await this.ouRepository.query(
-            `UPDATE organizational_units SET manager_id = NULL WHERE id = $1 AND manager_id = ANY($2)`,
+            `UPDATE organizational_units_base SET manager_id = NULL WHERE id = $1 AND manager_id = ANY($2)`,
             [unitId, userIds]
         );
 
         // Then remove users from unit
         await this.userRepository.query(
-            `UPDATE users SET organizational_unit_id = NULL WHERE id = ANY($1) AND organizational_unit_id = $2`,
+            `UPDATE users_users SET organizational_unit_id = NULL WHERE id = ANY($1) AND organizational_unit_id = $2`,
             [userIds, unitId]
         );
         this.trace('removeUsers', 'success');
@@ -433,9 +433,9 @@ export class OrganizationalUnitService {
         // Recursive CTE to find all descendant IDs
         const result = await this.ouRepository.query(`
             WITH RECURSIVE subordinates AS (
-                SELECT id FROM organizational_units WHERE id = $1
+                SELECT id FROM organizational_units_base WHERE id = $1
                 UNION
-                SELECT ou.id FROM organizational_units ou
+                SELECT ou.id FROM organizational_units_base ou
                 INNER JOIN subordinates s ON s.id = ou.parent_id
             )
             SELECT id FROM subordinates

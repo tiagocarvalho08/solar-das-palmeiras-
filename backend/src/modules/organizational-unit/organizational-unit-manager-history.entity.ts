@@ -3,7 +3,7 @@ import { BaseEntity } from '../../shared/base.entity';
 import { OrganizationalUnit } from './organizational-unit.entity';
 import { User } from '../users/user.entity';
 
-@Entity('organizational_unit_manager_history')
+@Entity('organizational_units_manager_histories')
 export class OrganizationalUnitManagerHistory extends BaseEntity {
 
     @ManyToOne(() => OrganizationalUnit)

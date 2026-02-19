@@ -3,7 +3,7 @@ import { BaseEntity } from '../../../shared/base.entity';
 import { User } from '../../users/user.entity';
 import { Permission } from './permission.entity';
 
-@Entity('user_permissions')
+@Entity('permissions_user_permissions')
 export class UserPermission extends BaseEntity {
     @Column({ name: 'user_id' })
     userId: string;

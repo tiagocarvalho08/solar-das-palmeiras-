@@ -174,8 +174,8 @@ export class PositionsService {
 
         const expiredPositions = await this.positionsRepository.createQueryBuilder('position')
             .where('position.status = :status', { status: PositionStatus.ACTIVE })
-            .andWhere('position.valid_to IS NOT NULL')
-            .andWhere('position.valid_to < :today', { today: todayStr })
+            .andWhere('position.validTo IS NOT NULL')
+            .andWhere('position.validTo < :today', { today: todayStr })
             .getMany();
 
         this.logger.debug(`Found ${expiredPositions.length} positions to deactivate.`);

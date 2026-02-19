@@ -13,7 +13,8 @@
             "permissions": {
                 "ALL": "customization_viewCustomization",
                 "description": "Permite visualizar as configurações de tema e identidade visual."
-            }
+            },
+            "key": "settings"
         },
         {
             "id": "c5982845-f0d5-430c-99d9-693179294242",
@@ -23,7 +24,8 @@
             "permissions": {
                 "ALL": "customization_viewModules",
                 "description": "Visualizar catálogo de módulos e documentação."
-            }
+            },
+            "key": "modules"
         }
     ],
     "dependencies": [],

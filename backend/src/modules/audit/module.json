@@ -13,7 +13,8 @@
             "permissions": {
                 "ALL": "audit_view",
                 "description": "Permite visualizar os logs de auditoria e histórico de alterações."
-            }
+            },
+            "key": "audit"
         }
     ],
     "dependencies": [
