@@ -70,6 +70,23 @@ export const permissionsEn = {
         justificationRequired: 'Justification is required',
         justificationNotEmpty: 'Justification should not be empty',
         userAlreadyHasPermission: 'User already has this active permission'
+    },
+    groups: {
+        title: 'Access Groups',
+        newGroup: 'New Group',
+        editGroup: 'Edit Group',
+        name: 'Group Name',
+        description: 'Description',
+        status: 'Status',
+        permissions: 'Group Permissions',
+        addPermission: 'Add Permission',
+        noGroups: 'No access groups found.',
+        confirmDelete: 'Are you sure you want to delete this group?',
+        saveSuccess: 'Group saved successfully',
+        deleteSuccess: 'Group deleted successfully',
+        manageUsers: 'Manage Users',
+        assignToUser: 'Assign Groups to User',
+        userGroups: 'User Groups'
     }
 };
 
@@ -146,5 +163,22 @@ export const permissionsPt = {
         justificationRequired: 'A justificativa é obrigatória',
         justificationNotEmpty: 'A justificativa não pode estar vazia',
         userAlreadyHasPermission: 'O usuário já possui esta permissão ativa'
+    },
+    groups: {
+        title: 'Grupos de Acesso',
+        newGroup: 'Novo Grupo',
+        editGroup: 'Editar Grupo',
+        name: 'Nome do Grupo',
+        description: 'Descrição',
+        status: 'Status',
+        permissions: 'Permissões do Grupo',
+        addPermission: 'Adicionar Permissão',
+        noGroups: 'Nenhum grupo de acesso encontrado.',
+        confirmDelete: 'Tem certeza que deseja excluir este grupo?',
+        saveSuccess: 'Grupo salvo com sucesso',
+        deleteSuccess: 'Grupo excluído com sucesso',
+        manageUsers: 'Gerenciar Usuários',
+        assignToUser: 'Vincular Grupos ao Usuário',
+        userGroups: 'Grupos do Usuário'
     }
 };
