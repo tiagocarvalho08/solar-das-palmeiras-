@@ -1,7 +1,7 @@
 {
     "id": "a1f9e8d7-c6b5-4a43-9210-8f7e6d5c4b3a",
     "key": "permissions",
-    "version": "1.0.4",
+    "version": "1.2.0",
     "name": "Gestão de Permissões",
     "description": "Controle de solicitações, aprovações e expiração de permissões de acesso.",
     "menuItems": [
@@ -15,6 +15,17 @@
                 "description": "Permite acessar o painel de solicitações e gestão de permissões."
             },
             "key": "permissions"
+        },
+        {
+            "id": "e3d1b2c3-a4b5-4c6d-8e9f-0a1b2c3d4e5f",
+            "title": "Grupos de Acesso",
+            "icon": "Users",
+            "route": "/permissions/groups",
+            "permissions": {
+                "ALL": "EDIT_GROUP_PERMISSION",
+                "description": "Permite gerenciar grupos de permissão e perfis de acesso."
+            },
+            "key": "permission-groups"
         }
     ],
     "apis": [
@@ -32,6 +43,22 @@
                 "PATCH": "none",
                 "DELETE": "none",
                 "description": "Permite aprovar, negar e configurar regras de permissões."
+            }
+        },
+        {
+            "name": "Permission Groups API",
+            "description": "API para gestão de grupos de permissões e vínculos.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/permissions/groups",
+            "status": "ativa",
+            "permissions": {
+                "POST": "EDIT_GROUP_PERMISSION",
+                "GET": "EDIT_GROUP_PERMISSION",
+                "PUT": "EDIT_GROUP_PERMISSION",
+                "DELETE": "EDIT_GROUP_PERMISSION",
+                "description": "Permite criar, editar e excluir grupos de permissões. Requer EDIT_GROUP_USERS para vincular usuários."
             }
         }
     ],
@@ -83,6 +110,16 @@
                 "Renomeação de tabelas para o padrão permissions_...",
                 "Padronização de colunas para snake_case",
                 "Refatoração de entidades para usar BaseEntity"
+            ]
+        },
+        {
+            "version": "1.2.0",
+            "notes": [
+                "Restauração dos IDs de permissão para Slugs (strings legíveis)",
+                "Implementação de atribuição direta por gestores (Backend/Frontend)",
+                "Melhorias na UI de busca e descrições de permissões",
+                "Implementação de lógica visual (Badges) para permissões herdadas",
+                "Integração com componente DatePicker no fluxo de gestão"
             ]
         }
     ]

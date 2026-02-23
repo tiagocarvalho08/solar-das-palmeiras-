@@ -36,6 +36,8 @@ export interface UserPermission {
     grantedAt: string;
     expiresAt?: string;
     permission: Permission;
+    isFromGroup?: boolean;
+    groupName?: string;
 }
 
 export const permissionsApi = {
@@ -65,6 +67,23 @@ export const permissionsApi = {
     revokeUserPermission: (userId: string, permissionId: string) =>
         apiClient.delete(`/permissions/user/${userId}/permission/${permissionId}`).then(res => res.data),
 
+    grantUserPermission: (userId: string, permissionId: string, expiresAt?: string) =>
+        apiClient.post(`/permissions/user/${userId}/permission/${permissionId}`, { expiresAt }).then(res => res.data),
+
     revokeMyPermission: (permissionId: string) =>
-        apiClient.delete(`/permissions/my/${permissionId}`).then(res => res.data)
+        apiClient.delete(`/permissions/my/${permissionId}`).then(res => res.data),
+
+    // Permission Groups
+    getGroups: (params?: any) => apiClient.get('/permissions/groups', { params }).then(res => res.data),
+    getGroup: (id: string) => apiClient.get(`/permissions/groups/${id}`).then(res => res.data),
+    createGroup: (data: any) => apiClient.post('/permissions/groups', data).then(res => res.data),
+    updateGroup: (id: string, data: any) => apiClient.put(`/permissions/groups/${id}`, data).then(res => res.data),
+    deleteGroup: (id: string) => apiClient.delete(`/permissions/groups/${id}`).then(res => res.data),
+    addGroupPermissions: (id: string, permissionIds: string[]) =>
+        apiClient.post(`/permissions/groups/${id}/permissions`, { permissionIds }).then(res => res.data),
+    removeGroupPermission: (id: string, permissionId: string) =>
+        apiClient.delete(`/permissions/groups/${id}/permissions/${permissionId}`).then(res => res.data),
+    assignGroupsToUser: (userId: string, groupIds: string[]) =>
+        apiClient.post(`/permissions/groups/user/${userId}`, { groupIds }).then(res => res.data),
+    getUserGroups: (userId: string) => apiClient.get(`/permissions/groups/user/${userId}`).then(res => res.data),
 };

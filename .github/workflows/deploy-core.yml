@@ -45,7 +45,22 @@ jobs:
             git clean -fd
           fi
 
-          # 2. CREATE ENV FILE
+          # 2. ENSURE DATABASE EXISTS
+          echo "==== 2. ENSURE DATABASE EXISTS ===="
+          docker exec -u postgres eixo_postgres psql -U ${{ secrets.POSTGRES_USER }} -d template1 -c "SELECT 1 FROM pg_database WHERE datname = 'eixo_db'" | grep -q 1 || docker exec -u postgres eixo_postgres psql -U ${{ secrets.POSTGRES_USER }} -d template1 -c "CREATE DATABASE eixo_db;"
+
+          # 2.1. AUTOMATED BACKUP (Before update)
+          echo "==== 2.1. RUNNING PRE-DEPLOY BACKUP ===="
+          sudo mkdir -p /opt/eixo-core/backups
+          sudo chown ${{ secrets.USERNAME }}:${{ secrets.USERNAME }} /opt/eixo-core/backups
+          BACKUP_NAME="backup_$(date +'%Y%m%d_%H%M%S').sql"
+          docker exec -t eixo_postgres pg_dump -U ${{ secrets.POSTGRES_USER }} eixo_db > /opt/eixo-core/backups/$BACKUP_NAME
+          echo "Backup saved to /opt/eixo-core/backups/$BACKUP_NAME"
+          
+          # Keep only last 10 backups to save space
+          cd /opt/eixo-core/backups && ls -t | tail -n +11 | xargs rm -f || true
+
+          # 3. CREATE ENV FILE
           # This file contains sensitive data and is not committed to git
           cat <<EOF > .env
           NODE_ENV=production
@@ -67,9 +82,21 @@ jobs:
           # Create external network if it doesn't exist
           docker network create eixo-gateway || true
 
-          # 4. REBUILD & DEPLOY
-          # Using docker-compose.core.yml which maps to the correct folder structure
-          docker compose -f docker-compose.core.yml up -d --build --remove-orphans --parallel=false
+          # 4. REBUILD & DEPLOY (one service at a time to save disk)
+          echo "==== 4a. BUILD NGINX-PROXY ===="
+          docker compose -f docker-compose.core.yml build nginx-proxy
+          docker builder prune -af || true
           
-          # Cleanup unused images to save space
+          echo "==== 4b. BUILD BACKEND ===="
+          docker compose -f docker-compose.core.yml build eixo_backend
+          docker builder prune -af || true
+          
+          echo "==== 4c. BUILD FRONTEND ===="
+          docker compose -f docker-compose.core.yml build eixo_frontend
+          docker builder prune -af || true
+          
+          echo "==== 4d. START ALL CONTAINERS ===="
+          docker compose -f docker-compose.core.yml up -d --remove-orphans
+          
+          # Final cleanup
           docker system prune -f

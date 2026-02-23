@@ -5,6 +5,7 @@ import { Permission } from './entities/permission.entity';
 import { UserPermission } from './entities/user-permission.entity';
 import { PermissionRequest, PermissionRequestStatus } from './entities/permission-request.entity';
 import { PermissionSetting } from './entities/permission-setting.entity';
+import { UserGroup } from './entities/user-group.entity';
 import { User } from '../users/user.entity';
 import { OrganizationalUnitService } from '../organizational-unit/organizational-unit.service';
 import { UsersService } from '../users/users.service';
@@ -28,6 +29,8 @@ export class PermissionsService {
         private readonly requestRepo: Repository<PermissionRequest>,
         @InjectRepository(PermissionSetting)
         private readonly settingRepo: Repository<PermissionSetting>,
+        @InjectRepository(UserGroup)
+        private readonly userGroupRepo: Repository<UserGroup>,
         private readonly ouService: OrganizationalUnitService,
         private readonly usersService: UsersService,
         private readonly notificationsService: NotificationsService,
@@ -72,7 +75,8 @@ export class PermissionsService {
     }
 
     async findActiveByUser(userId: string): Promise<UserPermission[]> {
-        return this.userPermissionRepo.find({
+        // 1. Get Direct Permissions
+        const directPermissions = await this.userPermissionRepo.find({
             where: {
                 userId,
                 permission: { endDate: IsNull() }
@@ -80,6 +84,36 @@ export class PermissionsService {
             relations: ['permission'],
             order: { grantedAt: 'DESC' }
         });
+
+        // 2. Get Permissions from Groups
+        const userGroups = await this.userGroupRepo.find({
+            where: { userId },
+            relations: ['group', 'group.permissions']
+        });
+
+        const groupPermissionsRaw: any[] = [];
+        const seenIds = new Set(directPermissions.map(p => p.permissionId));
+
+        for (const ug of userGroups) {
+            if (ug.group && ug.group.status === 'ACTIVE' && ug.group.permissions) {
+                for (const perm of ug.group.permissions) {
+                    if (perm.endDate === null && !seenIds.has(perm.id)) {
+                        seenIds.add(perm.id);
+                        // Map to a fake UserPermission object so Guard doesn't break
+                        groupPermissionsRaw.push({
+                            userId,
+                            permissionId: perm.id,
+                            permission: perm,
+                            grantedAt: ug.assignedAt,
+                            isFromGroup: true,
+                            groupName: ug.group.name
+                        } as any);
+                    }
+                }
+            }
+        }
+
+        return [...directPermissions, ...groupPermissionsRaw];
     }
 
     async syncPermissions(moduleKey: string, permissions: { id: string, name: string, description: string }[]) {
@@ -571,6 +605,40 @@ export class PermissionsService {
             message: `Sua permissão ${permissionId} foi removida pelo seu gestor.`,
             userId
         });
+    }
+
+    async grantUserPermission(managerId: string, userId: string, permissionId: string, expiresAt?: string): Promise<UserPermission> {
+        // Validate Manager Authority
+        await this.validateManagerAuthority(managerId, userId);
+
+        const permission = await this.permissionRepo.findOne({
+            where: { id: permissionId, endDate: IsNull() }
+        });
+        if (!permission) throw new NotFoundException('Permission not found or inactive');
+
+        await this.grantPermission(userId, permissionId, managerId, expiresAt ? new Date(expiresAt) : undefined);
+
+        const savedPerm = await this.userPermissionRepo.findOne({
+            where: { userId, permissionId },
+            relations: ['permission']
+        });
+
+        // Audit
+        await this.auditService.registerEvent({
+            operation: 'PERMISSION_GRANTED_BY_MANAGER',
+            user: { id: managerId },
+            moduleName: 'permissions',
+            detail: { userId, permissionId, expiresAt }
+        });
+
+        // Notify
+        await this.notificationsService.create({
+            title: 'Permissão Atribuída',
+            message: `A permissão ${permission.name} foi atribuída a você diretamente pelo seu gestor.`,
+            userId
+        });
+
+        return savedPerm!;
     }
 
     async revokeMyPermission(userId: string, permissionId: string): Promise<void> {

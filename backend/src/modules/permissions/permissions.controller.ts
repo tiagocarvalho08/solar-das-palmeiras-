@@ -89,6 +89,18 @@ export class PermissionsController {
     ) {
         return this.permissionsService.revokeUserPermission(req.user.id, userId, permissionId);
     }
+
+    @Post('user/:userId/permission/:permissionId')
+    @ApiOperation({ summary: 'Atribuir permissão diretamente a um usuário (Gestor)' })
+    async grantUserPermission(
+        @Param('userId') userId: string,
+        @Param('permissionId') permissionId: string,
+        @Body() body: { expiresAt?: string },
+        @Request() req: any
+    ) {
+        return this.permissionsService.grantUserPermission(req.user.id, userId, permissionId, body.expiresAt);
+    }
+
     @Delete('my/:permissionId')
     @HttpCode(204)
     @ApiOperation({ summary: 'Revogar minha própria permissão' })
