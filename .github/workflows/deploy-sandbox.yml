@@ -50,7 +50,7 @@ jobs:
           echo "Backup saved to /opt/eixo-sandbox/backups/$BACKUP_NAME"
           
           # Keep only last 10 backups to save space
-          cd /opt/eixo-sandbox/backups && ls -t | tail -n +11 | xargs rm -f || true
+          (cd /opt/eixo-sandbox/backups && ls -t | tail -n +11 | xargs rm -f || true)
 
           # 3. CREATE ENV FILE
           cat <<EOF > .env

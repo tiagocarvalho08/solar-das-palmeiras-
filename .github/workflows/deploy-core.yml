@@ -58,7 +58,7 @@ jobs:
           echo "Backup saved to /opt/eixo-core/backups/$BACKUP_NAME"
           
           # Keep only last 10 backups to save space
-          cd /opt/eixo-core/backups && ls -t | tail -n +11 | xargs rm -f || true
+          (cd /opt/eixo-core/backups && ls -t | tail -n +11 | xargs rm -f || true)
 
           # 3. CREATE ENV FILE
           # This file contains sensitive data and is not committed to git
