@@ -1,0 +1,33 @@
+name: Fetch Service Logs
+
+on:
+  push:
+    paths:
+      - '.github/workflows/logs.yml'
+  workflow_dispatch:
+    inputs:
+      service_container:
+        description: 'Container Name (e.g., sandbox_backend, eixo_backend, sandbox_frontend, eixo_postgres)'
+        required: true
+        default: 'sandbox_backend'
+      lines:
+        description: 'Number of lines to tail'
+        required: true
+        default: '200'
+
+jobs:
+  view-logs:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Fetch Logs via SSH
+      uses: appleboy/ssh-action@v1.0.3
+      with:
+        host: ${{ secrets.HOST_DNS }}
+        username: ${{ secrets.USERNAME }}
+        key: ${{ secrets.EC2_SSH_KEY }}
+        script: |
+          CONTAINER="${{ github.event.inputs.service_container }}"
+          LINES="${{ github.event.inputs.lines }}"
+          
+          echo "==== 📋 LOGS FOR: $CONTAINER ($LINES lines) ===="
+          docker logs --tail $LINES $CONTAINER 2>&1 || echo "❌ Error: Container '$CONTAINER' not found."
