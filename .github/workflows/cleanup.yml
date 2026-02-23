@@ -1,0 +1,36 @@
+name: Infrastructure Deep Cleanup
+
+on:
+  workflow_dispatch:
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Aggressive Docker Cleanup via SSH
+      uses: appleboy/ssh-action@v1.0.3
+      with:
+        host: ${{ secrets.HOST_DNS }}
+        username: ${{ secrets.USERNAME }}
+        key: ${{ secrets.EC2_SSH_KEY }}
+        script: |
+          echo "==== 1. DISK SPACE BEFORE CLEANUP ===="
+          df -h /
+          
+          echo "==== 2. PRUNING DOCKER (Aggressive) ===="
+          # -a: Remove all unused images, not just dangling ones
+          # -f: Do not prompt for confirmation
+          # --volumes: Prune unused volumes
+          docker system prune -af --volumes
+          
+          echo "==== 3. PRUNING DOCKER BUILDER CACHE ===="
+          docker builder prune -af
+          
+          echo "==== 4. CLEANING OLD SYSTEM LOGS (Over 7 days) ===="
+          sudo journalctl --vacuum-time=7d
+          
+          echo "==== 5. DISK SPACE AFTER CLEANUP ===="
+          df -h /
+          
+          echo "==== 6. CURRENT DOCKER STATUS ===="
+          docker system df
