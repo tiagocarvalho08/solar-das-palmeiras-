@@ -46,55 +46,12 @@ export class UsersService {
         const { page = 1, limit = 10, sort, order = Order.ASC, q } = paginationDto;
         const skip = (page - 1) * limit;
 
-        // Optimized logic: If no search query, show only last 5 users with permissions modified
-        if (!q) {
-            const rawIds = await this.usersRepository.query(`
-                SELECT u.id 
-                FROM users_users u
-                INNER JOIN permissions_user_permissions up ON up.user_id = u.id
-                WHERE u.organizational_unit_id = ANY($1)
-                  AND u.id != $2
-                GROUP BY u.id
-                ORDER BY MAX(up.granted_at) DESC
-                LIMIT 5
-             `, [allUnitIds, managerId]);
-
-            const ids = rawIds.map((r: any) => r.id);
-
-            if (ids.length === 0) {
-                // Fallback: If no permissions found, return empty or maybe first 5 users?
-                // User request was specific about "last 5 who had permissions added".
-                // If nobody has permissions, returning empty is correct per spec.
-                return { data: [], meta: { total: 0, page: 1, limit: 5, lastPage: 1 } };
-            }
-
-            const qb = this.usersRepository.createQueryBuilder('user');
-            qb.leftJoinAndSelect('user.organizationalUnit', 'unit');
-            qb.leftJoinAndSelect('user.position', 'position');
-            qb.whereInIds(ids);
-
-            const users = await qb.getMany();
-
-            // Sort users to match the 'recent' order from rawIds
-            const sortedUsers = ids.map((id: string) => users.find(u => u.id === id)).filter((u: User | undefined) => u) as User[];
-
-            return {
-                data: sortedUsers,
-                meta: {
-                    total: sortedUsers.length,
-                    page: 1,
-                    limit: 5,
-                    lastPage: 1
-                }
-            };
-        }
-
-        // Standard search behavior
+        // Standard search and listing behavior
         const qb = this.usersRepository.createQueryBuilder('user');
         qb.leftJoinAndSelect('user.organizationalUnit', 'unit');
         qb.leftJoinAndSelect('user.position', 'position');
 
-        qb.where('user.organizationalUnitId IN (:...unitIds)', { unitIds: allUnitIds });
+        qb.where('user.organizational_unit_id IN (:...unitIds)', { unitIds: allUnitIds });
         qb.andWhere('user.id != :managerId', { managerId });
 
         if (q) {

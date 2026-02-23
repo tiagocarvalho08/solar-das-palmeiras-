@@ -4,9 +4,13 @@ import { Permission } from './entities/permission.entity';
 import { UserPermission } from './entities/user-permission.entity';
 import { PermissionRequest } from './entities/permission-request.entity';
 import { PermissionSetting } from './entities/permission-setting.entity';
+import { PermissionGroup } from './entities/permission-group.entity';
+import { UserGroup } from './entities/user-group.entity';
 import { PermissionsService } from './permissions.service';
+import { PermissionGroupsService } from './permission-groups.service';
 import { PermissionsSyncService } from './permissions-sync.service';
 import { PermissionsController } from './permissions.controller';
+import { PermissionGroupsController } from './permission-groups.controller';
 import { UsersModule } from '../users/users.module';
 import { OrganizationalUnitModule } from '../organizational-unit/organizational-unit.module';
 import { PositionsModule } from '../positions/positions.module';
@@ -19,7 +23,9 @@ import { AuditModule } from '../audit/audit.module';
             Permission,
             UserPermission,
             PermissionRequest,
-            PermissionSetting
+            PermissionSetting,
+            PermissionGroup,
+            UserGroup
         ]),
         forwardRef(() => UsersModule),
         forwardRef(() => OrganizationalUnitModule),
@@ -27,8 +33,8 @@ import { AuditModule } from '../audit/audit.module';
         forwardRef(() => NotificationsModule),
         forwardRef(() => AuditModule),
     ],
-    controllers: [PermissionsController],
-    providers: [PermissionsService, PermissionsSyncService],
-    exports: [PermissionsService],
+    controllers: [PermissionsController, PermissionGroupsController],
+    providers: [PermissionsService, PermissionsSyncService, PermissionGroupsService],
+    exports: [PermissionsService, PermissionGroupsService],
 })
 export class PermissionsModule { }

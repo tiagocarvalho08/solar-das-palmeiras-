@@ -20,6 +20,7 @@ import { HierarchyModule } from './modules/hierarchy/HierarchyModule';
 import { PositionsModule } from './modules/positions/ui/PositionsModule';
 import { ApisModule } from './modules/apis/ApisModule';
 import { PermissionsPage } from './modules/permissions/ui/PermissionsPage';
+import { PermissionGroupsPage } from './modules/permissions/ui/PermissionGroupsPage';
 import { UIProvider } from './core/contexts/UIContext';
 import { EmailModule } from './modules/email/EmailModule';
 import DriveModule from './modules/drive/DriveModule';
@@ -76,6 +77,7 @@ function App() {
                   <Route path="positions/*" element={<PositionsModule />} />
                   <Route path="apis/*" element={<ApisModule />} />
                   <Route path="permissions" element={<PermissionsPage />} />
+                  <Route path="permissions/groups" element={<PermissionGroupsPage />} />
                   <Route path="email/*" element={<EmailModule />} />
                   <Route path="drive/*" element={<DriveModule />} />
                   <Route path="kanban/*" element={<KanbanModule />} />

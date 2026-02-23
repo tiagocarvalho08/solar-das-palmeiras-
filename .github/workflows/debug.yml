@@ -1,4 +1,4 @@
-name: Emergency Reset Sandbox DB
+name: Infrastructure Diagnostics
 
 on:
   push:
@@ -7,14 +7,36 @@ on:
   workflow_dispatch:
 
 jobs:
-  reset-db:
+  diagnostics:
     runs-on: ubuntu-latest
     steps:
-    - name: Drop and Recreate Sandbox DB via SSH
+    - name: Check Disk Space and DB Size via SSH
       uses: appleboy/ssh-action@v1.0.3
       with:
         host: ${{ secrets.HOST_DNS }}
         username: ${{ secrets.USERNAME }}
         key: ${{ secrets.EC2_SSH_KEY }}
         script: |
-          echo "==== SEM EXECUCAO NO MOMENTO ===="
+          echo "==== 1. DISK SPACE (EC2 ROOT) ===="
+          df -h /
+          
+          echo "==== 2. DOCKER STORAGE INFO ===="
+          docker system df
+          
+          echo "==== 3. INFRASTRUCTURE SCAN (/opt and /var) ===="
+          echo "--- Contents of /opt ---"
+          ls -F /opt
+          echo "--- Disk Usage in /opt (Top level) ---"
+          sudo du -sh /opt/* 2>/dev/null | sort -hr
+          echo "--- Disk Usage in /var/lib/docker ---"
+          sudo du -sh /var/lib/docker 2>/dev/null
+          
+          echo "==== 4. DATABASE SIZES (PostgreSQL) ===="
+          # Connecting to standard 'postgres' DB to list all DB sizes
+          docker exec -u postgres eixo_postgres psql -U ${{ secrets.POSTGRES_USER }} -d postgres -c "SELECT datname, pg_size_pretty(pg_database_size(datname)) FROM pg_database WHERE datname IN ('platform_db', 'eixo_db', 'sandbox_db', 'postgres');"
+          
+          echo "==== 5. TOP 10 LARGEST FILES (>50MB) ===="
+          sudo find / -type f -size +50M -exec du -h {} + 2>/dev/null | sort -hr | head -n 10
+          
+          echo "==== 6. FREE MEMORY ===="
+          free -m
