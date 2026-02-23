@@ -1,13 +1,16 @@
-import { Entity, PrimaryColumn, Column, ManyToOne, JoinColumn, CreateDateColumn } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, CreateDateColumn } from 'typeorm';
 import { User } from '../../users/user.entity';
 import { PermissionGroup } from './permission-group.entity';
 
 @Entity('permissions_user_groups')
 export class UserGroup {
-    @PrimaryColumn({ name: 'user_id' })
+    @PrimaryGeneratedColumn('uuid')
+    id: string;
+
+    @Column({ name: 'user_id' })
     userId: string;
 
-    @PrimaryColumn({ name: 'group_id' })
+    @Column({ name: 'group_id' })
     groupId: string;
 
     @ManyToOne(() => User, { onDelete: 'CASCADE' })

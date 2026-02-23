@@ -1,7 +1,7 @@
 {
     "id": "a1f9e8d7-c6b5-4a43-9210-8f7e6d5c4b3a",
     "key": "permissions",
-    "version": "1.2.0",
+    "version": "1.2.1",
     "name": "Gestão de Permissões",
     "description": "Controle de solicitações, aprovações e expiração de permissões de acesso.",
     "menuItems": [
@@ -120,6 +120,13 @@
                 "Melhorias na UI de busca e descrições de permissões",
                 "Implementação de lógica visual (Badges) para permissões herdadas",
                 "Integração com componente DatePicker no fluxo de gestão"
+            ]
+        },
+        {
+            "version": "1.2.1",
+            "notes": [
+                "Correção de schema na Sandbox: Adição da coluna assigned_by em permissions_user_groups",
+                "Ajuste da Entidade UserGroup para conformidade com o Banco de Dados"
             ]
         }
     ]
