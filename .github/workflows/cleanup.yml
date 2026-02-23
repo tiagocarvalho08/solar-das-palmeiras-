@@ -1,6 +1,9 @@
 name: Infrastructure Deep Cleanup
 
 on:
+  push:
+    paths:
+      - '.github/workflows/cleanup.yml'
   workflow_dispatch:
 
 jobs:
