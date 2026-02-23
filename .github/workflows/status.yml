@@ -1,0 +1,39 @@
+name: Environment Status Report
+
+on:
+  push:
+    paths:
+      - '.github/workflows/status.yml'
+  workflow_dispatch:
+
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Fetch Infrastructure Status via SSH
+      uses: appleboy/ssh-action@v1.0.3
+      with:
+        host: ${{ secrets.HOST_DNS }}
+        username: ${{ secrets.USERNAME }}
+        key: ${{ secrets.EC2_SSH_KEY }}
+        script: |
+          echo "==== 📊 1. DISK USAGE (EC2 ROOT) ===="
+          df -h /
+          
+          echo "==== 🐳 2. DOCKER SYSTEM STATUS ===="
+          docker system df
+          
+          echo "==== 🚢 3. RUNNING CONTAINERS ===="
+          docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
+          
+          echo "==== 🗄️ 4. DATABASE SIZES (PostgreSQL) ===="
+          docker exec -u postgres eixo_postgres psql -U ${{ secrets.POSTGRES_USER }} -d postgres -c "SELECT datname, pg_size_pretty(pg_database_size(datname)) as size FROM pg_database WHERE datname IN ('platform_db', 'eixo_db', 'sandbox_db', 'postgres');"
+          
+          echo "==== 💾 5. RECENT BACKUPS (Last 5) ===="
+          echo "--- Core Backups ---"
+          ls -lht /opt/eixo-core/backups 2>/dev/null | head -n 6 || echo "No backups found"
+          echo "--- Sandbox Backups ---"
+          ls -lht /opt/eixo-sandbox/backups 2>/dev/null | head -n 6 || echo "No backups found"
+          
+          echo "==== 🧠 6. SYSTEM MEMORY ===="
+          free -m
