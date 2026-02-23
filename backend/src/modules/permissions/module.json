@@ -1,7 +1,7 @@
 {
     "id": "a1f9e8d7-c6b5-4a43-9210-8f7e6d5c4b3a",
     "key": "permissions",
-    "version": "1.2.1",
+    "version": "1.2.3",
     "name": "Gestão de Permissões",
     "description": "Controle de solicitações, aprovações e expiração de permissões de acesso.",
     "menuItems": [
@@ -127,6 +127,13 @@
             "notes": [
                 "Correção de schema na Sandbox: Adição da coluna assigned_by em permissions_user_groups",
                 "Ajuste da Entidade UserGroup para conformidade com o Banco de Dados"
+            ]
+        },
+        {
+            "version": "1.2.2",
+            "notes": [
+                "Robustez na migração: Garante criação da coluna 'id' (PK) em ambientes legados",
+                "Fix: column id does not exist em fluxos de permissão"
             ]
         }
     ]
