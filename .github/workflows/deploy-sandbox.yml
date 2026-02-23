@@ -38,14 +38,19 @@ jobs:
             git clean -fd
           fi
 
-          # 2. ENSURE DATABASE EXISTS
-          echo ""
-          echo "==== 1. ENSURE DATABASE EXISTS ===="
-          # Usa -u postgres (usuario OS) para evitar senha e -d template1 para garantir conexao
-          # Removido sudo, usando docker direct (assumindo user no grupo docker igual ao core)
-          # O banco ja deve existir no container compartilhado. 
-          # As migracoes agora sao idempotentes e cuidam da criacao de tabelas.
           docker exec -u postgres eixo_postgres psql -U admin -d template1 -c "SELECT 1 FROM pg_database WHERE datname = 'sandbox_db'" | grep -q 1 || docker exec -u postgres eixo_postgres psql -U admin -d template1 -c "CREATE DATABASE sandbox_db;"
+
+          # 2.1. AUTOMATED BACKUP (Before update)
+          echo ""
+          echo "==== 2.1. RUNNING PRE-DEPLOY BACKUP (Sandbox) ===="
+          sudo mkdir -p /opt/eixo-sandbox/backups
+          sudo chown ${{ secrets.USERNAME }}:${{ secrets.USERNAME }} /opt/eixo-sandbox/backups
+          BACKUP_NAME="backup_sandbox_$(date +'%Y%m%d_%H%M%S').sql"
+          docker exec -t eixo_postgres pg_dump -U admin sandbox_db > /opt/eixo-sandbox/backups/$BACKUP_NAME
+          echo "Backup saved to /opt/eixo-sandbox/backups/$BACKUP_NAME"
+          
+          # Keep only last 10 backups to save space
+          cd /opt/eixo-sandbox/backups && ls -t | tail -n +11 | xargs rm -f || true
 
           # 3. CREATE ENV FILE
           cat <<EOF > .env
