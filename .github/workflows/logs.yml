@@ -25,9 +25,10 @@ jobs:
         host: ${{ secrets.HOST_DNS }}
         username: ${{ secrets.USERNAME }}
         key: ${{ secrets.EC2_SSH_KEY }}
+        envs: SERVICE_CONTAINER,LINES_COUNT
         script: |
-          CONTAINER="${{ github.event.inputs.service_container }}"
-          LINES="${{ github.event.inputs.lines }}"
-          
-          echo "==== 📋 LOGS FOR: $CONTAINER ($LINES lines) ===="
-          docker logs --tail $LINES $CONTAINER 2>&1 || echo "❌ Error: Container '$CONTAINER' not found."
+          echo "==== 📋 LOGS FOR: $SERVICE_CONTAINER ($LINES_COUNT lines) ===="
+          docker logs --tail $LINES_COUNT $SERVICE_CONTAINER 2>&1 || echo "❌ Error: Container '$SERVICE_CONTAINER' not found."
+      env:
+        SERVICE_CONTAINER: ${{ github.event.inputs.service_container || 'sandbox_backend' }}
+        LINES_COUNT: ${{ github.event.inputs.lines || '200' }}
