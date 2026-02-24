@@ -27,13 +27,18 @@ jobs:
           docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
           
           echo "==== 🗄️ 4. DATABASE SIZES (PostgreSQL) ===="
-          docker exec -u postgres eixo_postgres psql -U ${{ secrets.POSTGRES_USER }} -d postgres -c "SELECT datname, pg_size_pretty(pg_database_size(datname)) as size FROM pg_database WHERE datname IN ('platform_db', 'eixo_db', 'sandbox_db', 'postgres');"
+          docker exec -u postgres eixo_postgres psql -U ${{ secrets.POSTGRES_USER }} -d postgres -c "SELECT datname, pg_size_pretty(pg_database_size(datname)) as size FROM pg_database WHERE datname IN ('platform_db', 'eixo_db', 'sandbox_db', 'bravo_db', 'postgres');"
           
           echo "==== 💾 5. RECENT BACKUPS (Last 5) ===="
           echo "--- Core Backups ---"
           ls -lht /opt/eixo-core/backups 2>/dev/null | head -n 6 || echo "No backups found"
           echo "--- Sandbox Backups ---"
           ls -lht /opt/eixo-sandbox/backups 2>/dev/null | head -n 6 || echo "No backups found"
+          echo "--- BRAVO Backups ---"
+          ls -lht /opt/eixo-bravo/backups 2>/dev/null | head -n 6 || echo "No backups found"
           
           echo "==== 🧠 6. SYSTEM MEMORY ===="
           free -m
+
+          echo "==== 🔐 7. SSL CERTIFICATES ===="
+          sudo certbot certificates 2>/dev/null || echo "Certbot not installed"
