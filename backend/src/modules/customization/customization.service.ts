@@ -150,8 +150,11 @@ export class CustomizationService implements OnModuleInit {
 
         if (existing.length > 0) {
             settingsToUpdate = existing[0];
-            // Clone for audit comparison
-            oldSettings = JSON.parse(JSON.stringify(settingsToUpdate));
+            // Clone seguro para auditoria (evita referência circular MenuItem↔Settings)
+            oldSettings = {
+                ...settingsToUpdate,
+                menuItems: settingsToUpdate.menuItems?.map(({ settings, ...rest }) => rest),
+            };
         } else {
             settingsToUpdate = this.settingsRepository.create(this.defaultSettings);
         }
@@ -188,7 +191,7 @@ export class CustomizationService implements OnModuleInit {
                 menuItem.path = item.path;
                 menuItem.icon = item.icon;
                 menuItem.order = item.order as number || 0;
-                menuItem.settings = settingsToUpdate; // Link parent
+                // NÃO atribuir menuItem.settings aqui — cascade:true já vincula automaticamente
                 return menuItem;
             });
         }
@@ -198,14 +201,18 @@ export class CustomizationService implements OnModuleInit {
         const saved = await this.settingsRepository.save(settingsToUpdate);
         console.log('Saved settings ID:', saved.id);
 
-        // Manual Audit
+        // Manual Audit (clone seguro para evitar referência circular)
         if (oldSettings) {
+            const newSettingsClone = {
+                ...saved,
+                menuItems: saved.menuItems?.map(({ settings, ...rest }) => rest),
+            };
             await this.auditService.logDataChange(
                 'settings',
                 saved.id,
                 'UPDATE',
                 oldSettings,
-                saved,
+                newSettingsClone,
                 { id: 'system' }
             );
         }
