@@ -9,7 +9,7 @@ on:
       service_container:
         description: 'Container Name (e.g., sandbox_backend, eixo_backend, sandbox_frontend, eixo_postgres)'
         required: true
-        default: 'sandbox_backend'
+        default: 'admin_backend'
       lines:
         description: 'Number of lines to tail'
         required: true
