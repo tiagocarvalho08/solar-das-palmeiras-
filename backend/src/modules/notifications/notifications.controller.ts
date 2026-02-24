@@ -39,6 +39,9 @@ export class NotificationsController {
         @Query() paginationDto: PaginationDto,
         @Request() req: any
     ) {
+        if (!req.user || !req.user.id) {
+            return { data: [], meta: { total: 0, page: 1, limit: paginationDto.limit, lastPage: 0 } };
+        }
         return this.notificationsService.findAll(paginationDto, req.user.id);
     }
 
@@ -46,6 +49,9 @@ export class NotificationsController {
     @ApiOperation({ summary: 'Contar não lidas', description: 'Retorna a quantidade de notificações não lidas do usuário autenticado.' })
     @ApiResponse({ status: 200, description: 'Contagem retornada.' })
     getUnreadCount(@Request() req: any) {
+        if (!req.user || !req.user.id) {
+            return { count: 0 };
+        }
         return this.notificationsService.getUnreadCount(req.user.id);
     }
 

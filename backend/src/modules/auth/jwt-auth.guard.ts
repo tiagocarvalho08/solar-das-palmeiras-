@@ -36,7 +36,7 @@ export class JwtAuthGuard implements CanActivate {
             const token = authHeader.split(' ')[1];
             if (token) {
                 try {
-                    const secret = process.env.JWT_SECRET || 'super-secret-key';
+                    const secret = process.env.JWT_SECRET || 'supersecretkey';
                     const decoded = jwt.verify(token, secret) as any;
                     request.user = {
                         id: decoded.sub,
