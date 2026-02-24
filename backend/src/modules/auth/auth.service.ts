@@ -8,7 +8,7 @@ import * as jwt from 'jsonwebtoken';
 @Injectable()
 export class AuthService implements OnModuleInit {
     private readonly logger = new Logger(AuthService.name);
-    private readonly jwtSecret = process.env.JWT_SECRET || 'super-secret-key';
+    private readonly jwtSecret = process.env.JWT_SECRET || 'supersecretkey';
 
     constructor(
         private readonly configService: ConfigurationService,

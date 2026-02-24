@@ -257,23 +257,62 @@ export class OrganizationalUnitService {
         const input: any = data;
         const { addressIds, managerId, costCenterId, parentId, ...rest } = input;
 
-        Object.assign(ou, rest);
+        // Use Raw SQL for update to ensure all fields including FKs are updated
+        // and avoid UpdateValuesMissingError when only FKs or addresses change.
+        try {
+            await this.ouRepository.query(
+                `UPDATE organizational_units_base SET 
+                    code = $1, 
+                    name = $2, 
+                    acronym = $3, 
+                    description = $4, 
+                    start_date = $5, 
+                    end_date = $6, 
+                    cost_center_id = $7, 
+                    parent_id = $8,
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE id = $9`,
+                [
+                    rest.code !== undefined ? rest.code : ou.code,
+                    rest.name !== undefined ? rest.name : ou.name,
+                    rest.acronym !== undefined ? rest.acronym : ou.acronym,
+                    rest.description !== undefined ? rest.description : ou.description,
+                    rest.startDate !== undefined ? rest.startDate : ou.startDate,
+                    rest.endDate !== undefined ? rest.endDate : ou.endDate,
+                    costCenterId !== undefined ? (costCenterId || null) : ou.costCenterId,
+                    parentId !== undefined ? (parentId || null) : ou.parentId,
+                    id
+                ]
+            );
 
-        // Map FKs to relations for TypeORM
-        if (costCenterId) {
-            ou.costCenter = { id: costCenterId } as any;
-        }
-        if (parentId) {
-            ou.parent = { id: parentId } as any;
-        }
+            // Handle Addresses (Many-to-Many) manually
+            if (addressIds && Array.isArray(addressIds)) {
+                // Remove all existing addresses for this unit
+                await this.ouRepository.query(
+                    `DELETE FROM organizational_units_addresses WHERE organizational_unit_id = $1`,
+                    [id]
+                );
 
-        if (addressIds && Array.isArray(addressIds)) {
-            ou.addresses = addressIds.map(id => ({ id } as any));
-        }
+                // Insert new addresses if any
+                if (addressIds.length > 0) {
+                    const addressValues = addressIds.map(addrId => `('${id}', '${addrId}')`).join(',');
+                    await this.ouRepository.query(
+                        `INSERT INTO organizational_units_addresses (organizational_unit_id, address_id) VALUES ${addressValues}`
+                    );
+                }
+            }
 
-        const saved = await this.ouRepository.save(ou);
-        this.trace('update', 'success', { id: saved.id });
-        return saved;
+            const updated = await this.findOne(id);
+            this.trace('update', 'success', { id: updated.id });
+            return updated;
+
+        } catch (error) {
+            this.trace('update', 'error', { error: error.message });
+            if (error.code === '23505') {
+                throw new ConflictException(`Code ${data.code} already exists`);
+            }
+            throw error;
+        }
     }
 
     async remove(id: string): Promise<void> {
