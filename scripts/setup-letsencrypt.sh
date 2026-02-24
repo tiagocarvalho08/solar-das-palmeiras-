@@ -19,7 +19,8 @@ sudo apt-get update -qq
 sudo apt-get install -y certbot
 
 echo "==== 2. Parando Nginx temporariamente (libera porta 80 e 443) ===="
-docker stop nginx-proxy || true
+# Para o container se ele existir, não falha o script se não existir
+sudo docker stop nginx-proxy 2>/dev/null || true
 
 echo "==== 3. Emitindo certificados ===="
 for DOMAIN in "${DOMAINS[@]}"; do
@@ -53,7 +54,8 @@ done
 
 echo ""
 echo "==== 5. Reiniciando Nginx ===="
-docker start nginx-proxy
+# Sobe o container via compose para garantir volumes e configs novas
+cd /opt/eixo-core && sudo docker compose -f docker-compose.core.yml up -d nginx-proxy
 
 echo ""
 echo "==== 6. Configurando renovação automática ===="
