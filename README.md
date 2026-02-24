@@ -99,67 +99,60 @@ A plataforma Eixo utiliza uma arquitetura **multi-cliente** onde cada cliente po
 └── postgres_data/                  # Volume persistente do PostgreSQL
 ```
 
-### 🆕 Adicionar um Novo Cliente (Ex: `cliente2`)
+### 🆕 Adicionar um Novo Cliente
 
-O processo agora é totalmente automatizado via GitOps. Para criar um novo ambiente:
+O processo é automatizado via GitOps. Para criar um novo ambiente de cliente (ex: `cliente2`):
 
-#### 1. Preparar a Branch e Arquivos
-A partir da branch `core` (ou `main`), crie uma nova branch para o cliente:
-
+#### 1. Preparar a Branch
 ```bash
-git checkout core
-git pull
+git checkout core && git pull
 git checkout -b cliente2
 ```
 
 #### 2. Criar Configuração Docker
-Copie o template do sandbox e ajuste para o novo cliente:
-
 ```bash
 cp docker-compose.sandbox.yml docker-compose.cliente2.yml
 ```
-
-Edite `docker-compose.cliente2.yml` e substitua todas as ocorrências de `sandbox` por `cliente2`:
-- Container Names: `cliente2_backend`, `cliente2_frontend`
-- Database: `cliente2_db`
-- Email: `admin@cliente2.com`
-- URL: `https://cliente2.eixo.localhost/api`
+Substituir `sandbox` por `cliente2` em: container names, DB_NAME, FRONTEND_URL, VITE_API_URL.
 
 #### 3. Criar Workflow de Deploy
-Copie o workflow do sandbox:
-
 ```bash
 cp .github/workflows/deploy-sandbox.yml .github/workflows/deploy-cliente2.yml
 ```
+Substituir: branch trigger, diretório EC2 (`/opt/eixo-cliente2`), arquivo compose.
 
-Edite `.github/workflows/deploy-cliente2.yml` e substitua `sandbox` por `cliente2`:
-- Branch trigger: `cliente2`
-- Diretório no server: `/opt/eixo-cliente2`
-- Arquivo Docker Compose: `docker-compose.cliente2.yml`
+#### 4. Atualizar Nginx (`nginx-proxy-v2.conf`)
+Adicionar um novo `server` block para o subdomínio do cliente. Use o bloco do BRAVO como modelo.
 
-#### 4. Atualizar Core (Banco de Dados)
-Volte para a branch `core`, edite `docker-compose.core.yml` e adicione o novo banco na lista:
-
+#### 5. Atualizar Core (Banco de Dados)
+Em `docker-compose.core.yml`, adicionar o banco na lista:
 ```yaml
-POSTGRES_MULTIPLE_DATABASES: sandbox_db,cliente2_db
+POSTGRES_MULTIPLE_DATABASES: sandbox_db,bravo_db,cliente2_db
 ```
 
-Faça commit e push na `core` para atualizar o provisionamento do banco.
+#### 6. Configurar DNS
+No painel do provedor DNS de `eixotech.com.br` (Registro.br, Cloudflare, Route53):
 
-#### 5. Deploy
-Volte para a branch `cliente2`, faça commit dos arquivos novos e push:
+| Tipo | Nome | Valor | TTL |
+|---|---|---|---|
+| **A** | `cliente2` | `<IP_PUBLICO_EC2>` | 300 |
 
+Verificar propagação: `nslookup cliente2.eixotech.com.br`
+
+#### 7. Deploy
 ```bash
 git add docker-compose.cliente2.yml .github/workflows/deploy-cliente2.yml
 git commit -m "setup: environment for cliente2"
 git push -u origin cliente2
 ```
 
-**O que acontece a seguir:**
-1. O GitHub Actions detecta o push na branch `cliente2`.
-2. Cria a pasta `/opt/eixo-cliente2` no servidor.
-3. Clona o repositório e sobe os containers isolados.
-4. O Backend do cliente2 roda as migrations automaticamente no banco `cliente2_db`.
+#### 8. SSL (Let's Encrypt)
+Após DNS propagado, na EC2 editar `scripts/setup-letsencrypt.sh` e adicionar o novo domínio ao array `DOMAINS`, depois executar:
+```bash
+sudo bash /opt/eixo-core/scripts/setup-letsencrypt.sh
+```
+
+**Clientes ativos:** Core (`admin.eixotech.com.br`), Sandbox (`sandbox.eixotech.com.br`), BRAVO (`bravo.eixotech.com.br`)
 
 
 ### 🔄 CI/CD (Deploy Automático)
@@ -173,8 +166,9 @@ O deploy é automatizado via **GitHub Actions**. Ao fazer **merge para a branch 
 5. Reinicia o Nginx Proxy
 
 **Branches monitoradas:**
-- `core` → rebuild `eixo_backend` + `eixo_frontend`
-- `client1` → rebuild `cliente1_backend` + `cliente1_frontend`
+- `core` → rebuild `eixo_backend` + `eixo_frontend` + nginx-proxy
+- `sandbox` → rebuild `sandbox_backend` + `sandbox_frontend`
+- `client-bravo` → rebuild `bravo_backend` + `bravo_frontend`
 
 ### 🧪 Teste Local
 

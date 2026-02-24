@@ -1,0 +1,53 @@
+{
+    "id": "b2041304-cb0f-4230-b47f-a7a90ba110df",
+    "key": "campaigns",
+    "version": "1.0.0",
+    "name": "Campanhas",
+    "description": "Gestão de campanhas BRAVO com estados controlados e vigência.",
+    "menuItems": [
+        {
+            "id": "b2041304-cb0f-4230-b47f-a7a90ba110e0",
+            "title": "Campanhas",
+            "icon": "Megaphone",
+            "route": "/campaigns",
+            "permissions": {
+                "GET": "campaigns_read",
+                "description": "Visualização da lista de campanhas."
+            },
+            "key": "campaigns-list"
+        }
+    ],
+    "apis": [
+        {
+            "name": "Campaigns API",
+            "description": "API para gestão de campanhas.",
+            "type": "interna",
+            "contextPath": "/api/v1/campaigns",
+            "status": "ativa",
+            "permissions": {
+                "GET": "campaigns_read",
+                "POST": "campaigns_write",
+                "PATCH": "campaigns_write",
+                "DELETE": "campaigns_write",
+                "description": "Permite visualizar e gerenciar campanhas."
+            }
+        }
+    ],
+    "dependencies": [
+        {
+            "id": "c5982845-f0d5-430c-99d9-69317929424e",
+            "name": "Gestão de Usuários"
+        }
+    ],
+    "releaseNotes": [
+        {
+            "version": "1.0.0",
+            "notes": [
+                "Implementação inicial do módulo de Campanhas",
+                "CRUD completo com suporte a Soft Delete",
+                "Integração com Auditoria baseada em eventos",
+                "Validação de vigência (Data Início <= Data Fim)"
+            ]
+        }
+    ]
+}

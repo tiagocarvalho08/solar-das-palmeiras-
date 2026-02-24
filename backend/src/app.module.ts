@@ -52,6 +52,7 @@ import { KanbanModule } from './modules/kanban/kanban.module';
 import { Squad } from './modules/kanban/entities/squad.entity';
 import { SquadMember } from './modules/kanban/entities/squad-member.entity';
 import { PortalModule } from './modules/portal/portal.module';
+import { CampaignsModule } from './modules/campaigns/campaigns.module';
 
 @Module({
   imports: [
@@ -118,6 +119,7 @@ import { PortalModule } from './modules/portal/portal.module';
     DriveModule,
     KanbanModule,
     PortalModule,
+    CampaignsModule,
   ],
   controllers: [AppController],
   providers: [
