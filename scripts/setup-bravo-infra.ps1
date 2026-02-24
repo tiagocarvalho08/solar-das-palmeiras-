@@ -3,10 +3,10 @@
 # Faz o resize do disco e configura o SSL na EC2 via SSH
 # ==============================================================================
 
-# --- CONFIGURAÇÃO ---
-$SSH_USER = "ubuntu"
-$SSH_HOST = "3.144.175.177"
-$SSH_KEY = "C:\Ulisses\eixoKeys.pem" 
+# --- CARREGAR CONFIGURAÇÃO ---
+$ConfigPath = Join-Path $PSScriptRoot "config-ssh.ps1"
+if (Test-Path $ConfigPath) { . $ConfigPath }
+else { Write-Error "Arquivo de configuração não encontrado: $ConfigPath"; exit }
 
 # --- FUNÇÃO EXECUTAR SSH ---
 function Invoke-SSHCommand {
