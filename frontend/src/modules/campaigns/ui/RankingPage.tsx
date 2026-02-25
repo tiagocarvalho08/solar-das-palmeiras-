@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Trophy, Users, BarChart3 } from 'lucide-react';
 import { Button, useToast } from '../../../core/ui';
@@ -63,7 +63,6 @@ const ScoreBar: React.FC<{
                     style={{ color: color3, fontSize: isTop3 ? '0.875rem' : '0.8rem' }}
                 >
                     {goal.participantName.toUpperCase()}
-                    {goal.groupName ? ` - ${goal.groupName.toUpperCase()}` : ''}
                 </div>
                 <div className="relative w-full h-3 rounded-full overflow-hidden" style={{ backgroundColor: 'rgba(255,255,255,0.15)' }}>
                     <div
@@ -157,7 +156,6 @@ const GroupSection: React.FC<{
 // ─── Página principal ───
 export const RankingPage: React.FC = () => {
     const { id } = useParams<{ id: string }>();
-    const navigate = useNavigate();
     const { t } = useTranslation(['campaigns', 'common']);
     const { error } = useToast();
 
@@ -225,11 +223,11 @@ export const RankingPage: React.FC = () => {
                 <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => navigate(-1)}
+                    onClick={() => window.close()}
                     className="mb-4"
                     style={{ color: c3 }}
                 >
-                    <ArrowLeft size={16} className="mr-1" /> {t('common:back')}
+                    <ArrowLeft size={16} className="mr-1" /> {t('common:close')}
                 </Button>
 
                 {/* Header com logo */}

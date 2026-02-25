@@ -28,6 +28,7 @@ import { KanbanModule } from './modules/kanban/ui/KanbanModule';
 import { PortalModule } from './modules/portal/PortalModule';
 import { CampaignsModule } from './modules/campaigns/CampaignsModule';
 import { PortalRenderer } from './modules/portal/ui/PortalRenderer';
+import { RankingPage } from './modules/campaigns/ui/RankingPage';
 import { UnsubscribePage } from './modules/email/UnsubscribePage';
 import { AuthProvider, useAuth } from './modules/auth/context/AuthContext';
 import { LoginPage } from './modules/auth/ui/LoginPage';
@@ -60,6 +61,7 @@ function App() {
                 <Route path="/unauthorized" element={<UnauthorizedPage />} />
                 <Route path="/unsubscribe" element={<UnsubscribePage />} />
                 <Route path="/p/:slug" element={<PortalRenderer />} />
+                <Route path="/campaigns/view-ranking/:id" element={<ProtectedRoute><RankingPage /></ProtectedRoute>} />
 
                 <Route path="/" element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
                   <Route index element={<HomePage />} />

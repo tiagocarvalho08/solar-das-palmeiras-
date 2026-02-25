@@ -255,7 +255,7 @@ export const CampaignForm: React.FC = () => {
                         <HistoryIcon size={18} className="mr-2" />
                         {t('campaigns:manageGoals')}
                     </Button>
-                    <Button variant="outline" onClick={() => navigate(`/campaigns/${id}/ranking`)}>
+                    <Button variant="outline" onClick={() => window.open(`/campaigns/view-ranking/${id}`, '_blank')}>
                         <Trophy size={18} className="mr-2" />
                         {t('campaigns:ranking')}
                     </Button>
