@@ -54,6 +54,11 @@ describe('DriveService', () => {
     });
 
     describe('getDownloadStream', () => {
+        /**
+         * TESTE: throw UnauthorizedException if file is RESTRICTED
+         * CENÁRIO: O arquivo no Drive é 'restricted' e a requisição não possui usuário autenticado.
+         * RESULTADO ESPERADO: Deve lançar UnauthorizedException, protegendo o arquivo mesmo em rotas públicas.
+         */
         it('should throw UnauthorizedException if file is RESTRICTED and no user is provided', async () => {
             const mockFile = {
                 id: 'file-id',
@@ -67,6 +72,11 @@ describe('DriveService', () => {
                 .rejects.toThrow(UnauthorizedException);
         });
 
+        /**
+     * TESTE: allow download if file is PUBLIC
+     * CENÁRIO: O arquivo no Drive possui access_type 'public'.
+     * RESULTADO ESPERADO: O download deve ser permitido sem necessidade de token (usuário nulo).
+     */
         it('should allow download if file is PUBLIC and no user is provided', async () => {
             const mockFile = {
                 id: 'file-id',
@@ -83,6 +93,11 @@ describe('DriveService', () => {
             expect(result.mime_type).toBe('image/png');
         });
 
+        /**
+     * TESTE: allow download if file is RESTRICTED and user IS provided
+     * CENÁRIO: O arquivo é protegido, mas a requisição provê um usuário autenticado.
+     * RESULTADO ESPERADO: O acesso deve ser concedido normalmente.
+     */
         it('should allow download if file is RESTRICTED and user IS provided', async () => {
             const mockFile = {
                 id: 'file-id',

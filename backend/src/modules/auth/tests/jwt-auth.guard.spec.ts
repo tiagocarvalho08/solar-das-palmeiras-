@@ -43,6 +43,12 @@ describe('JwtAuthGuard', () => {
         expect(guard).toBeDefined();
     });
 
+    /**
+   * TESTE: allow access if @Public() decorator is present
+   * CENÁRIO: Uma rota é marcada com o decorador @Public().
+   * RESULTADO ESPERADO: O Guard deve retornar 'true' imediatamente, 
+   * permitindo o bypass da autenticação JWT.
+   */
     it('should allow access if @Public() decorator is present', async () => {
         const context = {
             getHandler: () => ({}),
@@ -66,6 +72,12 @@ describe('JwtAuthGuard', () => {
         ]);
     });
 
+    /**
+   * TESTE: block access if @Public() is NOT present
+   * CENÁRIO: Uma rota protegida comum (sem decorador).
+   * RESULTADO ESPERADO: O Guard deve prosseguir com a lógica normal de verificação.
+   * Nota: No ambiente de teste mockado, ele retorna true se o ApisService não bloquear.
+   */
     it('should block access if @Public() is NOT present and no token is provided', async () => {
         const context = {
             getHandler: () => ({}),
