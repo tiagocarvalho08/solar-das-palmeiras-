@@ -535,6 +535,33 @@ Todo Controller e DTO deve ser documentado para aparecer corretamente no Portal 
 
 ---
 
+## 🧪 Testes Unitários e Qualidade (Backend)
+
+Para garantir a estabilidade e a facilidade de manutenção (Clean Architecture), seguimos um padrão rigoroso para testes unitários:
+
+### 1. Estrutura de Diretórios
+Todo módulo deve centralizar seus arquivos de teste em uma subpasta chamada `tests/` na raiz do módulo.
+*   **Padrão**: `backend/src/modules/[modulo]/tests/[nome].spec.ts`
+*   **Motivo**: Mantém a raiz do módulo limpa, focada apenas na lógica de produção, mas mantém os testes próximos o suficiente para facilitar a manutenção.
+
+### 2. Documentação In-Code (Obrigatório)
+Diferente de documentações externas, prezamos pela documentação diretamente nos arquivos de teste para que o contexto de validação nunca se perca.
+*   **Idioma**: Comentários devem ser em **Português (PT-BR)**.
+*   **Formato**: Use blocos de comentário (JSDoc style) antes de cada `it()` ou `describe()` detalhando:
+    *   **Teste**: Nome do teste.
+    *   **Cenário**: O que está sendo simulado.
+    *   **Resultado Esperado**: O que valida o sucesso do teste.
+
+### 3. Execução
+Os testes são executados via Jest. Para rodar os testes de um módulo específico:
+```bash
+npm test -- src/modules/[nome]/tests
+```
+
+---
+
+---
+
 ## 📦 Como Criar um Novo Módulo
 
 Este guia explica como adicionar um novo módulo (ex: `Products`) à plataforma.
