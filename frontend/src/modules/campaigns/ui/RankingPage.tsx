@@ -181,11 +181,16 @@ const MyNumbersCard: React.FC<{
             <div className="flex flex-wrap justify-between items-center gap-4">
                 {/* Título e Grupo */}
                 <div>
-                    <h3 className="text-xl font-bold flex items-center gap-2" style={{ color: color3 }}>
-                        <BarChart3 size={20} style={{ color: color2 }} />
+                    <h2 className="text-2xl font-black mb-1" style={{ color: color3 }}>
+                        {item.participantName.toUpperCase()}
+                    </h2>
+                    <h3 className="text-sm font-bold flex items-center gap-2" style={{ color: color3 }}>
+                        <BarChart3 size={16} style={{ color: color2 }} />
                         {t('campaigns:myNumbers.title')} — {item.goalType}
+                        <span className="opacity-40 font-normal">|</span>
+                        <span className="opacity-70">{item.participantCode}</span>
                     </h3>
-                    <p className="text-sm opacity-70" style={{ color: color3 }}>
+                    <p className="text-xs opacity-60 mt-1" style={{ color: color3 }}>
                         {item.groupName}
                     </p>
                 </div>

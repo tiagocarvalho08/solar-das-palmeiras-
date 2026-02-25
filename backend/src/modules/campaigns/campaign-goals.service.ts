@@ -581,6 +581,8 @@ export class CampaignGoalsService {
         // Mapear para o formato de resposta
         const results = goals.map((goal) => ({
             rankingPosition: goal.rankingPosition,
+            participantCode: goal.participantCode,
+            participantName: goal.participantName,
             goalType: (goal as any).goalImport?.goalType,
             groupName: goal.groupName,
             goalValue: goal.goalValue,

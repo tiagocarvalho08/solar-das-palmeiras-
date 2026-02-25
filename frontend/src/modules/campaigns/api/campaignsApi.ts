@@ -127,6 +127,8 @@ export const campaignsApi = {
 
 export interface IndividualNumber {
     rankingPosition?: number;
+    participantCode: string;
+    participantName: string;
     goalType: string;
     groupName: string;
     goalValue: string;
