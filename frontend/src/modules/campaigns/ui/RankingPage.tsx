@@ -156,10 +156,9 @@ const GroupSection: React.FC<{
 // ─── Card de Números Individuais do Participante ───
 const MyNumbersCard: React.FC<{
     item: any; // IndividualNumber
-    color1: string;
     color2: string;
     color3: string;
-}> = ({ item, color1, color2, color3 }) => {
+}> = ({ item, color2, color3 }) => {
     const { t } = useTranslation(['campaigns']);
 
     const fmtDtTime = (d: string) =>
@@ -347,7 +346,6 @@ export const RankingPage: React.FC = () => {
                             <MyNumbersCard
                                 key={idx}
                                 item={item}
-                                color1={c1}
                                 color2={c2}
                                 color3={c3}
                             />
