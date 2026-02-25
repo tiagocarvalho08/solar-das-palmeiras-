@@ -3,6 +3,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { DriveService } from './drive.service';
 import { ApiTags, ApiOperation, ApiResponse, ApiConsumes, ApiBody, ApiBearerAuth, ApiParam } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { Public } from '../auth/public.decorator';
 import { PaginationDto } from '../../common/dto/pagination.dto';
 import { CreateDriveFileDto, UploadVersionDto, UpdateDriveFileDto } from './dto/drive.dto';
 import type { Response } from 'express';
@@ -70,10 +71,11 @@ export class DriveController {
         return this.driveService.uploadNewVersion(id, dto, file, req.user);
     }
 
+    @Public()
     @Get(':id/download')
     @ApiOperation({ summary: 'Baixar última versão' })
-    async download(@Param('id', ParseUUIDPipe) id: string, @Res({ passthrough: true }) res: Response) {
-        const { stream, mime_type, name } = await this.driveService.getDownloadStream(id);
+    async download(@Param('id', ParseUUIDPipe) id: string, @Request() req: any, @Res({ passthrough: true }) res: Response) {
+        const { stream, mime_type, name } = await this.driveService.getDownloadStream(id, undefined, req.user);
         res.set({
             'Content-Type': mime_type,
             'Content-Disposition': `attachment; filename="${name}"`,
@@ -81,14 +83,16 @@ export class DriveController {
         return new StreamableFile(stream);
     }
 
+    @Public()
     @Get(':id/versions/:v/download')
     @ApiOperation({ summary: 'Baixar versão específica' })
     async downloadVersion(
         @Param('id', ParseUUIDPipe) id: string,
         @Param('v', ParseIntPipe) v: number,
+        @Request() req: any,
         @Res({ passthrough: true }) res: Response
     ) {
-        const { stream, mime_type, name } = await this.driveService.getDownloadStream(id, v);
+        const { stream, mime_type, name } = await this.driveService.getDownloadStream(id, v, req.user);
         res.set({
             'Content-Type': mime_type,
             'Content-Disposition': `attachment; filename="${name}"`,

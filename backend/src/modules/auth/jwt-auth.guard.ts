@@ -1,6 +1,8 @@
 import { Injectable, CanActivate, ExecutionContext, UnauthorizedException } from '@nestjs/common';
 import * as jwt from 'jsonwebtoken';
 import { ApisService } from '../../modules/modules/apis.service';
+import { Reflector } from '@nestjs/core';
+import { IS_PUBLIC_KEY } from './public.decorator';
 
 import { ModuleRef } from '@nestjs/core';
 
@@ -8,9 +10,22 @@ import { ModuleRef } from '@nestjs/core';
 export class JwtAuthGuard implements CanActivate {
     private apisService: ApisService;
 
-    constructor(private moduleRef: ModuleRef) { }
+    constructor(
+        private moduleRef: ModuleRef,
+        private reflector: Reflector,
+    ) { }
 
     async canActivate(context: ExecutionContext): Promise<boolean> {
+        // 1. Verificar se a rota é marcada com @Public()
+        const isPublicDecorator = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
+            context.getHandler(),
+            context.getClass(),
+        ]);
+
+        if (isPublicDecorator) {
+            return true;
+        }
+
         if (!this.apisService) {
             try {
                 this.apisService = this.moduleRef.get(ApisService, { strict: false });
