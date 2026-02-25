@@ -1,6 +1,6 @@
 import { Injectable, BadRequestException, NotFoundException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, In } from 'typeorm';
 import { HttpService } from '@nestjs/axios';
 import { firstValueFrom } from 'rxjs';
 import * as XLSX from 'xlsx';
@@ -571,7 +571,7 @@ export class CampaignGoalsService {
         // Buscar metas do usuário nestas importações
         const goals = await this.goalRepository.find({
             where: {
-                importId: (importIds as any), // TypeORM In operator helper (simplificado)
+                importId: In(importIds),
                 userId: targetUserId,
             },
             relations: ['goalImport'],

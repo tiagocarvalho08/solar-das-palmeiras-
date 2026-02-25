@@ -139,7 +139,7 @@ export const GoalImportModal: React.FC<GoalImportModalProps> = ({
                 <div className="bg-blue-50 rounded-lg p-3">
                     <p className="text-xs font-medium text-blue-700 mb-1">{t('campaigns:goals.layoutTitle')}</p>
                     <p className="text-xs text-blue-600 font-mono">
-                        Código do participante; Nome do participante; Posição do ranking; Pontuação; Nome do Grupo; Valor do GAP
+                        Código do participante; Nome do participante; Posição do ranking; Pontuação; Nome do Grupo; Valor do GAP; Meta Individual
                     </p>
                 </div>
 
