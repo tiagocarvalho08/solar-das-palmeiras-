@@ -153,6 +153,86 @@ const GroupSection: React.FC<{
     );
 };
 
+// ─── Card de Números Individuais do Participante ───
+const MyNumbersCard: React.FC<{
+    item: any; // IndividualNumber
+    color1: string;
+    color2: string;
+    color3: string;
+}> = ({ item, color1, color2, color3 }) => {
+    const { t } = useTranslation(['campaigns']);
+
+    const fmtDtTime = (d: string) =>
+        new Date(d).toLocaleString('pt-BR', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+
+    return (
+        <div
+            className="rounded-xl p-5 shadow-2xl border border-white/10 backdrop-blur-md mb-6"
+            style={{
+                backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                borderLeft: `4px solid ${color2}`
+            }}
+        >
+            <div className="flex flex-wrap justify-between items-center gap-4">
+                {/* Título e Grupo */}
+                <div>
+                    <h3 className="text-xl font-bold flex items-center gap-2" style={{ color: color3 }}>
+                        <BarChart3 size={20} style={{ color: color2 }} />
+                        {t('campaigns:myNumbers.title')} — {item.goalType}
+                    </h3>
+                    <p className="text-sm opacity-70" style={{ color: color3 }}>
+                        {item.groupName}
+                    </p>
+                </div>
+
+                {/* Data de Atualização */}
+                <div className="text-right">
+                    <p className="text-[10px] uppercase tracking-widest opacity-60" style={{ color: color3 }}>
+                        {t('campaigns:myNumbers.updatedAt')}
+                    </p>
+                    <p className="text-sm font-medium" style={{ color: color3 }}>
+                        {fmtDtTime(item.updatedAt)}
+                    </p>
+                </div>
+            </div>
+
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+                {/* Posição */}
+                <div className="bg-white/5 rounded-lg p-3 text-center">
+                    <p className="text-[10px] uppercase opacity-60 mb-1" style={{ color: color3 }}>{t('campaigns:myNumbers.position')}</p>
+                    <p className="text-2xl font-black" style={{ color: color2 }}>
+                        {item.rankingPosition ? `#${item.rankingPosition}` : '--'}
+                    </p>
+                </div>
+
+                {/* Meta */}
+                <div className="bg-white/5 rounded-lg p-3 text-center">
+                    <p className="text-[10px] uppercase opacity-60 mb-1" style={{ color: color3 }}>{t('campaigns:myNumbers.goal')}</p>
+                    <p className="text-xl font-bold" style={{ color: color3 }}>{item.goalValue || '--'}</p>
+                </div>
+
+                {/* Real */}
+                <div className="bg-white/5 rounded-lg p-3 text-center">
+                    <p className="text-[10px] uppercase opacity-60 mb-1" style={{ color: color3 }}>{t('campaigns:myNumbers.real')}</p>
+                    <p className="text-xl font-bold" style={{ color: color3 }}>{item.score || '--'}</p>
+                </div>
+
+                {/* GAP */}
+                <div className="bg-white/5 rounded-lg p-3 text-center">
+                    <p className="text-[10px] uppercase opacity-60 mb-1" style={{ color: color3 }}>{t('campaigns:myNumbers.gap')}</p>
+                    <p className="text-xl font-bold" style={{ color: color2 }}>{item.gapValue || '--'}</p>
+                </div>
+            </div>
+        </div>
+    );
+};
+
 // ─── Página principal ───
 export const RankingPage: React.FC = () => {
     const { id } = useParams<{ id: string }>();
@@ -160,6 +240,7 @@ export const RankingPage: React.FC = () => {
     const { error } = useToast();
 
     const [data, setData] = useState<RankingData | null>(null);
+    const [myNumbers, setMyNumbers] = useState<any[]>([]); // IndividualNumber[]
     const [loading, setLoading] = useState(true);
     const [logoUrl, setLogoUrl] = useState<string | null>(null);
 
@@ -171,12 +252,17 @@ export const RankingPage: React.FC = () => {
     const loadRanking = async () => {
         setLoading(true);
         try {
-            const result = await campaignsApi.getActiveRanking(id!);
-            setData(result);
+            const [rankingResult, numbersResult] = await Promise.all([
+                campaignsApi.getActiveRanking(id!),
+                campaignsApi.getMyNumbers(id!)
+            ]);
+
+            setData(rankingResult);
+            setMyNumbers(numbersResult);
 
             // Resolve logo URL via Drive
-            if (result.campaign.logoFileId) {
-                const url = driveApi.getDownloadUrl(result.campaign.logoFileId);
+            if (rankingResult.campaign.logoFileId) {
+                const url = driveApi.getDownloadUrl(rankingResult.campaign.logoFileId);
                 setLogoUrl(url);
             }
         } catch (err) {
@@ -202,7 +288,7 @@ export const RankingPage: React.FC = () => {
     const c3 = campaign.color3;
 
     return (
-        <div className="min-h-screen relative" style={{ background: `linear-gradient(135deg, ${c1} 0%, ${adjustColor(c1, -40)} 100%)` }}>
+        <div className="min-h-screen relative pb-10" style={{ background: `linear-gradient(135deg, ${c1} 0%, ${adjustColor(c1, -40)} 100%)` }}>
             {/* Decoração superior com cor2 */}
             <div
                 className="absolute top-0 left-0 w-full h-40 opacity-40"
@@ -231,27 +317,48 @@ export const RankingPage: React.FC = () => {
                 </Button>
 
                 {/* Header com logo */}
-                <div className="text-center mb-8">
+                <div className="text-center mb-10">
                     {logoUrl && (
                         <div className="flex justify-center mb-4">
                             <img
                                 src={logoUrl}
                                 alt={campaign.name}
-                                className="max-h-24 object-contain drop-shadow-lg"
+                                className="max-h-24 object-contain"
                                 style={{ filter: 'drop-shadow(0 4px 12px rgba(0,0,0,0.3))' }}
                             />
                         </div>
                     )}
                     <h1
-                        className="text-3xl md:text-4xl font-extrabold tracking-tight"
+                        className="text-3xl md:text-5xl font-extrabold tracking-tight"
                         style={{ color: c3, textShadow: '0 2px 12px rgba(0,0,0,0.3)' }}
                     >
-                        <Trophy className="inline-block mr-2 mb-1" size={32} />
-                        {campaign.name}
+                        <Trophy className="inline-block mr-3 mb-1" size={40} />
+                        {campaign.name.toUpperCase()}
                     </h1>
-                    <p className="text-sm mt-1 opacity-80" style={{ color: c3 }}>
+                    <p className="text-sm mt-2 opacity-80 uppercase tracking-widest font-bold" style={{ color: c3 }}>
                         {fmtDate(campaign.startDate)} — {fmtDate(campaign.endDate)}
                     </p>
+                </div>
+
+                {/* Meus Números (Cards) */}
+                <div className="mb-12">
+                    {myNumbers.length > 0 ? (
+                        myNumbers.map((item, idx) => (
+                            <MyNumbersCard
+                                key={idx}
+                                item={item}
+                                color1={c1}
+                                color2={c2}
+                                color3={c3}
+                            />
+                        ))
+                    ) : (
+                        <div className="text-center py-6 px-4 bg-black/20 rounded-xl border border-white/5">
+                            <p className="text-sm italic opacity-60" style={{ color: c3 }}>
+                                {t('campaigns:myNumbers.unavailable')}
+                            </p>
+                        </div>
+                    )}
                 </div>
 
                 {/* Seções de grupo */}

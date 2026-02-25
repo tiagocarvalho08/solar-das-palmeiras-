@@ -18,6 +18,7 @@ interface ParsedGoalRow {
     score: string;
     groupName: string;
     gapValue?: string;
+    goalValue?: string;
 }
 
 const EXPECTED_HEADERS = [
@@ -27,6 +28,7 @@ const EXPECTED_HEADERS = [
     'Pontuação',
     'Nome do Grupo',
     'Valor do GAP',
+    'Meta Individual',
 ];
 
 @Injectable()
@@ -112,6 +114,7 @@ export class CampaignGoalsService {
                 score: row.score,
                 groupName: row.groupName, // <--- Importante: o grupo vem da linha
                 gapValue: row.gapValue,
+                goalValue: row.goalValue,
                 userId: row.userId,
             }),
         );
@@ -304,6 +307,7 @@ export class CampaignGoalsService {
                 score: cols[3],
                 groupName: cols[4],
                 gapValue: cols[5] || undefined,
+                goalValue: cols[6] || undefined,
             });
         }
 
@@ -345,6 +349,7 @@ export class CampaignGoalsService {
                 score: String(cols[3] ?? '').trim(),
                 groupName: String(cols[4] ?? '').trim(),
                 gapValue: cols[5] ? String(cols[5]).trim() : undefined,
+                goalValue: cols[6] ? String(cols[6]).trim() : undefined,
             });
         }
 
@@ -353,9 +358,9 @@ export class CampaignGoalsService {
 
     private validateHeaders(headers: string[]) {
         // Relaxado (v1.2.1): Valida apenas a quantidade mínima de colunas, ignorando o texto dos nomes.
-        if (headers.length < 6) {
+        if (headers.length < 7) {
             throw new BadRequestException(
-                `Arquivo inválido. Esperado ao menos 6 colunas, encontrado: ${headers.length}.`,
+                `Arquivo inválido. Esperado ao menos 7 colunas, encontrado: ${headers.length}.`,
             );
         }
     }
@@ -530,6 +535,74 @@ export class CampaignGoalsService {
             },
             groups: Array.from(groupsMap.values()),
         };
+    }
+
+    /**
+     * Retorna os números individuais de um participante na campanha.
+     * Somente o próprio usuário ou um administrador podem acessar.
+     */
+    async getMyNumbers(
+        campaignId: string,
+        targetUserId: string,
+        requestUserId: string,
+        isAdmin: boolean,
+    ) {
+        // Regra de segurança: Somente o próprio usuário ou administrador
+        if (targetUserId !== requestUserId && !isAdmin) {
+            throw new BadRequestException('Acesso negado aos números individuais deste usuário.');
+        }
+
+        const campaign = await this.campaignRepository.findOne({ where: { id: campaignId } });
+        if (!campaign) {
+            throw new NotFoundException('Campanha não encontrada.');
+        }
+
+        // Buscar importações ativas da campanha
+        const activeImports = await this.goalImportRepository.find({
+            where: { campaignId, isActive: true },
+        });
+
+        if (!activeImports.length) {
+            return [];
+        }
+
+        const importIds = activeImports.map((imp) => imp.id);
+
+        // Buscar metas do usuário nestas importações
+        const goals = await this.goalRepository.find({
+            where: {
+                importId: (importIds as any), // TypeORM In operator helper (simplificado)
+                userId: targetUserId,
+            },
+            relations: ['goalImport'],
+            order: { createdAt: 'DESC' },
+        });
+
+        // Mapear para o formato de resposta
+        const results = goals.map((goal) => ({
+            rankingPosition: goal.rankingPosition,
+            goalType: (goal as any).goalImport?.goalType,
+            groupName: goal.groupName,
+            goalValue: goal.goalValue,
+            score: goal.score,
+            gapValue: goal.gapValue,
+            updatedAt: goal.updatedAt,
+        }));
+
+        // Registro de Auditoria (Visualização)
+        await this.auditService.registerEvent({
+            operation: 'CAMPAIGN_INDIVIDUAL_NUMBERS_VIEWED',
+            moduleName: 'campaigns',
+            user: { id: requestUserId },
+            detail: {
+                campaignId,
+                targetUserId,
+                viewedAt: new Date(),
+                recordsFound: results.length,
+            },
+        });
+
+        return results;
     }
 }
 

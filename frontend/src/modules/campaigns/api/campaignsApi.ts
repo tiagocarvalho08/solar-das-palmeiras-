@@ -117,7 +117,23 @@ export const campaignsApi = {
         const response = await apiClient.get(`/campaigns/${campaignId}/ranking`);
         return response.data;
     },
+    getMyNumbers: async (id: string): Promise<IndividualNumber[]> => {
+        const response = await apiClient.get(`/campaigns/${id}/my-numbers`);
+        return response.data;
+    },
 };
+
+// ──────── Tipos de Números Individuais ────────
+
+export interface IndividualNumber {
+    rankingPosition?: number;
+    goalType: string;
+    groupName: string;
+    goalValue: string;
+    score: string;
+    gapValue?: string;
+    updatedAt: string;
+}
 
 // ──────── Tipos de Importação de Metas ────────
 

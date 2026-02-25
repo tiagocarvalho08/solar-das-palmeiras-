@@ -141,6 +141,15 @@ export const campaignsPt = {
         color3: 'Cor do Texto',
         previewHint: 'Preview das cores selecionadas',
     },
+    myNumbers: {
+        title: 'Meus Números',
+        position: 'Posição',
+        goal: 'Meta',
+        real: 'Valor Real',
+        gap: 'GAP',
+        updatedAt: 'Última Atualização',
+        unavailable: 'Números individuais indisponíveis para este participante.',
+    },
 };
 
 export const campaignsEn = {
@@ -283,5 +292,14 @@ export const campaignsEn = {
         color2: 'Secondary Color',
         color3: 'Text Color',
         previewHint: 'Preview of selected colors',
+    },
+    myNumbers: {
+        title: 'My Numbers',
+        position: 'Position',
+        goal: 'Goal',
+        real: 'Real Value',
+        gap: 'GAP',
+        updatedAt: 'Last Updated',
+        unavailable: 'Individual numbers unavailable for this participant.',
     },
 };
