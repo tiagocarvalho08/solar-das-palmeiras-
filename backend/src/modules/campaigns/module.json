@@ -1,7 +1,7 @@
 {
     "id": "b2041304-cb0f-4230-b47f-a7a90ba110df",
     "key": "campaigns",
-    "version": "1.2.0",
+    "version": "1.2.1",
     "name": "Campanhas",
     "description": "Gestão de campanhas BRAVO com estados controlados e vigência.",
     "menuItems": [
@@ -31,7 +31,8 @@
                 "POST": "campaigns_write",
                 "PATCH": "campaigns_write",
                 "DELETE": "campaigns_write",
-                "description": "Permite visualizar e gerenciar campanhas."
+                "GET_MY_NUMBERS": "campaign_individual_numbers_read",
+                "description": "Permite visualizar e gerenciar campanhas e acessar números individuais."
             }
         }
     ],
@@ -46,6 +47,15 @@
         }
     ],
     "releaseNotes": [
+        {
+            "version": "1.2.1",
+            "notes": [
+                "Implementação da visão de Números Individuais por participante",
+                "Cálculo de meta e GAP individualizado",
+                "Nova coluna 'Meta Individual' no processo de importação",
+                "Auditoria de visualização de números individuais por conformidade"
+            ]
+        },
         {
             "version": "1.2.0",
             "notes": [

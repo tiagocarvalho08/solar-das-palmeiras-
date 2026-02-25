@@ -37,6 +37,10 @@ export class CampaignGoal extends BaseEntity {
     @Column({ name: 'gap_value', type: 'varchar', length: 100, nullable: true })
     gapValue?: string;
 
+    @ApiProperty({ description: 'Meta Individual (campo livre)', required: false })
+    @Column({ name: 'goal_value', type: 'varchar', length: 100, nullable: true })
+    goalValue?: string;
+
     @ApiProperty({ description: 'ID do usuário vinculado no sistema', required: false })
     @Column({ name: 'user_id', type: 'uuid', nullable: true })
     userId?: string;

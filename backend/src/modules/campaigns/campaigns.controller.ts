@@ -145,4 +145,37 @@ export class CampaignsController {
     getActiveRanking(@Param('id') campaignId: string) {
         return this.campaignGoalsService.getActiveRanking(campaignId);
     }
+
+    @Get(':id/my-numbers')
+    @ApiOperation({ summary: 'Obter números individuais do participante logado na campanha' })
+    @ApiResponse({ status: 200 })
+    async getMyNumbers(
+        @Param('id') campaignId: string,
+        @Request() req,
+    ) {
+        const isAdmin = req.user.permissions?.includes('CAMPANHA_ADMIN') || false;
+        return this.campaignGoalsService.getMyNumbers(
+            campaignId,
+            req.user.id, // O participante logado busca por ele mesmo por padrão
+            req.user.id,
+            isAdmin,
+        );
+    }
+
+    @Get(':id/user-numbers/:userId')
+    @ApiOperation({ summary: 'Obter números individuais de um usuário específico (Requer CAMPANHA_ADMIN)' })
+    @ApiResponse({ status: 200 })
+    async getUserNumbers(
+        @Param('id') campaignId: string,
+        @Param('userId') targetUserId: string,
+        @Request() req,
+    ) {
+        const isAdmin = req.user.permissions?.includes('CAMPANHA_ADMIN') || false;
+        return this.campaignGoalsService.getMyNumbers(
+            campaignId,
+            targetUserId,
+            req.user.id,
+            isAdmin,
+        );
+    }
 }
