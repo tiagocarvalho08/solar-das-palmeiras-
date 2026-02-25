@@ -42,6 +42,10 @@ export interface Campaign {
         id: string;
         fullName: string;
     };
+    logoFileId?: string;
+    color1?: string;
+    color2?: string;
+    color3?: string;
     createdAt: string;
     updatedAt: string;
 }
@@ -79,5 +83,107 @@ export const campaignsApi = {
     },
     remove: async (id: string): Promise<void> => {
         await apiClient.delete(`/campaigns/${id}`);
-    }
+    },
+
+    // ──────── Importação de Metas ────────
+
+    importGoals: async (campaignId: string, groupType: string, goalType: string, file: File): Promise<GoalImport> => {
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('groupType', groupType);
+        formData.append('goalType', goalType);
+        const response = await apiClient.post(`/campaigns/${campaignId}/goals/import`, formData, {
+            headers: { 'Content-Type': 'multipart/form-data' },
+        });
+        return response.data;
+    },
+
+    getGoalImports: async (campaignId: string, params?: any): Promise<PaginatedResponse<GoalImport>> => {
+        const response = await apiClient.get(`/campaigns/${campaignId}/goals/imports`, { params });
+        return response.data;
+    },
+
+    getGoalsByImport: async (campaignId: string, importId: string, params?: any): Promise<PaginatedResponse<Goal>> => {
+        const response = await apiClient.get(`/campaigns/${campaignId}/goals/imports/${importId}`, { params });
+        return response.data;
+    },
+
+    restoreGoalImport: async (campaignId: string, importId: string): Promise<GoalImport> => {
+        const response = await apiClient.post(`/campaigns/${campaignId}/goals/imports/${importId}/restore`);
+        return response.data;
+    },
+
+    getActiveRanking: async (campaignId: string): Promise<RankingData> => {
+        const response = await apiClient.get(`/campaigns/${campaignId}/ranking`);
+        return response.data;
+    },
 };
+
+// ──────── Tipos de Importação de Metas ────────
+
+export interface GoalImport {
+    id: string;
+    campaignId: string;
+    groupType: string;
+    goalType: string;
+    version: number;
+    fileName: string;
+    totalRecords: number;
+    isActive: boolean;
+    importedById: string;
+    importedByName: string;
+    createdAt: string;
+    updatedAt: string;
+}
+
+export interface Goal {
+    id: string;
+    importId: string;
+    participantCode: string;
+    participantName: string;
+    rankingPosition?: number;
+    score: string;
+    groupName: string;
+    gapValue?: string;
+    userId?: string;
+    createdAt: string;
+    updatedAt: string;
+}
+
+// ──────── Ranking Ativo ────────
+
+export interface RankingGoal {
+    id: string;
+    participantCode: string;
+    participantName: string;
+    rankingPosition?: number;
+    score: string;
+    groupName: string;
+    gapValue?: string;
+    userId?: string;
+}
+
+export interface RankingGroup {
+    groupType: string;
+    goalType: string;
+    version: number;
+    importId: string;
+    totalRecords: number;
+    goals: RankingGoal[];
+}
+
+export interface RankingCampaignData {
+    id: string;
+    name: string;
+    startDate: string;
+    endDate: string;
+    logoFileId?: string;
+    color1: string;
+    color2: string;
+    color3: string;
+}
+
+export interface RankingData {
+    campaign: RankingCampaignData;
+    groups: RankingGroup[];
+}
