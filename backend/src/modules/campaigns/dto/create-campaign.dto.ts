@@ -48,4 +48,24 @@ export class CreateCampaignDto {
     @IsUUID()
     @IsNotEmpty()
     clientResponsibleId: string;
+
+    @ApiProperty({ description: 'ID do logo no Drive', required: false })
+    @IsString()
+    @IsOptional()
+    logoFileId?: string;
+
+    @ApiProperty({ description: 'Cor principal', required: false })
+    @IsString()
+    @IsOptional()
+    color1?: string;
+
+    @ApiProperty({ description: 'Cor secundária', required: false })
+    @IsString()
+    @IsOptional()
+    color2?: string;
+
+    @ApiProperty({ description: 'Cor do texto', required: false })
+    @IsString()
+    @IsOptional()
+    color3?: string;
 }

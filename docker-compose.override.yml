@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   postgres:
     networks:
@@ -26,4 +24,5 @@ services:
 
 networks:
   eixo-gateway:
-    driver: bridge
+    name: eixo-gateway
+    external: true

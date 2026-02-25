@@ -66,6 +66,24 @@ export class Campaign extends BaseEntity {
     @Column({ name: 'client_responsible_id' })
     clientResponsibleId: string;
 
+    // --- Personalização Visual ---
+
+    @ApiProperty({ description: 'ID do arquivo de logo no Drive', required: false })
+    @Column({ name: 'logo_file_id', type: 'uuid', nullable: true })
+    logoFileId?: string;
+
+    @ApiProperty({ description: 'Cor principal (hex)', required: false })
+    @Column({ name: 'color1', type: 'varchar', length: 9, nullable: true })
+    color1?: string;
+
+    @ApiProperty({ description: 'Cor secundária (hex)', required: false })
+    @Column({ name: 'color2', type: 'varchar', length: 9, nullable: true })
+    color2?: string;
+
+    @ApiProperty({ description: 'Cor terciária (hex)', required: false })
+    @Column({ name: 'color3', type: 'varchar', length: 9, nullable: true })
+    color3?: string;
+
     @ApiProperty({ description: 'Data de exclusão lógica' })
     @DeleteDateColumn({ name: 'deleted_at', nullable: true })
     deleted_at?: Date;
