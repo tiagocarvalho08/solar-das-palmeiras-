@@ -78,11 +78,10 @@ export class CampaignGoalsService {
         // Calcular próxima versão (usando groupType fixo ou 'MULTIPLE')
         const nextVersion = await this.getNextVersion(campaignId, groupType, goalType);
 
-        // Desativar versão ativa anterior
+        // Desativar TODAS as versões ativas anteriores da mesma campanha (v1.2.1)
         await this.goalImportRepository.update(
             {
                 campaignId,
-                goalType: goalType,
                 isActive: true,
             },
             { isActive: false },
@@ -353,12 +352,11 @@ export class CampaignGoalsService {
     }
 
     private validateHeaders(headers: string[]) {
-        for (let i = 0; i < EXPECTED_HEADERS.length; i++) {
-            if (!headers[i] || headers[i].toLowerCase() !== EXPECTED_HEADERS[i].toLowerCase()) {
-                throw new BadRequestException(
-                    `Cabeçalho inválido na coluna ${i + 1}. Esperado: "${EXPECTED_HEADERS[i]}", encontrado: "${headers[i] || '(vazio)'}".`,
-                );
-            }
+        // Relaxado (v1.2.1): Valida apenas a quantidade mínima de colunas, ignorando o texto dos nomes.
+        if (headers.length < 6) {
+            throw new BadRequestException(
+                `Arquivo inválido. Esperado ao menos 6 colunas, encontrado: ${headers.length}.`,
+            );
         }
     }
 

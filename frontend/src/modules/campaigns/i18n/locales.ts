@@ -70,6 +70,8 @@ export const campaignsPt = {
     // ──────── Importação de Metas por Grupo ────────
     goals: {
         importTitle: 'Importar Metas por Grupo',
+        historyTitle: 'Histórico de Importações',
+        newImport: 'Nova Importação',
         importDescription: 'Faça upload de um arquivo CSV ou Excel com as metas dos participantes. Cada importação gera uma nova versão do ranking.',
         importButton: 'Importar',
         viewGoals: 'Ver Metas',
@@ -212,6 +214,8 @@ export const campaignsEn = {
 
     goals: {
         importTitle: 'Import Goals by Group',
+        historyTitle: 'Import History',
+        newImport: 'New Import',
         importDescription: 'Upload a CSV or Excel file with participant goals. Each import creates a new ranking version.',
         importButton: 'Import',
         viewGoals: 'View Goals',
