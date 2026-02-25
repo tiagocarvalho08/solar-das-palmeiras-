@@ -4,6 +4,7 @@ import { PERMISSIONS_KEY, PermissionRequirement } from '../decorators/require-pe
 import { PermissionsService } from '../../modules/permissions/permissions.service';
 import { AuditService } from '../../modules/audit/audit.service';
 import { ApisService } from '../../modules/modules/apis.service';
+import { IS_PUBLIC_KEY } from '../../modules/auth/public.decorator';
 
 @Injectable()
 export class PermissionsGuard implements CanActivate {
@@ -19,6 +20,16 @@ export class PermissionsGuard implements CanActivate {
     private apisService: ApisService;
 
     async canActivate(context: ExecutionContext): Promise<boolean> {
+        // 1. Verificar se a rota é marcada com @Public()
+        const isPublicDecorator = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
+            context.getHandler(),
+            context.getClass(),
+        ]);
+
+        if (isPublicDecorator) {
+            return true;
+        }
+
         if (!this.apisService) {
             try {
                 this.apisService = this.moduleRef.get(ApisService, { strict: false });

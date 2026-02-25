@@ -56,7 +56,7 @@ export class UsersService {
 
         if (q) {
             qb.andWhere(
-                '(user.fullName ILIKE :q OR user.personalEmail ILIKE :q OR user.username ILIKE :qLike)',
+                '(user.fullName ILIKE :q OR user.personalEmail ILIKE :q OR user.username ILIKE :qLike OR user.employee_code ILIKE :qLike)',
                 { q: `%${q}%`, qLike: `%${q}%` }
             );
         }
@@ -138,7 +138,7 @@ export class UsersService {
         // Apply Simple Search (q)
         if (q) {
             qb.andWhere(
-                '(user.fullName ILIKE :q OR user.personalEmail ILIKE :q OR user.username ILIKE :qLike)',
+                '(user.fullName ILIKE :q OR user.personalEmail ILIKE :q OR user.username ILIKE :qLike OR user.employee_code ILIKE :qLike)',
                 { q: `%${q}%`, qLike: `%${q}%` }
             );
         }
