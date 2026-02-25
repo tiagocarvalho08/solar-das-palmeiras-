@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Save } from 'lucide-react';
+import { Save, Palette, Trophy, History as HistoryIcon } from 'lucide-react';
 import {
     Button,
     Input,
@@ -10,11 +10,14 @@ import {
     Select,
     AsyncSelect,
     DatePicker,
+    ColorPicker,
+    FileAttachment,
     useToast
 } from '../../../core/ui';
 import { campaignsApi, CampaignStatus, CampaignType } from '../api/campaignsApi';
 import { usersApi } from '../../users/api/usersApi';
 import { OrganizationalUnitApi } from '../../organizational-unit/api/organizational-unit.api';
+import { driveApi } from '../../drive/api/driveApi';
 
 interface FieldErrors {
     name?: string;
@@ -72,12 +75,18 @@ export const CampaignForm: React.FC = () => {
         endDate: '',
         bravoResponsibleId: '',
         clientUnitId: '',
-        clientResponsibleId: ''
+        clientResponsibleId: '',
+        logoFileId: '' as string | undefined,
+        color1: '#0066CC',
+        color2: '#E63946',
+        color3: '#FFFFFF',
     });
 
     const [selectedBravoUser, setSelectedBravoUser] = useState<any>(null);
     const [selectedClientUnit, setSelectedClientUnit] = useState<any>(null);
     const [selectedClientUser, setSelectedClientUser] = useState<any>(null);
+    const [logoFile, setLogoFile] = useState<File | null>(null);
+    const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | undefined>(undefined);
 
     useEffect(() => {
         if (isEdit) {
@@ -97,12 +106,21 @@ export const CampaignForm: React.FC = () => {
                 startDate: campaign.startDate,
                 endDate: campaign.endDate,
                 bravoResponsibleId: campaign.bravoResponsibleId,
-                clientUnitId: campaign.clientUnitId,
-                clientResponsibleId: campaign.clientResponsibleId
+                clientUnitId: campaign.clientUnitId || '',
+                clientResponsibleId: campaign.clientResponsibleId || '',
+                logoFileId: campaign.logoFileId || undefined,
+                color1: campaign.color1 || '#0066CC',
+                color2: campaign.color2 || '#E63946',
+                color3: campaign.color3 || '#FFFFFF',
             });
             setSelectedBravoUser(campaign.bravoResponsible);
             setSelectedClientUnit(campaign.clientUnit);
             setSelectedClientUser(campaign.clientResponsible);
+
+            // Preview do logo existente via Drive
+            if (campaign.logoFileId) {
+                setLogoPreviewUrl(driveApi.getDownloadUrl(campaign.logoFileId));
+            }
         } catch (err) {
             error(t('campaigns:errors.fetchOne'));
             navigate('/campaigns');
@@ -175,11 +193,24 @@ export const CampaignForm: React.FC = () => {
 
         setSaving(true);
         try {
+            // Upload do logo via Drive se houver arquivo novo
+            let submitData = { ...formData };
+            if (logoFile) {
+                const fd = new FormData();
+                fd.append('file', logoFile);
+                fd.append('name', `logo-campaign-${formData.name}`);
+                fd.append('description', 'Logo da campanha');
+                fd.append('origin_module', 'campaigns');
+                fd.append('access_type', 'public');
+                const driveFile = await driveApi.upload(fd);
+                submitData = { ...submitData, logoFileId: driveFile.id };
+            }
+
             if (isEdit) {
-                await campaignsApi.update(id!, formData);
+                await campaignsApi.update(id!, submitData);
                 success(t('campaigns:success.update'));
             } else {
-                await campaignsApi.create(formData);
+                await campaignsApi.create(submitData);
                 success(t('campaigns:success.create'));
             }
             navigate('/campaigns');
@@ -217,6 +248,19 @@ export const CampaignForm: React.FC = () => {
                 title={isEdit ? t('campaigns:edit') : t('campaigns:new')}
                 subtitle={isEdit ? t('campaigns:editDescription') : t('campaigns:newDescription')}
             />
+
+            {isEdit && (
+                <div className="flex gap-3 justify-end">
+                    <Button variant="outline" onClick={() => navigate(`/campaigns/${id}/goals`)}>
+                        <HistoryIcon size={18} className="mr-2" />
+                        {t('campaigns:manageGoals')}
+                    </Button>
+                    <Button variant="outline" onClick={() => navigate(`/campaigns/${id}/ranking`)}>
+                        <Trophy size={18} className="mr-2" />
+                        {t('campaigns:ranking')}
+                    </Button>
+                </div>
+            )}
 
             <form onSubmit={handleSubmit} className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
                 <div className="p-6 space-y-6">
@@ -346,6 +390,57 @@ export const CampaignForm: React.FC = () => {
                             {fieldErrors.clientResponsibleId && (
                                 <p className="mt-1 text-sm text-red-600">{fieldErrors.clientResponsibleId}</p>
                             )}
+                        </div>
+                    </div>
+
+                    {/* ──── Personalização Visual ──── */}
+                    <div className="border-t pt-6 mt-4" style={{ borderColor: 'var(--tertiary-color)' }}>
+                        <h3 className="text-lg font-semibold mb-4 flex items-center gap-2" style={{ color: 'var(--text-main)' }}>
+                            <Palette size={20} />
+                            {t('campaigns:customization.title')}
+                        </h3>
+                        <p className="text-sm mb-4" style={{ color: 'var(--text-secondary)' }}>
+                            {t('campaigns:customization.description')}
+                        </p>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div className="md:col-span-2">
+                                <FileAttachment
+                                    label={t('campaigns:customization.logo')}
+                                    accept=".png,.jpg,.jpeg,.webp,.svg"
+                                    hint={t('campaigns:customization.logoHint')}
+                                    previewUrl={logoPreviewUrl}
+                                    onChange={(file) => setLogoFile(file)}
+                                />
+                            </div>
+
+                            <ColorPicker
+                                label={t('campaigns:customization.color1')}
+                                value={formData.color1}
+                                onChange={(v) => setFormData({ ...formData, color1: v })}
+                            />
+
+                            <ColorPicker
+                                label={t('campaigns:customization.color2')}
+                                value={formData.color2}
+                                onChange={(v) => setFormData({ ...formData, color2: v })}
+                            />
+
+                            <ColorPicker
+                                label={t('campaigns:customization.color3')}
+                                value={formData.color3}
+                                onChange={(v) => setFormData({ ...formData, color3: v })}
+                            />
+
+                            {/* Preview de cores */}
+                            <div className="flex items-center gap-2">
+                                <div className="w-10 h-10 rounded-lg border" style={{ backgroundColor: formData.color1 }} />
+                                <div className="w-10 h-10 rounded-lg border" style={{ backgroundColor: formData.color2 }} />
+                                <div className="w-10 h-10 rounded-lg border" style={{ backgroundColor: formData.color3 }} />
+                                <span className="text-xs ml-2" style={{ color: 'var(--text-secondary)' }}>
+                                    {t('campaigns:customization.previewHint')}
+                                </span>
+                            </div>
                         </div>
                     </div>
                 </div>

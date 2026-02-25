@@ -20,6 +20,7 @@
     "dependencies": [
         {
             "id": "0192e21c-8b8a-7234-93e1-56781234a9b7",
+            "name": "Gestão de Módulos",
             "key": "modules"
         }
     ],

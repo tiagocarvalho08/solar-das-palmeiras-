@@ -70,6 +70,7 @@
     "dependencies": [
         {
             "id": "77665544-3322-1100-9988-aabbccddeeff",
+            "name": "Configuração",
             "key": "configuration"
         }
     ],
