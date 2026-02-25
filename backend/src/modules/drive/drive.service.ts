@@ -1,4 +1,4 @@
-import { Injectable, Logger, OnModuleInit, BadRequestException, NotFoundException, InternalServerErrorException } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit, BadRequestException, NotFoundException, InternalServerErrorException, UnauthorizedException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { DriveFile, AccessType } from './entities/drive-file.entity';
@@ -205,13 +205,19 @@ export class DriveService implements OnModuleInit {
         return savedVersion;
     }
 
-    async getDownloadStream(fileId: string, versionNumber?: number) {
+    async getDownloadStream(fileId: string, versionNumber?: number, user?: any) {
         let version: DriveFileVersion;
 
         if (versionNumber) {
             version = (await this.versionRepo.findOneBy({ file_id: fileId, version_number: versionNumber }))!;
         } else {
             const file = await this.findOne(fileId);
+
+            // Segurança: Se for restrito e não houver usuário, bloqueia (acesso anônimo em rota pública)
+            if (file.access_type === AccessType.RESTRICTED && !user) {
+                throw new UnauthorizedException('drive:errors.unauthorizedAccess');
+            }
+
             version = file.lastVersion!;
         }
 
