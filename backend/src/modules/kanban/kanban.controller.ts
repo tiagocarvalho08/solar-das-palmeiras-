@@ -37,7 +37,14 @@ export class KanbanController {
     @Get()
     @ApiOperation({ summary: 'Listar todas as squads' })
     @ApiResponse({ status: 200, description: 'Lista paginada de squads' })
-    async findAllSquads(@Query() paginationDto: PaginationDto): Promise<PaginatedResult<Squad>> {
+    async findAllSquads(@Query() paginationDto: PaginationDto, @Req() req: any): Promise<PaginatedResult<Squad>> {
+        // Se for uma requisição do Workspace, filtramos apenas as squads do usuário
+        // Podemos usar um flag nas query params ou simplesmente sempre passar o userId e o serviço decide.
+        // Dado o pedido "no workspace o combo de equipe deve filtrar as equipes que o usuário é integrante",
+        // vamos garantir que o userId vá no filtro se solicitado.
+        if (!paginationDto.filters) paginationDto.filters = {};
+        paginationDto.filters.userId = req.user.id;
+
         return this.kanbanService.findAllSquads(paginationDto);
     }
 

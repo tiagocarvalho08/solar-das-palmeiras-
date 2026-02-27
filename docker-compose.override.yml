@@ -1,4 +1,8 @@
 services:
+  nginx-proxy:
+    volumes:
+      - ./nginx-proxy-frontend-only.conf:/etc/nginx/conf.d/default.conf:ro
+
   postgres:
     networks:
       eixo-gateway:

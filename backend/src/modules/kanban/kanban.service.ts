@@ -116,12 +116,15 @@ export class KanbanService implements OnModuleInit {
     async findAllSquads(paginationDto: PaginationDto): Promise<PaginatedResult<Squad>> {
         const { page = 1, limit = 10, q, filters, sort, order = Order.ASC } = paginationDto;
 
+        // Separar filtros customizados dos filtros genéricos de coluna
+        const { onlyMySquads, userId, ...columnFilters } = filters || {} as any;
+
         const qb = this.squadRepository.createQueryBuilder('squad')
             .leftJoin('squad.members', 'members')
             .addSelect('COUNT(members.id)', 'membersCount')
             .groupBy('squad.id');
 
-        TypeORMQueryBuilder.applyFilters(qb, filters);
+        TypeORMQueryBuilder.applyFilters(qb, columnFilters);
 
         if (q) {
             qb.andWhere('squad.name ILIKE :q', { q: `%${q}%` });
@@ -135,7 +138,16 @@ export class KanbanService implements OnModuleInit {
 
         // Get total before pagination
         const countQb = this.squadRepository.createQueryBuilder('squad');
-        TypeORMQueryBuilder.applyFilters(countQb, filters);
+
+        // Filter by member if userId is provided
+        this.logger.log(`[findAllSquads] onlyMySquads=${onlyMySquads} (${typeof onlyMySquads}), userId=${userId} (${typeof userId})`);
+        if (onlyMySquads && userId) {
+            this.logger.log(`[findAllSquads] Applying INNER JOIN filter for userId=${userId}`);
+            qb.innerJoin('squad.members', 'm', 'm.userId = :userId', { userId });
+            countQb.innerJoin('squad.members', 'm', 'm.userId = :userId', { userId });
+        }
+
+        TypeORMQueryBuilder.applyFilters(countQb, columnFilters);
         if (q) {
             countQb.andWhere('squad.name ILIKE :q', { q: `%${q}%` });
         }
@@ -717,7 +729,10 @@ export class KanbanService implements OnModuleInit {
 
     async findCardsBySquadId(squadId: string): Promise<Card[]> {
         return this.cardRepository.find({
-            where: { lane: { sprint: { squadId: squadId } } },
+            where: {
+                lane: { sprint: { squadId: squadId } },
+                status: Not('CANCELED'),
+            },
             relations: ['lane', 'lane.sprint', 'type'],
             order: { order: 'ASC' }
         });
@@ -725,7 +740,10 @@ export class KanbanService implements OnModuleInit {
 
     async findCardsByLaneId(laneId: string): Promise<Card[]> {
         return this.cardRepository.find({
-            where: { laneId },
+            where: {
+                laneId,
+                status: Not('CANCELED'),
+            },
             order: { order: 'ASC' },
             relations: ['assignee'],
         });

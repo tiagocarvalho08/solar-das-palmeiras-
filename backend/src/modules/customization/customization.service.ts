@@ -160,7 +160,7 @@ export class CustomizationService implements OnModuleInit {
         }
 
         // Handle simple fields
-        if (newSettings.title) settingsToUpdate.title = newSettings.title;
+        if (newSettings.title !== undefined) settingsToUpdate.title = newSettings.title;
         if (newSettings.primaryColor) settingsToUpdate.primaryColor = newSettings.primaryColor;
         if (newSettings.inputBackgroundColor) settingsToUpdate.inputBackgroundColor = newSettings.inputBackgroundColor;
         if (newSettings.logoUrl) settingsToUpdate.logoUrl = newSettings.logoUrl;
