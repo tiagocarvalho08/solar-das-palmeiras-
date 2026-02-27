@@ -92,6 +92,14 @@ export class AuthService implements OnModuleInit {
                     type: 'number',
                     defaultValue: '15', // minutos
                     scope: 'GLOBAL',
+                },
+                {
+                    key: 'login_page_version',
+                    labelI18nKey: 'auth:config.login_page_version',
+                    type: 'select',
+                    options: ['V1', 'V2'],
+                    defaultValue: 'V1',
+                    scope: 'GLOBAL',
                 }
             ]
         });
@@ -321,19 +329,15 @@ export class AuthService implements OnModuleInit {
         }
 
         const user = await this.usersService.findOne(userId); // Ensure user exists
-
-        // Update User
-        // We need to expose a method in UsersService to update secrets specifically or use update method
-        // Using a direct repo access via service would be better but let's see what UsersService exposes
-        // UsersService.update takes UpdateUserDto. Does it allow mfaSecret?
-        // Checking User Entity: mfaSecret is a column. UpdateUserDto usually filters.
-        // I might need to add a specialized method in UsersService or cast to any if necessary, 
-        // but cleaner is to add setMfaSecret in UsersService. 
-        // For now, I'll rely on UsersService generic update if it allows, or add a method there too.
-
-        // Wait, UsersService is imported. Let's assume I need to add a method there.
         await this.usersService.enableMfa(userId, secret);
 
         return this.generateTokens(user, false); // Enable MFA doesn't usually remember me, default false
+    }
+
+    async getPublicConfig() {
+        const version = await this.configService.getValue('auth', 'login_page_version');
+        return {
+            loginPageVersion: version || 'V1'
+        };
     }
 }

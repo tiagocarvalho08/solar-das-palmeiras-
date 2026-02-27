@@ -2,11 +2,19 @@ import { Controller, Post, Body, Get, UseGuards, Req, BadRequestException, Unaut
 import { AuthService } from './auth.service';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from './jwt-auth.guard';
+import { Public } from './public.decorator';
 
 @ApiTags('Authentication')
 @Controller({ path: 'auth', version: '1' })
 export class AuthController {
     constructor(private readonly authService: AuthService) { }
+
+    @Public()
+    @Get('config')
+    @ApiOperation({ summary: 'Obter configurações públicas de autenticação' })
+    async getConfig() {
+        return this.authService.getPublicConfig();
+    }
 
     @Post('login')
     @ApiOperation({ summary: 'Login local com usuário e senha' })

@@ -57,7 +57,7 @@ export const WorkspacePage: React.FC = () => {
     useEffect(() => {
         const fetchSquads = async () => {
             try {
-                const res = await kanbanApi.getAllSquads();
+                const res = await kanbanApi.getAllSquads({ filters: { onlyMySquads: true } });
                 setSquads(res.data);
 
                 if (res.data.length > 0) {

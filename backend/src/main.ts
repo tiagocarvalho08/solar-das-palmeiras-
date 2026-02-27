@@ -10,6 +10,11 @@ async function bootstrap() {
 
   app.setGlobalPrefix('api');
 
+  // Increase payload limit for large files (e.g., CSV imports, Drive uploads)
+  const express = require('express');
+  app.use(express.json({ limit: '50mb' }));
+  app.use(express.urlencoded({ limit: '50mb', extended: true }));
+
   app.useGlobalFilters(new ApiExceptionFilter());
 
   app.useGlobalPipes(new ValidationPipe({
