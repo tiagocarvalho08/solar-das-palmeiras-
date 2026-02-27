@@ -11,6 +11,8 @@ export const campaignsPt = {
     deleteConfirmMessage: 'Tem certeza que deseja excluir esta campanha? Esta ação não pode ser desfeita (exclusão lógica).',
     ranking: 'Ver Ranking',
     manageGoals: 'Importar / Ver Metas',
+    importParticipants: 'Importar Participantes',
+    viewImportStatus: 'Ver Status da Importação',
 
     fields: {
         name: 'Nome da Campanha',
@@ -22,6 +24,10 @@ export const campaignsPt = {
         bravoResponsible: 'Responsável BRAVO',
         clientUnit: 'Unidade Cliente',
         clientResponsible: 'Responsável no Cliente',
+        code: 'Código',
+        email: 'E-mail',
+        confirmedAt: 'Confirmado em',
+        participantName: 'Nome do Participante',
     },
 
     placeholders: {
@@ -67,7 +73,6 @@ export const campaignsPt = {
         }
     },
 
-    // ──────── Importação de Metas por Grupo ────────
     goals: {
         importTitle: 'Importar Metas por Grupo',
         historyTitle: 'Histórico de Importações',
@@ -84,7 +89,7 @@ export const campaignsPt = {
         records: 'registros',
         noImports: 'Nenhuma importação realizada para esta campanha.',
         uploadHint: 'Clique para selecionar um arquivo CSV ou Excel (.xlsx)',
-        layoutTitle: 'Layout esperado do arquivo:',
+        layoutTitle: 'Layout esperado do arquivo - Separador ";":',
 
         fields: {
             groupType: 'Grupo',
@@ -113,6 +118,10 @@ export const campaignsPt = {
             groupName: 'Grupo',
             gapValue: 'GAP',
             linkedUser: 'Vínculo',
+            observations: 'Observações',
+            resendEmail: 'Reenviar E-mail',
+            email: 'E-mail',
+            confirmedAt: 'Confirmado em',
         },
 
         success: {
@@ -150,6 +159,40 @@ export const campaignsPt = {
         updatedAt: 'Última Atualização',
         unavailable: 'Números individuais indisponíveis para este participante.',
     },
+    monitoring: {
+        title: 'Monitoramento da Importação',
+        file: 'Arquivo',
+        summary: 'Resumo da Importação',
+        total: 'Total de Registros',
+        confirmed: 'Confirmados',
+        pending: 'Pendentes',
+        copyLink: 'Copiar Link de Confirmação',
+        linkCopied: 'Link copiado com sucesso!',
+        linkCopyError: 'Erro ao copiar link.',
+    },
+    import: {
+        participantsTitle: 'Importar Participantes',
+        participantsDescription: 'Faça upload de um arquivo CSV ou Excel com os dados dos participantes. O sistema criará os usuários e enviará os e-mails de confirmação.',
+        layoutTitle: 'Layout esperado do arquivo (Colunas A-L) - Separador ";":',
+        layoutDescription: 'A:Código, B:Nome, C:Email, D:Telefone, E:Unidade, F:CEP, G:Logradouro, H:Número, I:Complemento, J:Bairro, K:Cidade, L:Estado',
+        fileLabel: 'Arquivo (CSV ou Excel)',
+    },
+    alerts: {
+        fileRequired: 'Por favor, selecione um arquivo.',
+        importSuccess: 'Importação iniciada com sucesso!',
+        importError: 'Erro ao importar participantes.',
+    },
+    actions: {
+        cancel: 'Cancelar',
+        startImport: 'Iniciar Importação',
+        confirmData: 'Confirmar Dados',
+    },
+    confirmation: {
+        pageTitle: 'Confirmação de Dados do Participante',
+    },
+    legal: {
+        secureToken: 'Ambiente Seguro',
+    },
 };
 
 export const campaignsEn = {
@@ -165,6 +208,8 @@ export const campaignsEn = {
     deleteConfirmMessage: 'Are you sure you want to delete this campaign? This action cannot be undone.',
     ranking: 'View Ranking',
     manageGoals: 'Import / View Goals',
+    importParticipants: 'Import Participants',
+    viewImportStatus: 'View Import Status',
 
     fields: {
         name: 'Campaign Name',
@@ -176,6 +221,10 @@ export const campaignsEn = {
         bravoResponsible: 'BRAVO Responsible',
         clientUnit: 'Client Unit',
         clientResponsible: 'Client Responsible',
+        code: 'Code',
+        email: 'E-mail',
+        confirmedAt: 'Confirmed at',
+        participantName: 'Participant Name',
     },
 
     placeholders: {
@@ -237,7 +286,7 @@ export const campaignsEn = {
         records: 'records',
         noImports: 'No imports found for this campaign.',
         uploadHint: 'Click to select a CSV or Excel file (.xlsx)',
-        layoutTitle: 'Expected file layout:',
+        layoutTitle: 'Expected file layout - Separator ";":',
 
         fields: {
             groupType: 'Group',
@@ -265,6 +314,10 @@ export const campaignsEn = {
             groupName: 'Group',
             gapValue: 'GAP',
             linkedUser: 'Link',
+            observations: 'Observations',
+            resendEmail: 'Resend Email',
+            email: 'E-mail',
+            confirmedAt: 'Confirmed at',
         },
 
         success: {
@@ -301,5 +354,39 @@ export const campaignsEn = {
         gap: 'GAP',
         updatedAt: 'Last Updated',
         unavailable: 'Individual numbers unavailable for this participant.',
+    },
+    monitoring: {
+        title: 'Import Monitoring',
+        file: 'File',
+        summary: 'Import Summary',
+        total: 'Total Records',
+        confirmed: 'Confirmed',
+        pending: 'Pending',
+        copyLink: 'Copy Confirmation Link',
+        linkCopied: 'Link copied successfully!',
+        linkCopyError: 'Failed to copy link.',
+    },
+    import: {
+        participantsTitle: 'Import Participants',
+        participantsDescription: 'Upload a CSV or Excel file with participant data. The system will create users and send confirmation emails.',
+        layoutTitle: 'Expected file layout (Columns A-L) - Separator ";":',
+        layoutDescription: 'A:Code, B:Name, C:Email, D:Phone, E:Unit, F:Zip, G:Address, H:Number, I:Complement, J:District, K:City, L:State',
+        fileLabel: 'File (CSV or Excel)',
+    },
+    alerts: {
+        fileRequired: 'Please select a file.',
+        importSuccess: 'Import started successfully!',
+        importError: 'Error importing participants.',
+    },
+    actions: {
+        cancel: 'Cancel',
+        startImport: 'Start Import',
+        confirmData: 'Confirm Data',
+    },
+    confirmation: {
+        pageTitle: 'Participant Data Confirmation',
+    },
+    legal: {
+        secureToken: 'Secure Environment',
     },
 };

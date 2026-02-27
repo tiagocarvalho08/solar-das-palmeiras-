@@ -146,6 +146,13 @@ export class CampaignsController {
         return this.campaignGoalsService.getActiveRanking(campaignId);
     }
 
+    @Get(':id/participants')
+    @ApiOperation({ summary: 'Listar todos os participantes importados da campanha' })
+    @ApiResponse({ status: 200 })
+    findParticipantsByCampaign(@Param('id') campaignId: string) {
+        return this.campaignGoalsService.findParticipantsByCampaign(campaignId);
+    }
+
     @Get(':id/my-numbers')
     @ApiOperation({ summary: 'Obter números individuais do participante logado na campanha' })
     @ApiResponse({ status: 200 })

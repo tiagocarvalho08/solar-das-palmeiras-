@@ -18,6 +18,8 @@ import { campaignsApi, CampaignStatus, CampaignType } from '../api/campaignsApi'
 import { usersApi } from '../../users/api/usersApi';
 import { OrganizationalUnitApi } from '../../organizational-unit/api/organizational-unit.api';
 import { driveApi } from '../../drive/api/driveApi';
+import { ParticipantImportModal } from './ParticipantImportModal';
+import { Users as UsersIcon, Eye as EyeIcon } from 'lucide-react';
 
 interface FieldErrors {
     name?: string;
@@ -87,6 +89,7 @@ export const CampaignForm: React.FC = () => {
     const [selectedClientUser, setSelectedClientUser] = useState<any>(null);
     const [logoFile, setLogoFile] = useState<File | null>(null);
     const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | undefined>(undefined);
+    const [isParticipantModalOpen, setIsParticipantModalOpen] = useState(false);
 
     useEffect(() => {
         if (isEdit) {
@@ -186,6 +189,21 @@ export const CampaignForm: React.FC = () => {
         }
     };
 
+    const handleViewParticipantStatus = async () => {
+        try {
+            const imports = await campaignsApi.getGoalImports(id!);
+            // Busca a última importação de participantes (que mantemos em CampaignGoalImport com groupType PARTICIPANTES)
+            const participantImport = imports.data.find(i => i.groupType === 'PARTICIPANTES');
+            if (participantImport) {
+                navigate(`/campaigns/${id}/monitoring/${participantImport.id}`);
+            } else {
+                error(t('campaigns:goals.noImports'));
+            }
+        } catch (err) {
+            error(t('campaigns:errors.fetch'));
+        }
+    };
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
@@ -254,6 +272,14 @@ export const CampaignForm: React.FC = () => {
                     <Button variant="outline" onClick={() => navigate(`/campaigns/${id}/goals`)}>
                         <HistoryIcon size={18} className="mr-2" />
                         {t('campaigns:manageGoals')}
+                    </Button>
+                    <Button variant="outline" onClick={() => setIsParticipantModalOpen(true)}>
+                        <UsersIcon size={18} className="mr-2" />
+                        {t('campaigns:importParticipants')}
+                    </Button>
+                    <Button variant="outline" onClick={handleViewParticipantStatus}>
+                        <EyeIcon size={18} className="mr-2" />
+                        {t('campaigns:viewImportStatus')}
                     </Button>
                     <Button variant="outline" onClick={() => window.open(`/campaigns/view-ranking/${id}`, '_blank')}>
                         <Trophy size={18} className="mr-2" />
@@ -464,6 +490,17 @@ export const CampaignForm: React.FC = () => {
                     </Button>
                 </div>
             </form>
+
+            {isEdit && (
+                <ParticipantImportModal
+                    campaignId={id!}
+                    isOpen={isParticipantModalOpen}
+                    onClose={() => setIsParticipantModalOpen(false)}
+                    onSuccess={(importId) => {
+                        navigate(`/campaigns/${id}/monitoring/${importId}`);
+                    }}
+                />
+            )}
         </div>
     );
 };

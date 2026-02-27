@@ -8,6 +8,9 @@ import { Campaign } from './campaign.entity';
 import { CampaignGoalImport } from './entities/campaign-goal-import.entity';
 import { CampaignGoal } from './entities/campaign-goal.entity';
 import { AuditModule } from '../audit/audit.module';
+import { CampaignParticipantImportService } from './campaign-participant-import.service';
+import { CampaignParticipantImportController } from './campaign-participant-import.controller';
+import { CampaignConfirmationController } from './campaign-confirmation.controller';
 
 @Module({
     imports: [
@@ -15,8 +18,12 @@ import { AuditModule } from '../audit/audit.module';
         AuditModule,
         HttpModule,
     ],
-    controllers: [CampaignsController],
-    providers: [CampaignsService, CampaignGoalsService],
-    exports: [CampaignsService, CampaignGoalsService],
+    controllers: [
+        CampaignsController,
+        CampaignParticipantImportController,
+        CampaignConfirmationController
+    ],
+    providers: [CampaignsService, CampaignGoalsService, CampaignParticipantImportService],
+    exports: [CampaignsService, CampaignGoalsService, CampaignParticipantImportService],
 })
 export class CampaignsModule { }

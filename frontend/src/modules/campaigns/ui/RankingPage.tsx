@@ -342,27 +342,26 @@ export const RankingPage: React.FC = () => {
                     <p className="text-sm mt-2 opacity-80 uppercase tracking-widest font-bold" style={{ color: c3 }}>
                         {fmtDate(campaign.startDate)} — {fmtDate(campaign.endDate)}
                     </p>
+                    {data.updatedAt && (
+                        <p className="text-[10px] mt-2 opacity-60 uppercase tracking-tighter" style={{ color: c3 }}>
+                            {t('campaigns:myNumbers.updatedAt')}: {new Date(data.updatedAt).toLocaleString('pt-BR')}
+                        </p>
+                    )}
                 </div>
 
                 {/* Meus Números (Cards) */}
-                <div className="mb-12">
-                    {myNumbers.length > 0 ? (
-                        myNumbers.map((item, idx) => (
+                {myNumbers.length > 0 && (
+                    <div className="mb-12">
+                        {myNumbers.map((item, idx) => (
                             <MyNumbersCard
                                 key={idx}
                                 item={item}
                                 color2={c2}
                                 color3={c3}
                             />
-                        ))
-                    ) : (
-                        <div className="text-center py-6 px-4 bg-black/20 rounded-xl border border-white/5">
-                            <p className="text-sm italic opacity-60" style={{ color: c3 }}>
-                                {t('campaigns:myNumbers.unavailable')}
-                            </p>
-                        </div>
-                    )}
-                </div>
+                        ))}
+                    </div>
+                )}
 
                 {/* Seções de grupo */}
                 {groups.length === 0 ? (
@@ -388,16 +387,6 @@ export const RankingPage: React.FC = () => {
 
                 {/* Footer */}
                 <div className="text-center mt-12 pb-8">
-                    {logoUrl && (
-                        <div className="flex justify-center mb-3">
-                            <div
-                                className="px-6 py-2 rounded-full"
-                                style={{ backgroundColor: 'rgba(255,255,255,0.15)' }}
-                            >
-                                <img src={logoUrl} alt="logo" className="h-8 object-contain" />
-                            </div>
-                        </div>
-                    )}
                     <p
                         className="text-lg font-black tracking-widest"
                         style={{ color: c3, textShadow: '0 1px 4px rgba(0,0,0,0.3)' }}

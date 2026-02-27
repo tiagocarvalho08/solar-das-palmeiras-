@@ -1,9 +1,9 @@
 {
     "id": "b2041304-cb0f-4230-b47f-a7a90ba110df",
     "key": "campaigns",
-    "version": "1.2.1",
+    "version": "1.3.0",
     "name": "Campanhas",
-    "description": "Gestão de campanhas BRAVO com estados controlados e vigência.",
+    "description": "Gestão de campanhas BRAVO com estados controlados, importação de participantes e confirmação de dados.",
     "menuItems": [
         {
             "id": "b2041304-cb0f-4230-b47f-a7a90ba110e0",
@@ -32,7 +32,10 @@
                 "PATCH": "campaigns_write",
                 "DELETE": "campaigns_write",
                 "GET_MY_NUMBERS": "campaign_individual_numbers_read",
-                "description": "Permite visualizar e gerenciar campanhas e acessar números individuais."
+                "IMPORT_PARTICIPANTS": "CAMPANHA_PARTICIPANTES_IMPORT",
+                "READ_IMPORT_STATUS": "CAMPANHA_PARTICIPANTES_IMPORT_STATUS_READ",
+                "CONFIRM_PARTICIPANT": "CAMPANHA_PARTICIPANTE_CONFIRMACAO_UPDATE",
+                "description": "Permite gerenciar campanhas, importar participantes e realizar confirmação de dados."
             }
         }
     ],
@@ -44,9 +47,27 @@
         {
             "id": "764b8a2e-4e9b-4f9e-a74c-6d2b63f5d5b1",
             "name": "Drive"
+        },
+        {
+            "id": "d748f085-1e6c-4b01-90e6-d290f1ee6c54",
+            "name": "Endereços"
+        },
+        {
+            "id": "f81d4fae-7dec-11d0-a765-00a0c91e6bf6",
+            "name": "Email"
         }
     ],
     "releaseNotes": [
+        {
+            "version": "1.3.0",
+            "notes": [
+                "Novo fluxo de Importação de Participantes via CSV/Excel",
+                "Criação automática de usuários e vínculo a UOs via API HTTP",
+                "Sistema de Confirmação de Dados por Token (Public Page)",
+                "Integração desacoplada com módulos de Email e Address",
+                "Painel de monitoramento de status da importação"
+            ]
+        },
         {
             "version": "1.2.1",
             "notes": [
@@ -64,25 +85,6 @@
                 "Integração com módulo Drive para armazenamento de logos",
                 "Suporte a gradientes e cores dinâmicas no ranking",
                 "Novo componente DS FileAttachment para upload de arquivos"
-            ]
-        },
-        {
-            "version": "1.1.0",
-            "notes": [
-                "Importação de metas por grupo via CSV e Excel (.xlsx)",
-                "Versionamento de ranking com histórico de importações",
-                "Restauração de versões anteriores de importação",
-                "Resolução automática de participantes via employee_code",
-                "Auditoria completa de importações e restaurações"
-            ]
-        },
-        {
-            "version": "1.0.0",
-            "notes": [
-                "Implementação inicial do módulo de Campanhas",
-                "CRUD completo com suporte a Soft Delete",
-                "Integração com Auditoria baseada em eventos",
-                "Validação de vigência (Data Início <= Data Fim)"
             ]
         }
     ]

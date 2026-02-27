@@ -121,7 +121,46 @@ export const campaignsApi = {
         const response = await apiClient.get(`/campaigns/${id}/my-numbers`);
         return response.data;
     },
+
+    // ──────── Participantes e Confirmação ────────
+
+    importParticipants: async (campaignId: string, file: File): Promise<{ importId: string }> => {
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('campaignId', campaignId);
+        const response = await apiClient.post(`/campaigns/${campaignId}/participants/import`, formData, {
+            headers: { 'Content-Type': 'multipart/form-data' },
+        });
+        return response.data;
+    },
+
+    getConfirmationData: async (token: string): Promise<ParticipantConfirmationData> => {
+        const response = await apiClient.get(`/campaigns/confirm/${token}`);
+        return response.data;
+    },
+
+    confirmParticipant: async (token: string, data: any): Promise<void> => {
+        await apiClient.patch(`/campaigns/confirm/${token}`, data);
+    },
+
+    getParticipantsByCampaign: async (campaignId: string): Promise<Goal[]> => {
+        const response = await apiClient.get(`/campaigns/${campaignId}/participants`);
+        return response.data;
+    },
+
+    resendConfirmationEmail: async (campaignId: string, participantId: string): Promise<void> => {
+        await apiClient.post(`/campaigns/${campaignId}/participants/resend-email/${participantId}`);
+    },
 };
+
+export interface ParticipantConfirmationData {
+    participantCode: string;
+    participantName: string;
+    email: string;
+    phoneNumber?: string;
+    address?: any;
+    status: string;
+}
 
 // ──────── Tipos de Números Individuais ────────
 
@@ -159,6 +198,9 @@ export interface Goal {
     importId: string;
     participantCode: string;
     participantName: string;
+    email?: string;
+    confirmationStatus: string;
+    confirmedAt?: string;
     rankingPosition?: number;
     score: string;
     groupName: string;
@@ -166,6 +208,8 @@ export interface Goal {
     userId?: string;
     createdAt: string;
     updatedAt: string;
+    observations?: string;
+    confirmationToken?: string;
 }
 
 // ──────── Ranking Ativo ────────
@@ -204,4 +248,5 @@ export interface RankingCampaignData {
 export interface RankingData {
     campaign: RankingCampaignData;
     groups: RankingGroup[];
+    updatedAt?: string;
 }

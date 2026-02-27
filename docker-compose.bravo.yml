@@ -15,6 +15,7 @@ services:
       DB_NAME: ${DB_NAME:-bravo_db}
       JWT_SECRET: ${JWT_SECRET:-super-secret}
       FRONTEND_URL: https://bravo.eixotech.com.br
+      BACKEND_INTERNAL_URL: http://localhost:3000
       PORT: 3000
     networks:
       - eixo-gateway

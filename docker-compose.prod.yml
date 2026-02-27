@@ -42,6 +42,7 @@ services:
       DB_NAME: ${DB_NAME:-eixo_db}
       DB_SYNCHRONIZE: "false"
       FRONTEND_URL: ${EIXO_FRONTEND_URL:-https://eixo.localhost}
+      BACKEND_INTERNAL_URL: http://localhost:3000
       JWT_SECRET: ${JWT_SECRET:-supersecretkey}
     depends_on:
       postgres:
@@ -77,6 +78,7 @@ services:
       DB_NAME: cliente1_db
       DB_SYNCHRONIZE: "false"
       FRONTEND_URL: ${C1_FRONTEND_URL:-https://cliente1.eixo.localhost}
+      BACKEND_INTERNAL_URL: http://localhost:3000
       JWT_SECRET: ${JWT_SECRET:-supersecretkey}
     depends_on:
       postgres:

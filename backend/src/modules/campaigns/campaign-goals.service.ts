@@ -170,6 +170,9 @@ export class CampaignGoalsService {
     /**
      * Lista metas de uma versão específica.
      */
+    /**
+     * Lista metas de uma versão específica.
+     */
     async findGoalsByImport(
         importId: string,
         page = 1,
@@ -201,6 +204,15 @@ export class CampaignGoalsService {
                 goalType: goalImport.goalType,
             },
         };
+    }
+
+    async findParticipantsByCampaign(campaignId: string) {
+        return this.goalRepository.createQueryBuilder('goal')
+            .innerJoin('goal.goalImport', 'imp')
+            .where('imp.campaign_id = :campaignId', { campaignId })
+            .andWhere('imp.group_type = :type', { type: 'PARTICIPANTES' })
+            .orderBy('goal.createdAt', 'DESC')
+            .getMany();
     }
 
     /**
@@ -522,6 +534,11 @@ export class CampaignGoalsService {
             }
         }
 
+        // Calcular data da última atualização com base nas importações ativas
+        const lastUpdated = activeImports.length > 0
+            ? new Date(Math.max(...activeImports.map(i => new Date(i.updatedAt).getTime())))
+            : undefined;
+
         return {
             campaign: {
                 id: campaign.id,
@@ -534,6 +551,7 @@ export class CampaignGoalsService {
                 color3: campaign.color3 || '#FFFFFF',
             },
             groups: Array.from(groupsMap.values()),
+            updatedAt: lastUpdated?.toISOString(),
         };
     }
 

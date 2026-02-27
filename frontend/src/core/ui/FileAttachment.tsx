@@ -64,14 +64,20 @@ export const FileAttachment: React.FC<FileAttachmentProps> = ({
                 style={{ borderColor: 'var(--tertiary-color)', backgroundColor: 'var(--secondary-color)' }}
                 onClick={() => !disabled && inputRef.current?.click()}
             >
-                {displayPreview ? (
+                {displayName || displayPreview ? (
                     <div className="flex items-center gap-3">
-                        <img
-                            src={displayPreview}
-                            alt="preview"
-                            className="w-16 h-16 object-contain rounded-lg border"
-                            style={{ borderColor: 'var(--tertiary-color)' }}
-                        />
+                        {displayPreview ? (
+                            <img
+                                src={displayPreview}
+                                alt="preview"
+                                className="w-16 h-16 object-contain rounded-lg border"
+                                style={{ borderColor: 'var(--tertiary-color)' }}
+                            />
+                        ) : (
+                            <div className="w-16 h-16 flex items-center justify-center rounded-lg border bg-gray-50" style={{ borderColor: 'var(--tertiary-color)' }}>
+                                <Paperclip size={24} style={{ color: 'var(--text-secondary)' }} />
+                            </div>
+                        )}
                         <div className="flex-1 min-w-0">
                             <p className="text-sm font-medium truncate" style={{ color: 'var(--text-main)' }}>
                                 {displayName || 'Imagem'}
