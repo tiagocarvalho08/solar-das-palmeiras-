@@ -117,7 +117,13 @@ export class KanbanService implements OnModuleInit {
         const { page = 1, limit = 10, q, filters, sort, order = Order.ASC } = paginationDto;
 
         // Separar filtros customizados dos filtros genéricos de coluna
-        const { onlyMySquads, userId, ...columnFilters } = filters || {} as any;
+        const onlyMySquads = filters?.onlyMySquads;
+        const userId = filters?.userId;
+
+        // Clonar para não mutar o DTO original
+        const columnFilters = { ...filters };
+        delete columnFilters.onlyMySquads;
+        delete columnFilters.userId;
 
         const qb = this.squadRepository.createQueryBuilder('squad')
             .leftJoin('squad.members', 'members')
