@@ -35,6 +35,13 @@ export class CampaignsController {
         return this.campaignsService.findAll(query);
     }
 
+    @Get('vitrine')
+    @ApiOperation({ summary: 'Listar campanhas para a vitrine com indicadores consolidados' })
+    @ApiResponse({ status: 200 })
+    getVitrine(@Query() query: CampaignQueryDto) {
+        return this.campaignsService.getVitrineCampaigns(query);
+    }
+
     @Get(':id')
     @ApiOperation({ summary: 'Obter detalhes de uma campanha' })
     @ApiResponse({ status: 200, type: Campaign })

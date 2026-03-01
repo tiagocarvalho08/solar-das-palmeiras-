@@ -51,6 +51,96 @@ export class CampaignsService {
         return saved;
     }
 
+    async getVitrineCampaigns(queryDto: CampaignQueryDto): Promise<PaginatedResult<any>> {
+        const { page = 1, limit = 20, q, status, sort, order = 'DESC' } = queryDto;
+
+        const qb = this.campaignRepository.createQueryBuilder('campaign');
+
+        // Seleciona os campos principais da campanha
+        qb.select([
+            'campaign.id as "id"',
+            'campaign.name as "name"',
+            'campaign.status as "status"',
+            'campaign.type as "type"',
+            'campaign.startDate as "startDate"',
+            'campaign.endDate as "endDate"',
+            'campaign.logoFileId as "logoFileId"',
+            'campaign.color1 as "color1"',
+            'campaign.color2 as "color2"',
+            'campaign.color3 as "color3"',
+            'campaign.createdAt as "createdAt"'
+        ]);
+
+        // Join com as importações da campanha (ativas) e as metas correspondentes
+        qb.leftJoin('campaigns_goal_imports', 'imports', 'imports.campaign_id = campaign.id AND imports.is_active = true AND imports.deleted_at IS NULL');
+        qb.leftJoin('campaigns_goals', 'goals', 'goals.import_id = imports.id AND goals.deleted_at IS NULL');
+
+        // Conta participantes únicos
+        qb.addSelect('COUNT(DISTINCT goals.participant_code)', 'participantsCount');
+
+        // Calcula o progresso do faturamento/metas
+        // Caso as strings sejam númericas válidas: SUM(score) / SUM(goal_value)
+        qb.addSelect(`
+            CASE 
+                WHEN SUM(CAST(NULLIF(regexp_replace(goals.goal_value, '[^0-9.]', '', 'g'), '') AS NUMERIC)) > 0 
+                THEN (SUM(CAST(NULLIF(regexp_replace(goals.score, '[^0-9.]', '', 'g'), '') AS NUMERIC)) / SUM(CAST(NULLIF(regexp_replace(goals.goal_value, '[^0-9.]', '', 'g'), '') AS NUMERIC))) * 100 
+                ELSE 0 
+            END
+        `, 'targetProgress');
+
+        qb.groupBy('campaign.id');
+
+        if (q) {
+            qb.andWhere('(campaign.name ILIKE :q OR campaign.description ILIKE :q)', { q: `%${q}%` });
+        }
+
+        if (status) {
+            qb.andWhere('campaign.status = :status', { status });
+        }
+
+        if (sort) {
+            // orderBy aceita colunas geradas no getRawMany usando alias sem aspas duplas,
+            // mas o ideal é tratar o alias de orderBy com o TypeORM
+            qb.orderBy(sort === 'createdAt' ? 'campaign.createdAt' : `"${sort}"`, order as any);
+        } else {
+            qb.orderBy('campaign.createdAt', 'DESC');
+        }
+
+        // Para paginação correta do groupBy + count no rawMany
+        const totalRows = await qb.getCount();
+
+        qb.offset((page - 1) * limit).limit(limit);
+
+        const rawData = await qb.getRawMany();
+
+        // Limpa os dados de retorno formatados e devolve no padrao
+        const data = rawData.map(row => ({
+            id: row.id,
+            name: row.name,
+            status: row.status,
+            type: row.type,
+            startDate: row.startDate,
+            endDate: row.endDate,
+            logoFileId: row.logoFileId,
+            color1: row.color1,
+            color2: row.color2,
+            color3: row.color3,
+            createdAt: row.createdAt,
+            participantsCount: Number(row.participantsCount || 0),
+            targetProgress: Number(row.targetProgress || 0)
+        }));
+
+        return {
+            data,
+            meta: {
+                total: totalRows,
+                page: Number(page),
+                limit: Number(limit),
+                lastPage: Math.ceil(totalRows / limit),
+            },
+        };
+    }
+
     async findAll(queryDto: CampaignQueryDto): Promise<PaginatedResult<Campaign>> {
         const { page = 1, limit = 20, q, status, sort, order = 'DESC' } = queryDto;
 

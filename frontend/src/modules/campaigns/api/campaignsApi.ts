@@ -65,6 +65,10 @@ export const campaignsApi = {
         const response = await apiClient.get('/campaigns', { params });
         return response.data;
     },
+    getVitrine: async (params?: any): Promise<PaginatedResponse<any>> => {
+        const response = await apiClient.get('/campaigns/vitrine', { params });
+        return response.data;
+    },
     getById: async (id: string): Promise<Campaign> => {
         const response = await apiClient.get(`/campaigns/${id}`);
         return response.data;

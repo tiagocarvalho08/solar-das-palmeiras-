@@ -5,6 +5,7 @@ import { CampaignForm } from './ui/CampaignForm';
 import { GoalImportHistory } from './ui/GoalImportHistory';
 import { GoalList } from './ui/GoalList';
 import { ImportMonitoringPage } from './ui/ImportMonitoringPage';
+import { CampaignVitrinePage } from './ui/CampaignVitrinePage';
 
 /** Wrapper para metas de uma campanha com sub-navegação */
 const CampaignGoalsPage: React.FC = () => {
@@ -41,6 +42,7 @@ export const CampaignsModule: React.FC = () => {
     return (
         <Routes>
             <Route index element={<CampaignList />} />
+            <Route path="vitrine" element={<CampaignVitrinePage />} />
             <Route path="new" element={<CampaignForm />} />
             <Route path=":id/edit" element={<CampaignForm />} />
             <Route path=":id/goals" element={<CampaignGoalsPage />} />
