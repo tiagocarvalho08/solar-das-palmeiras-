@@ -207,6 +207,13 @@ Se preferir rodar os serviços individualmente:
     ```
 
 
+## 🔄 Changelog Recente (2026-03-01)
+
+### Correções e Melhorias
+1.  **Módulo Campanhas (v1.6.0)**:
+    - **Vitrine**: Implementado endpoint exclusivo `/api/v1/campaigns/vitrine` consolidando em uma query a totalização de participantes (`COUNT(DISTINCT)`) e alcance percentual da meta via conversões (TypeORM `CAST`).
+    - **Customização Reativa**: Vitrine e botões estilizados no React via chaves nativas do sistema no `ThemeContext` (Variáveis raiz corporativas `primaryColor`).
+
 ## 🔄 Changelog Recente (2026-02-04)
 
 ### Correções e Melhorias

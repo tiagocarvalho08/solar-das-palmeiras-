@@ -2,6 +2,9 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
+### 🔄 Changelog Recente (v1.6.0)
+- **Campanhas**: Criada nova página "Vitrine de Campanhas" listando o status, informações temporais de abertura e métricas de desempenho dos participantes e progressão de meta geral de forma unificada (`CampaignVitrinePage`).
+
 ### 🔄 Changelog Recente (v1.5.1)
 - **Kanban IA**: Agora exibe texto explicativo completo e blocos de código JSON no chat do cartão.
 
