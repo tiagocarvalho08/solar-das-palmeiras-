@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  bravo_backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.prod
+    container_name: bravo_backend
+    environment:
+      NODE_ENV: production
+      DB_HOST: eixo_postgres
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-admin}
+      DB_PASSWORD: ${DB_PASSWORD:-password}
+      DB_NAME: ${DB_NAME:-bravo_db}
+      JWT_SECRET: ${JWT_SECRET:-super-secret}
+      FRONTEND_URL: https://bravo.eixotech.com.br
+      BACKEND_INTERNAL_URL: http://localhost:3000
+      PORT: 3000
+    networks:
+      - eixo-gateway
+    command: sh -c "node start.js && node dist/main"
+
+  bravo_frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+      args:
+        VITE_API_URL: https://bravo.eixotech.com.br/api
+    container_name: bravo_frontend
+    networks:
+      - eixo-gateway
+
+networks:
+  eixo-gateway:
+    name: eixo-gateway
+    external: true

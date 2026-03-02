@@ -21,7 +21,7 @@ services:
       POSTGRES_USER: admin
       POSTGRES_PASSWORD: password
       POSTGRES_DB: platform_db
-      POSTGRES_MULTIPLE_DATABASES: sandbox_db,eixo_db
+      POSTGRES_MULTIPLE_DATABASES: sandbox_db,eixo_db,bravo_db
     ports:
       - "5432:5432"
     volumes:

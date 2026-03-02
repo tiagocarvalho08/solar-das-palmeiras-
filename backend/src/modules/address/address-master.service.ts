@@ -17,9 +17,34 @@ export class AddressMasterService {
 
     async findByCep(cep: string): Promise<AddressMaster> {
         const normalizedCep = this.normalizeCep(cep);
-        const address = await this.addressMasterRepository.findOne({
+        let address = await this.addressMasterRepository.findOne({
             where: { cep: normalizedCep, ativo: true },
         });
+
+        if (!address) {
+            this.logger.log(`CEP ${normalizedCep} not found in database. Searching BrasilAPI...`);
+            try {
+                const axios = require('axios');
+                const response = await axios.get(`https://brasilapi.com.br/api/cep/v1/${normalizedCep}`);
+                const data = response.data;
+
+                if (data && data.cep) {
+                    address = this.addressMasterRepository.create({
+                        cep: normalizedCep,
+                        logradouro: data.street || 'Não informado',
+                        bairro: data.neighborhood || 'Não informado',
+                        cidade: data.city || 'Não informado',
+                        estado: data.state || 'XX',
+                        pais: 'Brasil',
+                        origem: 'BrasilAPI',
+                        ativo: true
+                    });
+                    address = await this.addressMasterRepository.save(address);
+                }
+            } catch (err) {
+                this.logger.warn(`Failed to fetch CEP ${normalizedCep} from BrasilAPI: ${err.message}`);
+            }
+        }
 
         if (!address) {
             throw new NotFoundException(`Address Master not found for CEP: ${cep}`);
@@ -99,15 +124,16 @@ export class AddressMasterService {
                 return { error: 'Missing required columns in CSV header (cep, logradouro, bairro, cidade, estado)' };
             }
 
+            let batch: any[] = [];
+            const BATCH_SIZE = 1000;
+
             for (let i = 0; i < dataLines.length; i++) {
                 const line = dataLines[i].trim();
                 if (!line) continue;
 
-                // Split by comma or semicolon, respecting simple cases
                 const cols = line.split(/[;,]/).map(c => c.trim());
 
-                // Validation
-                if (cols.length < 5) { // At least required fields
+                if (cols.length < 5) {
                     errors.push({ line: i + 2, reason: 'Insufficient columns' });
                     continue;
                 }
@@ -118,22 +144,42 @@ export class AddressMasterService {
                     continue;
                 }
 
-                try {
-                    const newEntry = this.addressMasterRepository.create({
-                        cep: this.normalizeCep(rawCep),
-                        logradouro: cols[idxLog],
-                        bairro: cols[idxBairro],
-                        cidade: cols[idxCidade],
-                        estado: cols[idxEstado],
-                        pais: idxPais > -1 ? cols[idxPais] : 'Brasil',
-                        ativo: true
-                    });
+                batch.push({
+                    cep: this.normalizeCep(rawCep),
+                    logradouro: cols[idxLog],
+                    bairro: cols[idxBairro],
+                    cidade: cols[idxCidade],
+                    estado: cols[idxEstado],
+                    pais: idxPais > -1 ? cols[idxPais] : 'Brasil',
+                    origem: 'Arquivo CSV',
+                    ativo: true
+                });
 
-                    // Simple insert (could be bulk in real scenario)
-                    await this.addressMasterRepository.save(newEntry);
-                    insertedCount++;
+                if (batch.length >= BATCH_SIZE) {
+                    try {
+                        await this.addressMasterRepository.createQueryBuilder()
+                            .insert()
+                            .into(AddressMaster)
+                            .values(batch)
+                            .execute();
+                        insertedCount += batch.length;
+                    } catch (err) {
+                        errors.push({ line: i, reason: `Batch insert failed: ${err.message}` });
+                    }
+                    batch = [];
+                }
+            }
+
+            if (batch.length > 0) {
+                try {
+                    await this.addressMasterRepository.createQueryBuilder()
+                        .insert()
+                        .into(AddressMaster)
+                        .values(batch)
+                        .execute();
+                    insertedCount += batch.length;
                 } catch (err) {
-                    errors.push({ line: i + 2, reason: err.message });
+                    errors.push({ line: 'end', reason: `Final batch failed: ${err.message}` });
                 }
             }
 

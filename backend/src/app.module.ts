@@ -57,7 +57,7 @@ import { PortalModule } from './modules/portal/portal.module';
   imports: [
     ThrottlerModule.forRoot([{
       ttl: 60000,
-      limit: 100,
+      limit: 1000,
     }]),
     ScheduleModule.forRoot(),
     ClsModule.forRoot({

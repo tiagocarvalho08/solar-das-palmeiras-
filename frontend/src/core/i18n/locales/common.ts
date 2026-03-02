@@ -35,7 +35,8 @@ export const commonEn = {
         validationFailed: 'Validation Failed',
         unauthorized: 'Unauthorized',
         forbidden: 'Access Denied',
-        badRequest: 'Bad Request'
+        badRequest: 'Bad Request',
+        uploadFailed: 'Failed to import data. Please check your file and try again.'
     }
 };
 
@@ -76,6 +77,7 @@ export const commonPt = {
         validationFailed: 'Falha na validação',
         unauthorized: 'Acesso não autorizado',
         forbidden: 'Acesso negado',
-        badRequest: 'Requisição inválida'
+        badRequest: 'Requisição inválida',
+        uploadFailed: 'Falha ao importar dados. O arquivo pode estar mal formatado ou exceder o limite (mig1).'
     }
 };

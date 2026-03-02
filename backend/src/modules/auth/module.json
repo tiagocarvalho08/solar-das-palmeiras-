@@ -1,7 +1,7 @@
 {
     "id": "7f8e9d0c-1b2a-43c5-86d9-0e1f2a3b4c5d",
     "key": "auth",
-    "version": "1.0.3",
+    "version": "1.1.0",
     "name": "Autenticação e Segurança",
     "description": "Gestão de identidade, login, MFA e políticas de senha.",
     "menuItems": [],
@@ -32,6 +32,14 @@
         }
     ],
     "releaseNotes": [
+        {
+            "version": "1.1.0",
+            "notes": [
+                "Adicionada nova tela de login (V2) com design split-screen",
+                "Implementada configuração global 'login_page_version' para alternar entre V1 e V2",
+                "Exposto endpoint público /auth/config para configurações de autenticação"
+            ]
+        },
         {
             "version": "1.0.3",
             "notes": [
