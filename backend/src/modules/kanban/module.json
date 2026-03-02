@@ -1,7 +1,7 @@
 {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
     "key": "kanban",
-    "version": "1.5.1",
+    "version": "1.5.2",
     "name": "Kanban",
     "description": "Gerenciamento de quadros Kanban, Squads, Sprints, Raias e Cards.",
     "menuItems": [
@@ -196,6 +196,14 @@
         }
     ],
     "releaseNotes": [
+        {
+            "version": "1.5.2",
+            "notes": [
+                "Cards na lixeira (CANCELED) não aparecem mais no combo de Card Pai e nos filtros",
+                "Ajuste automático de Rate Limiting para evitar erro 429 durante deleções rápidas",
+                "Filtro de equipes no Workspace agora exibe apenas as squads das quais o usuário é membro"
+            ]
+        },
         {
             "version": "1.4.2",
             "notes": [

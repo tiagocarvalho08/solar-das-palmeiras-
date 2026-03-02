@@ -62,15 +62,37 @@ export class AddressService {
         return address;
     }
 
-    async create(data: { addressMasterId: string; numero: string; complemento?: string; apelido?: string }): Promise<Address> {
-        const master = await this.addressMasterRepository.findOne({ where: { id: data.addressMasterId, ativo: true } });
+    async create(data: { addressMasterId?: string; numero: string; complemento?: string; apelido?: string, manualData?: any }): Promise<Address> {
+        let masterId = data.addressMasterId;
+
+        if (data.manualData) {
+            // Check if this manual CEP already exists to avoid duplication if possible 
+            // but usually if it's manual, we create a new one to be safe as per user request
+            const newMaster = this.addressMasterRepository.create({
+                cep: data.manualData.cep,
+                logradouro: data.manualData.logradouro,
+                bairro: data.manualData.bairro,
+                cidade: data.manualData.cidade,
+                estado: data.manualData.estado,
+                pais: 'Brasil',
+                ativo: true,
+            });
+            const savedMaster = await this.addressMasterRepository.save(newMaster);
+            masterId = savedMaster.id;
+        }
+
+        if (!masterId) {
+            throw new BadRequestException('Address Master ID or Manual Data is required');
+        }
+
+        const master = await this.addressMasterRepository.findOne({ where: { id: masterId, ativo: true } });
 
         if (!master) {
             throw new BadRequestException('Address Master not found or inactive');
         }
 
         const address = this.addressRepository.create({
-            address_master_id: data.addressMasterId,
+            address_master_id: masterId,
             numero: data.numero,
             complemento: data.complemento,
             apelido: data.apelido,

@@ -1,14 +1,15 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useTranslation } from 'react-i18next'; // Import useTranslation
+import { useTranslation } from 'react-i18next';
 import { Card, Input, Button, useToast, Checkbox } from '../../../core/ui';
 import { useAuth } from '../context/AuthContext';
 import { authApi } from '../api/authApi';
-import { extractErrorMessage } from '../../../core/utils/error'; // Import extractErrorMessage
+import { extractErrorMessage } from '../../../core/utils/error';
 import { LogIn, ShieldCheck, Mail, Globe } from 'lucide-react';
+import { LoginPageV2 } from './LoginPageV2';
 
-export const LoginPage: React.FC = () => {
-    const { t } = useTranslation(['common', 'auth']); // Use generic translations for errors
+export const LoginPageV1: React.FC = () => {
+    const { t } = useTranslation(['common', 'auth']);
     const [step, setStep] = useState<'LOGIN' | 'MFA'>('LOGIN');
     const [credentials, setCredentials] = useState({ username: '', password: '' });
     const [rememberMe, setRememberMe] = useState(false);
@@ -30,7 +31,6 @@ export const LoginPage: React.FC = () => {
                 setStep('MFA');
             } else {
                 login(data);
-                // success('Login realizado com sucesso!'); // Optional: login usually doesn't need success toast if it redirects
                 navigate('/');
             }
         } catch (err: any) {
@@ -59,14 +59,14 @@ export const LoginPage: React.FC = () => {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-4">
-            <Card className="w-full max-w-md p-8 shadow-2xl border-slate-700 bg-slate-800/50 backdrop-blur-xl">
+        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-4 font-sans">
+            <Card className="w-full max-w-md p-8 shadow-2xl border-slate-700 bg-slate-800/50 backdrop-blur-xl rounded-2xl">
                 <div className="flex flex-col items-center mb-8">
-                    <div className="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center mb-4 shadow-lg shadow-blue-500/20">
+                    <div className="w-16 h-16 bg-primary rounded-2xl flex items-center justify-center mb-4 shadow-lg shadow-primary/20">
                         <LogIn className="text-white w-8 h-8" />
                     </div>
                     <h1 className="text-2xl font-bold text-white mb-2">Portal Modular</h1>
-                    <p className="text-slate-400 text-sm">
+                    <p className="text-slate-400 text-sm italic">
                         {step === 'LOGIN' ? 'Entre com sua conta para continuar' : 'Digite o código do seu autenticador'}
                     </p>
                 </div>
@@ -117,7 +117,7 @@ export const LoginPage: React.FC = () => {
                             <Button
                                 type="button"
                                 variant="secondary"
-                                className="flex items-center justify-center gap-2"
+                                className="flex items-center justify-center gap-2 h-10"
                                 onClick={() => handleSocialLogin('google')}
                             >
                                 <Globe className="w-4 h-4" /> Google
@@ -125,7 +125,7 @@ export const LoginPage: React.FC = () => {
                             <Button
                                 type="button"
                                 variant="secondary"
-                                className="flex items-center justify-center gap-2"
+                                className="flex items-center justify-center gap-2 h-10"
                                 onClick={() => handleSocialLogin('microsoft')}
                             >
                                 <Mail className="w-4 h-4" /> Microsoft
@@ -135,7 +135,7 @@ export const LoginPage: React.FC = () => {
                         <div className="mt-6 text-center">
                             <button
                                 type="button"
-                                className="text-sm text-blue-400 hover:text-blue-300 transition-colors font-medium"
+                                className="text-sm text-primary hover:opacity-80 transition-colors font-medium"
                                 onClick={() => success('Solicitação de acesso enviada ao administrador!')}
                             >
                                 Não tem uma conta? Solicitar Acesso
@@ -145,7 +145,7 @@ export const LoginPage: React.FC = () => {
                 ) : (
                     <form onSubmit={handleMfaVerify} className="space-y-4">
                         <div className="flex justify-center mb-6">
-                            <ShieldCheck className="w-16 h-16 text-blue-400 opacity-50" />
+                            <ShieldCheck className="w-16 h-16 text-primary opacity-50" />
                         </div>
                         <Input
                             label="Código de Verificação"
@@ -166,7 +166,7 @@ export const LoginPage: React.FC = () => {
                         <Button
                             type="button"
                             variant="secondary"
-                            className="w-full"
+                            className="w-full h-10"
                             onClick={() => setStep('LOGIN')}
                         >
                             Voltar para o login
@@ -174,12 +174,42 @@ export const LoginPage: React.FC = () => {
                     </form>
                 )}
 
-                <div className="mt-8 text-center">
-                    <p className="text-slate-500 text-xs">
+                <div className="mt-8 text-center border-t border-slate-700/50 pt-4">
+                    <p className="text-slate-500 text-xs italic">
                         &copy; 2026 Eixo Tecnologia. Todos os direitos reservados.
                     </p>
                 </div>
             </Card>
         </div>
     );
+};
+
+export const LoginPage: React.FC = () => {
+    const [version, setVersion] = useState<'V1' | 'V2' | null>(null);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchConfig = async () => {
+            try {
+                const { data } = await authApi.getAuthConfig();
+                setVersion(data.loginPageVersion);
+            } catch (err) {
+                console.error('Failed to fetch auth config, defaulting to V1');
+                setVersion('V1');
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchConfig();
+    }, []);
+
+    if (loading) {
+        return (
+            <div className="min-h-screen flex items-center justify-center bg-gray-900">
+                <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+            </div>
+        );
+    }
+
+    return version === 'V2' ? <LoginPageV2 /> : <LoginPageV1 />;
 };

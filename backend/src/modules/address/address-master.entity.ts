@@ -24,6 +24,9 @@ export class AddressMaster {
     @Column({ length: 100, default: 'Brasil' })
     pais: string;
 
+    @Column({ length: 20, default: 'API' })
+    origem: string;
+
     @Column({ default: true })
     ativo: boolean;
 

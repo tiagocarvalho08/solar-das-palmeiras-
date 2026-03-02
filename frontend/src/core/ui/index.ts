@@ -19,6 +19,7 @@ import { Checkbox } from './Checkbox';
 import { Sidebar } from './Sidebar';
 import { ConfirmDialog } from './ConfirmDialog';
 import { FontSelector } from './FontSelector';
+import { FileAttachment } from './FileAttachment';
 
-export { Button, Input, Select, Section, IconSelector, PageHeader, Card, ColorPicker, DatePicker, DataTable, Badge, Tabs, TextArea, AsyncSelect, MultiSelect, Modal, useToast, Checkbox, Sidebar, ConfirmDialog, FontSelector };
+export { Button, Input, Select, Section, IconSelector, PageHeader, Card, ColorPicker, DatePicker, DataTable, Badge, Tabs, TextArea, AsyncSelect, MultiSelect, Modal, useToast, Checkbox, Sidebar, ConfirmDialog, FontSelector, FileAttachment };
 
