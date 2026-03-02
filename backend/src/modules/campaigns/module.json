@@ -8,6 +8,7 @@
         {
             "id": "c711a18c-3ca7-4cd1-baf8-16e7804471cd",
             "key": "campaigns-list",
+            "title": "Lista de Campanhas",
             "labelI18nKey": "campaigns:menu.list",
             "path": "/campaigns",
             "icon": "Target",
@@ -17,6 +18,7 @@
         {
             "id": "d822b29d-4db8-5de2-cb09-27f8915582de",
             "key": "campaigns-vitrine",
+            "title": "Vitrine de Campanhas",
             "labelI18nKey": "campaigns:menu.vitrine",
             "path": "/campaigns/vitrine",
             "icon": "LayoutGrid",

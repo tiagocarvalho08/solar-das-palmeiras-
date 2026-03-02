@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Clock, Trophy, Users, Search, SearchX } from 'lucide-react';
+import { Clock, Trophy, Users, Search, SearchX, Pencil, Link as LinkIcon, Plus } from 'lucide-react';
 import { campaignsApi } from '../api/campaignsApi';
 import type { Campaign } from '../api/campaignsApi';
 import { useNavigate } from 'react-router-dom';
@@ -10,6 +10,7 @@ import { differenceInDays } from 'date-fns';
 interface VitrineCampaign extends Campaign {
     participantsCount: number;
     targetProgress: number; // Percentual 0 a 100
+    activeImportId?: string | null;
 }
 
 export const CampaignVitrinePage = () => {
@@ -78,6 +79,12 @@ export const CampaignVitrinePage = () => {
         }
     };
 
+    const getImageUrl = (campaign: VitrineCampaign) => {
+        if (!campaign.logoFileId) return 'none';
+        const apiUrl = import.meta.env.VITE_API_URL || '';
+        return `url(${apiUrl}/v1/drive/download/${campaign.logoFileId})`;
+    };
+
     return (
         <div className="flex flex-col h-full bg-[var(--background-color)]">
 
@@ -128,6 +135,18 @@ export const CampaignVitrinePage = () => {
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                        {/* Card Especial de Nova Campanha */}
+                        <div
+                            onClick={() => navigate('/campaigns/new')}
+                            className="bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300 border-2 border-dashed border-gray-200 hover:border-[var(--primary-color)] flex flex-col items-center justify-center p-8 cursor-pointer group min-h-[380px]"
+                        >
+                            <div className="w-14 h-14 rounded-full bg-green-50 text-green-600 flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-green-100 transition-transform">
+                                <Plus className="h-6 w-6" />
+                            </div>
+                            <h3 className="font-bold text-lg text-gray-900 mb-2">Nova campanha</h3>
+                            <p className="text-sm text-gray-500 text-center">Clique para criar uma<br />nova campanha</p>
+                        </div>
+
                         {campaigns.map((campaign) => {
                             const statusBadge = getStatusConfig(campaign.status);
                             const daysInfo = calculateDaysString(campaign);
@@ -140,17 +159,24 @@ export const CampaignVitrinePage = () => {
                                         <div
                                             className="absolute inset-0 bg-cover bg-center"
                                             style={{
-                                                backgroundImage: campaign.logoFileId ? `url(/api/v1/drive/download/${campaign.logoFileId})` : 'none',
+                                                backgroundImage: getImageUrl(campaign),
                                                 backgroundColor: campaign.color1 || 'var(--primary-color)',
                                                 opacity: 0.9
                                             }}
                                         />
                                         <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors duration-300" />
                                         <div className="absolute top-3 left-3">
-                                            <span className={`px-2.5 py-1 text-xs font-semibold rounded-full ${statusBadge.color}`}>
+                                            <span className={`px-2.5 py-1 text-xs font-semibold rounded-full shadow-sm ${statusBadge.color}`}>
                                                 {statusBadge.label}
                                             </span>
                                         </div>
+                                        <button
+                                            onClick={(e) => { e.stopPropagation(); navigate(`/campaigns/${campaign.id}/edit`); }}
+                                            className="absolute top-3 right-3 w-8 h-8 bg-white/90 backdrop-blur rounded-full shadow-sm flex items-center justify-center text-gray-600 hover:text-[var(--primary-color)] hover:bg-white transition-colors"
+                                            title="Editar Campanha"
+                                        >
+                                            <Pencil className="h-4 w-4" />
+                                        </button>
                                     </div>
 
                                     {/* Conteúdo */}
@@ -159,22 +185,22 @@ export const CampaignVitrinePage = () => {
                                             {campaign.name}
                                         </h3>
 
-                                        <div className="grid grid-cols-3 gap-2 mb-4 text-sm">
-                                            <div>
-                                                <p className="text-[var(--text-secondary)] text-xs mb-1">Participantes</p>
-                                                <p className="font-semibold text-[var(--text-main)] text-sm">{campaign.participantsCount}</p>
+                                        <div className="flex justify-between items-start mb-4 text-sm mt-2">
+                                            <div className="flex flex-col">
+                                                <span className="text-[var(--text-secondary)] text-xs mb-1 font-medium">Participantes</span>
+                                                <span className="font-bold text-[var(--text-main)] text-base">{campaign.participantsCount}</span>
                                             </div>
-                                            <div>
-                                                <p className="text-[var(--text-secondary)] text-xs mb-1">Início</p>
-                                                <p className="font-semibold text-[var(--text-main)] text-sm whitespace-nowrap">
+                                            <div className="flex flex-col text-center">
+                                                <span className="text-[var(--text-secondary)] text-xs mb-1 font-medium">Início</span>
+                                                <span className="font-bold text-[var(--text-main)] text-sm whitespace-nowrap">
                                                     {new Date(campaign.startDate).toLocaleDateString('pt-BR')}
-                                                </p>
+                                                </span>
                                             </div>
-                                            <div>
-                                                <p className="text-[var(--text-secondary)] text-xs mb-1">Fim</p>
-                                                <p className="font-semibold text-[var(--text-main)] text-sm whitespace-nowrap">
+                                            <div className="flex flex-col text-right">
+                                                <span className="text-[var(--text-secondary)] text-xs mb-1 font-medium">Fim</span>
+                                                <span className="font-bold text-[var(--text-main)] text-sm whitespace-nowrap">
                                                     {new Date(campaign.endDate).toLocaleDateString('pt-BR')}
-                                                </p>
+                                                </span>
                                             </div>
                                         </div>
 
@@ -208,18 +234,31 @@ export const CampaignVitrinePage = () => {
                                     </div>
 
                                     {/* Rodapé Interno (Botões Rápidos) */}
-                                    <div className="border-t border-gray-100 p-3 flex gap-2 justify-between bg-gray-50/50">
+                                    <div className="border-t border-gray-100 p-3 flex gap-1 justify-between bg-gray-50/50">
                                         <button
-                                            onClick={() => navigate(`/campaigns/${campaign.id}/ranking`)}
+                                            onClick={() => navigate(`/campaigns/view-ranking/${campaign.id}`)}
                                             className="flex-1 flex items-center justify-center gap-1.5 py-1.5 text-xs font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-colors"
                                         >
                                             <Trophy className="h-3.5 w-3.5" /> Ranking
                                         </button>
                                         <button
-                                            onClick={() => navigate(`/campaigns/${campaign.id}/participants`)}
+                                            onClick={() => navigate(campaign.activeImportId ? `/campaigns/${campaign.id}/monitoring/${campaign.activeImportId}` : `/campaigns/${campaign.id}/goals`)}
                                             className="flex-1 flex items-center justify-center gap-1.5 py-1.5 text-xs font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-colors"
                                         >
                                             <Users className="h-3.5 w-3.5" /> Participantes
+                                        </button>
+                                        <button
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                if (campaign.landingPageUrl) {
+                                                    window.open(campaign.landingPageUrl, '_blank');
+                                                } else {
+                                                    toast.info('Landing Page não configurada para esta campanha.');
+                                                }
+                                            }}
+                                            className="flex-1 flex items-center justify-center gap-1.5 py-1.5 text-xs font-medium text-gray-600 hover:text-[var(--primary-color)] hover:bg-gray-100 rounded-md transition-colors"
+                                        >
+                                            <LinkIcon className="h-3.5 w-3.5" /> Landing Page
                                         </button>
                                     </div>
                                 </div>

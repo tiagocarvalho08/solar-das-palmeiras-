@@ -40,6 +40,14 @@ export class Campaign extends BaseEntity {
     @Column({ name: 'end_date', type: 'timestamp' })
     endDate: Date;
 
+    @ApiProperty({ description: 'Meta atingida (0 a 100) preenchida manualmente' })
+    @Column({ name: 'target_progress', type: 'int', default: 0 })
+    targetProgress: number;
+
+    @ApiProperty({ description: 'URL da Landing Page da Campanha', required: false })
+    @Column({ name: 'landing_page_url', type: 'varchar', nullable: true })
+    landingPageUrl?: string;
+
     // --- Relations ---
 
     @ManyToOne(() => User)

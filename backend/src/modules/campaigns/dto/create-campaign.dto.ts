@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty, IsOptional, IsEnum, IsDateString, IsUUID } from 'class-validator';
+import { IsString, IsNotEmpty, IsOptional, IsEnum, IsDateString, IsUUID, IsInt } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { CampaignStatus } from '../campaign-status.enum';
 import { CampaignType } from '../campaign-type.enum';
@@ -68,4 +68,14 @@ export class CreateCampaignDto {
     @IsString()
     @IsOptional()
     color3?: string;
+
+    @ApiProperty({ description: 'Meta Atingida (0 a 100)', required: false })
+    @IsInt()
+    @IsOptional()
+    targetProgress?: number;
+
+    @ApiProperty({ description: 'URL da Landing Page', required: false })
+    @IsString()
+    @IsOptional()
+    landingPageUrl?: string;
 }

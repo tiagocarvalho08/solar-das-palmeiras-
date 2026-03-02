@@ -68,25 +68,20 @@ export class CampaignsService {
             'campaign.color1 as "color1"',
             'campaign.color2 as "color2"',
             'campaign.color3 as "color3"',
+            'campaign.landingPageUrl as "landingPageUrl"',
             'campaign.createdAt as "createdAt"'
         ]);
 
         // Join com as importações da campanha (ativas) e as metas correspondentes
-        qb.leftJoin('campaigns_goal_imports', 'imports', 'imports.campaign_id = campaign.id AND imports.is_active = true AND imports.deleted_at IS NULL');
-        qb.leftJoin('campaigns_goals', 'goals', 'goals.import_id = imports.id AND goals.deleted_at IS NULL');
+        qb.leftJoin('campaigns_goal_imports', 'imports', 'imports.campaign_id = campaign.id AND imports.is_active = true');
+        qb.leftJoin('campaigns_goals', 'goals', 'goals.import_id = imports.id');
 
-        // Conta participantes únicos
+        // Conta participantes únicos e pega o ID da importação ativa
         qb.addSelect('COUNT(DISTINCT goals.participant_code)', 'participantsCount');
+        qb.addSelect('MAX(CAST(imports.id AS VARCHAR))', 'activeImportId');
 
-        // Calcula o progresso do faturamento/metas
-        // Caso as strings sejam númericas válidas: SUM(score) / SUM(goal_value)
-        qb.addSelect(`
-            CASE 
-                WHEN SUM(CAST(NULLIF(regexp_replace(goals.goal_value, '[^0-9.]', '', 'g'), '') AS NUMERIC)) > 0 
-                THEN (SUM(CAST(NULLIF(regexp_replace(goals.score, '[^0-9.]', '', 'g'), '') AS NUMERIC)) / SUM(CAST(NULLIF(regexp_replace(goals.goal_value, '[^0-9.]', '', 'g'), '') AS NUMERIC))) * 100 
-                ELSE 0 
-            END
-        `, 'targetProgress');
+        // Pega o progresso do faturamento/metas
+        qb.addSelect('campaign.targetProgress', 'targetProgress');
 
         qb.groupBy('campaign.id');
 
@@ -125,9 +120,11 @@ export class CampaignsService {
             color1: row.color1,
             color2: row.color2,
             color3: row.color3,
+            landingPageUrl: row.landingPageUrl,
             createdAt: row.createdAt,
             participantsCount: Number(row.participantsCount || 0),
-            targetProgress: Number(row.targetProgress || 0)
+            targetProgress: Number(row.targetProgress || 0),
+            activeImportId: row.activeImportId || null
         }));
 
         return {
