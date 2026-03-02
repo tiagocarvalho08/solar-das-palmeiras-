@@ -78,6 +78,8 @@ export const CampaignForm: React.FC = () => {
         bravoResponsibleId: '',
         clientUnitId: '',
         clientResponsibleId: '',
+        targetProgress: 0,
+        landingPageUrl: '',
         logoFileId: '' as string | undefined,
         color1: '#0066CC',
         color2: '#E63946',
@@ -111,6 +113,8 @@ export const CampaignForm: React.FC = () => {
                 bravoResponsibleId: campaign.bravoResponsibleId,
                 clientUnitId: campaign.clientUnitId || '',
                 clientResponsibleId: campaign.clientResponsibleId || '',
+                targetProgress: campaign.targetProgress || 0,
+                landingPageUrl: campaign.landingPageUrl || '',
                 logoFileId: campaign.logoFileId || undefined,
                 color1: campaign.color1 || '#0066CC',
                 color2: campaign.color2 || '#E63946',
@@ -419,6 +423,31 @@ export const CampaignForm: React.FC = () => {
                         </div>
                     </div>
 
+                    {/* ──── Meta Atingida ──── */}
+                    <div className="border-t pt-6 mt-4" style={{ borderColor: 'var(--tertiary-color)' }}>
+                        <h3 className="text-lg font-semibold mb-2 flex items-center gap-2" style={{ color: 'var(--text-main)' }}>
+                            <Trophy size={20} />
+                            Desempenho da Campanha
+                        </h3>
+                        <p className="text-sm mb-4" style={{ color: 'var(--text-secondary)' }}>
+                            Ajuste manualmente o progresso atualizado da meta (0 a 100%). Este valor reflete na vitrine.
+                        </p>
+
+                        <div className="flex items-center gap-4">
+                            <input
+                                type="range"
+                                min="0"
+                                max="100"
+                                value={formData.targetProgress}
+                                onChange={(e) => setFormData({ ...formData, targetProgress: parseInt(e.target.value) })}
+                                className="w-full max-w-md h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[var(--primary-color)]"
+                            />
+                            <span className="font-bold text-lg text-[var(--primary-color)]">
+                                {formData.targetProgress}%
+                            </span>
+                        </div>
+                    </div>
+
                     {/* ──── Personalização Visual ──── */}
                     <div className="border-t pt-6 mt-4" style={{ borderColor: 'var(--tertiary-color)' }}>
                         <h3 className="text-lg font-semibold mb-4 flex items-center gap-2" style={{ color: 'var(--text-main)' }}>
@@ -437,6 +466,15 @@ export const CampaignForm: React.FC = () => {
                                     hint={t('campaigns:customization.logoHint')}
                                     previewUrl={logoPreviewUrl}
                                     onChange={(file) => setLogoFile(file)}
+                                />
+                            </div>
+                            <div className="md:col-span-2">
+                                <Input
+                                    label="URL da Landing Page (Opcional)"
+                                    type="url"
+                                    placeholder="https://exemplo.com/minha-campanha"
+                                    value={formData.landingPageUrl || ''}
+                                    onChange={(e: any) => setFormData({ ...formData, landingPageUrl: e.target.value })}
                                 />
                             </div>
 

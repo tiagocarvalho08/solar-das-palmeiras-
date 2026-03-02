@@ -25,6 +25,9 @@
 
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
+### 🔄 Changelog Recente (v1.6.0)
+- **Campanhas - Vitrine API**: Adicionado endpoint e método em service via TypeORM QueryBuilder (`getVitrineCampaigns`) para agregar performance e visualizações unificadas dos cards de campanha com `%` de meta de forma virtualizada (sem alterar `campaign.entity`).
+
 ### 🔄 Changelog Recente (v1.5.1)
 - **Módulo Kanban**: Implementação de extração de JSON via Regex para permitir respostas de IA conversacionais (Texto + JSON).
 - **IA**: Desativado `json_object` mode para suporte a explicações textuais integradas.

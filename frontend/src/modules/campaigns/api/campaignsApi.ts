@@ -43,9 +43,11 @@ export interface Campaign {
         fullName: string;
     };
     logoFileId?: string;
+    landingPageUrl?: string;
     color1?: string;
     color2?: string;
     color3?: string;
+    targetProgress: number;
     createdAt: string;
     updatedAt: string;
 }
@@ -63,6 +65,10 @@ export interface PaginatedResponse<T> {
 export const campaignsApi = {
     getAll: async (params?: any): Promise<PaginatedResponse<Campaign>> => {
         const response = await apiClient.get('/campaigns', { params });
+        return response.data;
+    },
+    getVitrine: async (params?: any): Promise<PaginatedResponse<any>> => {
+        const response = await apiClient.get('/campaigns/vitrine', { params });
         return response.data;
     },
     getById: async (id: string): Promise<Campaign> => {

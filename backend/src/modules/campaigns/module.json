@@ -6,15 +6,24 @@
     "description": "Gestão de campanhas BRAVO com estados controlados, importação de participantes e confirmação de dados.",
     "menuItems": [
         {
-            "id": "b2041304-cb0f-4230-b47f-a7a90ba110e0",
-            "title": "Campanhas",
-            "icon": "Megaphone",
-            "route": "/campaigns",
-            "permissions": {
-                "GET": "campaigns_read",
-                "description": "Visualização da lista de campanhas."
-            },
-            "key": "campaigns-list"
+            "id": "c711a18c-3ca7-4cd1-baf8-16e7804471cd",
+            "key": "campaigns-list",
+            "title": "Lista de Campanhas",
+            "labelI18nKey": "campaigns:menu.list",
+            "path": "/campaigns",
+            "icon": "Target",
+            "description": "campaigns:menu.list_description",
+            "order": 1
+        },
+        {
+            "id": "d822b29d-4db8-5de2-cb09-27f8915582de",
+            "key": "campaigns-vitrine",
+            "title": "Vitrine de Campanhas",
+            "labelI18nKey": "campaigns:menu.vitrine",
+            "path": "/campaigns/vitrine",
+            "icon": "LayoutGrid",
+            "description": "campaigns:menu.vitrine_description",
+            "order": 2
         }
     ],
     "apis": [
