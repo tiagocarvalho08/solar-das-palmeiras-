@@ -225,6 +225,14 @@ Se preferir rodar os serviços individualmente:
     ```
 
 
+## 🔄 Changelog Recente (2026-03-03)
+
+### Correções e Melhorias
+- **Segurança & Usuários**:
+    - **Troca de Senha Forçada**: Implementada funcionalidade de "Forçar troca de senha" no cadastro/edição de usuários. Se marcado, o usuário é redirecionado para um fluxo de troca de senha no primeiro login, exigindo validação via token enviado por e-mail.
+    - **Cleanup de Perfil**: Removidas opções obsoletas de "Perfil visível para outros usuários" e "Receber notificações por e-mail" do formulário de usuário para simplificação da interface.
+    - **Estabilidade do Backend**: Resolvido problema crítico de inicialização (`MODULE_NOT_FOUND`) causado por inconsistência no diretório de build.
+
 ## 🔄 Changelog Recente (2026-03-01)
 
 ### Correções e Melhorias

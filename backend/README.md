@@ -25,6 +25,11 @@
 
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
+### 🔄 Changelog Recente (v1.8.0)
+- **Segurança**: Implementada lógica de troca de senha obrigatória via token de e-mail (`forcePasswordReset`).
+- **Usuários**: Corrigida busca de usuários para garantir retorno da flag de troca de senha.
+- **Correção de Infra**: Limpeza de cache de build para resolver erro de carregamento de módulos.
+
 ### 🔄 Changelog Recente (v1.7.0)
 - **Campanhas - Isolamento**: Otimização dos serviços `CampaignGoalsService` e `CampaignParticipantImportService` para garantir que importações de tipos diferentes não se desativem.
 - **Ranking**: Adicionado filtro de exclusão no `getActiveRanking` para impedir que logs de importação de participantes poluam o ranking de metas.

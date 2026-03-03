@@ -10,8 +10,9 @@ import { LoginPageV2 } from './LoginPageV2';
 
 export const LoginPageV1: React.FC = () => {
     const { t } = useTranslation(['common', 'auth']);
-    const [step, setStep] = useState<'LOGIN' | 'MFA'>('LOGIN');
+    const [step, setStep] = useState<'LOGIN' | 'MFA' | 'FORCE_PASSWORD'>('LOGIN');
     const [credentials, setCredentials] = useState({ username: '', password: '' });
+    const [passwordFields, setPasswordFields] = useState({ code: '', newPassword: '', confirmPassword: '' });
     const [rememberMe, setRememberMe] = useState(false);
     const [mfaToken, setMfaToken] = useState('');
     const [tempToken, setTempToken] = useState('');
@@ -29,10 +30,35 @@ export const LoginPageV1: React.FC = () => {
             if (data.mfaRequired) {
                 setTempToken(data.tempToken);
                 setStep('MFA');
+            } else if (data.passwordChangeRequired) {
+                setTempToken(data.tempToken);
+                setStep('FORCE_PASSWORD');
             } else {
                 login(data);
                 navigate('/');
             }
+        } catch (err: any) {
+            error(extractErrorMessage(err, t));
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleForcePasswordChange = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (passwordFields.newPassword !== passwordFields.confirmPassword) {
+            return error(t('auth:errors.passwordsDoNotMatch'));
+        }
+        setLoading(true);
+        try {
+            const { data } = await authApi.verifyForcePasswordChange({
+                tempToken,
+                code: passwordFields.code,
+                newPassword: passwordFields.newPassword
+            });
+            success(t('auth:success.passwordChanged'));
+            login(data);
+            navigate('/');
         } catch (err: any) {
             error(extractErrorMessage(err, t));
         } finally {
@@ -142,7 +168,7 @@ export const LoginPageV1: React.FC = () => {
                             </button>
                         </div>
                     </form>
-                ) : (
+                ) : step === 'MFA' ? (
                     <form onSubmit={handleMfaVerify} className="space-y-4">
                         <div className="flex justify-center mb-6">
                             <ShieldCheck className="w-16 h-16 text-primary opacity-50" />
@@ -162,6 +188,55 @@ export const LoginPageV1: React.FC = () => {
                             loading={loading}
                         >
                             Verificar
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="secondary"
+                            className="w-full h-10"
+                            onClick={() => setStep('LOGIN')}
+                        >
+                            Voltar para o login
+                        </Button>
+                    </form>
+                ) : (
+                    <form onSubmit={handleForcePasswordChange} className="space-y-4">
+                        <div className="flex justify-center mb-6">
+                            <ShieldCheck className="w-16 h-16 text-primary opacity-50" />
+                        </div>
+                        <p className="text-slate-400 text-sm text-center mb-4">
+                            Sua senha expirou ou uma troca foi solicitada. Digite o código enviado para seu e-mail e defina uma nova senha.
+                        </p>
+                        <Input
+                            label="Código do E-mail"
+                            value={passwordFields.code}
+                            onChange={(e: any) => setPasswordFields({ ...passwordFields, code: e.target.value })}
+                            placeholder="000000"
+                            required
+                            autoFocus
+                        />
+                        <Input
+                            label="Nova Senha"
+                            type="password"
+                            value={passwordFields.newPassword}
+                            onChange={(e: any) => setPasswordFields({ ...passwordFields, newPassword: e.target.value })}
+                            placeholder="••••••••"
+                            required
+                        />
+                        <Input
+                            label="Confirmar Nova Senha"
+                            type="password"
+                            value={passwordFields.confirmPassword}
+                            onChange={(e: any) => setPasswordFields({ ...passwordFields, confirmPassword: e.target.value })}
+                            placeholder="••••••••"
+                            required
+                        />
+                        <Button
+                            type="submit"
+                            variant="primary"
+                            className="w-full h-12 text-md font-semibold mt-4"
+                            loading={loading}
+                        >
+                            Alterar Senha e Entrar
                         </Button>
                         <Button
                             type="button"
