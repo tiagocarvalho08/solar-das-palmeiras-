@@ -65,6 +65,9 @@ export class SystemSettings {
     allowedApiTestEnvironments?: string[];
     @ApiProperty({ description: 'Itens de menu personalizados', type: [MenuItem] })
     menuItems: MenuItem[];
+
+    @ApiProperty({ description: 'Diretório padrão de imagens' })
+    imagesDirectory?: string;
 }
 
 export class UpdateSettingsDto {
@@ -165,4 +168,9 @@ export class UpdateSettingsDto {
     @ValidateNested({ each: true })
     @Type(() => MenuItem)
     menuItems?: MenuItem[];
+
+    @ApiProperty({ description: 'Diretório padrão de imagens', required: false })
+    @IsOptional()
+    @IsString()
+    imagesDirectory?: string;
 }

@@ -23,6 +23,24 @@ Para subir o ambiente completo (Proxy Nginx + Banco + Backend + Frontend), utili
 docker-compose -f docker-compose.infra.yml -f docker-compose.yml -f docker-compose.override.yml up -d --build
 ```
 
+#### 🔄 Atualização do Ambiente (Recomendado)
+
+Para garantir que todas as migrations e dependências sejam aplicadas corretamente ao atualizar o código, utilize o script de automação na raiz do projeto:
+
+```powershell
+# No PowerShell (Admin), execute:
+powershell -ExecutionPolicy Bypass -File scripts/update_docker.ps1
+```
+
+O script solicitará que você selecione o ambiente desejado:
+- **1**: Core (Admin)
+- **2**: Sandbox
+- **3**: Bravo
+
+> [!IMPORTANT]
+> O uso do script é a forma homologada de atualizar o ambiente, pois ele gerencia o ciclo de vida completo dos containers, executa o build das imagens e valida o estado do banco de dados.
+
+
 #### Acessar a Plataforma:
 - **URL Local**: [http://localhost:8080](http://localhost:8080) (ou via proxy se configurado no hosts)
 - **Credenciais Iniciais**: `admin` / `admin123`
@@ -210,6 +228,9 @@ Se preferir rodar os serviços individualmente:
 ## 🔄 Changelog Recente (2026-03-01)
 
 ### Correções e Melhorias
+- **Módulo Campanhas (v1.7.0)**:
+    - **Isolamento de Dados**: Implementada separação total entre importações de Ranking e Participantes. Importar participantes não desativa mais o ranking atual.
+    - **UI Refinada**: Simplificação do `CampaignForm` para foco em dois fluxos distintos (Metas vs Participantes) e integração do processo de importação na tela de monitoramento.
 1.  **Módulo Campanhas (v1.6.0)**:
     - **Vitrine**: Implementado endpoint exclusivo `/api/v1/campaigns/vitrine` consolidando em uma query a totalização de participantes (`COUNT(DISTINCT)`) e alcance percentual da meta via conversões (TypeORM `CAST`).
     - **Customização Reativa**: Vitrine e botões estilizados no React via chaves nativas do sistema no `ThemeContext` (Variáveis raiz corporativas `primaryColor`).

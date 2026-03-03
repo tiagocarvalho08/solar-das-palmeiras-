@@ -1,7 +1,9 @@
 services:
   nginx-proxy:
     volumes:
-      - ./nginx-proxy-frontend-only.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx-proxy-v2.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./frontend/ssl/nginx-selfsigned.crt:/etc/nginx/ssl/admin.eixotech.com.br/fullchain.pem:ro
+      - ./frontend/ssl/nginx-selfsigned.key:/etc/nginx/ssl/admin.eixotech.com.br/privkey.pem:ro
 
   postgres:
     networks:

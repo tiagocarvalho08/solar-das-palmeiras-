@@ -1,4 +1,5 @@
 import { Entity, Column, PrimaryGeneratedColumn, OneToMany } from 'typeorm';
+import { ApiProperty } from '@nestjs/swagger';
 import { MenuItem } from './menu-item.entity';
 
 @Entity()
@@ -56,6 +57,10 @@ export class Settings {
 
     @Column({ nullable: true })
     logoUrl: string;
+
+    @ApiProperty({ description: 'Diretório padrão para imagens (assets)', default: '\\' })
+    @Column({ name: 'images_directory', default: '\\', nullable: true })
+    imagesDirectory: string;
 
     @Column({ type: 'simple-array', nullable: true })
     allowedApiTestEnvironments: string[];

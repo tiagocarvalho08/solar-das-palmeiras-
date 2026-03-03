@@ -31,6 +31,7 @@ export const SettingsPage: React.FC = () => {
         backgroundColor: settings.backgroundColor || '#1f2937',
         sectionTextColor: settings.sectionTextColor || '#ffffff',
         sectionHeaderColor: settings.sectionHeaderColor || '#2563eb',
+        imagesDirectory: settings.imagesDirectory || '',
     });
 
     const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
@@ -54,6 +55,7 @@ export const SettingsPage: React.FC = () => {
             backgroundColor: settings.backgroundColor || '#1f2937',
             sectionTextColor: settings.sectionTextColor || '#ffffff',
             sectionHeaderColor: settings.sectionHeaderColor || '#2563eb',
+            imagesDirectory: settings.imagesDirectory || '',
         });
         if (settings.menuItems) {
             setMenuItems(settings.menuItems);
@@ -175,7 +177,7 @@ export const SettingsPage: React.FC = () => {
                             label={t('common:logoUrl')}
                             value={formData.logoUrl}
                             onChange={e => setFormData({ ...formData, logoUrl: e.target.value })}
-                            placeholder="https://example.com/logo.png"
+                            placeholder="https://example.com/"
                         />
                     </div>
                 </Section>
@@ -258,6 +260,18 @@ export const SettingsPage: React.FC = () => {
                         emptyMessage="No menu items defined"
                     />
                 </Section>
+
+                <div className="space-y-2">
+                    <label className="text-sm font-medium">Diretório Padrão de Imagens</label>
+                    <Input
+                        value={formData.imagesDirectory} // Assuming formData holds this value
+                        onChange={(e) => setFormData({ ...formData, imagesDirectory: e.target.value })} // Assuming setFormData updates it
+                        placeholder="Ex: bravo"
+                    />
+                    <p className="text-xs text-muted-foreground">
+                        Define a pasta dentro de /public onde estão os assets (logo.png, fundo-login.png). Use \ para a raiz.
+                    </p>
+                </div>
 
                 <div className="flex justify-end pt-4">
                     <Button type="submit">

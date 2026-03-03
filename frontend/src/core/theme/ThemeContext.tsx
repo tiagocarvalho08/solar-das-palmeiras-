@@ -21,6 +21,8 @@ export interface SystemSettings {
     generalFontFamily?: string;
     generalFontSize?: string;
     mainTextColor?: string;
+    allowedApiTestEnvironments: string;
+    imagesDirectory: string;
     secondaryTextColor?: string;
     backgroundColor?: string; // Platform background color
     sectionTextColor?: string; // Section header text color
@@ -48,6 +50,8 @@ const defaultSettings: SystemSettings = {
     generalFontFamily: 'Inter',
     generalFontSize: '0.875rem',
     mainTextColor: '#111827',
+    allowedApiTestEnvironments: '',
+    imagesDirectory: '',
     secondaryTextColor: '#6b7280',
     backgroundColor: '#1f2937', // gray-800
     sectionTextColor: '#ffffff', // white

@@ -2,6 +2,10 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
+### 🔄 Changelog Recente (v1.7.0)
+- **Campanhas - UI/UX**: Reestruturação da barra de ações do formulário de campanha com foco em "Ranking" e "Participantes".
+- **Monitoramento**: Integração direta do fluxo de importação na tela de monitoramento de participantes, reduzindo a complexidade de navegação.
+
 ### 🔄 Changelog Recente (v1.6.0)
 - **Campanhas**: Criada nova página "Vitrine de Campanhas" listando o status, informações temporais de abertura e métricas de desempenho dos participantes e progressão de meta geral de forma unificada (`CampaignVitrinePage`).
 
