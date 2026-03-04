@@ -7,7 +7,15 @@ import { authApi } from '../api/authApi';
 import { extractErrorMessage } from '../../../core/utils/error';
 import { Eye, EyeOff, ShieldCheck } from 'lucide-react';
 
-export const LoginPageV2: React.FC = () => {
+interface LoginPageV2Props {
+    config: {
+        loginImagesDir?: string;
+        loginPageVersion?: string;
+        [key: string]: any;
+    };
+}
+
+export const LoginPageV2: React.FC<LoginPageV2Props> = ({ config }) => {
     const { t } = useTranslation(['common', 'auth']);
     const [step, setStep] = useState<'LOGIN' | 'MFA'>('LOGIN');
     const [credentials, setCredentials] = useState({ username: '', password: '' });
@@ -20,6 +28,19 @@ export const LoginPageV2: React.FC = () => {
     const { login } = useAuth();
     const { error } = useToast();
     const navigate = useNavigate();
+
+    // Helper to get image path from config or default
+    const getImagePath = (filename: string) => {
+        let baseDir = config?.loginImagesDir || '';
+        if (!baseDir || baseDir === '\\' || baseDir === '/') return `/${filename}`;
+
+        // Normalize slashes (replace backslashes with forward slashes)
+        baseDir = baseDir.replace(/\\/g, '/');
+
+        const cleanDir = baseDir.endsWith('/') ? baseDir.slice(0, -1) : baseDir;
+        const cleanFile = filename.startsWith('/') ? filename : `/${filename}`;
+        return `${cleanDir}${cleanFile}`;
+    };
 
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -47,71 +68,47 @@ export const LoginPageV2: React.FC = () => {
             const { data } = await authApi.verifyMfa({ tempToken, token: mfaToken });
             login(data);
             navigate('/');
-        } catch (err: any) {
-            error(extractErrorMessage(err, t));
         } finally {
             setLoading(false);
         }
     };
 
-    const handleSocialLogin = (provider: 'google' | 'microsoft') => {
-        window.location.href = `/api/v1/auth/${provider}`;
-    };
-
     return (
-        <div className="min-h-screen flex bg-white font-sans text-gray-900">
+        <div className="min-h-screen flex font-sans" style={{ backgroundColor: 'var(--background-color)' }}>
             {/* Left Side: Background Image and Branding */}
             <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden">
                 <img
-                    src="/fundo-login.png"
+                    src={getImagePath('fundo-login.png')}
                     alt="Background"
                     className="absolute inset-0 w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 bg-black/30 backdrop-blur-[2px]"></div>
-
-                {/* Overlay Text and Branding */}
-                <div className="relative z-10 flex flex-col justify-between p-12 w-full text-white">
-                    <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-lg bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/30">
-                            <div className="w-6 h-6 rounded-md bg-white"></div>
-                        </div>
-                        <span className="font-bold text-xl tracking-tight">Plataforma Eixo</span>
-                    </div>
-
-                    <div className="max-w-md">
-                        <h2 className="text-4xl font-bold leading-tight mb-4 italic">
-                            "O sucesso começa com um único passo. Bem-vindo de volta."
-                        </h2>
-                        <p className="text-white/80 font-medium">— Plataforma Eixo</p>
-                    </div>
-
-                    <div className="flex gap-8 text-sm text-white/70">
-                        <div>
-                            <div className="font-bold text-white text-lg">98%</div>
-                            <div>Satisfação</div>
-                        </div>
-                        <div>
-                            <div className="font-bold text-white text-lg">4.9★</div>
-                            <div>Avaliação</div>
-                        </div>
-                        <div>
-                            <div className="font-bold text-white text-lg">24/7</div>
-                            <div>Suporte</div>
-                        </div>
-                    </div>
-                </div>
             </div>
 
             {/* Right Side: Login Form */}
-            <div className="w-full lg:w-1/2 flex items-center justify-center p-8 bg-gray-50">
-                <div className="w-full max-w-md space-y-8 p-10 bg-white rounded-[2rem] shadow-xl border border-gray-100">
-                    <div className="text-center lg:text-left">
-                        <div className="flex justify-center lg:justify-start items-center gap-2 mb-2">
-                            <div className="w-8 h-8 rounded bg-primary flex items-center justify-center text-white font-bold">E</div>
-                            <span className="font-bold text-gray-800">Eixo</span>
+            <div className="w-full lg:w-1/2 flex items-center justify-center p-8">
+                <div
+                    className="w-full max-w-md space-y-8 p-10 rounded-[2rem] shadow-xl border"
+                    style={{
+                        backgroundColor: 'var(--secondary-color)',
+                        borderColor: 'rgba(0,0,0,0.05)',
+                        color: 'var(--text-main)'
+                    }}
+                >
+                    <div className="text-center">
+                        <div className="flex justify-center items-center gap-4 mb-4">
+                            <img
+                                src={getImagePath('logo.png')}
+                                alt="Logo"
+                                className="h-6 object-contain"
+                            />
                         </div>
-                        <h1 className="text-3xl font-bold text-gray-900">Bem-vindo de volta!</h1>
-                        <p className="text-gray-500 mt-2">Faça login para continuar na sua conta.</p>
+                        <h1 className="text-3xl font-bold leading-tight" style={{ color: 'var(--text-main)' }}>
+                            Bem-vindo de volta!
+                        </h1>
+                        <p className="mt-2" style={{ color: 'var(--text-secondary)' }}>
+                            Faça login para continuar na sua conta.
+                        </p>
                     </div>
 
                     {step === 'LOGIN' ? (
@@ -124,7 +121,8 @@ export const LoginPageV2: React.FC = () => {
                                         onChange={(e: any) => setCredentials({ ...credentials, username: e.target.value })}
                                         placeholder="seu@email.com"
                                         required
-                                        className="h-12 bg-gray-50 border-gray-200 focus:bg-white transition-all rounded-xl"
+                                        className="h-12 transition-all rounded-xl border-gray-200"
+                                        style={{ backgroundColor: 'var(--input-bg-color)', color: 'var(--text-main)' }}
                                     />
                                 </div>
                                 <div className="relative">
@@ -135,12 +133,14 @@ export const LoginPageV2: React.FC = () => {
                                         onChange={(e: any) => setCredentials({ ...credentials, password: e.target.value })}
                                         placeholder="••••••••"
                                         required
-                                        className="pr-10 h-12 bg-gray-50 border-gray-200 focus:bg-white transition-all rounded-xl"
+                                        className="pr-10 h-12 transition-all rounded-xl border-gray-200"
+                                        style={{ backgroundColor: 'var(--input-bg-color)', color: 'var(--text-main)' }}
                                     />
                                     <button
                                         type="button"
                                         onClick={() => setShowPassword(!showPassword)}
-                                        className="absolute right-3 top-[38px] text-gray-400 hover:text-gray-600 focus:outline-none"
+                                        className="absolute right-3 top-[38px] opacity-50 hover:opacity-100 focus:outline-none"
+                                        style={{ color: 'var(--text-secondary)' }}
                                     >
                                         {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                                     </button>
@@ -152,9 +152,13 @@ export const LoginPageV2: React.FC = () => {
                                     label="Lembrar de mim"
                                     checked={rememberMe}
                                     onChange={(e) => setRememberMe(e.target.checked)}
-                                    className="text-sm font-medium text-gray-700"
+                                    className="text-sm font-medium"
                                 />
-                                <button type="button" className="text-sm font-semibold text-primary hover:opacity-80">
+                                <button
+                                    type="button"
+                                    className="text-sm font-semibold hover:opacity-80"
+                                    style={{ color: 'var(--primary-color)' }}
+                                >
                                     Esqueceu a senha?
                                 </button>
                             </div>
@@ -162,57 +166,32 @@ export const LoginPageV2: React.FC = () => {
                             <Button
                                 type="submit"
                                 variant="primary"
-                                className="w-full h-12 text-md font-bold rounded-xl shadow-lg shadow-primary/20"
+                                className="w-full h-12 text-md font-bold rounded-xl shadow-lg"
+                                style={{
+                                    backgroundColor: 'var(--primary-color)',
+                                    boxShadow: '0 10px 15px -3px rgba(var(--primary-rgb), 0.2)'
+                                }}
                                 loading={loading}
                             >
                                 Entrar na conta →
                             </Button>
-
-                            <div className="relative">
-                                <div className="absolute inset-0 flex items-center">
-                                    <div className="w-full border-t border-gray-100"></div>
-                                </div>
-                                <div className="relative flex justify-center text-xs uppercase">
-                                    <span className="px-4 bg-white text-gray-400 font-medium">ou entrar com</span>
-                                </div>
-                            </div>
-
-                            <div className="grid grid-cols-2 gap-4">
-                                <Button
-                                    type="button"
-                                    variant="secondary"
-                                    className="flex items-center justify-center gap-2 h-12 rounded-xl bg-white border-gray-200 text-gray-700 hover:bg-gray-50 shadow-sm"
-                                    onClick={() => handleSocialLogin('google')}
-                                >
-                                    <img src="https://www.gstatic.com/images/branding/product/1x/gsa_512dp.png" className="w-5 h-5" alt="Google" />
-                                    Google
-                                </Button>
-                                <Button
-                                    type="button"
-                                    variant="secondary"
-                                    className="flex items-center justify-center gap-2 h-12 rounded-xl bg-black text-white hover:bg-gray-900 border-none shadow-sm"
-                                    onClick={() => { }}
-                                >
-                                    Apple
-                                </Button>
-                            </div>
-
-                            <div className="text-center text-sm">
-                                <span className="text-gray-500">Não tem uma conta? </span>
-                                <button type="button" className="font-bold text-primary hover:opacity-80">
-                                    Cadastre-se
-                                </button>
-                            </div>
                         </form>
                     ) : (
                         <form onSubmit={handleMfaVerify} className="space-y-6 text-center">
                             <div className="flex justify-center mb-4">
-                                <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center">
-                                    <ShieldCheck className="w-10 h-10 text-primary" />
+                                <div
+                                    className="w-20 h-20 rounded-full flex items-center justify-center"
+                                    style={{ backgroundColor: 'rgba(var(--primary-rgb), 0.1)' }}
+                                >
+                                    <ShieldCheck className="w-10 h-10" style={{ color: 'var(--primary-color)' }} />
                                 </div>
                             </div>
-                            <h2 className="text-xl font-bold">Verificação em Duas Etapas</h2>
-                            <p className="text-gray-500 text-sm">Digite o código enviado ao seu aplicativo autenticador.</p>
+                            <h2 className="text-xl font-bold" style={{ color: 'var(--text-main)' }}>
+                                Verificação em Duas Etapas
+                            </h2>
+                            <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
+                                Digite o código enviado ao seu aplicativo autenticador.
+                            </p>
 
                             <Input
                                 label="Código de Verificação"
@@ -222,12 +201,14 @@ export const LoginPageV2: React.FC = () => {
                                 required
                                 autoFocus
                                 className="text-center text-2xl tracking-widest h-14 rounded-xl"
+                                style={{ backgroundColor: 'var(--input-bg-color)', color: 'var(--text-main)' }}
                             />
 
                             <Button
                                 type="submit"
                                 variant="primary"
                                 className="w-full h-12 text-md font-bold rounded-xl"
+                                style={{ backgroundColor: 'var(--primary-color)' }}
                                 loading={loading}
                             >
                                 Verificar Código
@@ -235,7 +216,8 @@ export const LoginPageV2: React.FC = () => {
 
                             <button
                                 type="button"
-                                className="text-sm font-semibold text-gray-500 hover:text-gray-700"
+                                className="text-sm font-semibold hover:opacity-80"
+                                style={{ color: 'var(--text-secondary)' }}
                                 onClick={() => setStep('LOGIN')}
                             >
                                 Voltar para o login

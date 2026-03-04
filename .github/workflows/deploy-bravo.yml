@@ -1,0 +1,84 @@
+name: Deploy BRAVO (client-bravo Branch)
+
+on:
+  push:
+    branches:
+      - client-bravo
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Deploy BRAVO Updates via SSH
+      uses: appleboy/ssh-action@v1.0.3
+      with:
+        host: ${{ secrets.HOST_DNS }}
+        username: ${{ secrets.USERNAME }}
+        key: ${{ secrets.EC2_SSH_KEY }}
+        script: |
+          # 0. AGGRESSIVE CLEANUP (Prevent "No space left on device")
+          echo "==== 0. CLEANING DISK SPACE BEFORE START ===="
+          docker system prune -af --volumes || true
+          docker builder prune -af --filter "until=2h" || true
+
+          # 1. SETUP DIRECTORY
+          sudo mkdir -p /opt/eixo-bravo
+          sudo chown ${{ secrets.USERNAME }}:${{ secrets.USERNAME }} /opt/eixo-bravo
+
+          if [ ! -d "/opt/eixo-bravo/.git" ]; then
+            echo "Cloning BRAVO repository..."
+            git clone -b client-bravo https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git /opt/eixo-bravo
+            cd /opt/eixo-bravo
+          else
+            echo "Updating BRAVO repository..."
+            cd /opt/eixo-bravo
+            git remote set-url origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+            git fetch origin client-bravo
+            git reset --hard origin/client-bravo
+            git clean -fd
+          fi
+
+          # 1.1. ENSURE DATABASE EXISTS
+          docker exec -u postgres eixo_postgres psql -U ${{ secrets.POSTGRES_USER }} -d template1 -c "SELECT 1 FROM pg_database WHERE datname = 'bravo_db'" | grep -q 1 || docker exec -u postgres eixo_postgres psql -U ${{ secrets.POSTGRES_USER }} -d template1 -c "CREATE DATABASE bravo_db;"
+
+          # 2. AUTOMATED BACKUP (Before update)
+          echo ""
+          echo "==== 2. RUNNING PRE-DEPLOY BACKUP (BRAVO) ===="
+          sudo mkdir -p /opt/eixo-bravo/backups
+          sudo chown ${{ secrets.USERNAME }}:${{ secrets.USERNAME }} /opt/eixo-bravo/backups
+          BACKUP_NAME="backup_bravo_$(date +'%Y%m%d_%H%M%S').sql"
+          docker exec -t eixo_postgres pg_dump -U ${{ secrets.POSTGRES_USER }} bravo_db > /opt/eixo-bravo/backups/$BACKUP_NAME 2>/dev/null || echo "Database bravo_db not found yet, skipping backup"
+          echo "Backup saved to /opt/eixo-bravo/backups/$BACKUP_NAME"
+          
+          # Keep only last 10 backups to save space
+          (cd /opt/eixo-bravo/backups && ls -t | tail -n +11 | xargs rm -f || true)
+
+          # 3. CREATE ENV FILE
+          cat <<EOF > .env
+          NODE_ENV=production
+          DB_HOST=eixo_postgres
+          DB_PORT=5432
+          DB_USER=${{ secrets.POSTGRES_USER }}
+          DB_PASSWORD=${{ secrets.POSTGRES_PASSWORD }}
+          DB_NAME=bravo_db
+          JWT_SECRET=${{ secrets.JWT_SECRET }}
+          ADMIN_EMAIL=bravo@eixo.io
+          ADMIN_PASSWORD=${{ secrets.ADMIN_PASSWORD }}
+          FRONTEND_URL=https://bravo.eixotech.com.br
+          EOF
+
+          # 4. REBUILD & DEPLOY (one service at a time to save disk)
+          echo "==== 4a. BUILD BACKEND ===="
+          docker compose -f docker-compose.bravo.yml build bravo_backend
+          docker builder prune -af || true
+
+          echo "==== 4b. BUILD FRONTEND ===="
+          docker compose -f docker-compose.bravo.yml build bravo_frontend
+          docker builder prune -af || true
+
+          echo "==== 4c. START ALL CONTAINERS ===="
+          docker compose -f docker-compose.bravo.yml up -d
+
+          echo "==== 4d. WAIT FOR STARTUP ===="
+          sleep 10
+          docker logs --tail 200 bravo_backend 2>&1 || echo "No logs"

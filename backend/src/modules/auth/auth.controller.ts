@@ -28,6 +28,13 @@ export class AuthController {
         return this.authService.verifyMfa(mfaDto);
     }
 
+    @Public()
+    @Post('force-password/verify')
+    @ApiOperation({ summary: 'Verificar token de troca de senha obrigatória e atualizar senha' })
+    async verifyForcePasswordChange(@Body() dto: any) {
+        return this.authService.verifyForcePasswordChange(dto);
+    }
+
     @Get('google')
     @ApiOperation({ summary: 'Redirecionar para login do Google' })
     googleLogin() {

@@ -52,7 +52,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onMenuClick }) => {
                 </button>
                 <div className="flex items-center gap-2">
                     {settings.logoUrl ? (
-                        <img src={settings.logoUrl} alt="Logo" className="h-8 w-auto" />
+                        <img src={settings.logoUrl} alt="Logo" className="h-6 w-auto" />
                     ) : (
                         <div
                             className="w-8 h-8 rounded-lg flex items-center justify-center text-white font-bold"

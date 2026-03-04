@@ -23,10 +23,12 @@
     "dependencies": [
         {
             "id": "c5982845-f0d5-430c-99d9-69317929424e",
+            "name": "Auditoria",
             "key": "audit"
         },
         {
             "id": "f1b2c3d4-e5f6-4a5e-8d9f-0c1b2a3b4c5d",
+            "name": "Configuração",
             "key": "configuration"
         }
     ],

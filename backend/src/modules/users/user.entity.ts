@@ -72,6 +72,12 @@ export class User extends BaseEntity {
     @Column({ name: 'password_updated_at', type: 'timestamp', nullable: true })
     passwordUpdatedAt?: Date;
 
+    @Column({ name: 'password_change_token', type: 'varchar', nullable: true, select: false })
+    passwordChangeToken?: string | null;
+
+    @Column({ name: 'password_change_token_expires', type: 'timestamp', nullable: true, select: false })
+    passwordChangeTokenExpires?: Date | null;
+
     // --- Privacy ---
     @Column({ name: 'allow_profile_visibility', default: true })
     allowProfileVisibility: boolean;
