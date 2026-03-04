@@ -23,7 +23,6 @@ export class AuthService implements OnModuleInit {
 
     async onModuleInit() {
         // Ensure default settings exist
-        const count = await this.settingsRepository.count();
         this.configService.registerModule({
             key: 'auth',
             labelI18nKey: 'auth:config.title',

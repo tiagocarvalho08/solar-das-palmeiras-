@@ -21,7 +21,7 @@ export interface SystemSettings {
     generalFontFamily?: string;
     generalFontSize?: string;
     mainTextColor?: string;
-    allowedApiTestEnvironments: string;
+    allowedApiTestEnvironments?: string | string[];
     imagesDirectory: string;
     secondaryTextColor?: string;
     backgroundColor?: string; // Platform background color
@@ -29,6 +29,7 @@ export interface SystemSettings {
     sectionHeaderColor?: string; // Section header background color
     logoUrl?: string; // Optional
     menuItems: MenuItem[];
+    loginPageVersion?: string;
 }
 
 interface ThemeContextType {
@@ -64,7 +65,8 @@ const defaultSettings: SystemSettings = {
         { label: 'Auditoria', path: '/audit', icon: 'FileText' },
         { label: 'Configurações', path: '/configuration', icon: 'Sliders' },
         { label: 'Settings', path: '/settings', icon: 'Settings' },
-    ]
+    ],
+    loginPageVersion: 'V1'
 };
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
@@ -130,9 +132,17 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             return `'${fontFamily}'`;
         };
 
+        const hexToRgb = (hex: string) => {
+            const r = parseInt(hex.slice(1, 3), 16);
+            const g = parseInt(hex.slice(3, 5), 16);
+            const b = parseInt(hex.slice(5, 7), 16);
+            return `${r}, ${g}, ${b}`;
+        };
+
         styleTag.innerHTML = `
       :root {
         --primary-color: ${settings.primaryColor};
+        --primary-rgb: ${hexToRgb(settings.primaryColor || '#2563eb')};
         --input-bg-color: ${settings.inputBackgroundColor || '#ffffff'};
         --tertiary-color: ${settings.tertiaryColor || '#10b981'};
         --secondary-color: ${settings.secondaryColor || '#ffffff'};

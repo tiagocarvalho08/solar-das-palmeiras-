@@ -57,6 +57,7 @@ export const SettingsPage: React.FC = () => {
             sectionTextColor: settings.sectionTextColor || '#ffffff',
             sectionHeaderColor: settings.sectionHeaderColor || '#2563eb',
             imagesDirectory: settings.imagesDirectory || '',
+            loginPageVersion: settings.loginPageVersion || 'V1',
         });
         if (settings.menuItems) {
             setMenuItems(settings.menuItems);
