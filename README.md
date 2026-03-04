@@ -225,6 +225,14 @@ Se preferir rodar os serviços individualmente:
     ```
 
 
+## 🔄 Changelog Recente (2026-03-04)
+
+### Novas Funcionalidades
+- **Permissions: Role-Based Home**: Implementada funcionalidade para definir e prioritizar páginas iniciais (Homes) baseadas nos grupos de permissão do usuário. Inclui:
+    - Interface administrativa para ordenação de grupos e definição de rotas.
+    - Lógica de redirecionamento automático na raiz (`/`) baseada na maior prioridade do usuário.
+    - Correções de infraestrutura para suporte a roteamento e build em containers (v1.9.0).
+
 ## 🔄 Changelog Recente (2026-03-03)
 
 ### Correções e Melhorias

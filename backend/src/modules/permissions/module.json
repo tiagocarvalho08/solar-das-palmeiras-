@@ -1,7 +1,7 @@
 {
     "id": "a1f9e8d7-c6b5-4a43-9210-8f7e6d5c4b3a",
     "key": "permissions",
-    "version": "1.2.3",
+    "version": "1.3.0",
     "name": "Gestão de Permissões",
     "description": "Controle de solicitações, aprovações e expiração de permissões de acesso.",
     "menuItems": [
@@ -26,6 +26,17 @@
                 "description": "Permite gerenciar grupos de permissão e perfis de acesso."
             },
             "key": "permission-groups"
+        },
+        {
+            "id": "f4e1d2c3-b5a6-4d7e-9f0a-1b2c3d4e5f6a",
+            "title": "Home por Grupo",
+            "icon": "Home",
+            "route": "/permissions/groups/home",
+            "permissions": {
+                "ALL": "EDIT_GROUP_PERMISSION",
+                "description": "Permite configurar a página inicial por grupo de acesso."
+            },
+            "key": "permission-groups-home"
         }
     ],
     "apis": [

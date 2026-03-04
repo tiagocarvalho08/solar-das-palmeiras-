@@ -2,6 +2,11 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
+### 🔄 Changelog Recente (v1.9.0)
+- **Home por Grupo**: Implementada tela de configuração permitindo definir rotas customizadas e reordenar prioridades via Drag-and-Drop.
+- **Redirecionamento**: Novo componente `RedirectHome` integrado à rota principal para decisões dinâmicas de landing page.
+- **Build**: Correções de tipagem (`noImplicitAny`) para conformidade com build de produção.
+
 ### 🔄 Changelog Recente (v1.8.0)
 - **Login**: Novo fluxo de troca de senha forçada integrado ao processo de autenticação.
 - **Usuários**: Simplificação do formulário com remoção de campos de privacidade obsoletos.
