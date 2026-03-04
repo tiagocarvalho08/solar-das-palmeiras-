@@ -8,6 +8,7 @@ import { AuditModule } from '../audit/audit.module';
 import { ModulesModule } from '../modules/modules.module';
 import { EmailModule } from '../email/email.module';
 import { JwtAuthGuard } from './jwt-auth.guard';
+import { CustomizationModule } from '../customization/customization.module';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { JwtAuthGuard } from './jwt-auth.guard';
     AuditModule,
     ModulesModule,
     EmailModule,
+    CustomizationModule,
     forwardRef(() => UsersModule),
   ],
   providers: [AuthService],

@@ -5,6 +5,7 @@ import { AuditService } from '../audit/audit.service';
 import { EmailService } from '../email/email.service';
 import * as bcrypt from 'bcryptjs';
 import * as jwt from 'jsonwebtoken';
+import { CustomizationService } from '../customization/customization.service';
 
 @Injectable()
 export class AuthService implements OnModuleInit {
@@ -17,9 +18,12 @@ export class AuthService implements OnModuleInit {
         private readonly usersService: UsersService,
         private readonly auditService: AuditService,
         private readonly emailService: EmailService,
+        private readonly customizationService: CustomizationService,
     ) { }
 
-    onModuleInit() {
+    async onModuleInit() {
+        // Ensure default settings exist
+        const count = await this.settingsRepository.count();
         this.configService.registerModule({
             key: 'auth',
             labelI18nKey: 'auth:config.title',
@@ -105,6 +109,7 @@ export class AuthService implements OnModuleInit {
                 }
             ]
         });
+        this.logger.log('AuthService: Configuration registered successfully.');
     }
 
     async validatePasswordComplexity(password: string): Promise<{ isValid: boolean; errors: string[] }> {
@@ -371,8 +376,10 @@ export class AuthService implements OnModuleInit {
 
     async getPublicConfig() {
         const version = await this.configService.getValue('auth', 'login_page_version');
+        const settings = await this.customizationService.getSettings();
         return {
-            loginPageVersion: version || 'V1'
+            loginPageVersion: version || 'V1',
+            loginImagesDir: settings.imagesDirectory
         };
     }
 }

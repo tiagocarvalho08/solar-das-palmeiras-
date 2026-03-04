@@ -62,6 +62,14 @@ export class Settings {
     @Column({ name: 'images_directory', default: '\\', nullable: true })
     imagesDirectory: string;
 
+    @Column({ default: 'V1' })
+    @ApiProperty({ description: 'Versão da página de login', default: 'V1' })
+    loginPageVersion: string;
+
+    @Column({ nullable: true })
+    @ApiProperty({ description: 'Diretório das imagens da página de login (ex: /custom)' })
+    loginImagesDir: string;
+
     @Column({ type: 'simple-array', nullable: true })
     allowedApiTestEnvironments: string[];
 

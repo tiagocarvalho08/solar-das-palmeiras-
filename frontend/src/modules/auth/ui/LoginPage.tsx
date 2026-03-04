@@ -260,6 +260,7 @@ export const LoginPageV1: React.FC = () => {
 };
 
 export const LoginPage: React.FC = () => {
+    const [config, setConfig] = useState<any>(null);
     const [version, setVersion] = useState<'V1' | 'V2' | null>(null);
     const [loading, setLoading] = useState(true);
 
@@ -267,7 +268,8 @@ export const LoginPage: React.FC = () => {
         const fetchConfig = async () => {
             try {
                 const { data } = await authApi.getAuthConfig();
-                setVersion(data.loginPageVersion);
+                setConfig(data);
+                setVersion(data.loginPageVersion || 'V1');
             } catch (err) {
                 console.error('Failed to fetch auth config, defaulting to V1');
                 setVersion('V1');
@@ -286,5 +288,5 @@ export const LoginPage: React.FC = () => {
         );
     }
 
-    return version === 'V2' ? <LoginPageV2 /> : <LoginPageV1 />;
+    return version === 'V2' ? <LoginPageV2 config={config} /> : <LoginPageV1 />;
 };

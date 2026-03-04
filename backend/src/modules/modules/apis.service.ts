@@ -118,23 +118,36 @@ export class ApisService implements OnModuleInit {
     async syncApis(moduleId: string, apisDef: any[]) {
         this.logger.log(`Sincronizando APIs para o módulo ${moduleId}...`);
 
-        await this.dataSource.transaction(async (manager) => {
-            // 1. Fetch existing APIs for this module
-            const existingApis = await manager.find(ModuleApi, { where: { moduleId } });
+        // Prepare data outside transaction to avoid holding connections during I/O
+        const processedApis: any[] = [];
+        for (const def of apisDef) {
+            let endpointsToSync = def.endpoints || [];
+            if (def.swaggerUrl) {
+                try {
+                    this.logger.log(`Importando endpoints de ${def.swaggerUrl} com filtro: ${def.contextPath || 'Nenhum'}...`);
+                    const swaggerEndpoints = await this.parseOpenApi(def.swaggerUrl);
+                    const filteredEndpoints = def.contextPath
+                        ? swaggerEndpoints.filter(e => e.path.startsWith(def.contextPath))
+                        : swaggerEndpoints;
+                    endpointsToSync = [...endpointsToSync, ...filteredEndpoints];
+                } catch (error) {
+                    this.logger.error(`Erro ao importar Swagger de ${def.swaggerUrl}: ${error.message}`);
+                }
+            }
+            processedApis.push({ ...def, endpointsToSync });
+        }
 
-            // 2. Identify APIs to remove (those not in the new definition)
-            const newApiNames = apisDef.map(def => def.name);
+        await this.dataSource.transaction(async (manager) => {
+            const existingApis = await manager.find(ModuleApi, { where: { moduleId } });
+            const newApiNames = processedApis.map(def => def.name);
             const apisToRemove = existingApis.filter(api => !newApiNames.includes(api.name));
 
             if (apisToRemove.length > 0) {
-                this.logger.log(`Removendo ${apisToRemove.length} APIs obsoletas do módulo ${moduleId}...`);
                 await manager.remove(apisToRemove);
             }
 
-            // 3. Sync defined APIs
-            for (const def of apisDef) {
+            for (const def of processedApis as any[]) {
                 let api = await manager.findOne(ModuleApi, { where: { moduleId, name: def.name } });
-
                 const apiData = {
                     moduleId,
                     name: def.name,
@@ -157,16 +170,11 @@ export class ApisService implements OnModuleInit {
                 }
 
                 const savedApi = await manager.save(api);
-
-                // Sync API Permissions
-                // Remove existing permissions for this specific API to avoid duplicates/stale data
                 await manager.delete(ModuleApiPermission, { apiId: savedApi.id });
 
                 if (def.permissions && typeof def.permissions === 'object') {
-                    // New format: permissions object with HTTP methods
                     for (const [method, permKey] of Object.entries(def.permissions)) {
                         if (method === 'description') continue;
-
                         await manager.save(manager.create(ModuleApiPermission, {
                             apiId: savedApi.id,
                             method: method.toUpperCase(),
@@ -174,8 +182,6 @@ export class ApisService implements OnModuleInit {
                         }));
                     }
                 } else if (def.permission && typeof def.permission === 'string') {
-                    // Legacy format: single permission string -> fallback to ALL
-                    this.logger.warn(`API "${def.name}" uses legacy 'permission' format. Please migrate to 'permissions' object.`);
                     await manager.save(manager.create(ModuleApiPermission, {
                         apiId: savedApi.id,
                         method: 'ALL',
@@ -183,47 +189,24 @@ export class ApisService implements OnModuleInit {
                     }));
                 }
 
-                let endpointsToSync = def.endpoints || [];
-
-                // Se houver swaggerUrl, importar endpoints do Swagger
-                if (def.swaggerUrl) {
-                    try {
-                        this.logger.log(`Importando endpoints de ${def.swaggerUrl} com filtro: ${def.contextPath || 'Nenhum'}...`);
-                        const swaggerEndpoints = await this.parseOpenApi(def.swaggerUrl);
-
-                        // Filter endpoints by contextPath if provided
-                        const filteredEndpoints = def.contextPath
-                            ? swaggerEndpoints.filter(e => e.path.startsWith(def.contextPath))
-                            : swaggerEndpoints;
-
-                        endpointsToSync = [...endpointsToSync, ...filteredEndpoints];
-                    } catch (error) {
-                        this.logger.error(`Erro ao importar Swagger de ${def.swaggerUrl}: ${error.message}`);
-                    }
-                }
-
-                if (endpointsToSync.length > 0) {
-                    // Limpar e recriar endpoints (abordagem simples para sincronização)
+                if (def.endpointsToSync.length > 0) {
                     const existingEndpoints = await manager.find(ModuleApiEndpoint, { where: { apiId: savedApi.id } });
                     await manager.remove(existingEndpoints);
 
-                    for (const endDef of endpointsToSync) {
-                        const endpoint = manager.create(ModuleApiEndpoint, {
+                    for (const endDef of def.endpointsToSync) {
+                        const endpoint = await manager.save(manager.create(ModuleApiEndpoint, {
                             apiId: savedApi.id,
                             method: endDef.method,
                             path: endDef.path,
                             description: endDef.description,
                             requestPayloadSchema: endDef.requestPayloadSchema,
                             requestExample: endDef.requestExample,
-                        });
+                        }));
 
-                        const savedEndpoint = await manager.save(endpoint);
-
-                        // Parâmetros
                         if (endDef.parameters && Array.isArray(endDef.parameters)) {
                             for (const pDef of endDef.parameters) {
                                 await manager.save(manager.create(ModuleApiParameter, {
-                                    endpointId: savedEndpoint.id,
+                                    endpointId: endpoint.id,
                                     name: pDef.name,
                                     source: pDef.source,
                                     description: pDef.description,
@@ -233,11 +216,10 @@ export class ApisService implements OnModuleInit {
                             }
                         }
 
-                        // Headers
                         if (endDef.headers && Array.isArray(endDef.headers)) {
                             for (const hDef of endDef.headers) {
                                 await manager.save(manager.create(ModuleApiHeader, {
-                                    endpointId: savedEndpoint.id,
+                                    endpointId: endpoint.id,
                                     name: hDef.name,
                                     source: hDef.source,
                                     description: hDef.description,
@@ -247,11 +229,10 @@ export class ApisService implements OnModuleInit {
                             }
                         }
 
-                        // Respostas
                         if (endDef.responses && Array.isArray(endDef.responses)) {
                             for (const rDef of endDef.responses) {
                                 await manager.save(manager.create(ModuleApiResponse, {
-                                    endpointId: savedEndpoint.id,
+                                    endpointId: endpoint.id,
                                     statusCode: rDef.statusCode,
                                     description: rDef.description,
                                     bodyExample: rDef.bodyExample,

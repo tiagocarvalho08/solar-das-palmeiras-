@@ -32,6 +32,7 @@ export const SettingsPage: React.FC = () => {
         sectionTextColor: settings.sectionTextColor || '#ffffff',
         sectionHeaderColor: settings.sectionHeaderColor || '#2563eb',
         imagesDirectory: settings.imagesDirectory || '',
+        loginPageVersion: settings.loginPageVersion || 'V1',
     });
 
     const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
@@ -261,17 +262,30 @@ export const SettingsPage: React.FC = () => {
                     />
                 </Section>
 
-                <div className="space-y-2">
-                    <label className="text-sm font-medium">Diretório Padrão de Imagens</label>
-                    <Input
-                        value={formData.imagesDirectory} // Assuming formData holds this value
-                        onChange={(e) => setFormData({ ...formData, imagesDirectory: e.target.value })} // Assuming setFormData updates it
-                        placeholder="Ex: bravo"
-                    />
-                    <p className="text-xs text-muted-foreground">
-                        Define a pasta dentro de /public onde estão os assets (logo.png, fundo-login.png). Use \ para a raiz.
-                    </p>
-                </div>
+                <Section title="Páginas e Assets">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <Select
+                            label="Versão da Página de Login"
+                            options={[
+                                { value: 'V1', label: 'Versão 1 (Padrão)' },
+                                { value: 'V2', label: 'Versão 2 (Split Screen)' },
+                            ]}
+                            value={formData.loginPageVersion}
+                            onChange={e => setFormData({ ...formData, loginPageVersion: e.target.value })}
+                        />
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium">Diretório Padrão de Imagens</label>
+                            <Input
+                                value={formData.imagesDirectory}
+                                onChange={(e) => setFormData({ ...formData, imagesDirectory: e.target.value })}
+                                placeholder="Ex: bravo"
+                            />
+                            <p className="text-xs text-muted-foreground">
+                                Define a pasta dentro de /public onde estão os assets (logo.png, fundo-login.png). Use \ para a raiz.
+                            </p>
+                        </div>
+                    </div>
+                </Section>
 
                 <div className="flex justify-end pt-4">
                     <Button type="submit">
