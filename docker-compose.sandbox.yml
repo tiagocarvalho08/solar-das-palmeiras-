@@ -17,6 +17,9 @@ services:
       FRONTEND_URL: http://sandbox.eixo.localhost
       BACKEND_INTERNAL_URL: http://localhost:3000
       PORT: 3000
+      STORAGE_PATH: /app/storage
+    volumes:
+      - drive_data:/app/storage
     networks:
       - eixo-gateway
     command: sh -c "node start.js && node dist/main"
@@ -26,7 +29,7 @@ services:
       context: ./frontend
       dockerfile: Dockerfile.prod
       args:
-        VITE_API_URL: http://sandbox.eixo.localhost/api
+        VITE_API_URL: /api
     container_name: sandbox_frontend
     networks:
       - eixo-gateway
@@ -35,3 +38,6 @@ networks:
   eixo-gateway:
     name: eixo-gateway
     external: true
+
+volumes:
+  drive_data:
