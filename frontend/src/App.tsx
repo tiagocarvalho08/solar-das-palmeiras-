@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { MainLayout } from './core/layout/MainLayout';
 import { HomePage } from './modules/home/HomePage';
+import { RedirectHome } from './modules/home/RedirectHome';
 import { ModulesPage } from './modules/home/ModulesPage';
 import { ModuleDetailsPage } from './modules/home/ModuleDetailsPage';
 import { ThemeProvider } from './core/theme/ThemeContext';
@@ -21,6 +22,7 @@ import { PositionsModule } from './modules/positions/ui/PositionsModule';
 import { ApisModule } from './modules/apis/ApisModule';
 import { PermissionsPage } from './modules/permissions/ui/PermissionsPage';
 import { PermissionGroupsPage } from './modules/permissions/ui/PermissionGroupsPage';
+import { RoleBasedHomePage } from './modules/permissions/ui/RoleBasedHomePage';
 import { UIProvider } from './core/contexts/UIContext';
 import { EmailModule } from './modules/email/EmailModule';
 import DriveModule from './modules/drive/DriveModule';
@@ -66,7 +68,8 @@ function App() {
                 <Route path="/campaigns/view-ranking/:id" element={<ProtectedRoute><RankingPage /></ProtectedRoute>} />
 
                 <Route path="/" element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
-                  <Route index element={<HomePage />} />
+                  <Route index element={<RedirectHome />} />
+                  <Route path="home" element={<HomePage />} />
                   <Route path="modules" element={<ModulesPage />} />
                   <Route path="modules/:key" element={<ModuleDetailsPage />} />
                   <Route path="search/*" element={<SearchModule />} />
@@ -83,6 +86,7 @@ function App() {
                   <Route path="apis/*" element={<ApisModule />} />
                   <Route path="permissions" element={<PermissionsPage />} />
                   <Route path="permissions/groups" element={<PermissionGroupsPage />} />
+                  <Route path="permissions/groups/home" element={<RoleBasedHomePage />} />
                   <Route path="email/*" element={<EmailModule />} />
                   <Route path="drive/*" element={<DriveModule />} />
                   <Route path="kanban/*" element={<KanbanModule />} />

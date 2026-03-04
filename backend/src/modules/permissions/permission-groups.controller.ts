@@ -1,7 +1,8 @@
-import { Controller, Get, Post, Body, Put, Param, Delete, Query, Request } from '@nestjs/common';
+import { Controller, Get, Post, Body, Put, Param, Delete, Query, Request, Patch } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { PermissionGroupsService } from './permission-groups.service';
 import { CreatePermissionGroupDto, UpdatePermissionGroupDto, AddPermissionsToGroupDto } from './dto/permission-group.dto';
+import { UpdatePermissionGroupHomeDto } from './dto/permission-group-home.dto';
 import { PaginationDto } from '../../common/dto/pagination.dto';
 import { RequirePermissions } from '../../common/decorators/require-permissions.decorator';
 
@@ -22,6 +23,21 @@ export class PermissionGroupsController {
     @ApiOperation({ summary: 'Listar grupos de permissões' })
     findAll(@Query() paginationDto: PaginationDto) {
         return this.groupsService.findAll(paginationDto);
+    }
+
+
+    @Get('home-configs')
+    @RequirePermissions({ 'GET': 'EDIT_GROUP_PERMISSION' })
+    @ApiOperation({ summary: 'Listar configurações de Home por Grupo' })
+    getHomeConfigs() {
+        return this.groupsService.getGroupHomeConfigs();
+    }
+
+    @Patch('home-configs')
+    @RequirePermissions({ 'PATCH': 'EDIT_GROUP_PERMISSION' })
+    @ApiOperation({ summary: 'Atualizar configurações de Home por Grupo' })
+    updateHomeConfigs(@Body() dto: UpdatePermissionGroupHomeDto, @Request() req: any) {
+        return this.groupsService.updateGroupHomeConfigs(dto, req.user.id, req.user.fullName);
     }
 
     @Get(':id')
@@ -72,4 +88,5 @@ export class PermissionGroupsController {
     findByUser(@Param('userId') targetUserId: string) {
         return this.groupsService.findGroupsByUser(targetUserId);
     }
+
 }

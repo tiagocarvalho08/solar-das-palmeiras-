@@ -4,7 +4,9 @@ import { Repository, In } from 'typeorm';
 import { PermissionGroup, PermissionGroupStatus } from './entities/permission-group.entity';
 import { Permission } from './entities/permission.entity';
 import { UserGroup } from './entities/user-group.entity';
+import { PermissionGroupHome } from './entities/permission-group-home.entity';
 import { CreatePermissionGroupDto, UpdatePermissionGroupDto, AddPermissionsToGroupDto } from './dto/permission-group.dto';
+import { UpdatePermissionGroupHomeDto } from './dto/permission-group-home.dto';
 import { PaginationDto, Order } from '../../common/dto/pagination.dto';
 import { PaginatedResult } from '../../common/interfaces/paginated-result.interface';
 import { TypeORMQueryBuilder } from '../../common/utils/typeorm-query-builder';
@@ -19,8 +21,39 @@ export class PermissionGroupsService {
         private readonly permissionRepo: Repository<Permission>,
         @InjectRepository(UserGroup)
         private readonly userGroupRepo: Repository<UserGroup>,
+        @InjectRepository(PermissionGroupHome)
+        private readonly groupHomeRepo: Repository<PermissionGroupHome>,
         private readonly auditService: AuditService,
     ) { }
+
+    async getGroupHomeConfigs(): Promise<PermissionGroupHome[]> {
+        return this.groupHomeRepo.find({
+            relations: ['group'],
+            order: { priority: 'ASC' }
+        });
+    }
+
+    async updateGroupHomeConfigs(dto: UpdatePermissionGroupHomeDto, userId: string, userName: string): Promise<void> {
+        // Clear all and re-insert for simple synchronization of the list
+        // Alternatively, update one by one. But usually a small list, sync is safer for priority maintenance.
+        await this.groupHomeRepo.createQueryBuilder().delete().execute();
+
+        if (dto.items && dto.items.length > 0) {
+            const entities = dto.items.map(item => this.groupHomeRepo.create({
+                groupId: item.groupId,
+                homePath: item.homePath,
+                priority: item.priority
+            }));
+            await this.groupHomeRepo.save(entities);
+        }
+
+        await this.auditService.registerEvent({
+            operation: 'PERMISSION_GROUPS_HOME_UPDATED',
+            user: { id: userId, name: userName },
+            moduleName: 'permissions',
+            detail: { items: dto.items },
+        });
+    }
 
     async create(dto: CreatePermissionGroupDto, userId: string, userName: string): Promise<PermissionGroup> {
         const existing = await this.groupRepo.findOne({ where: { name: dto.name } });

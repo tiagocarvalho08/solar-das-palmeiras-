@@ -61,6 +61,12 @@ export class PermissionsController {
         return this.permissionsService.resubmitRequest(id, dto.justification, dto.expiresAt);
     }
 
+    @Get('my-home')
+    @ApiOperation({ summary: 'Obter a Home prioritária do usuário logado' })
+    async getMyHome(@Request() req: any) {
+        return { homePath: await this.permissionsService.getUserHome(req.user.id) };
+    }
+
     @Get('user/:userId')
     @ApiOperation({ summary: 'Listar permissões ativas de um usuário específico' })
     async getUserPermissions(@Param('userId') userId: string, @Request() req: any) {

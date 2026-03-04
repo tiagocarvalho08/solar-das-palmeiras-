@@ -25,6 +25,11 @@
 
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
+### 🔄 Changelog Recente (v1.9.0)
+- **Role-Based Home**: Criada entidade `PermissionGroupHome` e endpoints para gestão de prioridades.
+- **Roteamento**: Corrigida precedência de rotas no `PermissionGroupsController` para evitar conflito com filtros genéricos.
+- **Auditoria**: Integrado registro de eventos para alterações de Home por Grupo.
+
 ### 🔄 Changelog Recente (v1.8.0)
 - **Segurança**: Implementada lógica de troca de senha obrigatória via token de e-mail (`forcePasswordReset`).
 - **Usuários**: Corrigida busca de usuários para garantir retorno da flag de troca de senha.
