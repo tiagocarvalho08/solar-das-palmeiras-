@@ -21,7 +21,6 @@ import { emailLocales } from '../../modules/email/i18n/locales';
 import { driveEn, drivePt } from '../../modules/drive/i18n/locales';
 import { kanbanEn, kanbanPt } from '../../modules/kanban/i18n/locales';
 import { portalEn, portalPt } from '../../modules/portal/i18n/locales';
-import { campaignsEn, campaignsPt } from '../../modules/campaigns/i18n/locales';
 
 // Module translations will be added here
 export const resources = {
@@ -45,7 +44,6 @@ export const resources = {
         drive: driveEn,
         kanban: kanbanEn,
         portal: portalEn,
-        campaigns: campaignsEn,
     },
     pt: {
         common: commonPt,
@@ -67,7 +65,6 @@ export const resources = {
         drive: drivePt,
         kanban: kanbanPt,
         portal: portalPt,
-        campaigns: campaignsPt,
     },
 } as const;
 
