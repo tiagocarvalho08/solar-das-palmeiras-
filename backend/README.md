@@ -25,10 +25,12 @@
 
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
+### 🔄 Changelog Recente (2026-03-06)
+* Módulo `background-jobs` com TypeORM e `@nestjs/schedule` para processamento assíncrono. Resolução do engarrafamento no envio de e-mails em lote.
+
 ### 🔄 Changelog Recente (v1.9.0)
-- **Role-Based Home**: Criada entidade `PermissionGroupHome` e endpoints para gestão de prioridades.
-- **Roteamento**: Corrigida precedência de rotas no `PermissionGroupsController` para evitar conflito com filtros genéricos.
-- **Auditoria**: Integrado registro de eventos para alterações de Home por Grupo.
+- **Módulos por Cliente**: Implementado suporte a varredura recursiva de `module.json` no `ModulesService` e `PermissionsSyncService`. Isso permite organizar módulos em subdiretórios (ex: `src/modules/client/campaigns`) sem perder a integração com a busca global e RBAC.
+- **Refatoração**: Migração do módulo `campaigns` para a nova estrutura de cliente.
 
 ### 🔄 Changelog Recente (v1.8.0)
 - **Segurança**: Implementada lógica de troca de senha obrigatória via token de e-mail (`forcePasswordReset`).

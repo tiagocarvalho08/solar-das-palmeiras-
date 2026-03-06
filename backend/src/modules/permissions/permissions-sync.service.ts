@@ -28,56 +28,56 @@ export class PermissionsSyncService implements OnApplicationBootstrap {
             this.logger.error(`Modules path does not exist: ${modulesPath}`);
             return;
         }
-        const modules = fs.readdirSync(modulesPath);
 
         const foundPermissionIds: string[] = [];
         const scannedModules: string[] = [];
+        const moduleJsonPaths = this.findModuleJsons(modulesPath);
+        this.logger.log(`Found ${moduleJsonPaths.length} module.json files in ${modulesPath}`);
 
-        for (const moduleName of modules) {
-            const moduleJsonPath = path.join(modulesPath, moduleName, 'module.json');
-            if (fs.existsSync(moduleJsonPath)) {
-                try {
-                    const content = fs.readFileSync(moduleJsonPath, 'utf8');
-                    const moduleConfig = JSON.parse(content);
-                    scannedModules.push(moduleConfig.key);
+        for (const moduleJsonPath of moduleJsonPaths) {
+            const moduleDir = path.dirname(moduleJsonPath);
+            const moduleName = path.basename(moduleDir);
+            try {
+                const content = fs.readFileSync(moduleJsonPath, 'utf8');
+                const moduleConfig = JSON.parse(content);
+                scannedModules.push(moduleConfig.key);
 
-                    // Permissions are inside the "permissions" property of menuItems or apis
-                    const items = [
-                        ...(moduleConfig.menuItems || []),
-                        ...(moduleConfig.apis || [])
-                    ];
+                // Permissions are inside the "permissions" property of menuItems or apis
+                const items = [
+                    ...(moduleConfig.menuItems || []),
+                    ...(moduleConfig.apis || [])
+                ];
 
-                    for (const item of items) {
-                        // Estrutura NOVA: "permissions": { "GET": "viewX", "POST": "manageX", "description": "..." }
-                        if (item.permissions) {
-                            const perms = item.permissions;
-                            const permissionKeys = Object.keys(perms).filter(key => key !== 'description');
+                for (const item of items) {
+                    // Estrutura NOVA: "permissions": { "GET": "viewX", "POST": "manageX", "description": "..." }
+                    if (item.permissions) {
+                        const perms = item.permissions;
+                        const permissionKeys = Object.keys(perms).filter(key => key !== 'description');
 
-                            for (const key of permissionKeys) {
-                                const permissionId = perms[key];
-                                const description = perms.description || `Permission for ${key} in ${moduleName}`;
+                        for (const key of permissionKeys) {
+                            const permissionId = perms[key];
+                            const description = perms.description || `Permission for ${key} in ${moduleName}`;
 
-                                if (foundPermissionIds.includes(permissionId)) continue;
-                                foundPermissionIds.push(permissionId);
+                            if (foundPermissionIds.includes(permissionId)) continue;
+                            foundPermissionIds.push(permissionId);
 
-                                await this.upsertPermission(permissionId, moduleConfig.key, permissionId, description);
-                            }
-                        }
-
-                        // Estrutura ANTIGA: "permission": "viewX", "permissionDescription": "..."
-                        if (item.permission && typeof item.permission === 'string') {
-                            const permissionId = item.permission;
-                            const description = item.permissionDescription || `Permission ${permissionId} for ${moduleName}`;
-
-                            if (!foundPermissionIds.includes(permissionId)) {
-                                foundPermissionIds.push(permissionId);
-                                await this.upsertPermission(permissionId, moduleConfig.key, permissionId, description);
-                            }
+                            await this.upsertPermission(permissionId, moduleConfig.key, permissionId, description);
                         }
                     }
-                } catch (error) {
-                    this.logger.error(`Error processing module.json in ${moduleName}: ${error.message}`);
+
+                    // Estrutura ANTIGA: "permission": "viewX", "permissionDescription": "..."
+                    if (item.permission && typeof item.permission === 'string') {
+                        const permissionId = item.permission;
+                        const description = item.permissionDescription || `Permission ${permissionId} for ${moduleName}`;
+
+                        if (!foundPermissionIds.includes(permissionId)) {
+                            foundPermissionIds.push(permissionId);
+                            await this.upsertPermission(permissionId, moduleConfig.key, permissionId, description);
+                        }
+                    }
                 }
+            } catch (error) {
+                this.logger.error(`Error processing module.json in ${moduleName}: ${error.message}`);
             }
         }
 
@@ -119,5 +119,21 @@ export class PermissionsSyncService implements OnApplicationBootstrap {
         }
 
         await this.permissionRepository.save(permission);
+    }
+
+    private findModuleJsons(dir: string): string[] {
+        let results: string[] = [];
+        if (!fs.existsSync(dir)) return results;
+        const list = fs.readdirSync(dir);
+        for (const file of list) {
+            const filePath = path.join(dir, file);
+            const stat = fs.statSync(filePath);
+            if (stat && stat.isDirectory()) {
+                results = results.concat(this.findModuleJsons(filePath));
+            } else if (file === 'module.json') {
+                results.push(filePath);
+            }
+        }
+        return results;
     }
 }

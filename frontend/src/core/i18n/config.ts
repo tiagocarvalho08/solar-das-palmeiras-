@@ -22,6 +22,8 @@ import { driveEn, drivePt } from '../../modules/drive/i18n/locales';
 import { kanbanEn, kanbanPt } from '../../modules/kanban/i18n/locales';
 import { portalEn, portalPt } from '../../modules/portal/i18n/locales';
 
+import { backgroundJobsEn, backgroundJobsPt } from '../../modules/core/background-jobs/i18n/locales';
+
 // Module translations will be added here
 export const resources = {
     en: {
@@ -44,6 +46,8 @@ export const resources = {
         drive: driveEn,
         kanban: kanbanEn,
         portal: portalEn,
+
+        'background-jobs': backgroundJobsEn,
     },
     pt: {
         common: commonPt,
@@ -65,6 +69,8 @@ export const resources = {
         drive: drivePt,
         kanban: kanbanPt,
         portal: portalPt,
+
+        'background-jobs': backgroundJobsPt,
     },
 } as const;
 
