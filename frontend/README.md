@@ -2,6 +2,9 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
+### 🔄 Changelog Recente (2026-03-09)
+* Correção de fluxo: Garantia visual de que observações de erro de importação são removidas após a confirmação bem sucedida do participante.
+
 ### 🔄 Changelog Recente (2026-03-06)
 * Monitoramento de `Background Jobs` no Frontend (React nativo - Fetch puro sem react-query).
 

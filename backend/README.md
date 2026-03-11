@@ -25,6 +25,9 @@
 
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
+### 🔄 Changelog Recente (2026-03-09)
+* **Campanhas:** Limpeza do campo `observations` na entidade `CampaignGoal` ao processar a confirmação de dados com sucesso.
+
 ### 🔄 Changelog Recente (2026-03-06)
 * Módulo `background-jobs` com TypeORM e `@nestjs/schedule` para processamento assíncrono. Resolução do engarrafamento no envio de e-mails em lote.
 

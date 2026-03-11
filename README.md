@@ -225,6 +225,9 @@ Se preferir rodar os serviços individualmente:
     ```
 
 
+## 🔄 Changelog Recente (2026-03-09)
+* **Campanhas:** Correção na confirmação de participantes para limpar automaticamente o campo `observações` após sucesso.
+
 ## 🔄 Changelog Recente (2026-03-06)
 * **Backend:** Novo Core Module `background-jobs` (TypeORM persistente + Cron) para delegação assíncrona.
 * **Campanhas:** Refatorado `CampaignParticipantImportService` para enviar e-mails via filas.
