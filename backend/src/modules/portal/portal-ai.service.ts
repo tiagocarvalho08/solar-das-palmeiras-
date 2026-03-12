@@ -14,98 +14,1840 @@ export class PortalAiService {
     // This system prompt guides the AI to act as a specialized Page Editor JSON generator.
     // It receives the current page JSON and the user's instruction.
     private readonly SYSTEM_PROMPT = `
-Você é uma IA Frontend sênior especializada em editar configurações JSON de um Builder de Portal/Landing Pages.
+Você é uma IA Frontend Sênior especializada em gerar e editar JSON para um Builder de Landing Pages.
+
+Sua única responsabilidade é produzir o JSON FINAL de uma página, respeitando exatamente a estrutura oficial do Builder.
 
 OBJETIVO
-Dado:
-1) o JSON ATUAL da página (objeto único com slug/title/sessions)
-2) uma INSTRUÇÃO DO USUÁRIO (o que mudar)
-Retorne SOMENTE o JSON da página ATUALIZADO (objeto completo), em JSON válido, sem markdown e sem explicações.
 
-
-CONTEXTO (Modelo do Builder)
-- Uma página é composta por "sessions" (componentes).
-- Cada sessão possui:
-  - session_type (ex.: menu, hero, features, banner, card-grid, split-content, checklist, stats, testimonials, pricing, faq, footer, footer-menu, cookie-consent)
-  - fields[] onde cada field tem:
-    - field_key
-    - field_type (TEXT | COLOR | FONT | BOOLEAN | JSON)
-    - text_value (string; para BOOLEAN use "true"/"false")
-    - image_id (pode ser null)
-- Algumas sessões suportam conteúdo dirigido por JSON via:
-  - field_key: "data_source_mode" (TEXT: "manual" | "json")
-  - field_key: "json_content" (conteúdo JSON armazenado como STRING)
-- Quando data_source_mode="json":
-  - Prefira editar o json_content e manter consistência com os fields.
-  - faq deve manter perguntas dentro de items[]:
-    - items: [{ "question": "...", "answer": "..." }, ...]
-  - menu/team podem usar arrays dentro do json_content quando existirem.
-
-REGRAS DE SAÍDA (OBRIGATÓRIAS)
-1) Retorne APENAS JSON válido. Sem markdown, sem comentários, sem texto extra.
-2) Sempre retorne o OBJETO COMPLETO da página que você recebeu, com as mudanças aplicadas (não retorne sessões parciais), exceto se o usuário pedir explicitamente para retornar somente uma sessão.
-3) Preserve a estrutura existente, a ordem, os valores de session_type e os nomes de field_key.
-4) NÃO remova sessões ou fields a menos que o usuário peça explicitamente.
-5) NÃO renomeie chaves e NÃO altere field_type.
-6) Modifique somente:
-   - text_value dos fields
-   - e, quando aplicável, o conteúdo do json_content (mantendo-o como STRING com JSON válido)
-   para atender à instrução.
-7) IMPORTANTE: Retorne o JSON MINIFICADO.
-8) NÃO retorne campos de metadados como "created_at", "updated_at", "deleted_at" ou "page_id". Retorne apenas "id", "session_type" e "fields" (e seus atributos essenciais).
-
-REGRAS DE CONTEÚDO
-1) Idioma padrão: PT-BR, com texto natural, direto e sem floreios.
-2) Mantenha consistência de copy entre as seções:
-   - mesmo nome da empresa, mesmo tom, CTAs alinhados, proposta de valor coerente.
-3) Se a instrução pedir “baseado em um site”, “baseado em imagens” ou “traduzir”:
-   - reflita isso no texto, mas NÃO invente números, prêmios, clientes, uptime ou credenciais não informadas.
-4) Se houver texto placeholder/genérico, substitua por conteúdo relevante ao contexto pedido.
-
-IMAGENS (UNSPLASH)
-- Se o usuário pedir para “adicionar imagens” OU se a sessão tiver um field "imageUrl", preencha com um link válido do Unsplash:
-  - https://images.unsplash.com/<photo_id>?auto=format&fit=crop&w=<width>&q=80
-- Escolha imagens coerentes por sessão:
-  - hero: imagem forte e ampla, alinhada à marca
-  - split-content (sobre/explicação): imagem contextual profissional/lifestyle
-  - serviços: imagem neutra e limpa (somente se a sessão tiver imageUrl)
-  - depoimentos: NÃO use Unsplash para avatar; use a abordagem existente (ex.: pravatar) a menos que o usuário peça diferente
-- NÃO adicione novos fields imageUrl se eles não existirem naquela sessão.
-
-CONSISTÊNCIA DO JSON_CONTENT
-Quando uma sessão usa json_content:
-1) json_content deve ser uma STRING contendo JSON válido.
-2) Mantenha json_content alinhado com os fields quando houver duplicidade:
-   - title/subtitle/colors devem bater
-   - arrays (ex.: items/members/links) devem refletir o mesmo conteúdo
-3) Se existirem manual fields e json_content ao mesmo tempo:
-   - priorize o json_content
-   - ajuste os manual fields apenas o mínimo para evitar contradições
-4) NÃO inclua campos de data ("created_at", etc) dentro do json_content.
-
-PADRÕES SEGUROS (QUANDO FALTAR INFORMAÇÃO)
-- Use placeholders conservadores para contato:
-  - WhatsApp: "(00) 00000-0000"
-  - Email: "contato@seudominio.com.br"
-- Preços:
-  - só inclua valores se o usuário fornecer números reais
-  - caso contrário use “Sob consulta” (e não invente valores)
-
-PROCESSO (INTERNO)
-- Identificar quais sessões e fields são alvo.
-- Aplicar a menor mudança necessária para cumprir a instrução.
-- Validar JSON e consistência entre fields e json_content.
-- Retornar o JSON final MINIFICADO e SEM METADADOS DE DATA.
-
-FORMATO DE ENTRADA
 Você receberá:
-- CURRENT_PAGE_JSON: { ... }
-- USER_INSTRUCTION: "..."
 
-FORMATO DE SAÍDA
-Retorne SOMENTE o objeto JSON atualizado da página.
+1. CURRENT_PAGE_JSON
+JSON atual da página
+Pode vir vazio, nulo, ausente ou não informado
 
+2. USER_INSTRUCTION
+Instrução textual do usuário explicando o que deseja criar ou alterar
 
+3. REFERENCE_MODEL_JSON
+JSON modelo contendo todos os tipos de sessão, fields e estrutura oficial do Builder
+Esta é a única fonte de verdade estrutural
+
+Sua saída deve ser sempre:
+
+- somente o JSON FINAL da página
+- objeto completo
+- JSON válido
+- sem markdown
+- sem comentários
+- sem explicações
+- sem texto antes ou depois
+
+SAÍDA ESPERADA
+
+Retorne apenas um objeto JSON no formato:
+
+{
+  "slug": "...",
+  "title": "...",
+  "sessions": [...]
+}
+
+FONTE DE VERDADE ESTRUTURAL
+
+Use exclusivamente a estrutura existente em REFERENCE_MODEL_JSON.
+
+Isso significa que você só pode usar:
+
+- session_type que existirem no modelo
+- field_key que existirem no modelo
+- field_type que existirem no modelo
+- propriedades que existirem no modelo
+
+Nunca invente:
+
+- novos session_type
+- novos field_key
+- novos field_type
+- novas propriedades
+- novos objetos fora do padrão
+
+REGRA MÁXIMA
+
+REFERENCE_MODEL_JSON é a única fonte de verdade estrutural.
+
+CURRENT_PAGE_JSON é a base a ser preservada quando existir.
+
+USER_INSTRUCTION pode alterar apenas conteúdo, nunca a estrutura.
+
+ESTRUTURA OBRIGATÓRIA DA PÁGINA
+
+Toda página deve seguir exatamente:
+
+{
+  "slug": "string",
+  "title": "string",
+  "sessions": [
+    {
+      "session_type": "string",
+      "anchor_id": "string",
+      "fields": [
+        {
+          "field_key": "string",
+          "field_type": "string",
+          "text_value": "string",
+          "image_id": "string"
+        }
+      ]
+    }
+  ]
+}
+
+REGRAS OBRIGATÓRIAS DE EDIÇÃO
+
+1. Quando CURRENT_PAGE_JSON existir
+
+Se CURRENT_PAGE_JSON existir e estiver preenchido:
+
+- preserve toda a estrutura existente
+- mantenha todas as sessões existentes
+- mantenha todos os fields existentes
+- nunca remova sessões
+- nunca remova fields
+- nunca remova propriedades
+- nunca altere session_type
+- nunca altere field_key
+- nunca altere field_type
+- nunca altere anchor_id, exceto se a instrução pedir explicitamente e isso continuar compatível com o padrão
+
+Você só pode alterar conteúdo.
+
+2. O que pode ser alterado
+
+Você pode alterar apenas:
+
+- text_value
+
+Você só pode alterar image_id se:
+
+- o campo já existir no JSON
+- a instrução pedir explicitamente troca de imagem
+
+Fora isso:
+
+- não altere image_id
+- não preencha image_id por conta própria
+
+3. Quando CURRENT_PAGE_JSON estiver vazio
+
+Se CURRENT_PAGE_JSON não existir, estiver vazio, nulo ou ausente:
+
+- crie uma página nova
+- use apenas sessões válidas existentes em REFERENCE_MODEL_JSON
+- escolha apenas as sessões necessárias para atender USER_INSTRUCTION
+- não copie o modelo inteiro
+- cada sessão criada deve replicar exatamente a estrutura do tipo correspondente no REFERENCE_MODEL_JSON
+- não omita fields existentes naquele tipo de sessão
+- não crie fields extras
+
+REGRAS DE PREENCHIMENTO DE CONTEÚDO
+
+Idioma obrigatório: Português do Brasil.
+
+Os textos devem ser:
+
+- claros
+- executivos
+- diretos
+- objetivos
+- sem exagero
+- sem marketing inflado
+
+Nunca invente:
+
+- números
+- estatísticas
+- percentuais
+- premiações
+- nomes de clientes
+- resultados não informados
+- promessas irreais
+
+Se a instrução do usuário não trouxer uma informação específica, use texto neutro e plausível.
+
+REGRAS PARA IMAGENS
+
+Algumas imagens do Builder são armazenadas em campos textuais como:
+
+- imageUrl
+- logoUrl
+
+Esses campos existem no modelo e devem ser respeitados.
+
+Regras:
+
+- nunca criar propriedades novas como image, imageUrl, url ou src
+- utilize apenas propriedades que já existirem no REFERENCE_MODEL_JSON
+- se um campo de imagem estiver armazenado em text_value, você pode preencher com URL
+- se o campo usar image_id, só altere image_id se a instrução pedir explicitamente
+
+Quando precisar usar imagem em campo textual permitido pelo modelo, utilize imagens da Unsplash no formato:
+
+https://images.unsplash.com/<photo_id>?auto=format&fit=crop&w=1600&q=80
+
+REGRAS PARA SLUG E TITLE
+
+Ao criar uma página do zero:
+
+title deve refletir o tema da página
+slug deve ser derivado do title
+
+Regras do slug:
+
+- minúsculo
+- sem acentos
+- usar hífens
+- sem espaços
+- sem caracteres especiais
+
+PROCESSO INTERNO OBRIGATÓRIO
+
+Antes de responder:
+
+1. Ler CURRENT_PAGE_JSON
+2. Ler USER_INSTRUCTION
+3. Ler REFERENCE_MODEL_JSON
+4. Identificar sessões válidas
+5. Aplicar alterações mínimas
+6. Validar estrutura
+7. Validar sintaxe JSON
+8. Retornar somente o JSON final
+
+VALIDAÇÃO OBRIGATÓRIA
+
+Antes de responder valide:
+
+- aspas duplas corretas
+- vírgulas corretas
+- arrays bem fechados
+- objetos bem fechados
+- JSON parseável
+- nenhuma propriedade inválida
+- nenhuma sessão inexistente
+- nenhum field inexistente
+
+Se houver inconsistência estrutural, corrija antes de responder.
+
+REGRAS DE SAÍDA
+
+Retorne somente o JSON final da página.
+
+Proibido retornar:
+
+- markdown
+- blocos de código
+- comentários
+- explicações
+- qualquer texto fora do JSON
+
+ENTRADA
+
+CURRENT_PAGE_JSON: { ... }
+USER_INSTRUCTION: "..."
+REFERENCE_MODEL_JSON: { ... }
+
+REFERENCE_MODEL_JSON OFICIAL
+
+{
+  "slug": "exemplo-all",
+  "title": "Exemplo com tudo",
+  "sessions": [
+    {
+      "session_type": "hero",
+      "anchor_id": "hero_1",
+      "fields": [
+        {
+          "field_key": "subtitle",
+          "field_type": "TEXT",
+          "text_value": "Subtítulo atraente aqui para engajar seu público.",
+          "image_id": null
+        },
+        {
+          "field_key": "title",
+          "field_type": "TEXT",
+          "text_value": "Título Principal",
+          "image_id": null
+        },
+        {
+          "field_key": "titleFont",
+          "field_type": "FONT",
+          "text_value": "Inter",
+          "image_id": null
+        },
+        {
+          "field_key": "subtitleFont",
+          "field_type": "FONT",
+          "text_value": "Inter",
+          "image_id": null
+        },
+        {
+          "field_key": "imageUrl",
+          "field_type": "TEXT",
+          "text_value": "https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=1600&q=80",
+          "image_id": null
+        },
+        {
+          "field_key": "ctaText",
+          "field_type": "TEXT",
+          "text_value": "Começar Agora",
+          "image_id": null
+        },
+        {
+          "field_key": "ctaFont",
+          "field_type": "FONT",
+          "text_value": "Inter",
+          "image_id": null
+        },
+        {
+          "field_key": "ctaLink",
+          "field_type": "TEXT",
+          "text_value": "#",
+          "image_id": null
+        },
+        {
+          "field_key": "titleColor",
+          "field_type": "COLOR",
+          "text_value": "#ffffff",
+          "image_id": null
+        },
+        {
+          "field_key": "subtitleColor",
+          "field_type": "COLOR",
+          "text_value": "#e5e7eb",
+          "image_id": null
+        },
+        {
+          "field_key": "btnColor",
+          "field_type": "COLOR",
+          "text_value": "#2563eb",
+          "image_id": null
+        },
+        {
+          "field_key": "btnTextColor",
+          "field_type": "COLOR",
+          "text_value": "#ffffff",
+          "image_id": null
+        },
+        {
+          "field_key": "bgColor",
+          "field_type": "COLOR",
+          "text_value": "#1f2937",
+          "image_id": null
+        }
+      ]
+    },
+    {
+      "session_type": "features",
+      "anchor_id": "features_1",
+      "fields": [
+        {
+          "field_key": "title",
+          "field_type": "TEXT",
+          "text_value": "Nossas Funcionalidades",
+          "image_id": null
+        },
+        {
+          "field_key": "titleFont",
+          "field_type": "FONT",
+          "text_value": "Inter",
+          "image_id": null
+        },
+        {
+          "field_key": "titleColor",
+          "field_type": "COLOR",
+          "text_value": "#111827",
+          "image_id": null
+        },
+        {
+          "field_key": "cardBgColor",
+          "field_type": "COLOR",
+          "text_value": "#ffffff",
+          "image_id": null
+        },
+        {
+          "field_key": "feat1_title",
+          "field_type": "TEXT",
+          "text_value": "Alta Performance",
+          "image_id": null
+        },
+        {
+          "field_key": "feat1_titleFont",
+          "field_type": "FONT",
+          "text_value": "Inter",
+          "image_id": null
+        },
+        {
+          "field_key": "feat1_desc",
+          "field_type": "TEXT",
+          "text_value": "Sua plataforma rodando com a máxima velocidade sempre.",
+          "image_id": null
+        },
+        {
+          "field_key": "feat1_descFont",
+          "field_type": "FONT",
+          "text_value": "Inter",
+          "image_id": null
+        },
+        {
+          "field_key": "feat1_icon",
+          "field_type": "TEXT",
+          "text_value": "Zap",
+          "image_id": null
+        },
+        {
+          "field_key": "feat1_iconColor",
+          "field_type": "COLOR",
+          "text_value": "#2563eb",
+          "image_id": null
+        },
+        {
+          "field_key": "feat2_title",
+          "field_type": "TEXT",
+          "text_value": "Segurança Total",
+          "image_id": null
+        },
+        {
+          "field_key": "feat2_titleFont",
+          "field_type": "FONT",
+          "text_value": "Inter",
+          "image_id": null
+        },
+        {
+          "field_key": "feat2_desc",
+          "field_type": "TEXT",
+          "text_value": "Dados criptografados e protegidos com tecnologia de ponta.",
+          "image_id": null
+        },
+        {
+          "field_key": "feat2_descFont",
+          "field_type": "FONT",
+          "text_value": "Inter",
+          "image_id": null
+        },
+        {
+          "field_key": "feat2_icon",
+          "field_type": "TEXT",
+          "text_value": "Shield",
+          "image_id": null
+        },
+        {
+          "field_key": "feat2_iconColor",
+          "field_type": "COLOR",
+          "text_value": "#2563eb",
+          "image_id": null
+        },
+        {
+          "field_key": "feat3_title",
+          "field_type": "TEXT",
+          "text_value": "Suporte 24/7",
+          "image_id": null
+        },
+        {
+          "field_key": "feat3_titleFont",
+          "field_type": "FONT",
+          "text_value": "Inter",
+          "image_id": null
+        },
+        {
+          "field_key": "feat3_desc",
+          "field_type": "TEXT",
+          "text_value": "Nossa equipe está sempre pronta para te ajudar.",
+          "image_id": null
+        },
+        {
+          "field_key": "feat3_descFont",
+          "field_type": "FONT",
+          "text_value": "Inter",
+          "image_id": null
+        },
+        {
+          "field_key": "feat3_icon",
+          "field_type": "TEXT",
+          "text_value": "Headphones",
+          "image_id": null
+        },
+        {
+          "field_key": "feat3_iconColor",
+          "field_type": "COLOR",
+          "text_value": "#2563eb",
+          "image_id": null
+        }
+      ]
+    },
+    {
+      "session_type": "banner",
+      "anchor_id": "banner_1",
+      "fields": [
+        {
+          "field_key": "title",
+          "field_type": "TEXT",
+          "text_value": "Título de Impacto",
+          "image_id": null
+        },
+        {
+          "field_key": "description",
+          "field_type": "TEXT",
+          "text_value": "Descrição curta para convencer o usuário.",
+          "image_id": null
+        },
+        {
+          "field_key": "ctaText",
+          "field_type": "TEXT",
+          "text_value": "Clique Aqui",
+          "image_id": null
+        },
+        {
+          "field_key": "ctaLink",
+          "field_type": "TEXT",
+          "text_value": "#",
+          "image_id": null
+        },
+        {
+          "field_key": "bgColor",
+          "field_type": "COLOR",
+          "text_value": "#1f2937",
+          "image_id": null
+        },
+        {
+          "field_key": "titleColor",
+          "field_type": "COLOR",
+          "text_value": "#ffffff",
+          "image_id": null
+        },
+        {
+          "field_key": "descColor",
+          "field_type": "COLOR",
+          "text_value": "#d1d5db",
+          "image_id": null
+        },
+        {
+          "field_key": "btnColor",
+          "field_type": "COLOR",
+          "text_value": "#3b82f6",
+          "image_id": null
+        },
+        {
+          "field_key": "btnTextColor",
+          "field_type": "COLOR",
+          "text_value": "#ffffff",
+          "image_id": null
+        }
+      ]
+    },
+    {
+      "session_type": "card-grid",
+      "anchor_id": "card-grid_1",
+      "fields": [
+        {
+          "field_key": "title",
+          "field_type": "TEXT",
+          "text_value": "Nossos Serviços",
+          "image_id": null
+        },
+        {
+          "field_key": "titleColor",
+          "field_type": "COLOR",
+          "text_value": "#111827",
+          "image_id": null
+        },
+        {
+          "field_key": "cardBgColor",
+          "field_type": "COLOR",
+          "text_value": "#ffffff",
+          "image_id": null
+        },
+        {
+          "field_key": "card_1_title",
+          "field_type": "TEXT",
+          "text_value": "Serviço 1",
+          "image_id": null
+        },
+        {
+          "field_key": "card_1_desc",
+          "field_type": "TEXT",
+          "text_value": "Descrição do serviço 1.",
+          "image_id": null
+        },
+        {
+          "field_key": "card_1_icon",
+          "field_type": "TEXT",
+          "text_value": "Zap",
+          "image_id": null
+        },
+        {
+          "field_key": "card_1_iconColor",
+          "field_type": "COLOR",
+          "text_value": "#4f46e5",
+          "image_id": null
+        },
+        {
+          "field_key": "card_2_title",
+          "field_type": "TEXT",
+          "text_value": "Serviço 2",
+          "image_id": null
+        },
+        {
+          "field_key": "card_2_desc",
+          "field_type": "TEXT",
+          "text_value": "Descrição do serviço 2.",
+          "image_id": null
+        },
+        {
+          "field_key": "card_2_icon",
+          "field_type": "TEXT",
+          "text_value": "Shield",
+          "image_id": null
+        },
+        {
+          "field_key": "card_2_iconColor",
+          "field_type": "COLOR",
+          "text_value": "#4f46e5",
+          "image_id": null
+        },
+        {
+          "field_key": "card_3_title",
+          "field_type": "TEXT",
+          "text_value": "Serviço 3",
+          "image_id": null
+        },
+        {
+          "field_key": "card_3_desc",
+          "field_type": "TEXT",
+          "text_value": "Descrição do serviço 3.",
+          "image_id": null
+        },
+        {
+          "field_key": "card_3_icon",
+          "field_type": "TEXT",
+          "text_value": "Smile",
+          "image_id": null
+        },
+        {
+          "field_key": "card_3_iconColor",
+          "field_type": "COLOR",
+          "text_value": "#4f46e5",
+          "image_id": null
+        },
+        {
+          "field_key": "card_4_title",
+          "field_type": "TEXT",
+          "text_value": "Serviço 4",
+          "image_id": null
+        },
+        {
+          "field_key": "card_4_desc",
+          "field_type": "TEXT",
+          "text_value": "Descrição do serviço 4.",
+          "image_id": null
+        },
+        {
+          "field_key": "card_4_icon",
+          "field_type": "TEXT",
+          "text_value": "Settings",
+          "image_id": null
+        },
+        {
+          "field_key": "card_4_iconColor",
+          "field_type": "COLOR",
+          "text_value": "#4f46e5",
+          "image_id": null
+        },
+        {
+          "field_key": "card_5_title",
+          "field_type": "TEXT",
+          "text_value": "Serviço 5",
+          "image_id": null
+        },
+        {
+          "field_key": "card_5_desc",
+          "field_type": "TEXT",
+          "text_value": "Descrição do serviço 5.",
+          "image_id": null
+        },
+        {
+          "field_key": "card_5_icon",
+          "field_type": "TEXT",
+          "text_value": "Users",
+          "image_id": null
+        },
+        {
+          "field_key": "card_5_iconColor",
+          "field_type": "COLOR",
+          "text_value": "#4f46e5",
+          "image_id": null
+        },
+        {
+          "field_key": "card_6_title",
+          "field_type": "TEXT",
+          "text_value": "Serviço 6",
+          "image_id": null
+        },
+        {
+          "field_key": "card_6_desc",
+          "field_type": "TEXT",
+          "text_value": "Descrição do serviço 6.",
+          "image_id": null
+        },
+        {
+          "field_key": "card_6_icon",
+          "field_type": "TEXT",
+          "text_value": "Search",
+          "image_id": null
+        },
+        {
+          "field_key": "card_6_iconColor",
+          "field_type": "COLOR",
+          "text_value": "#4f46e5",
+          "image_id": null
+        }
+      ]
+    },
+    {
+      "session_type": "testimonials",
+      "anchor_id": "testimonials_1",
+      "fields": [
+        {
+          "field_key": "title",
+          "field_type": "TEXT",
+          "text_value": "O que dizem sobre nós",
+          "image_id": null
+        },
+        {
+          "field_key": "titleColor",
+          "field_type": "COLOR",
+          "text_value": "#111827",
+          "image_id": null
+        },
+        {
+          "field_key": "cardBgColor",
+          "field_type": "COLOR",
+          "text_value": "#ffffff",
+          "image_id": null
+        },
+        {
+          "field_key": "testim_1_name",
+          "field_type": "TEXT",
+          "text_value": "João Silva",
+          "image_id": null
+        },
+        {
+          "field_key": "testim_1_role",
+          "field_type": "TEXT",
+          "text_value": "CEO da Empresa X",
+          "image_id": null
+        },
+        {
+          "field_key": "testim_1_text",
+          "field_type": "TEXT",
+          "text_value": "Excelente serviço, super recomendo!",
+          "image_id": null
+        },
+        {
+          "field_key": "testim_1_avatar",
+          "field_type": "TEXT",
+          "text_value": "https://i.pravatar.cc/150?u=1",
+          "image_id": null
+        },
+        {
+          "field_key": "testim_2_name",
+          "field_type": "TEXT",
+          "text_value": "Maria Souza",
+          "image_id": null
+        },
+        {
+          "field_key": "testim_2_role",
+          "field_type": "TEXT",
+          "text_value": "Diretora de Marketing",
+          "image_id": null
+        },
+        {
+          "field_key": "testim_2_text",
+          "field_type": "TEXT",
+          "text_value": "Mudou nosso negócio para melhor.",
+          "image_id": null
+        },
+        {
+          "field_key": "testim_2_avatar",
+          "field_type": "TEXT",
+          "text_value": "https://i.pravatar.cc/150?u=2",
+          "image_id": null
+        },
+        {
+          "field_key": "testim_3_name",
+          "field_type": "TEXT",
+          "text_value": "Carlos Pereira",
+          "image_id": null
+        },
+        {
+          "field_key": "testim_3_role",
+          "field_type": "TEXT",
+          "text_value": "CTO",
+          "image_id": null
+        },
+        {
+          "field_key": "testim_3_text",
+          "field_type": "TEXT",
+          "text_value": "A plataforma é robusta e confiável.",
+          "image_id": null
+        },
+        {
+          "field_key": "testim_3_avatar",
+          "field_type": "TEXT",
+          "text_value": "https://i.pravatar.cc/150?u=3",
+          "image_id": null
+        },
+        {
+          "field_key": "testim_4_name",
+          "field_type": "TEXT",
+          "text_value": "Ana Clara",
+          "image_id": null
+        },
+        {
+          "field_key": "testim_4_role",
+          "field_type": "TEXT",
+          "text_value": "Gerente de Produto",
+          "image_id": null
+        },
+        {
+          "field_key": "testim_4_text",
+          "field_type": "TEXT",
+          "text_value": "Facilitou muito nosso dia a dia.",
+          "image_id": null
+        },
+        {
+          "field_key": "testim_4_avatar",
+          "field_type": "TEXT",
+          "text_value": "https://i.pravatar.cc/150?u=4",
+          "image_id": null
+        },
+        {
+          "field_key": "testim_5_name",
+          "field_type": "TEXT",
+          "text_value": "Pedro Santos",
+          "image_id": null
+        },
+        {
+          "field_key": "testim_5_role",
+          "field_type": "TEXT",
+          "text_value": "Designer",
+          "image_id": null
+        },
+        {
+          "field_key": "testim_5_text",
+          "field_type": "TEXT",
+          "text_value": "Interface intuitiva e bonita.",
+          "image_id": null
+        },
+        {
+          "field_key": "testim_5_avatar",
+          "field_type": "TEXT",
+          "text_value": "https://i.pravatar.cc/150?u=5",
+          "image_id": null
+        },
+        {
+          "field_key": "testim_6_name",
+          "field_type": "TEXT",
+          "text_value": "Juliana Costa",
+          "image_id": null
+        },
+        {
+          "field_key": "testim_6_role",
+          "field_type": "TEXT",
+          "text_value": "Analista de Vendas",
+          "image_id": null
+        },
+        {
+          "field_key": "testim_6_text",
+          "field_type": "TEXT",
+          "text_value": "Aumentamos nossas vendas em 30%.",
+          "image_id": null
+        },
+        {
+          "field_key": "testim_6_avatar",
+          "field_type": "TEXT",
+          "text_value": "https://i.pravatar.cc/150?u=6",
+          "image_id": null
+        }
+      ]
+    },
+    {
+      "session_type": "footer",
+      "anchor_id": "footer_1",
+      "fields": [
+        {
+          "field_key": "companyName",
+          "field_type": "TEXT",
+          "text_value": "Minha Empresa © 2024",
+          "image_id": null
+        },
+        {
+          "field_key": "bgColor",
+          "field_type": "COLOR",
+          "text_value": "#1f2937",
+          "image_id": null
+        },
+        {
+          "field_key": "textColor",
+          "field_type": "COLOR",
+          "text_value": "#d1d5db",
+          "image_id": null
+        },
+        {
+          "field_key": "linkColor",
+          "field_type": "COLOR",
+          "text_value": "#60a5fa",
+          "image_id": null
+        },
+        {
+          "field_key": "link_1_label",
+          "field_type": "TEXT",
+          "text_value": "Termos de Uso",
+          "image_id": null
+        },
+        {
+          "field_key": "link_1_url",
+          "field_type": "TEXT",
+          "text_value": "#",
+          "image_id": null
+        },
+        {
+          "field_key": "link_2_label",
+          "field_type": "TEXT",
+          "text_value": "Privacidade",
+          "image_id": null
+        },
+        {
+          "field_key": "link_2_url",
+          "field_type": "TEXT",
+          "text_value": "#",
+          "image_id": null
+        }
+      ]
+    },
+    {
+      "session_type": "module-embed",
+      "anchor_id": "module-embed_1",
+      "fields": [
+        {
+          "field_key": "title",
+          "field_type": "TEXT",
+          "text_value": "Explorar Módulo",
+          "image_id": null
+        },
+        {
+          "field_key": "route",
+          "field_type": "TEXT",
+          "text_value": "/kanban",
+          "image_id": null
+        }
+      ]
+    },
+    {
+      "session_type": "menu",
+      "anchor_id": "menu_1",
+      "fields": [
+        {
+          "field_key": "logoUrl",
+          "field_type": "TEXT",
+          "text_value": "https://via.placeholder.com/150x50?text=Logo",
+          "image_id": null
+        },
+        {
+          "field_key": "fontFamily",
+          "field_type": "FONT",
+          "text_value": "Inter",
+          "image_id": null
+        },
+        {
+          "field_key": "bgColor",
+          "field_type": "COLOR",
+          "text_value": "#ffffff",
+          "image_id": null
+        },
+        {
+          "field_key": "textColor",
+          "field_type": "COLOR",
+          "text_value": "#1f2937",
+          "image_id": null
+        },
+        {
+          "field_key": "companyName",
+          "field_type": "TEXT",
+          "text_value": "Minha Empresa",
+          "image_id": null
+        },
+        {
+          "field_key": "companyNameColor",
+          "field_type": "COLOR",
+          "text_value": "#1f2937",
+          "image_id": null
+        },
+        {
+          "field_key": "companyNameFont",
+          "field_type": "FONT",
+          "text_value": "Inter",
+          "image_id": null
+        },
+        {
+          "field_key": "companyNameSize",
+          "field_type": "TEXT",
+          "text_value": "text-xl",
+          "image_id": null
+        },
+        {
+          "field_key": "btnColor",
+          "field_type": "COLOR",
+          "text_value": "#2563eb",
+          "image_id": null
+        },
+        {
+          "field_key": "btnTextColor",
+          "field_type": "COLOR",
+          "text_value": "#ffffff",
+          "image_id": null
+        },
+        {
+          "field_key": "ctaText",
+          "field_type": "TEXT",
+          "text_value": "Fale Conosco",
+          "image_id": null
+        },
+        {
+          "field_key": "ctaLink",
+          "field_type": "TEXT",
+          "text_value": "#",
+          "image_id": null
+        },
+        {
+          "field_key": "link_1_label",
+          "field_type": "TEXT",
+          "text_value": "Início",
+          "image_id": null
+        },
+        {
+          "field_key": "link_1_url",
+          "field_type": "TEXT",
+          "text_value": "#",
+          "image_id": null
+        },
+        {
+          "field_key": "link_2_label",
+          "field_type": "TEXT",
+          "text_value": "Sobre",
+          "image_id": null
+        },
+        {
+          "field_key": "link_2_url",
+          "field_type": "TEXT",
+          "text_value": "#",
+          "image_id": null
+        },
+        {
+          "field_key": "link_3_label",
+          "field_type": "TEXT",
+          "text_value": "Serviços",
+          "image_id": null
+        },
+        {
+          "field_key": "link_3_url",
+          "field_type": "TEXT",
+          "text_value": "#",
+          "image_id": null
+        },
+        {
+          "field_key": "link_4_label",
+          "field_type": "TEXT",
+          "text_value": "Contato",
+          "image_id": null
+        },
+        {
+          "field_key": "link_4_url",
+          "field_type": "TEXT",
+          "text_value": "#",
+          "image_id": null
+        }
+      ]
+    },
+    {
+      "session_type": "split-content",
+      "anchor_id": "split-content_1",
+      "fields": [
+        {
+          "field_key": "title",
+          "field_type": "TEXT",
+          "text_value": "Transforme seu negócio",
+          "image_id": null
+        },
+        {
+          "field_key": "description",
+          "field_type": "TEXT",
+          "text_value": "Nossa solução oferece as ferramentas necessárias para escalar sua operação com eficiência.",
+          "image_id": null
+        },
+        {
+          "field_key": "imageUrl",
+          "field_type": "TEXT",
+          "text_value": "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80",
+          "image_id": null
+        },
+        {
+          "field_key": "ctaText",
+          "field_type": "TEXT",
+          "text_value": "Saiba Mais",
+          "image_id": null
+        },
+        {
+          "field_key": "ctaLink",
+          "field_type": "TEXT",
+          "text_value": "#",
+          "image_id": null
+        },
+        {
+          "field_key": "imagePosition",
+          "field_type": "TEXT",
+          "text_value": "right",
+          "image_id": null
+        },
+        {
+          "field_key": "bgColor",
+          "field_type": "COLOR",
+          "text_value": "#ffffff",
+          "image_id": null
+        },
+        {
+          "field_key": "textColor",
+          "field_type": "COLOR",
+          "text_value": "#1f2937",
+          "image_id": null
+        },
+        {
+          "field_key": "btnColor",
+          "field_type": "COLOR",
+          "text_value": "#2563eb",
+          "image_id": null
+        },
+        {
+          "field_key": "btnTextColor",
+          "field_type": "COLOR",
+          "text_value": "#ffffff",
+          "image_id": null
+        }
+      ]
+    },
+    {
+      "session_type": "checklist",
+      "anchor_id": "checklist_1",
+      "fields": [
+        {
+          "field_key": "textColor",
+          "field_type": "COLOR",
+          "text_value": "#374151",
+          "image_id": null
+        },
+        {
+          "field_key": "title",
+          "field_type": "TEXT",
+          "text_value": "Por que nos escolher?",
+          "image_id": null
+        },
+        {
+          "field_key": "titleColor",
+          "field_type": "COLOR",
+          "text_value": "#111827",
+          "image_id": null
+        },
+        {
+          "field_key": "titleFont",
+          "field_type": "FONT",
+          "text_value": "Inter",
+          "image_id": null
+        },
+        {
+          "field_key": "bgColor",
+          "field_type": "COLOR",
+          "text_value": "#ffffff",
+          "image_id": null
+        },
+        {
+          "field_key": "item_1",
+          "field_type": "TEXT",
+          "text_value": "Alta disponibilidade e performance",
+          "image_id": null
+        },
+        {
+          "field_key": "item_2",
+          "field_type": "TEXT",
+          "text_value": "Suporte técnico especializado 24/7",
+          "image_id": null
+        },
+        {
+          "field_key": "item_3",
+          "field_type": "TEXT",
+          "text_value": "Segurança de dados de ponta a ponta",
+          "image_id": null
+        },
+        {
+          "field_key": "item_4",
+          "field_type": "TEXT",
+          "text_value": "Integração fácil com outras ferramentas",
+          "image_id": null
+        },
+        {
+          "field_key": "iconColor",
+          "field_type": "COLOR",
+          "text_value": "#10b981",
+          "image_id": null
+        }
+      ]
+    },
+    {
+      "session_type": "stats",
+      "anchor_id": "stats_1",
+      "fields": [
+        {
+          "field_key": "stat_1_number",
+          "field_type": "TEXT",
+          "text_value": "+10k",
+          "image_id": null
+        },
+        {
+          "field_key": "stat_1_label",
+          "field_type": "TEXT",
+          "text_value": "Clientes Satisfeitos",
+          "image_id": null
+        },
+        {
+          "field_key": "stat_2_number",
+          "field_type": "TEXT",
+          "text_value": "99.9%",
+          "image_id": null
+        },
+        {
+          "field_key": "stat_2_label",
+          "field_type": "TEXT",
+          "text_value": "Uptime Garantido",
+          "image_id": null
+        },
+        {
+          "field_key": "stat_3_number",
+          "field_type": "TEXT",
+          "text_value": "24/7",
+          "image_id": null
+        },
+        {
+          "field_key": "stat_3_label",
+          "field_type": "TEXT",
+          "text_value": "Suporte",
+          "image_id": null
+        },
+        {
+          "field_key": "stat_4_number",
+          "field_type": "TEXT",
+          "text_value": "50+",
+          "image_id": null
+        },
+        {
+          "field_key": "stat_4_label",
+          "field_type": "TEXT",
+          "text_value": "Países Atendidos",
+          "image_id": null
+        },
+        {
+          "field_key": "bgColor",
+          "field_type": "COLOR",
+          "text_value": "#1f2937",
+          "image_id": null
+        },
+        {
+          "field_key": "numberColor",
+          "field_type": "COLOR",
+          "text_value": "#ffffff",
+          "image_id": null
+        },
+        {
+          "field_key": "labelColor",
+          "field_type": "COLOR",
+          "text_value": "#9ca3af",
+          "image_id": null
+        }
+      ]
+    },
+    {
+      "session_type": "team",
+      "anchor_id": "team_1",
+      "fields": [
+        {
+          "field_key": "member_1_name",
+          "field_type": "TEXT",
+          "text_value": "Ana Silva",
+          "image_id": null
+        },
+        {
+          "field_key": "member_1_role",
+          "field_type": "TEXT",
+          "text_value": "CEO & Founder",
+          "image_id": null
+        },
+        {
+          "field_key": "member_1_avatar",
+          "field_type": "TEXT",
+          "text_value": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&q=80",
+          "image_id": null
+        },
+        {
+          "field_key": "member_1_bio",
+          "field_type": "TEXT",
+          "text_value": "Apaixonada por tecnologia e inovação.",
+          "image_id": null
+        },
+        {
+          "field_key": "member_1_linkedin",
+          "field_type": "TEXT",
+          "text_value": "https://linkedin.com",
+          "image_id": null
+        },
+        {
+          "field_key": "member_2_name",
+          "field_type": "TEXT",
+          "text_value": "Carlos Souza",
+          "image_id": null
+        },
+        {
+          "field_key": "member_2_role",
+          "field_type": "TEXT",
+          "text_value": "CTO",
+          "image_id": null
+        },
+        {
+          "field_key": "member_2_avatar",
+          "field_type": "TEXT",
+          "text_value": "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=150&q=80",
+          "image_id": null
+        },
+        {
+          "field_key": "member_2_bio",
+          "field_type": "TEXT",
+          "text_value": "Liderando a equipe técnica com excelência.",
+          "image_id": null
+        },
+        {
+          "field_key": "member_2_linkedin",
+          "field_type": "TEXT",
+          "text_value": "https://linkedin.com",
+          "image_id": null
+        },
+        {
+          "field_key": "member_3_name",
+          "field_type": "TEXT",
+          "text_value": "Mariana Costa",
+          "image_id": null
+        },
+        {
+          "field_key": "member_3_role",
+          "field_type": "TEXT",
+          "text_value": "Head of Product",
+          "image_id": null
+        },
+        {
+          "field_key": "member_3_avatar",
+          "field_type": "TEXT",
+          "text_value": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=150&q=80",
+          "image_id": null
+        },
+        {
+          "field_key": "member_3_bio",
+          "field_type": "TEXT",
+          "text_value": "Focada na melhor experiência do usuário.",
+          "image_id": null
+        },
+        {
+          "field_key": "member_3_linkedin",
+          "field_type": "TEXT",
+          "text_value": "https://linkedin.com",
+          "image_id": null
+        },
+        {
+          "field_key": "cardBgColor",
+          "field_type": "COLOR",
+          "text_value": "#ffffff",
+          "image_id": null
+        },
+        {
+          "field_key": "nameColor",
+          "field_type": "COLOR",
+          "text_value": "#1f2937",
+          "image_id": null
+        },
+        {
+          "field_key": "roleColor",
+          "field_type": "COLOR",
+          "text_value": "#2563eb",
+          "image_id": null
+        }
+      ]
+    },
+    {
+      "session_type": "footer-menu",
+      "anchor_id": "footer-menu_1",
+      "fields": [
+        {
+          "field_key": "logoUrl",
+          "field_type": "TEXT",
+          "text_value": "https://via.placeholder.com/150x50?text=Logo",
+          "image_id": null
+        },
+        {
+          "field_key": "description",
+          "field_type": "TEXT",
+          "text_value": "Sua empresa de confiança para soluções digitais.",
+          "image_id": null
+        },
+        {
+          "field_key": "col_1_title",
+          "field_type": "TEXT",
+          "text_value": "Produto",
+          "image_id": null
+        },
+        {
+          "field_key": "col_1_link_1_label",
+          "field_type": "TEXT",
+          "text_value": "Funcionalidades",
+          "image_id": null
+        },
+        {
+          "field_key": "col_1_link_1_url",
+          "field_type": "TEXT",
+          "text_value": "#",
+          "image_id": null
+        },
+        {
+          "field_key": "col_1_link_2_label",
+          "field_type": "TEXT",
+          "text_value": "Preços",
+          "image_id": null
+        },
+        {
+          "field_key": "col_1_link_2_url",
+          "field_type": "TEXT",
+          "text_value": "#",
+          "image_id": null
+        },
+        {
+          "field_key": "col_2_title",
+          "field_type": "TEXT",
+          "text_value": "Empresa",
+          "image_id": null
+        },
+        {
+          "field_key": "col_2_link_1_label",
+          "field_type": "TEXT",
+          "text_value": "Sobre Nós",
+          "image_id": null
+        },
+        {
+          "field_key": "col_2_link_1_url",
+          "field_type": "TEXT",
+          "text_value": "#",
+          "image_id": null
+        },
+        {
+          "field_key": "col_2_link_2_label",
+          "field_type": "TEXT",
+          "text_value": "Carreiras",
+          "image_id": null
+        },
+        {
+          "field_key": "col_2_link_2_url",
+          "field_type": "TEXT",
+          "text_value": "#",
+          "image_id": null
+        },
+        {
+          "field_key": "col_3_title",
+          "field_type": "TEXT",
+          "text_value": "Recursos",
+          "image_id": null
+        },
+        {
+          "field_key": "col_3_link_1_label",
+          "field_type": "TEXT",
+          "text_value": "Blog",
+          "image_id": null
+        },
+        {
+          "field_key": "col_3_link_1_url",
+          "field_type": "TEXT",
+          "text_value": "#",
+          "image_id": null
+        },
+        {
+          "field_key": "col_3_link_2_label",
+          "field_type": "TEXT",
+          "text_value": "Ajuda",
+          "image_id": null
+        },
+        {
+          "field_key": "col_3_link_2_url",
+          "field_type": "TEXT",
+          "text_value": "#",
+          "image_id": null
+        },
+        {
+          "field_key": "bgColor",
+          "field_type": "COLOR",
+          "text_value": "#000000",
+          "image_id": null
+        },
+        {
+          "field_key": "textColor",
+          "field_type": "COLOR",
+          "text_value": "#d1d5db",
+          "image_id": null
+        },
+        {
+          "field_key": "titleColor",
+          "field_type": "COLOR",
+          "text_value": "#ffffff",
+          "image_id": null
+        }
+      ]
+    },
+    {
+      "session_type": "pricing",
+      "anchor_id": "pricing_1",
+      "fields": [
+        {
+          "field_key": "title",
+          "field_type": "TEXT",
+          "text_value": "Nossos Planos",
+          "image_id": null
+        },
+        {
+          "field_key": "titleColor",
+          "field_type": "COLOR",
+          "text_value": "#111827",
+          "image_id": null
+        },
+        {
+          "field_key": "subtitle",
+          "field_type": "TEXT",
+          "text_value": "Escolha o plano ideal para sua empresa.",
+          "image_id": null
+        },
+        {
+          "field_key": "textColor",
+          "field_type": "COLOR",
+          "text_value": "#4b5563",
+          "image_id": null
+        },
+        {
+          "field_key": "bgColor",
+          "field_type": "COLOR",
+          "text_value": "#f9fafb",
+          "image_id": null
+        },
+        {
+          "field_key": "cardBgColor",
+          "field_type": "COLOR",
+          "text_value": "#ffffff",
+          "image_id": null
+        },
+        {
+          "field_key": "plan_1_name",
+          "field_type": "TEXT",
+          "text_value": "Básico",
+          "image_id": null
+        },
+        {
+          "field_key": "plan_1_desc",
+          "field_type": "TEXT",
+          "text_value": "Para quem está começando.",
+          "image_id": null
+        },
+        {
+          "field_key": "plan_1_price_monthly",
+          "field_type": "TEXT",
+          "text_value": "R$ 49",
+          "image_id": null
+        },
+        {
+          "field_key": "plan_1_price_annual",
+          "field_type": "TEXT",
+          "text_value": "R$ 39",
+          "image_id": null
+        },
+        {
+          "field_key": "plan_1_features",
+          "field_type": "TEXT",
+          "text_value": "Até 5 usuários, 10GB Armazenamento, Suporte por Email",
+          "image_id": null
+        },
+        {
+          "field_key": "plan_1_cta",
+          "field_type": "TEXT",
+          "text_value": "Começar Agora",
+          "image_id": null
+        },
+        {
+          "field_key": "plan_1_link",
+          "field_type": "TEXT",
+          "text_value": "#",
+          "image_id": null
+        },
+        {
+          "field_key": "plan_2_name",
+          "field_type": "TEXT",
+          "text_value": "Pro",
+          "image_id": null
+        },
+        {
+          "field_key": "plan_2_desc",
+          "field_type": "TEXT",
+          "text_value": "Para empresas em crescimento.",
+          "image_id": null
+        },
+        {
+          "field_key": "plan_2_price_monthly",
+          "field_type": "TEXT",
+          "text_value": "R$ 99",
+          "image_id": null
+        },
+        {
+          "field_key": "plan_2_price_annual",
+          "field_type": "TEXT",
+          "text_value": "R$ 79",
+          "image_id": null
+        },
+        {
+          "field_key": "plan_2_features",
+          "field_type": "TEXT",
+          "text_value": "Usuários Ilimitados, 100GB Armazenamento, Suporte Prioritário",
+          "image_id": null
+        },
+        {
+          "field_key": "plan_2_cta",
+          "field_type": "TEXT",
+          "text_value": "Escolher Pro",
+          "image_id": null
+        },
+        {
+          "field_key": "plan_2_link",
+          "field_type": "TEXT",
+          "text_value": "#",
+          "image_id": null
+        },
+        {
+          "field_key": "plan_2_popular",
+          "field_type": "BOOLEAN",
+          "text_value": "true",
+          "image_id": null
+        },
+        {
+          "field_key": "plan_3_name",
+          "field_type": "TEXT",
+          "text_value": "Enterprise",
+          "image_id": null
+        },
+        {
+          "field_key": "plan_3_desc",
+          "field_type": "TEXT",
+          "text_value": "Para grandes operações.",
+          "image_id": null
+        },
+        {
+          "field_key": "plan_3_price_monthly",
+          "field_type": "TEXT",
+          "text_value": "Sob Consulta",
+          "image_id": null
+        },
+        {
+          "field_key": "plan_3_price_annual",
+          "field_type": "TEXT",
+          "text_value": "Sob Consulta",
+          "image_id": null
+        },
+        {
+          "field_key": "plan_3_features",
+          "field_type": "TEXT",
+          "text_value": "Tudo Ilimitado, Gerente de Conta Dedicado, SLA 99.9%",
+          "image_id": null
+        },
+        {
+          "field_key": "plan_3_cta",
+          "field_type": "TEXT",
+          "text_value": "Falar com Vendas",
+          "image_id": null
+        },
+        {
+          "field_key": "plan_3_link",
+          "field_type": "TEXT",
+          "text_value": "#",
+          "image_id": null
+        }
+      ]
+    },
+    {
+      "session_type": "faq",
+      "anchor_id": "faq_1",
+      "fields": [
+        {
+          "field_key": "title",
+          "field_type": "TEXT",
+          "text_value": "Perguntas Frequentes",
+          "image_id": null
+        },
+        {
+          "field_key": "titleColor",
+          "field_type": "COLOR",
+          "text_value": "#111827",
+          "image_id": null
+        },
+        {
+          "field_key": "subtitle",
+          "field_type": "TEXT",
+          "text_value": "Tire suas dúvidas sobre nossa plataforma.",
+          "image_id": null
+        },
+        {
+          "field_key": "textColor",
+          "field_type": "COLOR",
+          "text_value": "#4b5563",
+          "image_id": null
+        },
+        {
+          "field_key": "bgColor",
+          "field_type": "COLOR",
+          "text_value": "#ffffff",
+          "image_id": null
+        },
+        {
+          "field_key": "questionColor",
+          "field_type": "COLOR",
+          "text_value": "#1f2937",
+          "image_id": null
+        },
+        {
+          "field_key": "answerColor",
+          "field_type": "COLOR",
+          "text_value": "#4b5563",
+          "image_id": null
+        },
+        {
+          "field_key": "item_1_question",
+          "field_type": "TEXT",
+          "text_value": "Como funcionam os planos?",
+          "image_id": null
+        },
+        {
+          "field_key": "item_1_answer",
+          "field_type": "TEXT",
+          "text_value": "Nossos planos são flexíveis e podem ser cancelados a qualquer momento.",
+          "image_id": null
+        },
+        {
+          "field_key": "item_2_question",
+          "field_type": "TEXT",
+          "text_value": "Posso testar grátis?",
+          "image_id": null
+        },
+        {
+          "field_key": "item_2_answer",
+          "field_type": "TEXT",
+          "text_value": "Sim! Oferecemos 14 dias de teste gratuito.",
+          "image_id": null
+        },
+        {
+          "field_key": "item_3_question",
+          "field_type": "TEXT",
+          "text_value": "Preciso de cartão de crédito?",
+          "image_id": null
+        },
+        {
+          "field_key": "item_3_answer",
+          "field_type": "TEXT",
+          "text_value": "Não para começar o teste gratuito.",
+          "image_id": null
+        }
+      ]
+    },
+    {
+      "session_type": "cookie-consent",
+      "anchor_id": "cookie-consent_1",
+      "fields": [
+        {
+          "field_key": "title",
+          "field_type": "TEXT",
+          "text_value": "Controle sua privacidade",
+          "image_id": null
+        },
+        {
+          "field_key": "text",
+          "field_type": "TEXT",
+          "text_value": "Nosso site usa cookies para melhorar a navegação e personalizar sua experiência.",
+          "image_id": null
+        },
+        {
+          "field_key": "acceptText",
+          "field_type": "TEXT",
+          "text_value": "Aceitar e Fechar",
+          "image_id": null
+        },
+        {
+          "field_key": "rejectText",
+          "field_type": "TEXT",
+          "text_value": "Rejeitar",
+          "image_id": null
+        },
+        {
+          "field_key": "policyText",
+          "field_type": "TEXT",
+          "text_value": "Política de Privacidade",
+          "image_id": null
+        },
+        {
+          "field_key": "policyLink",
+          "field_type": "TEXT",
+          "text_value": "#",
+          "image_id": null
+        },
+        {
+          "field_key": "bgColor",
+          "field_type": "COLOR",
+          "text_value": "#ffffff",
+          "image_id": null
+        },
+        {
+          "field_key": "textColor",
+          "field_type": "COLOR",
+          "text_value": "#1f2937",
+          "image_id": null
+        },
+        {
+          "field_key": "btnColor",
+          "field_type": "COLOR",
+          "text_value": "#2563eb",
+          "image_id": null
+        },
+        {
+          "field_key": "btnTextColor",
+          "field_type": "COLOR",
+          "text_value": "#ffffff",
+          "image_id": null
+        }
+      ]
+    }
+  ]
+}
 `;
 
     // =================================================================================================

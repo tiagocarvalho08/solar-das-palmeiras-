@@ -134,35 +134,48 @@ export class ModulesService implements OnModuleInit {
         }
 
         const scannedKeys: string[] = [];
-        const moduleDirs = fs.readdirSync(modulesDir);
-        this.logger.log(`Found ${moduleDirs.length} directories in ${modulesDir}`);
+        const moduleJsonPaths = this.findModuleJsons(modulesDir);
+        this.logger.log(`Found ${moduleJsonPaths.length} module.json files in ${modulesDir}`);
         let moduleIndex = 0;
 
-        for (const dir of moduleDirs) {
-            const moduleJsonPath = path.join(modulesDir, dir, 'module.json');
-            if (fs.existsSync(moduleJsonPath)) {
-                try {
-                    const moduleDef = JSON.parse(fs.readFileSync(moduleJsonPath, 'utf8'));
-                    const readmePath = path.join(modulesDir, dir, 'README.md');
-                    let readmeContent: string | null = null;
-                    if (fs.existsSync(readmePath)) {
-                        readmeContent = fs.readFileSync(readmePath, 'utf8');
-                    }
-
-                    if (moduleDef.id && moduleDef.key) {
-                        const syncDelay = 20000 + (moduleIndex * 5000);
-                        await this.registerModule(moduleDef, readmeContent, syncDelay);
-                        scannedKeys.push(moduleDef.key);
-                        moduleIndex++;
-                    }
-                } catch (error) {
-                    this.logger.error(`Failed to load module.json for ${dir}: ${error.message}`);
+        for (const moduleJsonPath of moduleJsonPaths) {
+            const moduleDir = path.dirname(moduleJsonPath);
+            try {
+                const moduleDef = JSON.parse(fs.readFileSync(moduleJsonPath, 'utf8'));
+                const readmePath = path.join(moduleDir, 'README.md');
+                let readmeContent: string | null = null;
+                if (fs.existsSync(readmePath)) {
+                    readmeContent = fs.readFileSync(readmePath, 'utf8');
                 }
+
+                if (moduleDef.id && moduleDef.key) {
+                    const syncDelay = 20000 + (moduleIndex * 5000);
+                    await this.registerModule(moduleDef, readmeContent, syncDelay);
+                    scannedKeys.push(moduleDef.key);
+                    moduleIndex++;
+                }
+            } catch (error) {
+                this.logger.error(`Failed to load module.json at ${moduleJsonPath}: ${error.message}`);
             }
         }
 
         await this.cleanupObsoleteModules(scannedKeys);
         this.logger.log('Module scanning complete.');
+    }
+
+    private findModuleJsons(dir: string): string[] {
+        let results: string[] = [];
+        const list = fs.readdirSync(dir);
+        for (const file of list) {
+            const filePath = path.join(dir, file);
+            const stat = fs.statSync(filePath);
+            if (stat && stat.isDirectory()) {
+                results = results.concat(this.findModuleJsons(filePath));
+            } else if (file === 'module.json') {
+                results.push(filePath);
+            }
+        }
+        return results;
     }
 
     private async cleanupObsoleteModules(activeKeys: string[]) {

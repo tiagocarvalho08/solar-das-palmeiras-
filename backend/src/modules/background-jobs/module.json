@@ -1,0 +1,45 @@
+{
+    "id": "e4c5b1d9-81a2-47de-91d1-12c825a075c3",
+    "key": "background-jobs",
+    "version": "1.0.0",
+    "name": "Background Jobs",
+    "description": "Sistema de filas persistentes em banco de dados para execução de tarefas assíncronas.",
+    "moduleType": "CORE",
+    "menuItems": [
+        {
+            "id": "18f918e7-df90-482a-a9f9-ab32bc93cf11",
+            "key": "background-jobs",
+            "title": "Background Jobs",
+            "label": "Background Jobs",
+            "labelI18nKey": "background-jobs:title",
+            "path": "/background-jobs",
+            "icon": "Activity",
+            "description": "Monitoramento de filas em background."
+        }
+    ],
+    "dependencies": [],
+    "releaseNotes": [
+        {
+            "version": "1.0.0",
+            "notes": [
+                "Lançamento inicial do módulo de filas assíncronas",
+                "Implementação do padrão Handler (Point-to-Point)"
+            ]
+        }
+    ],
+    "apis": [
+        {
+            "id": "b1b0e000-0000-0000-0000-000000000000",
+            "name": "Background Jobs API",
+            "description": "Gerenciamento e monitoramento de Filas / Background Jobs.",
+            "type": "interna",
+            "baseUrl": "http://backend:3000/api",
+            "swaggerUrl": "http://backend:3000/docs-json",
+            "version": "v1",
+            "system": "Bravo Core",
+            "businessDomain": "Infraestrutura",
+            "environment": "Produção",
+            "status": "ativa"
+        }
+    ]
+}

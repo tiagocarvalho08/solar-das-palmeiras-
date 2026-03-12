@@ -5,7 +5,7 @@ import { Input, Button, useToast, Checkbox } from '../../../core/ui';
 import { useAuth } from '../context/AuthContext';
 import { authApi } from '../api/authApi';
 import { extractErrorMessage } from '../../../core/utils/error';
-import { Eye, EyeOff, ShieldCheck } from 'lucide-react';
+import { Eye, EyeOff, ShieldCheck, KeyRound } from 'lucide-react';
 
 interface LoginPageV2Props {
     config: {
@@ -17,8 +17,9 @@ interface LoginPageV2Props {
 
 export const LoginPageV2: React.FC<LoginPageV2Props> = ({ config }) => {
     const { t } = useTranslation(['common', 'auth']);
-    const [step, setStep] = useState<'LOGIN' | 'MFA'>('LOGIN');
+    const [step, setStep] = useState<'LOGIN' | 'MFA' | 'FORCE_PASSWORD'>('LOGIN');
     const [credentials, setCredentials] = useState({ username: '', password: '' });
+    const [passwordFields, setPasswordFields] = useState({ code: '', newPassword: '', confirmPassword: '' });
     const [rememberMe, setRememberMe] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
     const [mfaToken, setMfaToken] = useState('');
@@ -26,7 +27,7 @@ export const LoginPageV2: React.FC<LoginPageV2Props> = ({ config }) => {
     const [loading, setLoading] = useState(false);
 
     const { login } = useAuth();
-    const { error } = useToast();
+    const { error, success } = useToast();
     const navigate = useNavigate();
 
     // Helper to get image path from config or default
@@ -50,10 +51,35 @@ export const LoginPageV2: React.FC<LoginPageV2Props> = ({ config }) => {
             if (data.mfaRequired) {
                 setTempToken(data.tempToken);
                 setStep('MFA');
+            } else if (data.passwordChangeRequired) {
+                setTempToken(data.tempToken);
+                setStep('FORCE_PASSWORD');
             } else {
                 login(data);
                 navigate('/');
             }
+        } catch (err: any) {
+            error(extractErrorMessage(err, t));
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleForcePasswordChange = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (passwordFields.newPassword !== passwordFields.confirmPassword) {
+            return error(t('auth:errors.passwordsDoNotMatch'));
+        }
+        setLoading(true);
+        try {
+            const { data } = await authApi.verifyForcePasswordChange({
+                tempToken,
+                code: passwordFields.code,
+                newPassword: passwordFields.newPassword
+            });
+            success(t('auth:success.passwordChanged'));
+            login(data);
+            navigate('/');
         } catch (err: any) {
             error(extractErrorMessage(err, t));
         } finally {
@@ -68,6 +94,8 @@ export const LoginPageV2: React.FC<LoginPageV2Props> = ({ config }) => {
             const { data } = await authApi.verifyMfa({ tempToken, token: mfaToken });
             login(data);
             navigate('/');
+        } catch (err: any) {
+            error(extractErrorMessage(err, t));
         } finally {
             setLoading(false);
         }
@@ -107,7 +135,9 @@ export const LoginPageV2: React.FC<LoginPageV2Props> = ({ config }) => {
                             Bem-vindo de volta!
                         </h1>
                         <p className="mt-2" style={{ color: 'var(--text-secondary)' }}>
-                            Faça login para continuar na sua conta.
+                            {step === 'LOGIN' ? 'Faça login para continuar na sua conta.' :
+                                step === 'MFA' ? 'Digite o código do seu autenticador.' :
+                                    'Uma troca de senha foi solicitada para sua conta.'}
                         </p>
                     </div>
 
@@ -176,7 +206,7 @@ export const LoginPageV2: React.FC<LoginPageV2Props> = ({ config }) => {
                                 Entrar na conta →
                             </Button>
                         </form>
-                    ) : (
+                    ) : step === 'MFA' ? (
                         <form onSubmit={handleMfaVerify} className="space-y-6 text-center">
                             <div className="flex justify-center mb-4">
                                 <div
@@ -189,9 +219,6 @@ export const LoginPageV2: React.FC<LoginPageV2Props> = ({ config }) => {
                             <h2 className="text-xl font-bold" style={{ color: 'var(--text-main)' }}>
                                 Verificação em Duas Etapas
                             </h2>
-                            <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-                                Digite o código enviado ao seu aplicativo autenticador.
-                            </p>
 
                             <Input
                                 label="Código de Verificação"
@@ -223,9 +250,89 @@ export const LoginPageV2: React.FC<LoginPageV2Props> = ({ config }) => {
                                 Voltar para o login
                             </button>
                         </form>
+                    ) : (
+                        <form onSubmit={handleForcePasswordChange} className="space-y-6">
+                            <div className="flex justify-center mb-4">
+                                <div
+                                    className="w-20 h-20 rounded-full flex items-center justify-center"
+                                    style={{ backgroundColor: 'rgba(var(--primary-rgb), 0.1)' }}
+                                >
+                                    <KeyRound className="w-10 h-10" style={{ color: 'var(--primary-color)' }} />
+                                </div>
+                            </div>
+
+                            <p className="text-center text-sm" style={{ color: 'var(--text-secondary)' }}>
+                                Digite o código de 6 dígitos que enviamos para o seu e-mail e defina uma nova senha de acesso.
+                            </p>
+
+                            <Input
+                                label="Código de Verificação"
+                                value={passwordFields.code}
+                                onChange={(e: any) => setPasswordFields({ ...passwordFields, code: e.target.value })}
+                                placeholder="000000"
+                                required
+                                autoFocus
+                                className="text-center text-xl tracking-widest h-14 rounded-xl"
+                                style={{ backgroundColor: 'var(--input-bg-color)', color: 'var(--text-main)' }}
+                            />
+
+                            <Input
+                                label="Nova Senha"
+                                type={showPassword ? 'text' : 'password'}
+                                value={passwordFields.newPassword}
+                                onChange={(e: any) => setPasswordFields({ ...passwordFields, newPassword: e.target.value })}
+                                placeholder="••••••••"
+                                required
+                                className="h-12 rounded-xl"
+                                style={{ backgroundColor: 'var(--input-bg-color)', color: 'var(--text-main)' }}
+                                rightIcon={
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowPassword(!showPassword)}
+                                        className="opacity-50 hover:opacity-100"
+                                        style={{ color: 'var(--text-secondary)' }}
+                                    >
+                                        {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                                    </button>
+                                }
+                            />
+
+                            <Input
+                                label="Confirmar Nova Senha"
+                                type={showPassword ? 'text' : 'password'}
+                                value={passwordFields.confirmPassword}
+                                onChange={(e: any) => setPasswordFields({ ...passwordFields, confirmPassword: e.target.value })}
+                                placeholder="••••••••"
+                                required
+                                className="h-12 rounded-xl"
+                                style={{ backgroundColor: 'var(--input-bg-color)', color: 'var(--text-main)' }}
+                            />
+
+                            <Button
+                                type="submit"
+                                variant="primary"
+                                className="w-full h-12 text-md font-bold rounded-xl"
+                                style={{ backgroundColor: 'var(--primary-color)' }}
+                                loading={loading}
+                            >
+                                Alterar Senha e Entrar
+                            </Button>
+
+                            <div className="text-center">
+                                <button
+                                    type="button"
+                                    className="text-sm font-semibold hover:opacity-80"
+                                    style={{ color: 'var(--text-secondary)' }}
+                                    onClick={() => setStep('LOGIN')}
+                                >
+                                    Voltar para o login
+                                </button>
+                            </div>
+                        </form>
                     )}
                 </div>
             </div>
         </div>
     );
 };
+

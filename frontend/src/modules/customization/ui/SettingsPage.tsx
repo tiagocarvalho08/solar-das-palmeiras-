@@ -32,7 +32,6 @@ export const SettingsPage: React.FC = () => {
         sectionTextColor: settings.sectionTextColor || '#ffffff',
         sectionHeaderColor: settings.sectionHeaderColor || '#2563eb',
         imagesDirectory: settings.imagesDirectory || '',
-        loginPageVersion: settings.loginPageVersion || 'V1',
     });
 
     const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
@@ -57,7 +56,6 @@ export const SettingsPage: React.FC = () => {
             sectionTextColor: settings.sectionTextColor || '#ffffff',
             sectionHeaderColor: settings.sectionHeaderColor || '#2563eb',
             imagesDirectory: settings.imagesDirectory || '',
-            loginPageVersion: settings.loginPageVersion || 'V1',
         });
         if (settings.menuItems) {
             setMenuItems(settings.menuItems);
@@ -265,15 +263,6 @@ export const SettingsPage: React.FC = () => {
 
                 <Section title="Páginas e Assets">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <Select
-                            label="Versão da Página de Login"
-                            options={[
-                                { value: 'V1', label: 'Versão 1 (Padrão)' },
-                                { value: 'V2', label: 'Versão 2 (Split Screen)' },
-                            ]}
-                            value={formData.loginPageVersion}
-                            onChange={e => setFormData({ ...formData, loginPageVersion: e.target.value })}
-                        />
                         <div className="space-y-2">
                             <label className="text-sm font-medium">Diretório Padrão de Imagens</label>
                             <Input
