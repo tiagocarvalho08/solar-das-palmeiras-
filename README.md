@@ -225,13 +225,20 @@ Se preferir rodar os serviços individualmente:
     ```
 
 
-## 🔄 Changelog Recente (2026-03-04)
+## 🔄 Changelog Recente (2026-03-09)
+* **Campanhas:** Correção na confirmação de participantes para limpar automaticamente o campo `observações` após sucesso.
 
-### Novas Funcionalidades
-- **Permissions: Role-Based Home**: Implementada funcionalidade para definir e prioritizar páginas iniciais (Homes) baseadas nos grupos de permissão do usuário. Inclui:
-    - Interface administrativa para ordenação de grupos e definição de rotas.
-    - Lógica de redirecionamento automático na raiz (`/`) baseada na maior prioridade do usuário.
-    - Correções de infraestrutura para suporte a roteamento e build em containers (v1.9.0).
+## 🔄 Changelog Recente (2026-03-06)
+* **Backend:** Novo Core Module `background-jobs` (TypeORM persistente + Cron) para delegação assíncrona.
+* **Campanhas:** Refatorado `CampaignParticipantImportService` para enviar e-mails via filas.
+* **Frontend:** Ponto central de administração de rotinas (/background-jobs) com suporte a retry manual de falhas.
+
+## 🔄 Changelog Recente (2026-03-05)
+
+### Refatoração e Arquitetura
+- **Módulos por Cliente**: Introduzida a estrutura `/modules/client` para isolar módulos específicos de clientes (ex: `campaigns`).
+- **Descoberta Recursiva**: Backend agora suporta varredura recursiva de arquivos `module.json`, permitindo organização multinível de módulos preservando a indexação na busca global e sincronização de permissões.
+- **Frontend Consolidation**: Criado `ClientRoutes.tsx` para gerenciar rotas específicas de clientes de forma centralizada.
 
 ## 🔄 Changelog Recente (2026-03-03)
 
@@ -378,6 +385,21 @@ A aplicação utiliza uma **Arquitetura Modular baseada em Domínios (Feature-ba
 - `audit`: Logs de auditoria.
 - `customization`: Configurações de sistema.
 - `address`, `cost-center`, `organizational-unit`: Cadastros auxiliares.
+- `client/`: Subdiretório para módulos customizados (ex: `campaigns`).
+
+### 📂 Organização de Módulos de Cliente (`/client`)
+
+Para garantir que a plataforma possa evoluir o núcleo (Core) sem sobrescrever customizações específicas de cada cliente, seguimos uma convenção de diretórios:
+
+1.  **Localização**: Módulos específicos de clientes devem ser criados dentro de `src/modules/client/` (tanto no Backend quanto no Frontend).
+2.  **Descoberta Automática**: O Backend utiliza um sistema de varredura recursiva. Qualquer pasta dentro de `modules/` (incluindo subpastas) que contenha um arquivo `module.json` será automaticamente:
+    - Indexada na **Busca Global** (Ctrl+K).
+    - Sincronizada com o sistema de **Permissões (RBAC)**.
+    - Registrada no **Portal de APIs**.
+3.  **Vantagens**:
+    - **Merge facilitado**: Atualizações da branch `sandbox` ou `core` não apagam módulos de cliente, pois eles residem em um path isolado.
+    - **Governança**: Fica claro o que faz parte do produto base e o que é extensão customizada.
+    - **Escalabilidade**: Permite organizar módulos por categorias ou clientes apenas criando novas subpastas.
 
 ## ⚙️ Configuration Module System
 

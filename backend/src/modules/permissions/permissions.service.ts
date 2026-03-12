@@ -16,6 +16,7 @@ import { PaginationDto, Order } from '../../common/dto/pagination.dto';
 import { PaginatedResult } from '../../common/interfaces/paginated-result.interface';
 import { TypeORMQueryBuilder } from '../../common/utils/typeorm-query-builder';
 import { Cron, CronExpression } from '@nestjs/schedule';
+import { UpdatePermissionGroupHomeDto } from './dto/permission-group-home.dto';
 
 @Injectable()
 export class PermissionsService {
@@ -462,6 +463,22 @@ export class PermissionsService {
         });
 
         return homeConfig ? homeConfig.homePath : null;
+    }
+
+    async getGroupHomeConfigs(): Promise<PermissionGroupHome[]> {
+        return this.groupHomeRepo.find({
+            relations: ['group'],
+            order: { priority: 'ASC' }
+        });
+    }
+
+    async saveGroupHomeConfigs(dto: UpdatePermissionGroupHomeDto): Promise<PermissionGroupHome[]> {
+        // Clear all existing
+        await this.groupHomeRepo.clear();
+
+        // Create new ones
+        const entities = dto.items.map(item => this.groupHomeRepo.create(item));
+        return this.groupHomeRepo.save(entities);
     }
 
     // --- Helpers ---
