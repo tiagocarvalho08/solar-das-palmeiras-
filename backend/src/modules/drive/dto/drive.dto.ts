@@ -56,4 +56,8 @@ export class UpdateDriveFileDto {
     @IsOptional()
     @Transform(({ value }) => value === 'true' || value === true)
     active?: boolean;
+
+    @ApiProperty({ description: 'Metadados dinâmicos (JSON)', required: false })
+    @IsOptional()
+    metadata?: any;
 }

@@ -25,6 +25,9 @@
 
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
+### 🔄 Changelog Recente (2026-03-12)
+* **Drive:** Suporte a metadados JSON, auditoria de usuário em versões e download inline.
+
 ### 🔄 Changelog Recente (2026-03-09)
 * **Campanhas:** Limpeza do campo `observations` na entidade `CampaignGoal` ao processar a confirmação de dados com sucesso.
 

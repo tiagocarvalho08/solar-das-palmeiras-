@@ -10,6 +10,8 @@ export interface DriveFileVersion {
     mime_type: string;
     size: number;
     adding_module: string;
+    user_id?: string;
+    user?: { id: string; fullName: string };
     created_at: string;
 }
 
@@ -20,6 +22,7 @@ export interface DriveFile {
     access_type: 'public' | 'restricted';
     origin_module: string;
     current_version: number;
+    metadata?: any;
     active: boolean;
     last_accessed_at?: string;
     is_purged: boolean;
@@ -110,11 +113,13 @@ export const driveApi = {
         window.URL.revokeObjectURL(blobUrl);
     },
 
-    getDownloadUrl: (id: string, version?: number) => {
-        // apiClient costuma ter baseURL, mas download direto via URL browser precisa ser absoluto se não usar proxy
+    getDownloadUrl: (id: string, version?: number, inline: boolean = false) => {
         const baseUrl = '/api/v1/drive';
-        if (version) return `${baseUrl}/${id}/versions/${version}/download`;
-        return `${baseUrl}/${id}/download`;
+        let url = version ? `${baseUrl}/${id}/versions/${version}/download` : `${baseUrl}/${id}/download`;
+        if (inline) {
+            url += url.includes('?') ? '&inline=true' : '?inline=true';
+        }
+        return url;
     },
 
     getCleanupCandidates: async (days: number): Promise<DriveFile[]> => {
