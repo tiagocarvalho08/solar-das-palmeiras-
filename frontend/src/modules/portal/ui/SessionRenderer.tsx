@@ -16,6 +16,7 @@ import { FooterMenuSession } from '../../../core/ui/portal-sessions/FooterMenuSe
 import { FaqSession } from '../../../core/ui/portal-sessions/FaqSession';
 import { PricingSession } from '../../../core/ui/portal-sessions/PricingSession';
 import { CookieConsentSession } from '../../../core/ui/portal-sessions/CookieConsentSession';
+import { HtmlSession } from '../../../core/ui/portal-sessions/HtmlSession';
 
 interface SessionRendererProps {
     session: {
@@ -39,6 +40,8 @@ export const SessionRenderer: React.FC<SessionRendererProps> = ({ session }) => 
         return acc;
     }, {}) || {};
 
+    const isSticky = fields.isSticky === 'true' || fields.isSticky === true;
+    const isMenu = session.session_type === 'menu';
     const dataSourceMode = fields.data_source_mode || 'manual';
 
     useEffect(() => {
@@ -110,12 +113,16 @@ export const SessionRenderer: React.FC<SessionRendererProps> = ({ session }) => 
             case 'faq': return <FaqSession key={session.id} {...finalProps} />;
             case 'pricing': return <PricingSession key={session.id} {...finalProps} />;
             case 'cookie-consent': return <CookieConsentSession key={session.id} {...finalProps} />;
+            case 'html': return <HtmlSession key={session.id} {...finalProps} />;
             default: return null;
         }
     };
 
     return (
-        <section id={anchorId} className="relative scroll-mt-20">
+        <section
+            id={anchorId}
+            className={`${isMenu && isSticky ? 'sticky top-0 z-[100] shadow-sm' : 'relative'} scroll-mt-20`}
+        >
             {renderSession()}
         </section>
     );

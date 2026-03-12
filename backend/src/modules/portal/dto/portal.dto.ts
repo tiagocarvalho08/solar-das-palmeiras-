@@ -43,6 +43,9 @@ export class CreatePortalPageDto {
 
     @IsString()
     title: string;
+
+    @IsOptional()
+    is_public?: boolean;
 }
 
 export class UpdatePortalPageDto {
@@ -57,6 +60,9 @@ export class UpdatePortalPageDto {
     @IsOptional()
     @IsEnum(PortalPageStatus)
     status?: PortalPageStatus;
+
+    @IsOptional()
+    is_public?: boolean;
 
     @IsArray()
     @ValidateNested({ each: true })

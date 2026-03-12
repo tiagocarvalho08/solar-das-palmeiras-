@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { loadFont } from '../FontSelector';
+import { RenderHtml } from '../RenderHtml';
 
 interface StatItem {
     number: string;
@@ -35,25 +36,22 @@ export const StatsSession: React.FC<StatsSessionProps> = ({
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 text-center">
                     {stats.map((stat, index) => (
                         <div key={index} className="p-4">
-                            <div
-                                className="text-4xl md:text-5xl font-bold mb-2"
-                                style={{ color: numberColor, fontFamily: numberFont }}
-                            >
-                                {stat.number}
-                            </div>
-                            <div
-                                className="text-lg font-medium mb-1"
-                                style={{ color: numberColor, fontFamily: labelFont }}
-                            >
-                                {stat.label}
-                            </div>
+                            <RenderHtml
+                                html={stat.number}
+                                className="text-4xl md:text-5xl font-bold mb-2 whitespace-nowrap"
+                                style={{ color: numberColor, fontFamily: numberFont } as any}
+                            />
+                            <RenderHtml
+                                html={stat.label}
+                                className="text-lg font-medium mb-1 whitespace-nowrap"
+                                style={{ color: numberColor, fontFamily: labelFont } as any}
+                            />
                             {stat.description && (
-                                <p
+                                <RenderHtml
+                                    html={stat.description}
                                     className="text-sm"
-                                    style={{ color: labelColor, fontFamily: labelFont }}
-                                >
-                                    {stat.description}
-                                </p>
+                                    style={{ color: labelColor, fontFamily: labelFont } as any}
+                                />
                             )}
                         </div>
                     ))}

@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import * as LucideIcons from 'lucide-react';
 import { loadFont } from '../FontSelector';
+import { RenderHtml } from '../RenderHtml';
 
 interface FeatureItem {
     title: string;
@@ -40,12 +41,11 @@ export const FeaturesSession: React.FC<FeaturesSessionProps> = ({
     return (
         <section className="py-20 px-4 md:px-8 bg-gray-50/50">
             <div className="max-w-7xl mx-auto">
-                <h2
+                <RenderHtml
+                    html={title}
                     className="text-3xl md:text-4xl font-bold text-center mb-16"
-                    style={{ color: titleColor, fontFamily: titleFont }}
-                >
-                    {title}
-                </h2>
+                    style={{ color: titleColor, fontFamily: titleFont } as any}
+                />
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                     {items.map((item, index) => {
                         const IconComponent = item.icon && (LucideIcons as any)[item.icon]
@@ -67,18 +67,16 @@ export const FeaturesSession: React.FC<FeaturesSessionProps> = ({
                                 >
                                     <IconComponent className="w-8 h-8" />
                                 </div>
-                                <h3
+                                <RenderHtml
+                                    html={item.title}
                                     className="text-xl font-bold mb-3"
-                                    style={{ color: item.titleColor || '#1f2937', fontFamily: item.titleFont || 'Inter' }}
-                                >
-                                    {item.title}
-                                </h3>
-                                <p
+                                    style={{ color: item.titleColor || '#1f2937', fontFamily: item.titleFont || 'Inter' } as any}
+                                />
+                                <RenderHtml
+                                    html={item.description}
                                     className="leading-relaxed"
                                     style={{ color: item.descColor || '#6b7280', fontFamily: item.descFont || 'Inter' }}
-                                >
-                                    {item.description}
-                                </p>
+                                />
                             </div>
                         );
                     })}

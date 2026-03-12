@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useFieldMapper } from '../utils/useFieldMapper';
 import { portalApi } from '../api/portalApi';
-import { Button, Input, useToast, ConfirmDialog, IconSelector, ColorPicker, FontSelector, Modal } from '../../../core/ui';
+import { Button, Input, useToast, ConfirmDialog, IconSelector, ColorPicker, FontSelector, Modal, TextArea } from '../../../core/ui';
 import { extractErrorMessage } from '../../../core/utils/error';
 import { Save, Eye, Layout, Plus, GripVertical, Trash, Settings2, Image, CheckCircle, TrendingUp, Users, FileJson, Sparkles, Clock } from 'lucide-react';
 import {
@@ -44,6 +44,7 @@ interface PortalPage {
     title: string;
     slug: string;
     status: string;
+    is_public: boolean;
     sessions: PortalSession[];
 }
 
@@ -117,7 +118,7 @@ export const PageEditor: React.FC<{ isNew?: boolean }> = ({ isNew }) => {
     const { t } = useTranslation(['portal', 'common']);
     const { mapFieldsToProps } = useFieldMapper();
 
-    const [page, setPage] = useState<PortalPage>({ title: '', slug: '', status: 'DRAFT', sessions: [] });
+    const [page, setPage] = useState<PortalPage>({ title: '', slug: '', status: 'DRAFT', is_public: false, sessions: [] });
     const [loading, setLoading] = useState(!isNew);
     const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
     const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -326,6 +327,7 @@ export const PageEditor: React.FC<{ isNew?: boolean }> = ({ isNew }) => {
             { field_key: 'link_3_url', field_type: 'TEXT', text_value: '#' },
             { field_key: 'link_4_label', field_type: 'TEXT', text_value: 'Contato' },
             { field_key: 'link_4_url', field_type: 'TEXT', text_value: '#' },
+            { field_key: 'isSticky', field_type: 'TEXT', text_value: 'true' },
         ],
         'checklist': [
             { field_key: 'title', field_type: 'TEXT', text_value: 'Por que nos escolher?' },
@@ -428,6 +430,7 @@ export const PageEditor: React.FC<{ isNew?: boolean }> = ({ isNew }) => {
             { field_key: 'bgColor', field_type: 'COLOR', text_value: '#ffffff' },
             { field_key: 'questionColor', field_type: 'COLOR', text_value: '#1f2937' },
             { field_key: 'answerColor', field_type: 'COLOR', text_value: '#4b5563' },
+            { field_key: 'faq_count', field_type: 'TEXT', text_value: '3' },
             { field_key: 'item_1_question', field_type: 'TEXT', text_value: 'Como funcionam os planos?' },
             { field_key: 'item_1_answer', field_type: 'TEXT', text_value: 'Nossos planos são flexíveis e podem ser cancelados a qualquer momento.' },
             { field_key: 'item_2_question', field_type: 'TEXT', text_value: 'Posso testar grátis?' },
@@ -479,6 +482,11 @@ export const PageEditor: React.FC<{ isNew?: boolean }> = ({ isNew }) => {
             { field_key: 'textColor', field_type: 'COLOR', text_value: '#1f2937' },
             { field_key: 'btnColor', field_type: 'COLOR', text_value: '#2563eb' },
             { field_key: 'btnTextColor', field_type: 'COLOR', text_value: '#ffffff' },
+        ],
+        html: [
+            { field_key: 'html_content', field_type: 'HTML', text_value: '<div style="width: 100%; padding: 40px; text-align: center; background: #f3f4f6; border-radius: 8px;">\n  <h2 style="color: #1f2937; margin-bottom: 8px;">Título em HTML</h2>\n  <p style="color: #4b5563;">Este é um componente que recebe <b>HTML puro</b>.</p>\n</div>' },
+            { field_key: 'bgColor', field_type: 'COLOR', text_value: 'transparent' },
+            { field_key: 'padding', field_type: 'TEXT', text_value: '0' },
         ]
     };
 
@@ -546,6 +554,9 @@ export const PageEditor: React.FC<{ isNew?: boolean }> = ({ isNew }) => {
     };
 
     const removeSession = (sessionId: string) => {
+        if (activeSessionId === sessionId) {
+            setActiveSessionId(null);
+        }
         setPage(prev => ({
             ...prev,
             sessions: prev.sessions.filter(s => (s.id || s._tempId) !== sessionId)
@@ -572,6 +583,7 @@ export const PageEditor: React.FC<{ isNew?: boolean }> = ({ isNew }) => {
                     title: pageData.title,
                     slug: pageData.slug,
                     status: pageData.status,
+                    is_public: pageData.is_public,
                     sessions: sessionsToSave
                 });
             }
@@ -616,38 +628,83 @@ export const PageEditor: React.FC<{ isNew?: boolean }> = ({ isNew }) => {
 
     return (
         <div className="flex flex-col h-screen bg-gray-100">
-            <div className="bg-white border-b px-6 py-3 flex items-center justify-between shadow-sm z-30">
-                <div className="flex items-center gap-4 flex-1">
-                    <Input
-                        value={page.title}
-                        onChange={e => setPage({ ...page, title: e.target.value })}
-                        placeholder="Título da Página"
-                        className="max-w-xs border-none text-xl font-bold focus:ring-0"
-                    />
-                    <span className="text-gray-300">/</span>
-                    <Input
-                        value={page.slug}
-                        onChange={e => setPage({ ...page, slug: e.target.value })}
-                        placeholder="slug-da-pagina"
-                        className="max-w-xs border-none text-gray-500 focus:ring-0"
-                    />
+            {/* Header Redesenhado em Duas Linhas */}
+            <div className="bg-white border-b shadow-md z-40">
+                {/* Linha Superior: Info e Ação Principal */}
+                <div className="px-6 py-3 flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-2 flex-1">
+                        <Input
+                            value={page.title}
+                            onChange={e => setPage({ ...page, title: e.target.value })}
+                            placeholder="Título da Página"
+                            className="max-w-md border-none text-2xl font-black focus:ring-0 bg-transparent"
+                        />
+                        <div className="flex items-center bg-gray-100 px-3 py-1 rounded-full border border-gray-200">
+                            <span className="text-gray-400 text-xs font-mono">/p/</span>
+                            <Input
+                                value={page.slug}
+                                onChange={e => setPage({ ...page, slug: e.target.value })}
+                                placeholder="slug-da-pagina"
+                                className="w-48 border-none text-gray-700 focus:ring-0 text-sm bg-transparent h-6 p-0 font-bold"
+                            />
+                        </div>
+                    </div>
+                    <Button onClick={handleSave} className="bg-blue-600 hover:bg-blue-700 text-white shadow-lg px-8 py-6 rounded-2xl font-black transition-all hover:scale-105 active:scale-95 group">
+                        <Save className="w-5 h-5 mr-3 group-hover:rotate-12 transition-transform" /> Salvar Alterações
+                    </Button>
                 </div>
-                <div className="flex items-center gap-3">
-                    <Button variant="ghost" onClick={() => navigate(`/portal/pages/${id}/history`)} disabled={isNew} title="Histórico">
-                        <Clock className="w-4 h-4 text-gray-500" />
-                    </Button>
-                    <Button variant="ghost" className="text-purple-600 hover:text-purple-700 hover:bg-purple-50" onClick={() => setIsAiEditorOpen(true)}>
-                        <Sparkles className="w-4 h-4 mr-2" /> Editar com IA
-                    </Button>
-                    <Button variant="ghost" onClick={openJsonEditor}>
-                        <FileJson className="w-4 h-4 mr-2" /> Editar JSON
-                    </Button>
-                    <Button variant="ghost" onClick={() => window.open(`/p/${page.slug}`, '_blank')}>
-                        <Eye className="w-4 h-4 mr-2" /> Preview
-                    </Button>
-                    <Button onClick={handleSave}>
-                        <Save className="w-4 h-4 mr-2" /> Salvar
-                    </Button>
+
+                {/* Linha Inferior: Controles de Status e Ferramentas */}
+                <div className="px-6 py-2 flex items-center justify-between bg-gray-50 border-t border-gray-100">
+                    <div className="flex items-center gap-8">
+                        {/* Visibilidade */}
+                        <div className="flex items-center gap-3">
+                            <span className="text-[10px] uppercase tracking-widest font-black text-gray-400">Visibilidade</span>
+                            <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-full border border-gray-200 shadow-sm">
+                                <span className={`text-xs font-black ${page.is_public ? 'text-green-600' : 'text-gray-400'}`}>
+                                    {page.is_public ? 'PÚBLICA' : 'PRIVADA'}
+                                </span>
+                                <button
+                                    onClick={() => setPage({ ...page, is_public: !page.is_public })}
+                                    className={`w-10 h-5 rounded-full transition-all duration-300 relative focus:outline-none ${page.is_public ? 'bg-green-500' : 'bg-gray-300'}`}
+                                >
+                                    <div className={`absolute top-1 left-1 w-3 h-3 bg-white rounded-full shadow-md transition-transform duration-300 ${page.is_public ? 'translate-x-5' : ''}`} />
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Status */}
+                        <div className="flex items-center gap-3">
+                            <span className="text-[10px] uppercase tracking-widest font-black text-gray-400">Status</span>
+                            <select
+                                value={page.status}
+                                onChange={(e) => setPage({ ...page, status: e.target.value })}
+                                className={`text-[10px] font-black uppercase px-4 py-1.5 rounded-full border focus:ring-0 cursor-pointer transition-all shadow-sm ${page.status === 'PUBLISHED'
+                                    ? 'bg-green-100 text-green-800 border-green-300'
+                                    : 'bg-amber-100 text-amber-800 border-amber-300'
+                                    }`}
+                            >
+                                <option value="DRAFT">Rascunho</option>
+                                <option value="PUBLISHED">Publicado</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                        <Button variant="ghost" size="sm" className="font-bold text-gray-500 hover:text-gray-900" onClick={() => navigate(`/portal/pages/${id}/history`)} disabled={isNew}>
+                            <Clock className="w-4 h-4 mr-2" /> Histórico
+                        </Button>
+                        <div className="w-px h-4 bg-gray-300 mx-1" />
+                        <Button variant="ghost" size="sm" className="font-bold text-purple-600 hover:text-purple-700 hover:bg-purple-50" onClick={() => setIsAiEditorOpen(true)}>
+                            <Sparkles className="w-4 h-4 mr-2" /> IA Editor
+                        </Button>
+                        <Button variant="ghost" size="sm" className="font-bold text-gray-600 hover:text-gray-900" onClick={openJsonEditor}>
+                            <FileJson className="w-4 h-4 mr-2" /> JSON Mode
+                        </Button>
+                        <Button variant="outline" size="sm" className="font-bold border-blue-200 text-blue-600 hover:bg-blue-50" onClick={() => window.open(`/p/${page.slug}`, '_blank')}>
+                            <Eye className="w-4 h-4 mr-2" /> Visualizar
+                        </Button>
+                    </div>
                 </div>
             </div>
 
@@ -744,6 +801,11 @@ export const PageEditor: React.FC<{ isNew?: boolean }> = ({ isNew }) => {
                 {/* Biblioteca de Componentes */}
                 <div className="w-72 bg-white border-r overflow-y-auto p-4 flex flex-col gap-4">
                     <h3 className="font-bold text-gray-500 text-xs uppercase tracking-wider mb-2">Biblioteca</h3>
+
+                    <button onClick={() => addSession('html')} className="flex items-center gap-3 p-3 rounded-xl border-2 border-dashed border-gray-200 hover:border-purple-400 hover:bg-purple-50 transition-all text-left">
+                        <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center text-purple-600"><FileJson className="w-5 h-5" /></div>
+                        <div><span className="block font-semibold text-sm">HTML Puro</span><span className="text-xs text-gray-400">Inserir código HTML customizado</span></div>
+                    </button>
 
                     <button onClick={() => addSession('hero')} className="flex items-center gap-3 p-3 rounded-xl border-2 border-dashed border-gray-200 hover:border-blue-400 hover:bg-blue-50 transition-all text-left">
                         <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center text-blue-600"><Layout className="w-5 h-5" /></div>
@@ -872,7 +934,9 @@ export const PageEditor: React.FC<{ isNew?: boolean }> = ({ isNew }) => {
                         <div className="p-4 flex flex-col gap-4 overflow-y-auto flex-1">
                             {/* Fonte de Dados Control */}
                             {(() => {
-                                const session = page.sessions.find(s => (s.id || s._tempId) === activeSessionId)!;
+                                const session = page.sessions.find(s => (s.id || s._tempId) === activeSessionId);
+                                if (!session) return null;
+
                                 const isJsonMode = session.fields.find(f => f.field_key === 'data_source_mode')?.text_value === 'json';
                                 const jsonContent = session.fields.find(f => f.field_key === 'json_content')?.text_value;
                                 const apiUrl = session.fields.find(f => f.field_key === 'api_url')?.text_value;
@@ -1004,22 +1068,55 @@ export const PageEditor: React.FC<{ isNew?: boolean }> = ({ isNew }) => {
 
                             {/* Campos Normais (Só exibe se NÃO estiver em modo JSON) */}
                             {page.sessions.find(s => (s.id || s._tempId) === activeSessionId)?.fields.map((field: PortalField, idx: number) => {
-                                const session = page.sessions.find(s => (s.id || s._tempId) === activeSessionId)!;
+                                const session = page.sessions.find(s => (s.id || s._tempId) === activeSessionId);
+                                if (!session) return null;
+
                                 const isJsonMode = session.fields.find(f => f.field_key === 'data_source_mode')?.text_value === 'json';
 
                                 if (isJsonMode) return null; // Esconde campos em modo JSON
 
                                 const isColor = field.field_type === 'COLOR' || field.field_key.toLowerCase().includes('color');
                                 const isFont = field.field_type === 'FONT' || field.field_key.toLowerCase().includes('font');
+                                const isHtml = field.field_type === 'HTML' || field.field_key.toLowerCase().includes('html_content');
+                                const isTextArea = isHtml || field.field_key.toLowerCase().includes('answer') || field.field_key.toLowerCase().includes('question') || field.field_key.toLowerCase().includes('description');
                                 const isIcon = field.field_key.toLowerCase().includes('icon') && !field.field_key.toLowerCase().includes('color') && !field.field_key.includes('imageUrl');
                                 // Ignorar campos de controle interno na lista normal
                                 if (['data_source_mode', 'json_content', 'api_url', 'api_use_token'].includes(field.field_key)) return null;
+
+                                // Lógica Especial: Esconder campos de FAQ que excedem o faq_count
+                                if (session.session_type === 'faq' && field.field_key.startsWith('item_')) {
+                                    const faqCountField = session.fields.find(f => f.field_key === 'faq_count');
+                                    const faqCount = parseInt(faqCountField?.text_value || '3');
+                                    const itemIdx = parseInt(field.field_key.split('_')[1]);
+                                    if (itemIdx > faqCount) return null;
+                                }
 
 
                                 const handleFieldChange = (val: string) => {
                                     const newSessions = [...page.sessions];
                                     const sIdx = newSessions.findIndex(s => (s.id || s._tempId) === activeSessionId);
-                                    newSessions[sIdx].fields[idx].text_value = val;
+                                    const session = newSessions[sIdx];
+
+                                    // Lógica Especial: Expansão Dinâmica de FAQ
+                                    if (field.field_key === 'faq_count' && session.session_type === 'faq') {
+                                        const newCount = parseInt(val) || 0;
+                                        const currentFields = [...session.fields];
+
+                                        for (let i = 1; i <= newCount; i++) {
+                                            const questionKey = `item_${i}_question`;
+                                            const answerKey = `item_${i}_answer`;
+
+                                            if (!currentFields.find(f => f.field_key === questionKey)) {
+                                                currentFields.push({ field_key: questionKey, field_type: 'TEXT', text_value: '' });
+                                            }
+                                            if (!currentFields.find(f => f.field_key === answerKey)) {
+                                                currentFields.push({ field_key: answerKey, field_type: 'TEXT', text_value: '' });
+                                            }
+                                        }
+                                        session.fields = currentFields;
+                                    }
+
+                                    session.fields[idx].text_value = val;
                                     setPage({ ...page, sessions: newSessions });
                                 };
 
@@ -1061,6 +1158,21 @@ export const PageEditor: React.FC<{ isNew?: boolean }> = ({ isNew }) => {
                                     );
                                 }
 
+                                if (isTextArea) {
+                                    return (
+                                        <div key={idx} className="mb-2">
+                                            <label className="text-xs font-bold text-gray-500 uppercase mb-1 block">
+                                                {field.field_key.replace(/_/g, ' ')}
+                                            </label>
+                                            <TextArea
+                                                value={field.text_value || ''}
+                                                onChange={(e: any) => handleFieldChange(e.target.value)}
+                                                className="min-h-[120px] font-mono text-xs"
+                                            />
+                                        </div>
+                                    );
+                                }
+
                                 return (
                                     <div key={idx} className="mb-2">
                                         <label className="text-xs font-bold text-gray-500 uppercase mb-1 block">
@@ -1087,6 +1199,6 @@ export const PageEditor: React.FC<{ isNew?: boolean }> = ({ isNew }) => {
                 onCancel={() => setErrorMsg(null)}
                 variant="danger"
             />
-        </div >
+        </div>
     );
 };

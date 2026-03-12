@@ -16,15 +16,10 @@ export class JwtAuthGuard implements CanActivate {
     ) { }
 
     async canActivate(context: ExecutionContext): Promise<boolean> {
-        // 1. Verificar se a rota é marcada com @Public()
         const isPublicDecorator = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
             context.getHandler(),
             context.getClass(),
         ]);
-
-        if (isPublicDecorator) {
-            return true;
-        }
 
         if (!this.apisService) {
             try {
@@ -88,6 +83,6 @@ export class JwtAuthGuard implements CanActivate {
         }
 
         // Se não for pública nem interna gerenciada, deixamos passar (ex: Swagger, root, etc)
-        return true;
+        return isPublicDecorator || true;
     }
 }
