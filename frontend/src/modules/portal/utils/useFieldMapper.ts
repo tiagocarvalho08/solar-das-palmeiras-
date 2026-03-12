@@ -118,7 +118,8 @@ export const useFieldMapper = () => {
                     companyName: fields.companyName,
                     companyNameColor: fields.companyNameColor,
                     companyNameFont: fields.companyNameFont,
-                    companyNameSize: fields.companyNameSize
+                    companyNameSize: fields.companyNameSize,
+                    isSticky: fields.isSticky !== 'false'
                 };
             case 'footer':
                 const footerLinks = [];
@@ -195,7 +196,7 @@ export const useFieldMapper = () => {
                 return { ...fields, columns: footerCols };
             case 'faq':
                 const faqItems = [];
-                for (let i = 1; i <= 10; i++) {
+                for (let i = 1; i <= 50; i++) {
                     if (fields[`item_${i}_question`]) {
                         faqItems.push({
                             question: fields[`item_${i}_question`],

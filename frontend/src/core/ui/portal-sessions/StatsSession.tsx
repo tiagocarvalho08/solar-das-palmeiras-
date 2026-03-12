@@ -38,12 +38,12 @@ export const StatsSession: React.FC<StatsSessionProps> = ({
                         <div key={index} className="p-4">
                             <RenderHtml
                                 html={stat.number}
-                                className="text-4xl md:text-5xl font-bold mb-2"
+                                className="text-4xl md:text-5xl font-bold mb-2 whitespace-nowrap"
                                 style={{ color: numberColor, fontFamily: numberFont } as any}
                             />
                             <RenderHtml
                                 html={stat.label}
-                                className="text-lg font-medium mb-1"
+                                className="text-lg font-medium mb-1 whitespace-nowrap"
                                 style={{ color: numberColor, fontFamily: labelFont } as any}
                             />
                             {stat.description && (

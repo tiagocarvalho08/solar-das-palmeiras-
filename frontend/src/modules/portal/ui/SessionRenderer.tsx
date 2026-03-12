@@ -40,6 +40,8 @@ export const SessionRenderer: React.FC<SessionRendererProps> = ({ session }) => 
         return acc;
     }, {}) || {};
 
+    const isSticky = fields.isSticky === 'true' || fields.isSticky === true;
+    const isMenu = session.session_type === 'menu';
     const dataSourceMode = fields.data_source_mode || 'manual';
 
     useEffect(() => {
@@ -117,7 +119,10 @@ export const SessionRenderer: React.FC<SessionRendererProps> = ({ session }) => 
     };
 
     return (
-        <section id={anchorId} className="relative scroll-mt-20">
+        <section
+            id={anchorId}
+            className={`${isMenu && isSticky ? 'sticky top-0 z-[100] shadow-sm' : 'relative'} scroll-mt-20`}
+        >
             {renderSession()}
         </section>
     );

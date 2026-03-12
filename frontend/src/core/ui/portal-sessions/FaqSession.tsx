@@ -83,7 +83,7 @@ export const FaqSession: React.FC<FaqSessionProps> = ({
                                 )}
                             </button>
                             <div
-                                className={`px-6 overflow-hidden transition-all duration-300 ease-in-out ${openIndex === index ? 'max-h-96 py-4 opacity-100' : 'max-h-0 py-0 opacity-0'
+                                className={`px-6 overflow-hidden transition-all duration-500 ease-in-out ${openIndex === index ? 'max-h-[2000px] py-4 opacity-100' : 'max-h-0 py-0 opacity-0'
                                     }`}
                             >
                                 <RenderHtml

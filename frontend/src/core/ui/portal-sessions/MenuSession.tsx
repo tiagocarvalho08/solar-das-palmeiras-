@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { loadFont } from '../FontSelector';
+import { RenderHtml } from '../RenderHtml';
 
 interface MenuLink {
     label: string;
@@ -38,6 +39,7 @@ export const MenuSession: React.FC<MenuSessionProps> = ({
     companyNameFont = 'Inter',
     companyNameSize = 'text-xl'
 }) => {
+    const [logoError, setLogoError] = React.useState(false);
 
     useEffect(() => {
         if (fontFamily) loadFont(fontFamily);
@@ -45,29 +47,31 @@ export const MenuSession: React.FC<MenuSessionProps> = ({
 
     return (
         <header
-            className="w-full py-4 px-6 shadow-sm sticky top-0 z-50"
+            className="w-full py-4 px-6 shadow-sm"
             style={{ backgroundColor: bgColor, fontFamily: fontFamily }}
         >
             <div className="max-w-7xl mx-auto flex items-center justify-between">
                 {/* Logo & Company Name */}
                 <div className="flex items-center gap-3">
                     <div className="flex-shrink-0">
-                        {logoUrl ? (
-                            <img src={logoUrl} alt="Logo" className="h-10 w-auto object-contain" />
-                        ) : (
-                            <span className="text-xl font-bold" style={{ color: textColor }}>Logo</span>
-                        )}
+                        {logoUrl && !logoError ? (
+                            <img
+                                src={logoUrl}
+                                alt="Logo"
+                                className="h-10 w-auto object-contain"
+                                onError={() => setLogoError(true)}
+                            />
+                        ) : null}
                     </div>
                     {companyName && (
-                        <span
+                        <RenderHtml
+                            html={companyName}
                             className={`font-bold ${companyNameSize}`}
                             style={{
                                 color: companyNameColor,
                                 fontFamily: companyNameFont
                             }}
-                        >
-                            {companyName}
-                        </span>
+                        />
                     )}
                 </div>
 
@@ -81,7 +85,7 @@ export const MenuSession: React.FC<MenuSessionProps> = ({
                                         className="flex items-center text-sm font-medium hover:opacity-80 transition-opacity focus:outline-none"
                                         style={{ color: textColor }}
                                     >
-                                        {link.label}
+                                        <RenderHtml html={link.label} />
                                         <svg className="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                                         </svg>
@@ -96,7 +100,7 @@ export const MenuSession: React.FC<MenuSessionProps> = ({
                                                     href={subItem.url}
                                                     className="block px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors border-b border-gray-50 last:border-0"
                                                 >
-                                                    {subItem.label}
+                                                    <RenderHtml html={subItem.label} />
                                                 </a>
                                             ))}
                                         </div>
@@ -108,7 +112,7 @@ export const MenuSession: React.FC<MenuSessionProps> = ({
                                     className="text-sm font-medium hover:opacity-80 transition-opacity"
                                     style={{ color: textColor }}
                                 >
-                                    {link.label}
+                                    <RenderHtml html={link.label} />
                                 </a>
                             )}
                         </div>
