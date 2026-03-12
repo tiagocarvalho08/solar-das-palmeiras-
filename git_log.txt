@@ -1,8 +1,0 @@
-commit 12137099887b9f858495c546028e6594db6934de
-Merge: 4259747 d8e76a1
-Author: ulissesmc <ulissesmc@gmail.com>
-Date:   Fri Mar 6 14:52:39 2026 -0300
-
-    Merge pull request #167 from ulissesmc/client-bravo-2603052209-import-users-async
-    
-    Client bravo 2603052209 import users async
