@@ -16,6 +16,7 @@ import { FooterMenuSession } from '../../../core/ui/portal-sessions/FooterMenuSe
 import { FaqSession } from '../../../core/ui/portal-sessions/FaqSession';
 import { PricingSession } from '../../../core/ui/portal-sessions/PricingSession';
 import { CookieConsentSession } from '../../../core/ui/portal-sessions/CookieConsentSession';
+import { HtmlSession } from '../../../core/ui/portal-sessions/HtmlSession';
 
 interface SessionRendererProps {
     session: {
@@ -110,6 +111,7 @@ export const SessionRenderer: React.FC<SessionRendererProps> = ({ session }) => 
             case 'faq': return <FaqSession key={session.id} {...finalProps} />;
             case 'pricing': return <PricingSession key={session.id} {...finalProps} />;
             case 'cookie-consent': return <CookieConsentSession key={session.id} {...finalProps} />;
+            case 'html': return <HtmlSession key={session.id} {...finalProps} />;
             default: return null;
         }
     };

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { loadFont } from '../FontSelector';
 import { ChevronDown, ChevronUp } from 'lucide-react';
+import { RenderHtml } from '../RenderHtml';
 
 interface FaqItem {
     question: string;
@@ -45,14 +46,18 @@ export const FaqSession: React.FC<FaqSessionProps> = ({
             <div className="max-w-3xl mx-auto">
                 <div className="text-center mb-12">
                     {title && (
-                        <h2 className="text-3xl font-bold mb-4" style={{ color: titleColor }}>
-                            {title}
-                        </h2>
+                        <RenderHtml
+                            html={title}
+                            className="text-3xl font-bold mb-4"
+                            style={{ color: titleColor }}
+                        />
                     )}
                     {subtitle && (
-                        <p className="text-lg" style={{ color: textColor }}>
-                            {subtitle}
-                        </p>
+                        <RenderHtml
+                            html={subtitle}
+                            className="text-lg"
+                            style={{ color: textColor }}
+                        />
                     )}
                 </div>
 
@@ -66,9 +71,11 @@ export const FaqSession: React.FC<FaqSessionProps> = ({
                                 className="w-full px-6 py-4 text-left flex justify-between items-center focus:outline-none hover:bg-gray-50 transition-colors"
                                 onClick={() => toggleIndex(index)}
                             >
-                                <span className="font-semibold text-lg" style={{ color: questionColor }}>
-                                    {item.question}
-                                </span>
+                                <RenderHtml
+                                    html={item.question}
+                                    className="font-semibold text-lg"
+                                    style={{ color: questionColor }}
+                                />
                                 {openIndex === index ? (
                                     <ChevronUp className="w-5 h-5 text-gray-400" />
                                 ) : (
@@ -79,9 +86,10 @@ export const FaqSession: React.FC<FaqSessionProps> = ({
                                 className={`px-6 overflow-hidden transition-all duration-300 ease-in-out ${openIndex === index ? 'max-h-96 py-4 opacity-100' : 'max-h-0 py-0 opacity-0'
                                     }`}
                             >
-                                <p style={{ color: answerColor }}>
-                                    {item.answer}
-                                </p>
+                                <RenderHtml
+                                    html={item.answer}
+                                    style={{ color: answerColor }}
+                                />
                             </div>
                         </div>
                     ))}

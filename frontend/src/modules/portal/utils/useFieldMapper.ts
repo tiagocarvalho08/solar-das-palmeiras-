@@ -224,6 +224,12 @@ export const useFieldMapper = () => {
                 return { ...fields, plans };
             case 'cookie-consent':
                 return { ...fields };
+            case 'html':
+                return {
+                    html_content: fields.html_content,
+                    bgColor: fields.bgColor,
+                    padding: fields.padding
+                };
             default:
                 return {};
         }

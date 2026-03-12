@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useFieldMapper } from '../utils/useFieldMapper';
 import { portalApi } from '../api/portalApi';
-import { Button, Input, useToast, ConfirmDialog, IconSelector, ColorPicker, FontSelector, Modal } from '../../../core/ui';
+import { Button, Input, useToast, ConfirmDialog, IconSelector, ColorPicker, FontSelector, Modal, TextArea } from '../../../core/ui';
 import { extractErrorMessage } from '../../../core/utils/error';
 import { Save, Eye, Layout, Plus, GripVertical, Trash, Settings2, Image, CheckCircle, TrendingUp, Users, FileJson, Sparkles, Clock } from 'lucide-react';
 import {
@@ -479,6 +479,11 @@ export const PageEditor: React.FC<{ isNew?: boolean }> = ({ isNew }) => {
             { field_key: 'textColor', field_type: 'COLOR', text_value: '#1f2937' },
             { field_key: 'btnColor', field_type: 'COLOR', text_value: '#2563eb' },
             { field_key: 'btnTextColor', field_type: 'COLOR', text_value: '#ffffff' },
+        ],
+        html: [
+            { field_key: 'html_content', field_type: 'HTML', text_value: '<div style="width: 100%; padding: 40px; text-align: center; background: #f3f4f6; border-radius: 8px;">\n  <h2 style="color: #1f2937; margin-bottom: 8px;">Título em HTML</h2>\n  <p style="color: #4b5563;">Este é um componente que recebe <b>HTML puro</b>.</p>\n</div>' },
+            { field_key: 'bgColor', field_type: 'COLOR', text_value: 'transparent' },
+            { field_key: 'padding', field_type: 'TEXT', text_value: '0' },
         ]
     };
 
@@ -744,6 +749,11 @@ export const PageEditor: React.FC<{ isNew?: boolean }> = ({ isNew }) => {
                 {/* Biblioteca de Componentes */}
                 <div className="w-72 bg-white border-r overflow-y-auto p-4 flex flex-col gap-4">
                     <h3 className="font-bold text-gray-500 text-xs uppercase tracking-wider mb-2">Biblioteca</h3>
+
+                    <button onClick={() => addSession('html')} className="flex items-center gap-3 p-3 rounded-xl border-2 border-dashed border-gray-200 hover:border-purple-400 hover:bg-purple-50 transition-all text-left">
+                        <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center text-purple-600"><FileJson className="w-5 h-5" /></div>
+                        <div><span className="block font-semibold text-sm">HTML Puro</span><span className="text-xs text-gray-400">Inserir código HTML customizado</span></div>
+                    </button>
 
                     <button onClick={() => addSession('hero')} className="flex items-center gap-3 p-3 rounded-xl border-2 border-dashed border-gray-200 hover:border-blue-400 hover:bg-blue-50 transition-all text-left">
                         <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center text-blue-600"><Layout className="w-5 h-5" /></div>
@@ -1011,6 +1021,7 @@ export const PageEditor: React.FC<{ isNew?: boolean }> = ({ isNew }) => {
 
                                 const isColor = field.field_type === 'COLOR' || field.field_key.toLowerCase().includes('color');
                                 const isFont = field.field_type === 'FONT' || field.field_key.toLowerCase().includes('font');
+                                const isHtml = field.field_type === 'HTML' || field.field_key.toLowerCase().includes('html_content');
                                 const isIcon = field.field_key.toLowerCase().includes('icon') && !field.field_key.toLowerCase().includes('color') && !field.field_key.includes('imageUrl');
                                 // Ignorar campos de controle interno na lista normal
                                 if (['data_source_mode', 'json_content', 'api_url', 'api_use_token'].includes(field.field_key)) return null;
@@ -1056,6 +1067,21 @@ export const PageEditor: React.FC<{ isNew?: boolean }> = ({ isNew }) => {
                                             <IconSelector
                                                 value={field.text_value || ''}
                                                 onChange={handleFieldChange}
+                                            />
+                                        </div>
+                                    );
+                                }
+
+                                if (isHtml) {
+                                    return (
+                                        <div key={idx} className="mb-2">
+                                            <label className="text-xs font-bold text-gray-500 uppercase mb-1 block">
+                                                {field.field_key.replace(/_/g, ' ')}
+                                            </label>
+                                            <TextArea
+                                                value={field.text_value || ''}
+                                                onChange={(e: any) => handleFieldChange(e.target.value)}
+                                                className="min-h-[150px] font-mono text-xs"
                                             />
                                         </div>
                                     );

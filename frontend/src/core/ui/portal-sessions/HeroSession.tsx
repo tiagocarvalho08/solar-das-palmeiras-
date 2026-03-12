@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { loadFont } from '../FontSelector';
+import { RenderHtml } from '../RenderHtml';
 
 interface HeroSessionProps {
     title: string;
@@ -48,9 +49,17 @@ export const HeroSession: React.FC<HeroSessionProps> = ({
                 />
             )}
             <div className="relative z-10 text-center px-4 max-w-4xl space-y-6">
-                <h1 className="text-5xl md:text-6xl font-bold" style={{ color: titleColor, fontFamily: titleFont }}>{title}</h1>
+                <RenderHtml
+                    html={title}
+                    className="text-5xl md:text-6xl font-bold"
+                    style={{ color: titleColor, fontFamily: titleFont } as any}
+                />
                 {subtitle && (
-                    <p className="text-xl md:text-2xl" style={{ color: subtitleColor, fontFamily: subtitleFont }}>{subtitle}</p>
+                    <RenderHtml
+                        html={subtitle}
+                        className="text-xl md:text-2xl"
+                        style={{ color: subtitleColor, fontFamily: subtitleFont } as any}
+                    />
                 )}
                 {ctaText && (
                     <div className="pt-4">
