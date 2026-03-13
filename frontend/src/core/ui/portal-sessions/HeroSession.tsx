@@ -16,6 +16,8 @@ interface HeroSessionProps {
     titleFont?: string;
     subtitleFont?: string;
     ctaFont?: string;
+    showOverlay?: boolean;
+    overlayOpacity?: number;
 }
 
 export const HeroSession: React.FC<HeroSessionProps> = ({
@@ -27,7 +29,9 @@ export const HeroSession: React.FC<HeroSessionProps> = ({
     bgColor = '#111827',
     titleFont = 'Inter',
     subtitleFont = 'Inter',
-    ctaFont = 'Inter'
+    ctaFont = 'Inter',
+    showOverlay = true,
+    overlayOpacity = 60
 }) => {
 
     useEffect(() => {
@@ -45,7 +49,8 @@ export const HeroSession: React.FC<HeroSessionProps> = ({
                 <img
                     src={imageUrl}
                     alt={title}
-                    className="absolute inset-0 w-full h-full object-cover opacity-60"
+                    className="absolute inset-0 w-full h-full object-cover"
+                    style={{ opacity: showOverlay ? (overlayOpacity / 100) : 1 }}
                 />
             )}
             <div className="relative z-10 text-center px-4 max-w-4xl space-y-6">
