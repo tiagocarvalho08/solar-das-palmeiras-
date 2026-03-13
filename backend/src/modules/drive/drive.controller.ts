@@ -74,11 +74,17 @@ export class DriveController {
     @Public()
     @Get(':id/download')
     @ApiOperation({ summary: 'Baixar última versão' })
-    async download(@Param('id', ParseUUIDPipe) id: string, @Request() req: any, @Res({ passthrough: true }) res: Response) {
+    async download(
+        @Param('id', ParseUUIDPipe) id: string,
+        @Query('inline') inline: string,
+        @Request() req: any,
+        @Res({ passthrough: true }) res: Response
+    ) {
         const { stream, mime_type, name } = await this.driveService.getDownloadStream(id, undefined, req.user);
+        const disposition = inline === 'true' ? 'inline' : 'attachment';
         res.set({
             'Content-Type': mime_type,
-            'Content-Disposition': `attachment; filename="${name}"`,
+            'Content-Disposition': `${disposition}; filename="${name}"`,
         });
         return new StreamableFile(stream);
     }
@@ -89,13 +95,15 @@ export class DriveController {
     async downloadVersion(
         @Param('id', ParseUUIDPipe) id: string,
         @Param('v', ParseIntPipe) v: number,
+        @Query('inline') inline: string,
         @Request() req: any,
         @Res({ passthrough: true }) res: Response
     ) {
         const { stream, mime_type, name } = await this.driveService.getDownloadStream(id, v, req.user);
+        const disposition = inline === 'true' ? 'inline' : 'attachment';
         res.set({
             'Content-Type': mime_type,
-            'Content-Disposition': `attachment; filename="${name}"`,
+            'Content-Disposition': `${disposition}; filename="${name}"`,
         });
         return new StreamableFile(stream);
     }

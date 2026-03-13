@@ -8,7 +8,7 @@ import { Button } from '../../../core/ui/Button';
 import { Input } from '../../../core/ui/Input';
 import { driveApi } from '../api/driveApi';
 import type { DriveFile, DriveFileVersion } from '../api/driveApi';
-import { Eye, History, Download, Search, FileText, Calendar, PlusCircle, Trash2, ShieldAlert, Wind } from 'lucide-react';
+import { Eye, History, Download, Search, FileText, Calendar, PlusCircle, Trash2, ShieldAlert, Wind, Edit2, Copy } from 'lucide-react';
 import { formatDate } from '../../../core/utils/date';
 import { Badge } from '../../../core/ui/Badge';
 import { VersionHistoryModal } from './components/VersionHistoryModal';
@@ -31,6 +31,7 @@ export const DriveListPage: React.FC = () => {
 
     // Modais
     const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+    const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [isHistoryOpen, setIsHistoryOpen] = useState(false);
     const [selectedFile, setSelectedFile] = useState<DriveFile | null>(null);
     const [previewFile, setPreviewFile] = useState<{ id: string, version?: number, mime: string, name: string } | null>(null);
@@ -39,6 +40,43 @@ export const DriveListPage: React.FC = () => {
 
     // Form states
     const [uploadData, setUploadData] = useState({ name: '', description: '', access_type: 'restricted', file: null as File | null });
+    const [editData, setEditData] = useState({ name: '', description: '', access_type: 'restricted' as 'public' | 'restricted', metadata: '' });
+
+    const handleCopyLink = (file: DriveFile) => {
+        const url = `${window.location.origin}${driveApi.getDownloadUrl(file.id, file.lastVersion?.version_number, true)}`;
+        navigator.clipboard.writeText(url);
+        addToast({ type: 'success', message: 'Link de visualização copiado (abrirá no navegador)' });
+    };
+
+    const handleEditSave = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!selectedFile) return;
+
+        try {
+            let metadataJson = null;
+            if (editData.metadata) {
+                try {
+                    metadataJson = JSON.parse(editData.metadata);
+                } catch (e) {
+                    addToast({ type: 'error', message: 'Metadados JSON inválidos' });
+                    return;
+                }
+            }
+
+            await driveApi.update(selectedFile.id, {
+                name: editData.name,
+                description: editData.description,
+                access_type: editData.access_type,
+                metadata: metadataJson
+            });
+
+            addToast({ type: 'success', message: t('common:save') });
+            setIsEditModalOpen(false);
+            loadData();
+        } catch (error) {
+            addToast({ type: 'error', message: extractErrorMessage(error, t) });
+        }
+    };
 
     const loadData = async () => {
         setLoading(true);
@@ -67,8 +105,8 @@ export const DriveListPage: React.FC = () => {
             const loadPreview = async () => {
                 try {
                     const url = previewFile.version
-                        ? `/drive/${previewFile.id}/versions/${previewFile.version}/download`
-                        : `/drive/${previewFile.id}/download`;
+                        ? `/drive/${previewFile.id}/versions/${previewFile.version}/download?inline=true`
+                        : `/drive/${previewFile.id}/download?inline=true`;
                     const response = await apiClient.get(url, { responseType: 'blob' });
                     const blob = new Blob([response.data], { type: previewFile.mime });
                     const blobUrl = window.URL.createObjectURL(blob);
@@ -195,6 +233,31 @@ export const DriveListPage: React.FC = () => {
             stickyRight: true,
             cell: (f: DriveFile) => (
                 <div className="flex justify-end gap-2">
+                    <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => {
+                            setSelectedFile(f);
+                            setEditData({
+                                name: f.name,
+                                description: f.description || '',
+                                access_type: f.access_type,
+                                metadata: f.metadata ? JSON.stringify(f.metadata, null, 2) : ''
+                            });
+                            setIsEditModalOpen(true);
+                        }}
+                        title={t('common:edit')}
+                    >
+                        <Edit2 size={16} />
+                    </Button>
+                    <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => handleCopyLink(f)}
+                        title="Copiar Link"
+                    >
+                        <Copy size={16} />
+                    </Button>
                     <Button
                         variant="secondary"
                         size="sm"
@@ -363,6 +426,57 @@ export const DriveListPage: React.FC = () => {
                     </div>
                 </form>
             </Modal >
+
+            {/* Modal de Edição de Metadados */}
+            <Modal
+                isOpen={isEditModalOpen}
+                onClose={() => setIsEditModalOpen(false)}
+                title={`Editar Arquivo: ${selectedFile?.name}`}
+            >
+                <form onSubmit={handleEditSave} className="flex flex-col gap-4">
+                    <Input
+                        label={t('drive:table.name')}
+                        required
+                        value={editData.name}
+                        onChange={(e) => setEditData({ ...editData, name: e.target.value })}
+                    />
+                    <div className="flex flex-col gap-1">
+                        <label className="text-sm font-medium text-gray-700">{t('drive:modals.description')}</label>
+                        <textarea
+                            className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 min-h-[80px]"
+                            value={editData.description}
+                            onChange={(e) => setEditData({ ...editData, description: e.target.value })}
+                        />
+                    </div>
+                    <Select
+                        label={t('drive:modals.accessType')}
+                        value={editData.access_type}
+                        onChange={(e) => setEditData({ ...editData, access_type: e.target.value as any })}
+                        options={[
+                            { value: 'public', label: t('drive:accessTypes.public') },
+                            { value: 'restricted', label: t('drive:accessTypes.restricted') }
+                        ]}
+                    />
+                    <div className="flex flex-col gap-1">
+                        <label className="text-sm font-medium text-gray-700">Metadados (JSON)</label>
+                        <textarea
+                            className="w-full p-2 border border-gray-300 rounded-md font-mono text-sm min-h-[120px]"
+                            value={editData.metadata}
+                            onChange={(e) => setEditData({ ...editData, metadata: e.target.value })}
+                            placeholder='{"chave": "valor"}'
+                        />
+                        <span className="text-xs text-gray-500">Opcional. Deve ser um JSON válido.</span>
+                    </div>
+                    <div className="flex justify-end gap-3 mt-4">
+                        <Button variant="secondary" onClick={() => setIsEditModalOpen(false)}>
+                            {t('drive:modals.cancel')}
+                        </Button>
+                        <Button variant="primary" type="submit">
+                            {t('common:save')}
+                        </Button>
+                    </div>
+                </form>
+            </Modal>
 
             {/* Modal de Histórico */}
             {

@@ -62,7 +62,8 @@ export class DriveService implements OnModuleInit {
 
     async findAll(pagination: PaginationDto, userId?: string, isAdmin: boolean = false): Promise<PaginatedResult<DriveFile>> {
         const qb = this.fileRepo.createQueryBuilder('file')
-            .leftJoinAndSelect('file.lastVersion', 'lastVersion');
+            .leftJoinAndSelect('file.lastVersion', 'lastVersion')
+            .leftJoinAndSelect('lastVersion.user', 'lastUser');
 
         // Regra de visibilidade: se não for admin, arquivos restritos não aparecem na listagem geral
         // A menos que o usuário tenha permissão específica (futuro: check permissions)
@@ -102,7 +103,7 @@ export class DriveService implements OnModuleInit {
     async findOne(id: string): Promise<DriveFile> {
         const file = await this.fileRepo.findOne({
             where: { id },
-            relations: ['lastVersion']
+            relations: ['lastVersion', 'lastVersion.user']
         });
         if (!file) throw new NotFoundException('drive:errors.fileNotFound');
         return file;
@@ -111,6 +112,7 @@ export class DriveService implements OnModuleInit {
     async getVersions(fileId: string): Promise<DriveFileVersion[]> {
         return this.versionRepo.find({
             where: { file_id: fileId },
+            relations: ['user'],
             order: { version_number: 'DESC' }
         });
     }
@@ -130,8 +132,10 @@ export class DriveService implements OnModuleInit {
         const version = await this.saveVersion(savedFile, file, 1, dto.description || 'Initial version', dto.origin_module || '', user);
 
         // 3. Atualizar link da versão no arquivo pai
-        savedFile.last_version_id = version.id;
-        await this.fileRepo.save(savedFile);
+        await this.fileRepo.update(savedFile.id, {
+            last_version_id: version.id,
+            updated_at: new Date()
+        });
 
         // 3. Auditoria
         await this.auditService.registerEvent({
@@ -154,9 +158,11 @@ export class DriveService implements OnModuleInit {
         const version = await this.saveVersion(driveFile, file, newVersionNumber, dto.description || '', dto.adding_module || '', user);
 
         // 2. Atualizar Arquivo principal (current_version e last_version_id)
-        driveFile.current_version = newVersionNumber;
-        driveFile.last_version_id = version.id;
-        await this.fileRepo.save(driveFile);
+        await this.fileRepo.update(id, {
+            current_version: newVersionNumber,
+            last_version_id: version.id,
+            updated_at: new Date()
+        });
 
         console.log(`[DriveService] File ${id} updated to version ${newVersionNumber}. last_version_id: ${version.id}`);
 
@@ -198,7 +204,8 @@ export class DriveService implements OnModuleInit {
             storage_path: relativePath,
             mime_type: file.mimetype,
             size: file.size,
-            adding_module: addingModule || driveFile.origin_module
+            adding_module: addingModule || driveFile.origin_module,
+            user_id: user?.id
         });
 
         const savedVersion = await this.versionRepo.save(version);

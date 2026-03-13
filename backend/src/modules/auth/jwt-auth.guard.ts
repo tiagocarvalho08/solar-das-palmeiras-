@@ -21,15 +21,6 @@ export class JwtAuthGuard implements CanActivate {
             context.getClass(),
         ]);
 
-        if (!this.apisService) {
-            try {
-                this.apisService = this.moduleRef.get(ApisService, { strict: false });
-            } catch (err) {
-                console.error(`[JwtAuthGuard] Failed to resolve ApisService: ${err.message}`);
-                return true; // Bypass se o serviço de segurança falhar
-            }
-        }
-        if (!this.apisService) return true;
         const request = context.switchToHttp().getRequest();
         const method = request.method.toUpperCase();
         const path = request.url;
@@ -39,32 +30,31 @@ export class JwtAuthGuard implements CanActivate {
             return true;
         }
 
-        const authHeader = request.headers.authorization;
+        // Tenta carregar o usuário se houver token (para auditoria/logs)
+        this.handleToken(request);
 
-        // Se o token existe, valida-o independentemente da rota ser pública ou não para carregar o req.user
-        if (authHeader) {
-            const token = authHeader.split(' ')[1];
-            if (token) {
-                try {
-                    const secret = process.env.JWT_SECRET || 'supersecretkey';
-                    const decoded = jwt.verify(token, secret) as any;
-                    request.user = {
-                        id: decoded.sub,
-                        username: decoded.username,
-                        ...decoded
-                    };
-                } catch (err) {
-                    console.error('[JwtAuthGuard] JWT Verification Error:', err.message);
-                }
+        // Se o decorador @Public() estiver presente, libera o acesso imediatamente
+        if (isPublicDecorator) {
+            return true;
+        }
+
+        if (!this.apisService) {
+            try {
+                this.apisService = this.moduleRef.get(ApisService, { strict: false });
+            } catch (err) {
+                console.error(`[JwtAuthGuard] Failed to resolve ApisService: ${err.message}`);
+                return true;
             }
         }
 
-        // Se já temos o usuário, está validado.
+        if (!this.apisService) return true;
+
+        // Se já temos o usuário autenticado, está validado.
         if (request.user) {
             return true;
         }
 
-        // Se não temos usuário, verificamos se a rota é pública ou gerenciada como interna
+        // Se não temos usuário, verificamos as regras configuradas dinamicamente no módulo
         try {
             const isPublic = await this.apisService.isPublicRoute(path, method);
             if (isPublic) {
@@ -83,6 +73,27 @@ export class JwtAuthGuard implements CanActivate {
         }
 
         // Se não for pública nem interna gerenciada, deixamos passar (ex: Swagger, root, etc)
-        return isPublicDecorator || true;
+        // O default para rotas /api não registradas é liberado no Guard (segurança por exceção)
+        return true;
+    }
+
+    private handleToken(request: any) {
+        const authHeader = request.headers.authorization;
+        if (authHeader) {
+            const token = authHeader.split(' ')[1];
+            if (token) {
+                try {
+                    const secret = process.env.JWT_SECRET || 'supersecretkey';
+                    const decoded = jwt.verify(token, secret) as any;
+                    request.user = {
+                        id: decoded.sub,
+                        username: decoded.username,
+                        ...decoded
+                    };
+                } catch (err) {
+                    console.error('[JwtAuthGuard] JWT Verification Error:', err.message);
+                }
+            }
+        }
     }
 }

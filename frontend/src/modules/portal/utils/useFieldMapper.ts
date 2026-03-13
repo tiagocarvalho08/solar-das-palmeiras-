@@ -16,7 +16,9 @@ export const useFieldMapper = () => {
                     bgColor: fields.bgColor,
                     titleFont: fields.titleFont,
                     subtitleFont: fields.subtitleFont,
-                    ctaFont: fields.ctaFont
+                    ctaFont: fields.ctaFont,
+                    showOverlay: fields.showOverlay !== 'false',
+                    overlayOpacity: parseInt(fields.overlayOpacity) || 60
                 };
             case 'features':
                 const featItems = [

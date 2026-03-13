@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useFieldMapper } from '../utils/useFieldMapper';
 import { portalApi } from '../api/portalApi';
-import { Button, Input, useToast, ConfirmDialog, IconSelector, ColorPicker, FontSelector, Modal, TextArea } from '../../../core/ui';
+import { Button, Input, useToast, ConfirmDialog, IconSelector, ColorPicker, FontSelector, Modal, TextArea, Checkbox, Slider } from '../../../core/ui';
 import { extractErrorMessage } from '../../../core/utils/error';
 import { Save, Eye, Layout, Plus, GripVertical, Trash, Settings2, Image, CheckCircle, TrendingUp, Users, FileJson, Sparkles, Clock } from 'lucide-react';
 import {
@@ -197,6 +197,8 @@ export const PageEditor: React.FC<{ isNew?: boolean }> = ({ isNew }) => {
             { field_key: 'btnColor', field_type: 'COLOR', text_value: '#2563eb' },
             { field_key: 'btnTextColor', field_type: 'COLOR', text_value: '#ffffff' },
             { field_key: 'bgColor', field_type: 'COLOR', text_value: '#1f2937' },
+            { field_key: 'showOverlay', field_type: 'BOOLEAN', text_value: 'true' },
+            { field_key: 'overlayOpacity', field_type: 'TEXT', text_value: '60' },
         ],
         features: [
             { field_key: 'title', field_type: 'TEXT', text_value: 'Nossas Funcionalidades' },
@@ -1080,6 +1082,8 @@ export const PageEditor: React.FC<{ isNew?: boolean }> = ({ isNew }) => {
                                 const isHtml = field.field_type === 'HTML' || field.field_key.toLowerCase().includes('html_content');
                                 const isTextArea = isHtml || field.field_key.toLowerCase().includes('answer') || field.field_key.toLowerCase().includes('question') || field.field_key.toLowerCase().includes('description');
                                 const isIcon = field.field_key.toLowerCase().includes('icon') && !field.field_key.toLowerCase().includes('color') && !field.field_key.includes('imageUrl');
+                                const isBoolean = field.field_type === 'BOOLEAN' || field.field_key.startsWith('is_') || field.field_key.includes('show');
+                                const isNumber = field.field_type === 'NUMBER' || field.field_key.toLowerCase().includes('opacity') || field.field_key.toLowerCase().includes('size');
                                 // Ignorar campos de controle interno na lista normal
                                 if (['data_source_mode', 'json_content', 'api_url', 'api_use_token'].includes(field.field_key)) return null;
 
@@ -1153,6 +1157,32 @@ export const PageEditor: React.FC<{ isNew?: boolean }> = ({ isNew }) => {
                                             <IconSelector
                                                 value={field.text_value || ''}
                                                 onChange={handleFieldChange}
+                                            />
+                                        </div>
+                                    );
+                                }
+                                if (isBoolean) {
+                                    return (
+                                        <div key={idx} className="mb-4">
+                                            <Checkbox
+                                                label={field.field_key.replace(/_/g, ' ')}
+                                                checked={field.text_value === 'true'}
+                                                onChange={(e) => handleFieldChange(e.target.checked ? 'true' : 'false')}
+                                            />
+                                        </div>
+                                    );
+                                }
+
+                                if (isNumber) {
+                                    return (
+                                        <div key={idx} className="mb-4">
+                                            <Slider
+                                                label={field.field_key.replace(/_/g, ' ')}
+                                                value={parseFloat(field.text_value || '0')}
+                                                onChange={(val) => handleFieldChange(val.toString())}
+                                                min={0}
+                                                max={100}
+                                                step={1}
                                             />
                                         </div>
                                     );
