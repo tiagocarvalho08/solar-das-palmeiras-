@@ -52,6 +52,14 @@
     ],
     "releaseNotes": [
         {
+            "version": "1.2.0",
+            "notes": [
+                "Refinamento do Módulo Drive com suporte a metadados JSONb.",
+                "Rastreamento de usuário por versão de arquivo.",
+                "Suporte a visualização inline e interface de histórico de versões."
+            ]
+        },
+        {
             "version": "1.1.1",
             "notes": [
                 "Padronização das chaves de permissão para drive_..."
