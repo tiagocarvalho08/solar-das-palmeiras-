@@ -30,6 +30,9 @@ export class DriveFile {
     @Column({ default: 1 })
     current_version: number;
 
+    @Column({ type: 'jsonb', nullable: true })
+    metadata: any;
+
     @Column({ default: true })
     active: boolean;
 
@@ -54,7 +57,7 @@ export class DriveFile {
     @Column({ nullable: true })
     last_version_id: string;
 
-    @OneToOne('DriveFileVersion')
+    @OneToOne(() => DriveFileVersion)
     @JoinColumn({ name: 'last_version_id' })
     lastVersion: DriveFileVersion;
 }

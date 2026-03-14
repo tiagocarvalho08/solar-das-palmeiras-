@@ -23,6 +23,9 @@ export class PortalPage {
     })
     status: PortalPageStatus;
 
+    @Column({ default: false })
+    is_public: boolean;
+
     @CreateDateColumn()
     created_at: Date;
 

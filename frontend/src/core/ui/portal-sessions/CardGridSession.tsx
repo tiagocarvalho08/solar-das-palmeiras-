@@ -1,5 +1,5 @@
-import React from 'react';
 import * as LucideIcons from 'lucide-react';
+import { RenderHtml } from '../RenderHtml';
 
 interface CardItem {
     title: string;
@@ -27,12 +27,11 @@ export const CardGridSession: React.FC<CardGridSessionProps> = ({
         <section className="py-16 px-4 md:px-8 bg-gray-50">
             <div className="max-w-7xl mx-auto">
                 {title && (
-                    <h2
+                    <RenderHtml
+                        html={title}
                         className="text-3xl font-bold text-center mb-12"
                         style={{ color: titleColor }}
-                    >
-                        {title}
-                    </h2>
+                    />
                 )}
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -58,19 +57,17 @@ export const CardGridSession: React.FC<CardGridSessionProps> = ({
                                     <IconComponent className="w-8 h-8" />
                                 </div>
 
-                                <h3
+                                <RenderHtml
+                                    html={item.title}
                                     className="text-xl font-bold"
                                     style={{ color: item.titleColor || '#1f2937' }}
-                                >
-                                    {item.title}
-                                </h3>
+                                />
 
-                                <p
+                                <RenderHtml
+                                    html={item.description}
                                     className="text-base leading-relaxed"
                                     style={{ color: item.descColor || '#6b7280' }}
-                                >
-                                    {item.description}
-                                </p>
+                                />
                             </div>
                         );
                     })}

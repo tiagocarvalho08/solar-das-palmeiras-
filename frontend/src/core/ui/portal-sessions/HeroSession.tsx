@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { loadFont } from '../FontSelector';
+import { RenderHtml } from '../RenderHtml';
 
 interface HeroSessionProps {
     title: string;
@@ -15,6 +16,8 @@ interface HeroSessionProps {
     titleFont?: string;
     subtitleFont?: string;
     ctaFont?: string;
+    showOverlay?: boolean;
+    overlayOpacity?: number;
 }
 
 export const HeroSession: React.FC<HeroSessionProps> = ({
@@ -26,7 +29,9 @@ export const HeroSession: React.FC<HeroSessionProps> = ({
     bgColor = '#111827',
     titleFont = 'Inter',
     subtitleFont = 'Inter',
-    ctaFont = 'Inter'
+    ctaFont = 'Inter',
+    showOverlay = true,
+    overlayOpacity = 60
 }) => {
 
     useEffect(() => {
@@ -44,13 +49,22 @@ export const HeroSession: React.FC<HeroSessionProps> = ({
                 <img
                     src={imageUrl}
                     alt={title}
-                    className="absolute inset-0 w-full h-full object-cover opacity-60"
+                    className="absolute inset-0 w-full h-full object-cover"
+                    style={{ opacity: showOverlay ? (overlayOpacity / 100) : 1 }}
                 />
             )}
             <div className="relative z-10 text-center px-4 max-w-4xl space-y-6">
-                <h1 className="text-5xl md:text-6xl font-bold" style={{ color: titleColor, fontFamily: titleFont }}>{title}</h1>
+                <RenderHtml
+                    html={title}
+                    className="text-5xl md:text-6xl font-bold"
+                    style={{ color: titleColor, fontFamily: titleFont } as any}
+                />
                 {subtitle && (
-                    <p className="text-xl md:text-2xl" style={{ color: subtitleColor, fontFamily: subtitleFont }}>{subtitle}</p>
+                    <RenderHtml
+                        html={subtitle}
+                        className="text-xl md:text-2xl"
+                        style={{ color: subtitleColor, fontFamily: subtitleFont } as any}
+                    />
                 )}
                 {ctaText && (
                     <div className="pt-4">
