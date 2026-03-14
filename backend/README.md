@@ -25,6 +25,9 @@
 
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
+### 🔄 Changelog Recente (2026-03-14)
+* **Infra:** Melhoria na governança de SSL via caminhos padronizados e suporte a certificados Let's Encrypt por domínio.
+
 ### 🔄 Changelog Recente (2026-03-12)
 * **Drive:** Suporte a metadados JSON, auditoria de usuário em versões e download inline.
 * **Segurança:** Refatoração do `JwtAuthGuard` para priorizar `@Public()` e garantir acesso a rotas públicas.

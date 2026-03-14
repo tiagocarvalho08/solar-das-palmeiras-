@@ -2,6 +2,9 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
+### 🔄 Changelog Recente (2026-03-14)
+* **Infra:** Suporte a certificados SSL específicos por domínio no build do proxy e links simbólicos para desenvolvimento local.
+
 ### 🔄 Changelog Recente (2026-03-12)
 * **Portal:** Novo Menu Mobile (Drawer) com submenus expansíveis e ajuste de responsividade no componente Stats.
 * **Drive:** Implementação de Modal de Edição, coluna de audit/usuário no histórico e links de visualização inline.
