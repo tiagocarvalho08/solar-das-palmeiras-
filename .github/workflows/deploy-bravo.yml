@@ -69,15 +69,15 @@ jobs:
 
           # 4. REBUILD & DEPLOY (one service at a time to save disk)
           echo "==== 4a. BUILD BACKEND ===="
-          docker compose -f docker-compose.bravo.yml build bravo_backend
+          docker compose -f infra/docker/docker-compose.bravo.yml build bravo_backend
           docker builder prune -af || true
 
           echo "==== 4b. BUILD FRONTEND ===="
-          docker compose -f docker-compose.bravo.yml build bravo_frontend
+          docker compose -f infra/docker/docker-compose.bravo.yml build bravo_frontend
           docker builder prune -af || true
 
           echo "==== 4c. START ALL CONTAINERS ===="
-          docker compose -f docker-compose.bravo.yml up -d
+          docker compose -f infra/docker/docker-compose.bravo.yml up -d
 
           echo "==== 4d. WAIT FOR STARTUP ===="
           sleep 10
