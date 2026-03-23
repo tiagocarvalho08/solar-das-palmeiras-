@@ -225,6 +225,9 @@ Se preferir rodar os serviços individualmente:
     ```
 
 
+## 🔄 Changelog Recente (2026-03-14)
+* **Infra:** Correção de HTTPS nos subdomínios (Sandbox/Bravo) e padronização de SSL híbrido, garantindo compatibilidade entre boot local e produção.
+
 ## 🔄 Changelog Recente (2026-03-12)
 * **Infra:** Ativado suporte oficial a SSL Let's Encrypt nos ambientes de Sandbox e Bravo em produção.
 * **Portal:** Implementado Menu Mobile responsivo (Drawer) e correção de layout no componente Stats para evitar quebra em telas pequenas.
