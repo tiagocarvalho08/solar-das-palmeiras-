@@ -54,7 +54,7 @@ jobs:
           (cd /opt/eixo-bravo/backups && ls -t | tail -n +11 | xargs rm -f || true)
 
           # 3. CREATE ENV FILE
-          cat <<EOF > .env
+          cat <<EOF > infra/docker/.env
           NODE_ENV=production
           DB_HOST=eixo_postgres
           DB_PORT=5432

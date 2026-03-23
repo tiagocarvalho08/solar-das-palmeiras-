@@ -62,7 +62,7 @@ jobs:
 
           # 3. CREATE ENV FILE
           # This file contains sensitive data and is not committed to git
-          cat <<EOF > .env
+          cat <<EOF > infra/docker/.env
           NODE_ENV=production
           DB_HOST=eixo_postgres
           DB_PORT=5432
