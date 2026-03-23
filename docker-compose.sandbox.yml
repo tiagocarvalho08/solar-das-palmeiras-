@@ -14,7 +14,7 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-password}
       DB_NAME: ${DB_NAME:-sandbox_db}
       JWT_SECRET: ${JWT_SECRET:-super-secret}
-      FRONTEND_URL: http://sandbox.eixo.localhost
+      FRONTEND_URL: https://sandbox.eixotech.com.br
       BACKEND_INTERNAL_URL: http://localhost:3000
       PORT: 3000
       STORAGE_PATH: /app/storage
