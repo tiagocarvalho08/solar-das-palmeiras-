@@ -229,6 +229,7 @@ Se preferir rodar os serviços individualmente:
 * **Infra:** Correção de HTTPS nos subdomínios (Sandbox/Bravo) e padronização de SSL híbrido, garantindo compatibilidade entre boot local e produção.
 
 ## 🔄 Changelog Recente (2026-03-12)
+* **Infra:** Ativado suporte oficial a SSL Let's Encrypt nos ambientes de Sandbox e Bravo em produção.
 * **Portal:** Implementado Menu Mobile responsivo (Drawer) e correção de layout no componente Stats para evitar quebra em telas pequenas.
 * **Drive:** Refinamento do Módulo Drive com suporte a metadados JSONb, rastreamento de usuário por versão, visualização inline e interface de edição.
 * **Portal:** Customização de opacidade para o componente Hero, com controles de overlay e transparência no editor de páginas.
