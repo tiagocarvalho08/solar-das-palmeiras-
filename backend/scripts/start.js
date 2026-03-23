@@ -1,5 +1,5 @@
 const path = require('path');
-const { AppDataSource } = require('./dist/data-source');
+const { AppDataSource } = require('../dist/data-source');
 
 async function run() {
     console.log('🚀 Starting Manual Migration Script');
