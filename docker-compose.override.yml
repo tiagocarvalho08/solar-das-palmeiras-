@@ -11,6 +11,8 @@ services:
 
   backend:
     container_name: eixo_backend
+    environment:
+      DB_NAME: platform_db
     networks:
       eixo-gateway:
         aliases:

@@ -180,6 +180,9 @@ export class CustomizationService implements OnModuleInit {
         if (newSettings.sectionTextColor) settingsToUpdate.sectionTextColor = newSettings.sectionTextColor;
         if (newSettings.sectionHeaderColor) settingsToUpdate.sectionHeaderColor = newSettings.sectionHeaderColor;
         if (newSettings.allowedApiTestEnvironments) settingsToUpdate.allowedApiTestEnvironments = newSettings.allowedApiTestEnvironments;
+        if (newSettings.imagesDirectory !== undefined) settingsToUpdate.imagesDirectory = newSettings.imagesDirectory;
+        if (newSettings.loginPageVersion !== undefined) settingsToUpdate.loginPageVersion = newSettings.loginPageVersion;
+        if (newSettings.loginImagesDir !== undefined) settingsToUpdate.loginImagesDir = newSettings.loginImagesDir;
 
         // Handle menu items
         if (newSettings.menuItems) {

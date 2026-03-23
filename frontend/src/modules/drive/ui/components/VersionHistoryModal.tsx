@@ -65,6 +65,14 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
             )
         },
         {
+            header: 'Usuário',
+            cell: (v: DriveFileVersion) => (
+                <span className="text-gray-700 text-sm font-medium">
+                    {v.user?.fullName || '-'}
+                </span>
+            )
+        },
+        {
             header: t('drive:table.description'),
             cell: (v: DriveFileVersion) => <span className="text-gray-600 line-clamp-1">{v.description || '-'}</span>
         },

@@ -1,5 +1,6 @@
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, ManyToOne, JoinColumn } from 'typeorm';
 import { DriveFile } from './drive-file.entity';
+import { User } from '../../users/user.entity';
 
 @Entity('drive_file_versions')
 export class DriveFileVersion {
@@ -30,6 +31,13 @@ export class DriveFileVersion {
 
     @Column({ nullable: true })
     adding_module: string;
+
+    @Column({ nullable: true })
+    user_id: string;
+
+    @ManyToOne(() => User)
+    @JoinColumn({ name: 'user_id' })
+    user: User;
 
     @CreateDateColumn()
     created_at: Date;

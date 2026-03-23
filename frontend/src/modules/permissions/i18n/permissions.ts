@@ -87,6 +87,20 @@ export const permissionsEn = {
         manageUsers: 'Manage Users',
         assignToUser: 'Assign Groups to User',
         userGroups: 'User Groups'
+    },
+    home: {
+        title: 'Role-Based Home',
+        subtitle: 'Define the priority landing page for each access group',
+        group: 'Group',
+        path: 'Route Path',
+        priority: 'Priority',
+        saveSuccess: 'Home settings saved successfully',
+        noConfigs: 'No home configurations found.',
+        addConfig: 'Add Configuration',
+        pathPlaceholder: 'Ex: /dashboard, /audit...',
+        confirmSave: 'Do you want to save the new order and home paths?',
+        moveUp: 'Move Up',
+        moveDown: 'Move Down'
     }
 };
 
@@ -180,5 +194,19 @@ export const permissionsPt = {
         manageUsers: 'Gerenciar Usuários',
         assignToUser: 'Vincular Grupos ao Usuário',
         userGroups: 'Grupos do Usuário'
+    },
+    home: {
+        title: 'Home por Grupo',
+        subtitle: 'Defina a página inicial prioritária para cada grupo de acesso',
+        group: 'Grupo',
+        path: 'Caminho (Rota)',
+        priority: 'Prioridade',
+        saveSuccess: 'Configurações de Home salvas com sucesso',
+        noConfigs: 'Nenhuma configuração de Home encontrada.',
+        addConfig: 'Adicionar Configuração',
+        pathPlaceholder: 'Ex: /dashboard, /audit...',
+        confirmSave: 'Deseja salvar a nova ordem e caminhos de Home?',
+        moveUp: 'Mover para cima',
+        moveDown: 'Mover para baixo'
     }
 };

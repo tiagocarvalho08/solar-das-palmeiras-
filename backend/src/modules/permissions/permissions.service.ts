@@ -7,6 +7,7 @@ import { PermissionRequest, PermissionRequestStatus } from './entities/permissio
 import { PermissionSetting } from './entities/permission-setting.entity';
 import { UserGroup } from './entities/user-group.entity';
 import { User } from '../users/user.entity';
+import { PermissionGroupHome } from './entities/permission-group-home.entity';
 import { OrganizationalUnitService } from '../organizational-unit/organizational-unit.service';
 import { UsersService } from '../users/users.service';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -15,6 +16,7 @@ import { PaginationDto, Order } from '../../common/dto/pagination.dto';
 import { PaginatedResult } from '../../common/interfaces/paginated-result.interface';
 import { TypeORMQueryBuilder } from '../../common/utils/typeorm-query-builder';
 import { Cron, CronExpression } from '@nestjs/schedule';
+import { UpdatePermissionGroupHomeDto } from './dto/permission-group-home.dto';
 
 @Injectable()
 export class PermissionsService {
@@ -31,6 +33,8 @@ export class PermissionsService {
         private readonly settingRepo: Repository<PermissionSetting>,
         @InjectRepository(UserGroup)
         private readonly userGroupRepo: Repository<UserGroup>,
+        @InjectRepository(PermissionGroupHome)
+        private readonly groupHomeRepo: Repository<PermissionGroupHome>,
         private readonly ouService: OrganizationalUnitService,
         private readonly usersService: UsersService,
         private readonly notificationsService: NotificationsService,
@@ -440,6 +444,41 @@ export class PermissionsService {
         });
 
         return savedRequest;
+    }
+
+    async getUserHome(userId: string): Promise<string | null> {
+        const userGroups = await this.userGroupRepo.find({
+            where: { userId },
+            relations: ['group']
+        });
+
+        if (userGroups.length === 0) return null;
+
+        const groupIds = userGroups.map(ug => ug.groupId);
+
+        // Find custom home for these groups, ordered by priority (lower number = higher priority)
+        const homeConfig = await this.groupHomeRepo.findOne({
+            where: { groupId: In(groupIds) },
+            order: { priority: 'ASC' }
+        });
+
+        return homeConfig ? homeConfig.homePath : null;
+    }
+
+    async getGroupHomeConfigs(): Promise<PermissionGroupHome[]> {
+        return this.groupHomeRepo.find({
+            relations: ['group'],
+            order: { priority: 'ASC' }
+        });
+    }
+
+    async saveGroupHomeConfigs(dto: UpdatePermissionGroupHomeDto): Promise<PermissionGroupHome[]> {
+        // Clear all existing
+        await this.groupHomeRepo.clear();
+
+        // Create new ones
+        const entities = dto.items.map(item => this.groupHomeRepo.create(item));
+        return this.groupHomeRepo.save(entities);
     }
 
     // --- Helpers ---

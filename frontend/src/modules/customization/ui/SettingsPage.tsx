@@ -31,6 +31,7 @@ export const SettingsPage: React.FC = () => {
         backgroundColor: settings.backgroundColor || '#1f2937',
         sectionTextColor: settings.sectionTextColor || '#ffffff',
         sectionHeaderColor: settings.sectionHeaderColor || '#2563eb',
+        imagesDirectory: settings.imagesDirectory || '',
     });
 
     const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
@@ -54,6 +55,7 @@ export const SettingsPage: React.FC = () => {
             backgroundColor: settings.backgroundColor || '#1f2937',
             sectionTextColor: settings.sectionTextColor || '#ffffff',
             sectionHeaderColor: settings.sectionHeaderColor || '#2563eb',
+            imagesDirectory: settings.imagesDirectory || '',
         });
         if (settings.menuItems) {
             setMenuItems(settings.menuItems);
@@ -175,7 +177,7 @@ export const SettingsPage: React.FC = () => {
                             label={t('common:logoUrl')}
                             value={formData.logoUrl}
                             onChange={e => setFormData({ ...formData, logoUrl: e.target.value })}
-                            placeholder="https://example.com/logo.png"
+                            placeholder="https://example.com/"
                         />
                     </div>
                 </Section>
@@ -257,6 +259,22 @@ export const SettingsPage: React.FC = () => {
                         keyExtractor={(item, idx) => item.id || idx}
                         emptyMessage="No menu items defined"
                     />
+                </Section>
+
+                <Section title="Páginas e Assets">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium">Diretório Padrão de Imagens</label>
+                            <Input
+                                value={formData.imagesDirectory}
+                                onChange={(e) => setFormData({ ...formData, imagesDirectory: e.target.value })}
+                                placeholder="Ex: bravo"
+                            />
+                            <p className="text-xs text-muted-foreground">
+                                Define a pasta dentro de /public onde estão os assets (logo.png, fundo-login.png). Use \ para a raiz.
+                            </p>
+                        </div>
+                    </div>
                 </Section>
 
                 <div className="flex justify-end pt-4">

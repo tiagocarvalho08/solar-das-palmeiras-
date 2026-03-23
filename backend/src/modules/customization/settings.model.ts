@@ -65,6 +65,15 @@ export class SystemSettings {
     allowedApiTestEnvironments?: string[];
     @ApiProperty({ description: 'Itens de menu personalizados', type: [MenuItem] })
     menuItems: MenuItem[];
+
+    @ApiProperty({ description: 'Diretório padrão de imagens' })
+    imagesDirectory?: string;
+
+    @ApiProperty({ description: 'Versão da página de login' })
+    loginPageVersion: string;
+
+    @ApiProperty({ description: 'Diretório das imagens do login' })
+    loginImagesDir?: string;
 }
 
 export class UpdateSettingsDto {
@@ -165,4 +174,19 @@ export class UpdateSettingsDto {
     @ValidateNested({ each: true })
     @Type(() => MenuItem)
     menuItems?: MenuItem[];
+
+    @ApiProperty({ description: 'Diretório padrão de imagens', required: false })
+    @IsOptional()
+    @IsString()
+    imagesDirectory?: string;
+
+    @ApiProperty({ description: 'Versão da página de login (V1 ou V2)', required: false })
+    @IsOptional()
+    @IsString()
+    loginPageVersion?: string;
+
+    @ApiProperty({ description: 'Diretório das imagens do login', required: false })
+    @IsOptional()
+    @IsString()
+    loginImagesDir?: string;
 }

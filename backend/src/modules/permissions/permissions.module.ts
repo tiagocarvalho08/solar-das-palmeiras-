@@ -6,6 +6,7 @@ import { PermissionRequest } from './entities/permission-request.entity';
 import { PermissionSetting } from './entities/permission-setting.entity';
 import { PermissionGroup } from './entities/permission-group.entity';
 import { UserGroup } from './entities/user-group.entity';
+import { PermissionGroupHome } from './entities/permission-group-home.entity';
 import { PermissionsService } from './permissions.service';
 import { PermissionGroupsService } from './permission-groups.service';
 import { PermissionsSyncService } from './permissions-sync.service';
@@ -25,7 +26,8 @@ import { AuditModule } from '../audit/audit.module';
             PermissionRequest,
             PermissionSetting,
             PermissionGroup,
-            UserGroup
+            UserGroup,
+            PermissionGroupHome
         ]),
         forwardRef(() => UsersModule),
         forwardRef(() => OrganizationalUnitModule),

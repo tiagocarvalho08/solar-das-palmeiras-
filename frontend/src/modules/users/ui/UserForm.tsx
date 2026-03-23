@@ -364,14 +364,6 @@ export const UserForm: React.FC = () => {
                                 <input type="checkbox" name="forcePasswordReset" checked={formData.forcePasswordReset} onChange={handleChange} className="w-4 h-4 text-primary-600 rounded" />
                                 <span className="text-sm text-gray-700">{t('labels.forcePasswordReset')}</span>
                             </label>
-                            <label className="flex items-center gap-2 cursor-pointer">
-                                <input type="checkbox" name="allowProfileVisibility" checked={formData.allowProfileVisibility} onChange={handleChange} className="w-4 h-4 text-primary-600 rounded" />
-                                <span className="text-sm text-gray-700">{t('labels.allowProfileVisibility')}</span>
-                            </label>
-                            <label className="flex items-center gap-2 cursor-pointer">
-                                <input type="checkbox" name="allowEmailNotifications" checked={formData.allowEmailNotifications} onChange={handleChange} className="w-4 h-4 text-primary-600 rounded" />
-                                <span className="text-sm text-gray-700">{t('labels.allowEmailNotifications')}</span>
-                            </label>
                         </div>
                     </div>
                 )}

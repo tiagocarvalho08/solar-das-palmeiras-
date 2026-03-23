@@ -6,13 +6,17 @@ import { ConfigurationModule } from '../configuration/configuration.module';
 import { UsersModule } from '../users/users.module';
 import { AuditModule } from '../audit/audit.module';
 import { ModulesModule } from '../modules/modules.module';
+import { EmailModule } from '../email/email.module';
 import { JwtAuthGuard } from './jwt-auth.guard';
+import { CustomizationModule } from '../customization/customization.module';
 
 @Module({
   imports: [
     ConfigurationModule,
     AuditModule,
     ModulesModule,
+    EmailModule,
+    CustomizationModule,
     forwardRef(() => UsersModule),
   ],
   providers: [AuthService],

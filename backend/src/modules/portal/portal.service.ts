@@ -55,13 +55,21 @@ export class PortalService {
         return page;
     }
 
-    async findBySlug(slug: string, isAdmin = false): Promise<any> {
-        const where: any = { slug };
-        if (!isAdmin) {
-            where.status = PortalPageStatus.PUBLISHED;
-        }
-        const page = await this.pageRepo.findOneBy(where);
+    async findBySlug(slug: string, isAdmin = false, isAuthenticated = false): Promise<any> {
+        const page = await this.pageRepo.findOneBy({ slug });
         if (!page) throw new NotFoundException('portal:errors.pageNotFound');
+
+        if (!isAdmin) {
+            // Se não for admin, a página deve estar publicada
+            if (page.status !== PortalPageStatus.PUBLISHED) {
+                throw new NotFoundException('portal:errors.pageNotFound');
+            }
+
+            // Se não for pública e o usuário não estiver autenticado, bloqueia
+            if (!page.is_public && !isAuthenticated) {
+                throw new NotFoundException('portal:errors.pageNotFound');
+            }
+        }
 
         const sessions = await this.sessionRepo.find({
             where: { page_id: page.id },
@@ -115,6 +123,7 @@ export class PortalService {
 
             if (dto.title) page.title = dto.title;
             if (dto.status) page.status = dto.status;
+            if (dto.is_public !== undefined) page.is_public = dto.is_public;
             await queryRunner.manager.save(page);
 
             if (dto.sessions) {

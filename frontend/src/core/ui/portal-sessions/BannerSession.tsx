@@ -1,5 +1,5 @@
 import React from 'react';
-import { Button } from '../../ui';
+import { Button, RenderHtml } from '../../ui';
 
 interface BannerSessionProps {
     title?: string;
@@ -40,21 +40,19 @@ export const BannerSession: React.FC<BannerSessionProps> = ({
 
             <div className="relative z-10 max-w-3xl mx-auto space-y-6">
                 {title && (
-                    <h2
+                    <RenderHtml
+                        html={title}
                         className="text-4xl md:text-5xl font-bold tracking-tight"
                         style={{ color: titleColor }}
-                    >
-                        {title}
-                    </h2>
+                    />
                 )}
 
                 {description && (
-                    <p
+                    <RenderHtml
+                        html={description}
                         className="text-lg md:text-xl leading-relaxed"
                         style={{ color: descColor }}
-                    >
-                        {description}
-                    </p>
+                    />
                 )}
 
                 {ctaText && (

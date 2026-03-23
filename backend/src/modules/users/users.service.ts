@@ -167,6 +167,7 @@ export class UsersService {
 
     async findOneByUsernameWithPassword(username: string): Promise<User | null> {
         return this.usersRepository.createQueryBuilder('user')
+            .select('user')
             .addSelect('user.passwordHash')
             .addSelect('user.mfaSecret')
             .where('(user.username = :username OR user.personalEmail = :username OR user.corporateEmail = :username)', { username })
@@ -259,6 +260,28 @@ export class UsersService {
         await this.usersRepository.update(userId, {
             mfaEnabled: true,
             mfaSecret: secret,
+        });
+    }
+
+    async setPasswordChangeToken(userId: string, token: string, expires: Date): Promise<void> {
+        await this.usersRepository.update(userId, {
+            passwordChangeToken: token,
+            passwordChangeTokenExpires: expires,
+        });
+    }
+
+    async findOneWithPasswordToken(id: string): Promise<User | null> {
+        return this.usersRepository.createQueryBuilder('user')
+            .addSelect('user.passwordChangeToken')
+            .addSelect('user.passwordChangeTokenExpires')
+            .where('user.id = :id', { id })
+            .getOne();
+    }
+
+    async clearPasswordChangeToken(userId: string): Promise<void> {
+        await this.usersRepository.update(userId, {
+            passwordChangeToken: null as any,
+            passwordChangeTokenExpires: null as any,
         });
     }
 

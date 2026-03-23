@@ -2,6 +2,7 @@ import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards, Req 
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { PortalService } from './portal.service';
 import { PortalAiService } from './portal-ai.service';
+import { Public } from '../auth/public.decorator';
 import { CreatePortalPageDto, UpdatePortalPageDto } from './dto/portal.dto';
 import { PaginationDto } from '../../common/dto/pagination.dto';
 import { PermissionsGuard } from '../../common/guards/permissions.guard';
@@ -10,7 +11,6 @@ import { JwtAuthGuard as AuthGuard } from '../auth/jwt-auth.guard';
 
 @ApiTags('Portal')
 @ApiBearerAuth()
-@UseGuards(AuthGuard, PermissionsGuard)
 @Controller({ path: 'portal', version: '1' })
 export class PortalController {
     constructor(
@@ -19,22 +19,25 @@ export class PortalController {
     ) { }
 
     @Get('pages')
+    @UseGuards(AuthGuard, PermissionsGuard)
     @ApiOperation({ summary: 'List all portal pages' })
     @Permissions('PORTAL_PAGE_VIEW')
     async findAll(@Query() pagination: PaginationDto) {
         return this.portalService.findAll(pagination);
     }
 
+    @Public()
     @Get('pages/:slug')
     @ApiOperation({ summary: 'Get page by slug with sessions and fields' })
-    @Permissions('PORTAL_PAGE_VIEW')
     async findBySlug(@Param('slug') slug: string, @Req() req: any) {
         // Se o usuário tiver permissão de edição, ele pode ver rascunhos (Preview)
         const isAdmin = req.user?.permissions?.includes('PORTAL_PAGE_EDIT') || req.user?.username === 'admin';
-        return this.portalService.findBySlug(slug, isAdmin);
+        const isAuthenticated = !!req.user;
+        return this.portalService.findBySlug(slug, isAdmin, isAuthenticated);
     }
 
     @Get('pages/admin/:id')
+    @UseGuards(AuthGuard, PermissionsGuard)
     @ApiOperation({ summary: 'Get page by ID for admin editor' })
     @Permissions('PORTAL_PAGE_EDIT')
     async findOne(@Param('id') id: string) {
@@ -44,6 +47,7 @@ export class PortalController {
     }
 
     @Post('pages')
+    @UseGuards(AuthGuard, PermissionsGuard)
     @ApiOperation({ summary: 'Create a new portal page' })
     @Permissions('PORTAL_PAGE_EDIT')
     async create(@Body() dto: CreatePortalPageDto, @Req() req: any) {
@@ -51,6 +55,7 @@ export class PortalController {
     }
 
     @Put('pages/:id')
+    @UseGuards(AuthGuard, PermissionsGuard)
     @ApiOperation({ summary: 'Update portal page content and sessions' })
     @Permissions('PORTAL_PAGE_EDIT')
     async update(@Param('id') id: string, @Body() dto: UpdatePortalPageDto, @Req() req: any) {
@@ -58,6 +63,7 @@ export class PortalController {
     }
 
     @Delete('pages/:id')
+    @UseGuards(AuthGuard, PermissionsGuard)
     @ApiOperation({ summary: 'Remove a portal page' })
     @Permissions('PORTAL_PAGE_EDIT')
     async remove(@Param('id') id: string, @Req() req: any) {
@@ -65,6 +71,7 @@ export class PortalController {
     }
 
     @Post('pages/:id/duplicate')
+    @UseGuards(AuthGuard, PermissionsGuard)
     @ApiOperation({ summary: 'Duplicate a portal page' })
     @Permissions('PORTAL_PAGE_EDIT')
     async duplicate(@Param('id') id: string, @Body('slug') newSlug: string, @Req() req: any) {
@@ -72,6 +79,7 @@ export class PortalController {
     }
 
     @Get('pages/:id/json')
+    @UseGuards(AuthGuard, PermissionsGuard)
     @ApiOperation({ summary: 'Get page structure as JSON' })
     @Permissions('PORTAL_PAGE_EDIT')
     async getJson(@Param('id') id: string) {
@@ -79,6 +87,7 @@ export class PortalController {
     }
 
     @Put('pages/:id/json')
+    @UseGuards(AuthGuard, PermissionsGuard)
     @ApiOperation({ summary: 'Update page from JSON structure' })
     @Permissions('PORTAL_PAGE_EDIT')
     async updateJson(@Param('id') id: string, @Body() dto: UpdatePortalPageDto, @Req() req: any) {
@@ -87,6 +96,7 @@ export class PortalController {
     }
 
     @Get('pages/:id/history')
+    @UseGuards(AuthGuard, PermissionsGuard)
     @ApiOperation({ summary: 'Get page history' })
     @Permissions('PORTAL_PAGE_VIEW')
     async getHistory(@Param('id') id: string) {
@@ -94,6 +104,7 @@ export class PortalController {
     }
 
     @Get('history/:id')
+    @UseGuards(AuthGuard, PermissionsGuard)
     @ApiOperation({ summary: 'Get history version detail' })
     @Permissions('PORTAL_PAGE_VIEW')
     async getHistoryVersion(@Param('id') id: string) {
@@ -101,6 +112,7 @@ export class PortalController {
     }
 
     @Post('history/:id/restore')
+    @UseGuards(AuthGuard, PermissionsGuard)
     @ApiOperation({ summary: 'Restore a history version' })
     @Permissions('PORTAL_PAGE_EDIT')
     async restoreVersion(@Param('id') id: string, @Req() req: any) {
@@ -108,6 +120,7 @@ export class PortalController {
     }
 
     @Post('pages/:id/ai-update')
+    @UseGuards(AuthGuard, PermissionsGuard)
     @ApiOperation({ summary: 'Generate page update with AI' })
     @Permissions('PORTAL_PAGE_EDIT')
     async generateAiUpdate(@Param('id') id: string, @Body() body: { instruction: string; currentSessions: any[] }) {

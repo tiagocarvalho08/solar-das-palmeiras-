@@ -20,6 +20,8 @@ import { Sidebar } from './Sidebar';
 import { ConfirmDialog } from './ConfirmDialog';
 import { FontSelector } from './FontSelector';
 import { FileAttachment } from './FileAttachment';
+import { Slider } from './Slider';
+import { RenderHtml } from './RenderHtml';
 
-export { Button, Input, Select, Section, IconSelector, PageHeader, Card, ColorPicker, DatePicker, DataTable, Badge, Tabs, TextArea, AsyncSelect, MultiSelect, Modal, useToast, Checkbox, Sidebar, ConfirmDialog, FontSelector, FileAttachment };
+export { Button, Input, Select, Section, IconSelector, PageHeader, Card, ColorPicker, DatePicker, DataTable, Badge, Tabs, TextArea, AsyncSelect, MultiSelect, Modal, useToast, Checkbox, Sidebar, ConfirmDialog, FontSelector, FileAttachment, Slider, RenderHtml };
 

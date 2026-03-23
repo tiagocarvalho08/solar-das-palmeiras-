@@ -23,6 +23,24 @@ Para subir o ambiente completo (Proxy Nginx + Banco + Backend + Frontend), utili
 docker-compose -f docker-compose.infra.yml -f docker-compose.yml -f docker-compose.override.yml up -d --build
 ```
 
+#### 🔄 Atualização do Ambiente (Recomendado)
+
+Para garantir que todas as migrations e dependências sejam aplicadas corretamente ao atualizar o código, utilize o script de automação na raiz do projeto:
+
+```powershell
+# No PowerShell (Admin), execute:
+powershell -ExecutionPolicy Bypass -File scripts/update_docker.ps1
+```
+
+O script solicitará que você selecione o ambiente desejado:
+- **1**: Core (Admin)
+- **2**: Sandbox
+- **3**: Bravo
+
+> [!IMPORTANT]
+> O uso do script é a forma homologada de atualizar o ambiente, pois ele gerencia o ciclo de vida completo dos containers, executa o build das imagens e valida o estado do banco de dados.
+
+
 #### Acessar a Plataforma:
 - **URL Local**: [http://localhost:8080](http://localhost:8080) (ou via proxy se configurado no hosts)
 - **Credenciais Iniciais**: `admin` / `admin123`
@@ -207,9 +225,45 @@ Se preferir rodar os serviços individualmente:
     ```
 
 
+## 🔄 Changelog Recente (2026-03-14)
+* **Infra:** Correção de HTTPS nos subdomínios (Sandbox/Bravo) e padronização de SSL híbrido, garantindo compatibilidade entre boot local e produção.
+
+## 🔄 Changelog Recente (2026-03-12)
+* **Infra:** Ativado suporte oficial a SSL Let's Encrypt nos ambientes de Sandbox e Bravo em produção.
+* **Portal:** Implementado Menu Mobile responsivo (Drawer) e correção de layout no componente Stats para evitar quebra em telas pequenas.
+* **Drive:** Refinamento do Módulo Drive com suporte a metadados JSONb, rastreamento de usuário por versão, visualização inline e interface de edição.
+* **Portal:** Customização de opacidade para o componente Hero, com controles de overlay e transparência no editor de páginas.
+* **Segurança:** Refatorado `JwtAuthGuard` para priorizar decorador `@Public()` e garantir acesso a arquivos públicos.
+
+## 🔄 Changelog Recente (2026-03-09)
+* **Campanhas:** Correção na confirmação de participantes para limpar automaticamente o campo `observações` após sucesso.
+
+## 🔄 Changelog Recente (2026-03-06)
+* **Backend:** Novo Core Module `background-jobs` (TypeORM persistente + Cron) para delegação assíncrona.
+* **Campanhas:** Refatorado `CampaignParticipantImportService` para enviar e-mails via filas.
+* **Frontend:** Ponto central de administração de rotinas (/background-jobs) com suporte a retry manual de falhas.
+
+## 🔄 Changelog Recente (2026-03-05)
+
+### Refatoração e Arquitetura
+- **Módulos por Cliente**: Introduzida a estrutura `/modules/client` para isolar módulos específicos de clientes (ex: `campaigns`).
+- **Descoberta Recursiva**: Backend agora suporta varredura recursiva de arquivos `module.json`, permitindo organização multinível de módulos preservando a indexação na busca global e sincronização de permissões.
+- **Frontend Consolidation**: Criado `ClientRoutes.tsx` para gerenciar rotas específicas de clientes de forma centralizada.
+
+## 🔄 Changelog Recente (2026-03-03)
+
+### Correções e Melhorias
+- **Segurança & Usuários**:
+    - **Troca de Senha Forçada**: Implementada funcionalidade de "Forçar troca de senha" no cadastro/edição de usuários. Se marcado, o usuário é redirecionado para um fluxo de troca de senha no primeiro login, exigindo validação via token enviado por e-mail.
+    - **Cleanup de Perfil**: Removidas opções obsoletas de "Perfil visível para outros usuários" e "Receber notificações por e-mail" do formulário de usuário para simplificação da interface.
+    - **Estabilidade do Backend**: Resolvido problema crítico de inicialização (`MODULE_NOT_FOUND`) causado por inconsistência no diretório de build.
+
 ## 🔄 Changelog Recente (2026-03-01)
 
 ### Correções e Melhorias
+- **Módulo Campanhas (v1.7.0)**:
+    - **Isolamento de Dados**: Implementada separação total entre importações de Ranking e Participantes. Importar participantes não desativa mais o ranking atual.
+    - **UI Refinada**: Simplificação do `CampaignForm` para foco em dois fluxos distintos (Metas vs Participantes) e integração do processo de importação na tela de monitoramento.
 1.  **Módulo Campanhas (v1.6.0)**:
     - **Vitrine**: Implementado endpoint exclusivo `/api/v1/campaigns/vitrine` consolidando em uma query a totalização de participantes (`COUNT(DISTINCT)`) e alcance percentual da meta via conversões (TypeORM `CAST`).
     - **Customização Reativa**: Vitrine e botões estilizados no React via chaves nativas do sistema no `ThemeContext` (Variáveis raiz corporativas `primaryColor`).
@@ -341,6 +395,21 @@ A aplicação utiliza uma **Arquitetura Modular baseada em Domínios (Feature-ba
 - `audit`: Logs de auditoria.
 - `customization`: Configurações de sistema.
 - `address`, `cost-center`, `organizational-unit`: Cadastros auxiliares.
+- `client/`: Subdiretório para módulos customizados (ex: `campaigns`).
+
+### 📂 Organização de Módulos de Cliente (`/client`)
+
+Para garantir que a plataforma possa evoluir o núcleo (Core) sem sobrescrever customizações específicas de cada cliente, seguimos uma convenção de diretórios:
+
+1.  **Localização**: Módulos específicos de clientes devem ser criados dentro de `src/modules/client/` (tanto no Backend quanto no Frontend).
+2.  **Descoberta Automática**: O Backend utiliza um sistema de varredura recursiva. Qualquer pasta dentro de `modules/` (incluindo subpastas) que contenha um arquivo `module.json` será automaticamente:
+    - Indexada na **Busca Global** (Ctrl+K).
+    - Sincronizada com o sistema de **Permissões (RBAC)**.
+    - Registrada no **Portal de APIs**.
+3.  **Vantagens**:
+    - **Merge facilitado**: Atualizações da branch `sandbox` ou `core` não apagam módulos de cliente, pois eles residem em um path isolado.
+    - **Governança**: Fica claro o que faz parte do produto base e o que é extensão customizada.
+    - **Escalabilidade**: Permite organizar módulos por categorias ou clientes apenas criando novas subpastas.
 
 ## ⚙️ Configuration Module System
 

@@ -8,7 +8,8 @@ export enum PortalFieldType {
     COLOR = 'COLOR',
     FONT = 'FONT',
     JSON = 'JSON',
-    BOOLEAN = 'BOOLEAN'
+    BOOLEAN = 'BOOLEAN',
+    HTML = 'HTML'
 }
 
 @Entity('fields_portal_')

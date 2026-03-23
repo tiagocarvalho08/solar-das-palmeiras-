@@ -68,6 +68,9 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
       PORT: 3000
+      STORAGE_PATH: /app/storage
+    volumes:
+      - drive_data:/app/storage
     command: sh -c "node start.js && node dist/main"
     depends_on:
       eixo_postgres:
@@ -80,7 +83,7 @@ services:
       context: ./frontend
       dockerfile: Dockerfile.prod
       args:
-        VITE_API_URL: https://admin.eixo.localhost/api
+        VITE_API_URL: /api
     container_name: eixo_frontend
     depends_on:
       - eixo_backend
@@ -90,3 +93,6 @@ services:
 networks:
   eixo-gateway:
     external: true
+
+volumes:
+  drive_data:

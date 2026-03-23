@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { loadFont } from '../FontSelector';
+import { RenderHtml } from '../RenderHtml';
 
 interface StatItem {
     number: string;
@@ -30,30 +31,27 @@ export const StatsSession: React.FC<StatsSessionProps> = ({
     }, [numberFont, labelFont]);
 
     return (
-        <section className="py-20 px-4 md:px-8" style={{ backgroundColor: bgColor }}>
+        <section className="py-12 md:py-20 px-4 md:px-8" style={{ backgroundColor: bgColor }}>
             <div className="max-w-7xl mx-auto">
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 text-center">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-12 text-center">
                     {stats.map((stat, index) => (
-                        <div key={index} className="p-4">
-                            <div
-                                className="text-4xl md:text-5xl font-bold mb-2"
-                                style={{ color: numberColor, fontFamily: numberFont }}
-                            >
-                                {stat.number}
-                            </div>
-                            <div
-                                className="text-lg font-medium mb-1"
-                                style={{ color: numberColor, fontFamily: labelFont }}
-                            >
-                                {stat.label}
-                            </div>
+                        <div key={index} className="p-4 flex flex-col items-center">
+                            <RenderHtml
+                                html={stat.number}
+                                className="text-4xl md:text-5xl font-bold mb-2 break-words"
+                                style={{ color: numberColor, fontFamily: numberFont } as any}
+                            />
+                            <RenderHtml
+                                html={stat.label}
+                                className="text-lg font-medium mb-1 break-words"
+                                style={{ color: numberColor, fontFamily: labelFont } as any}
+                            />
                             {stat.description && (
-                                <p
-                                    className="text-sm"
-                                    style={{ color: labelColor, fontFamily: labelFont }}
-                                >
-                                    {stat.description}
-                                </p>
+                                <RenderHtml
+                                    html={stat.description}
+                                    className="text-sm opacity-90"
+                                    style={{ color: labelColor, fontFamily: labelFont } as any}
+                                />
                             )}
                         </div>
                     ))}

@@ -2,6 +2,33 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
+### 🔄 Changelog Recente (2026-03-14)
+* **Infra:** Suporte a certificados SSL específicos por domínio no build do proxy e links simbólicos para desenvolvimento local.
+
+### 🔄 Changelog Recente (2026-03-12)
+* **Portal:** Novo Menu Mobile (Drawer) com submenus expansíveis e ajuste de responsividade no componente Stats.
+* **Drive:** Implementação de Modal de Edição, coluna de audit/usuário no histórico e links de visualização inline.
+* **Portal:** Novo controle de opacidade no componente Hero e renderização automática de campos Boolean e Slider no PageEditor.
+
+### 🔄 Changelog Recente (2026-03-09)
+* Correção de fluxo: Garantia visual de que observações de erro de importação são removidas após a confirmação bem sucedida do participante.
+
+### 🔄 Changelog Recente (2026-03-06)
+* Monitoramento de `Background Jobs` no Frontend (React nativo - Fetch puro sem react-query).
+
+### 🔄 Changelog Recente (v1.9.0)
+- **Arquitetura Modular**: Implementada separação de módulos por cliente em `/modules/client`.
+- **Roteamento**: Centralização de rotas de cliente no novo componente `ClientRoutes.tsx` para melhor organização e escalabilidade.
+- **Refatoração**: Movimentação do módulo `campaigns` para a estrutura de cliente.
+
+### 🔄 Changelog Recente (v1.8.0)
+- **Login**: Novo fluxo de troca de senha forçada integrado ao processo de autenticação.
+- **Usuários**: Simplificação do formulário com remoção de campos de privacidade obsoletos.
+
+### 🔄 Changelog Recente (v1.7.0)
+- **Campanhas - UI/UX**: Reestruturação da barra de ações do formulário de campanha com foco em "Ranking" e "Participantes".
+- **Monitoramento**: Integração direta do fluxo de importação na tela de monitoramento de participantes, reduzindo a complexidade de navegação.
+
 ### 🔄 Changelog Recente (v1.6.0)
 - **Campanhas**: Criada nova página "Vitrine de Campanhas" listando o status, informações temporais de abertura e métricas de desempenho dos participantes e progressão de meta geral de forma unificada (`CampaignVitrinePage`).
 

@@ -25,6 +25,32 @@
 
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
+### 🔄 Changelog Recente (2026-03-14)
+* **Infra:** Melhoria na governança de SSL via caminhos padronizados e suporte a certificados Let's Encrypt por domínio.
+
+### 🔄 Changelog Recente (2026-03-12)
+* **Drive:** Suporte a metadados JSON, auditoria de usuário em versões e download inline.
+* **Segurança:** Refatoração do `JwtAuthGuard` para priorizar `@Public()` e garantir acesso a rotas públicas.
+
+### 🔄 Changelog Recente (2026-03-09)
+* **Campanhas:** Limpeza do campo `observations` na entidade `CampaignGoal` ao processar a confirmação de dados com sucesso.
+
+### 🔄 Changelog Recente (2026-03-06)
+* Módulo `background-jobs` com TypeORM e `@nestjs/schedule` para processamento assíncrono. Resolução do engarrafamento no envio de e-mails em lote.
+
+### 🔄 Changelog Recente (v1.9.0)
+- **Módulos por Cliente**: Implementado suporte a varredura recursiva de `module.json` no `ModulesService` e `PermissionsSyncService`. Isso permite organizar módulos em subdiretórios (ex: `src/modules/client/campaigns`) sem perder a integração com a busca global e RBAC.
+- **Refatoração**: Migração do módulo `campaigns` para a nova estrutura de cliente.
+
+### 🔄 Changelog Recente (v1.8.0)
+- **Segurança**: Implementada lógica de troca de senha obrigatória via token de e-mail (`forcePasswordReset`).
+- **Usuários**: Corrigida busca de usuários para garantir retorno da flag de troca de senha.
+- **Correção de Infra**: Limpeza de cache de build para resolver erro de carregamento de módulos.
+
+### 🔄 Changelog Recente (v1.7.0)
+- **Campanhas - Isolamento**: Otimização dos serviços `CampaignGoalsService` e `CampaignParticipantImportService` para garantir que importações de tipos diferentes não se desativem.
+- **Ranking**: Adicionado filtro de exclusão no `getActiveRanking` para impedir que logs de importação de participantes poluam o ranking de metas.
+
 ### 🔄 Changelog Recente (v1.6.0)
 - **Campanhas - Vitrine API**: Adicionado endpoint e método em service via TypeORM QueryBuilder (`getVitrineCampaigns`) para agregar performance e visualizações unificadas dos cards de campanha com `%` de meta de forma virtualizada (sem alterar `campaign.entity`).
 
