@@ -8,13 +8,13 @@ Write-Host "🌐 Creating Shared Network (eixo-gateway)..."
 docker network create eixo-gateway
 
 Write-Host "🚀 Starting CORE Services (Database, Backend, Frontend, Nginx)..."
-docker compose -f docker-compose.core.yml up -d --build
+docker compose -f infra/docker/docker-compose.core.yml up -d --build
 
 Write-Host "⏳ Waiting for database to be ready..."
 Start-Sleep -Seconds 10
 
 Write-Host "🚀 Starting CLIENT 1 Services..."
-docker compose -f docker-compose.client1.yml up -d --build
+docker compose -f infra/docker/docker-compose.client1.yml up -d --build
 
 Write-Host "✅ Deployment Simulation Complete!"
 Write-Host "👉 Admin: https://localhost (Accept self-signed cert)"

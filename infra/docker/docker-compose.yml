@@ -15,10 +15,12 @@ services:
       - postgres_data_v2:/var/lib/postgresql/data
 
   backend:
-    build: ./backend
+    build:
+      context: ../../backend
+      dockerfile: ../infra/docker/backend.Dockerfile
     container_name: eixo_backend
     volumes:
-      - ./backend:/app
+      - ../../backend:/app
       - /app/node_modules
       - drive_data:/app/storage
     command: sh -c "npm install && npm run migration:run && npm run start:dev"
@@ -39,13 +41,15 @@ services:
     restart: always
 
   frontend:
-    build: ./frontend
+    build:
+      context: ../../frontend
+      dockerfile: ../infra/docker/frontend.Dockerfile
     container_name: eixo_frontend
     ports:
       - "8080:80"
       - "8443:443"
     volumes:
-      - ./frontend/ssl:/etc/nginx/ssl
+      - ../../frontend/ssl:/etc/nginx/ssl
     depends_on:
       - backend
     restart: always
