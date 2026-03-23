@@ -230,6 +230,7 @@ Se preferir rodar os serviços individualmente:
 
 ## 🔄 Changelog Recente (2026-03-12)
 * **Infra:** Ativado suporte oficial a SSL Let's Encrypt nos ambientes de Sandbox e Bravo em produção.
+* **Estabilidade:** Otimizado processo de boot e sincronização de APIs para evitar sobrecarga do loop de eventos (Self-DOS).
 * **Bug Fix:** Corrigido erro de sincronização de APIs no módulo Background Jobs (Enum de ambiente e URLs internas).
 * **Portal:** Implementado Menu Mobile responsivo (Drawer) e correção de layout no componente Stats para evitar quebra em telas pequenas.
 * **Drive:** Refinamento do Módulo Drive com suporte a metadados JSONb, rastreamento de usuário por versão, visualização inline e interface de edição.

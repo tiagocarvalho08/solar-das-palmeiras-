@@ -245,13 +245,19 @@ export class ApisService implements OnModuleInit {
         });
     }
 
-    private async parseOpenApi(url: string, retries = 5): Promise<any[]> {
+    private async parseOpenApi(url: string, retries = 2): Promise<any[]> {
         let lastError: Error | null = null;
 
         for (let i = 0; i < retries; i++) {
             try {
                 this.logger.log(`Tentativa ${i + 1} de baixar especificação de ${url}...`);
-                const response = await fetch(url);
+                
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 5000); // 5s timeout
+
+                const response = await fetch(url, { signal: controller.signal });
+                clearTimeout(timeoutId);
+
                 if (!response.ok) {
                     throw new Error(`HTTP ${response.status}: ${response.statusText}`);
                 }
@@ -328,8 +334,8 @@ export class ApisService implements OnModuleInit {
             } catch (error) {
                 lastError = error;
                 this.logger.warn(`Tentativa ${i + 1} de importar Swagger de ${url} falhou: ${error.message}`);
-                // Wait 10 seconds before next retry to allow server to start
-                await new Promise(resolve => setTimeout(resolve, 10000));
+                // Wait 5 seconds before next retry
+                await new Promise(resolve => setTimeout(resolve, 5000));
             }
         }
 

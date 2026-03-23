@@ -149,7 +149,7 @@ export class ModulesService implements OnModuleInit {
                 }
 
                 if (moduleDef.id && moduleDef.key) {
-                    const syncDelay = 20000 + (moduleIndex * 5000);
+                    const syncDelay = 60000 + (moduleIndex * 10000);
                     await this.registerModule(moduleDef, readmeContent, syncDelay);
                     scannedKeys.push(moduleDef.key);
                     moduleIndex++;
