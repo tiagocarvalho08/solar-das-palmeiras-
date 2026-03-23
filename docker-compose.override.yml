@@ -1,9 +1,7 @@
 services:
   nginx-proxy:
     volumes:
-      - ./nginx-proxy-v2.conf:/etc/nginx/conf.d/default.conf:ro
-      - ./frontend/ssl/nginx-selfsigned.crt:/etc/nginx/ssl/admin.eixotech.com.br/fullchain.pem:ro
-      - ./frontend/ssl/nginx-selfsigned.key:/etc/nginx/ssl/admin.eixotech.com.br/privkey.pem:ro
+      - ./nginx-proxy-frontend-only.conf:/etc/nginx/conf.d/default.conf:ro
 
   postgres:
     networks:
@@ -13,6 +11,8 @@ services:
 
   backend:
     container_name: eixo_backend
+    environment:
+      DB_NAME: platform_db
     networks:
       eixo-gateway:
         aliases:

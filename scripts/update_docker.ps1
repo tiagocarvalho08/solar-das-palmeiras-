@@ -37,6 +37,11 @@ switch ($Ambiente) {
     }
 }
 
+# Inclui o override se existir na raiz (necessário para ambiente local)
+if (Test-Path "docker-compose.override.yml") {
+    $ComposeFiles += @("-f", "docker-compose.override.yml")
+}
+
 # Executa o comando de atualização
 Write-Host "Executando: docker-compose $($ComposeFiles -join ' ') up -d --build" -ForegroundColor Gray
 docker-compose @ComposeFiles up -d --build
