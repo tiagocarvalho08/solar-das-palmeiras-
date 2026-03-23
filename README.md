@@ -10,9 +10,9 @@ O projeto está configurado para rodar preferencialmente via **Docker**, garanti
 
 O ambiente local foi segregado em stacks independentes para permitir flexibilidade total e evitar conflitos:
 
-1.  **Infra (`docker-compose.infra.yml`)**: Base compartilhada (Proxy Nginx + PostgreSQL Multi-DB).
-2.  **Admin / Core (`docker-compose.admin.yml`)**: O painel administrativo principal.
-3.  **Sandbox (`docker-compose.sandbox.yml`)**: Ambiente de testes isolado.
+1.  **Infra (`infra/docker/docker-compose.infra.yml`)**: Base compartilhada (Proxy Nginx + PostgreSQL Multi-DB).
+2.  **Admin / Core (`infra/docker/docker-compose.admin.yml`)**: O painel administrativo principal.
+3.  **Sandbox (`infra/docker/docker-compose.sandbox.yml`)**: Ambiente de testes isolado.
 
 #### Como Iniciar
 
@@ -54,8 +54,8 @@ O projeto migrou para uma estratégia de **Baseline Único (V0)**. Todas as migr
 #### Resetar Ambiente do Zero
 Se precisar limpar tudo e recomeçar (Cuidado: perda de dados):
 ```bash
-docker-compose -f docker-compose.infra.yml -f docker-compose.yml -f docker-compose.override.yml down -v
-docker-compose -f docker-compose.infra.yml -f docker-compose.yml -f docker-compose.override.yml up -d --build
+docker-compose -f infra/docker/docker-compose.infra.yml -f infra/docker/docker-compose.yml -f infra/docker/docker-compose.override.yml down -v
+docker-compose -f infra/docker/docker-compose.infra.yml -f infra/docker/docker-compose.yml -f infra/docker/docker-compose.override.yml up -d --build
 ```
 
 ---
@@ -109,9 +109,9 @@ A plataforma Eixo utiliza uma arquitetura **multi-cliente** onde cada cliente po
 ├── client1/                        # git clone (branch: client1)
 │   ├── backend/
 │   └── frontend/
-├── docker-compose.prod.yml         # Orquestra todos os serviços
-├── nginx-proxy-v2.conf             # Roteamento por subdomínio
-├── nginx-proxy.Dockerfile          # Build do container proxy
+├── infra/docker/docker-compose.prod.yml         # Orquestra todos os serviços
+├── infra/nginx/nginx-proxy-v2.conf             # Roteamento por subdomínio
+├── infra/nginx/nginx-proxy.Dockerfile          # Build do container proxy
 ├── scripts/
 │   └── init-multiple-dbs.sh        # Cria bancos de clientes automaticamente
 └── postgres_data/                  # Volume persistente do PostgreSQL
@@ -129,7 +129,7 @@ git checkout -b cliente2
 
 #### 2. Criar Configuração Docker
 ```bash
-cp docker-compose.sandbox.yml docker-compose.cliente2.yml
+cp infra/docker/docker-compose.sandbox.yml infra/docker/docker-compose.cliente2.yml
 ```
 Substituir `sandbox` por `cliente2` em: container names, DB_NAME, FRONTEND_URL, VITE_API_URL.
 
@@ -139,7 +139,7 @@ cp .github/workflows/deploy-sandbox.yml .github/workflows/deploy-cliente2.yml
 ```
 Substituir: branch trigger, diretório EC2 (`/opt/eixo-cliente2`), arquivo compose.
 
-#### 4. Atualizar Nginx (`nginx-proxy-v2.conf`)
+#### 4. Atualizar Nginx (`infra/nginx/nginx-proxy-v2.conf`)
 Adicionar um novo `server` block para o subdomínio do cliente. Use o bloco do BRAVO como modelo.
 
 #### 5. Atualizar Core (Banco de Dados)
@@ -198,7 +198,7 @@ O deploy é automatizado via **GitHub Actions**. Ao fazer **merge para a branch 
 
 2. Inicie os containers:
    ```bash
-   docker-compose -f docker-compose.prod.yml up -d --build
+   docker-compose -f infra/docker/docker-compose.prod.yml up -d --build
    ```
 
 3. Acesse:

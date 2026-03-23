@@ -8,8 +8,8 @@ services:
   # ---------------------------------------------------------------------------
   nginx-proxy:
     build:
-      context: .
-      dockerfile: nginx-proxy.Dockerfile
+      context: ../../
+      dockerfile: infra/nginx/nginx-proxy.Dockerfile
     container_name: nginx-proxy
     ports:
       - "80:80"
@@ -20,8 +20,8 @@ services:
     networks:
       - eixo-gateway
     volumes:
-      - ./nginx-proxy-v2.conf:/etc/nginx/conf.d/default.conf:ro
-      - ./frontend/ssl:/etc/nginx/ssl:ro
+      - ../../infra/nginx/nginx-proxy-v2.conf:/etc/nginx/conf.d/default.conf:ro
+      - ../../frontend/ssl:/etc/nginx/ssl:ro
       - /etc/letsencrypt:/etc/letsencrypt:ro
       - /var/www/certbot:/var/www/certbot:ro
 
@@ -37,8 +37,8 @@ services:
       POSTGRES_DB: ${DB_NAME}
       POSTGRES_MULTIPLE_DATABASES: sandbox_db,bravo_db
     volumes:
-      - ./postgres_data:/var/lib/postgresql/data
-      - ./scripts/init-multiple-dbs.sh:/docker-entrypoint-initdb.d/init-multiple-dbs.sh
+      - ../../infra/postgres_data:/var/lib/postgresql/data
+      - ../../scripts/init-multiple-dbs.sh:/docker-entrypoint-initdb.d/init-multiple-dbs.sh
     networks:
       - eixo-gateway
     healthcheck:
@@ -52,8 +52,8 @@ services:
   # ---------------------------------------------------------------------------
   eixo_backend:
     build:
-      context: ./backend
-      dockerfile: Dockerfile.prod
+      context: ../../backend
+      dockerfile: ../infra/docker/backend.Dockerfile.prod
     container_name: eixo_backend
     environment:
       NODE_ENV: production
@@ -71,7 +71,7 @@ services:
       STORAGE_PATH: /app/storage
     volumes:
       - drive_data:/app/storage
-    command: sh -c "node start.js && node dist/main"
+    command: sh -c "node scripts/start.js && node dist/main"
     depends_on:
       eixo_postgres:
         condition: service_healthy
@@ -80,8 +80,8 @@ services:
 
   eixo_frontend:
     build:
-      context: ./frontend
-      dockerfile: Dockerfile.prod
+      context: ../../frontend
+      dockerfile: ../infra/docker/frontend.Dockerfile.prod
       args:
         VITE_API_URL: /api
     container_name: eixo_frontend
@@ -92,6 +92,7 @@ services:
 
 networks:
   eixo-gateway:
+    name: eixo-gateway
     external: true
 
 volumes:
