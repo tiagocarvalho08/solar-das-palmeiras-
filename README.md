@@ -10,9 +10,9 @@ O projeto está configurado para rodar preferencialmente via **Docker**, garanti
 
 O ambiente local foi segregado em stacks independentes para permitir flexibilidade total e evitar conflitos:
 
-1.  **Infra (`docker-compose.infra.yml`)**: Base compartilhada (Proxy Nginx + PostgreSQL Multi-DB).
-2.  **Admin / Core (`docker-compose.admin.yml`)**: O painel administrativo principal.
-3.  **Sandbox (`docker-compose.sandbox.yml`)**: Ambiente de testes isolado.
+1.  **Infra (`infra/docker/docker-compose.infra.yml`)**: Base compartilhada (Proxy Nginx + PostgreSQL Multi-DB).
+2.  **Admin / Core (`infra/docker/docker-compose.admin.yml`)**: O painel administrativo principal.
+3.  **Sandbox (`infra/docker/docker-compose.sandbox.yml`)**: Ambiente de testes isolado.
 
 #### Como Iniciar
 
@@ -47,6 +47,57 @@ O script solicitará que você selecione o ambiente desejado:
 
 ---
 
+### 📦 Módulos de Cliente (`\client\`)
+
+O diretório `\client\` na raiz do projeto contém módulos **específicos de cliente** que são isolados do Core da plataforma. Essa separação permite que customizações de clientes sejam versionadas e mantidas de forma independente.
+
+#### Estrutura
+
+```
+client/
+├── backend/
+│   └── modules/
+│       └── campaigns/          # Módulo de Campanhas BRAVO
+│           ├── campaigns.module.ts
+│           ├── campaign.entity.ts
+│           ├── campaigns.service.ts
+│           ├── campaigns.controller.ts
+│           ├── migrations/
+│           ├── jobs/
+│           ├── dto/
+│           ├── entities/
+│           └── module.json      # Manifesto de descoberta dinâmica
+└── frontend/
+    └── modules/
+        └── campaigns/          # UI do módulo de Campanhas
+            ├── CampaignsModule.tsx
+            ├── api/
+            ├── ui/
+            └── i18n/
+```
+
+#### Como Funciona: Overlay via Docker
+
+Os arquivos de cliente ficam **fisicamente** em `\client\`, mas durante o build/execução são **montados/copiados** para `src/modules/client/` dentro do container. Isso preserva todos os imports relativos originais sem nenhuma alteração no código do módulo.
+
+| Ambiente | Mecanismo | Detalhes |
+|:--|:--|:--|
+| **Produção (Build)** | `COPY` no Dockerfile | `COPY client/backend/modules/ src/modules/client/` |
+| **Dev Local (Docker)** | Volume mount | `../../client/backend/modules:/app/src/modules/client` |
+
+#### Pontos de Integração
+
+Para adicionar um novo módulo de cliente, registre-o em **3 arquivos** do Core:
+
+1. **Backend** — `backend/src/modules/client-registry.ts`: Importar o Module e Entity
+2. **Frontend** — `frontend/src/modules/ClientRoutes.tsx`: Adicionar `<Route>` com o componente
+3. **Frontend** — `frontend/src/core/i18n/config.ts`: Registrar o namespace de traduções
+
+> [!IMPORTANT]
+> Os módulos de cliente **NÃO devem** ser colocados diretamente em `backend/src/modules/` ou `frontend/src/modules/`. Eles devem residir em `\client\` e serão integrados automaticamente pelo Docker.
+
+---
+
 ### 🗄️ Banco de Dados V0 (Global Baseline)
 
 O projeto migrou para uma estratégia de **Baseline Único (V0)**. Todas as migrations legadas foram consolidadas para garantir integridade.
@@ -54,8 +105,8 @@ O projeto migrou para uma estratégia de **Baseline Único (V0)**. Todas as migr
 #### Resetar Ambiente do Zero
 Se precisar limpar tudo e recomeçar (Cuidado: perda de dados):
 ```bash
-docker-compose -f docker-compose.infra.yml -f docker-compose.yml -f docker-compose.override.yml down -v
-docker-compose -f docker-compose.infra.yml -f docker-compose.yml -f docker-compose.override.yml up -d --build
+docker-compose -f infra/docker/docker-compose.infra.yml -f infra/docker/docker-compose.yml -f infra/docker/docker-compose.override.yml down -v
+docker-compose -f infra/docker/docker-compose.infra.yml -f infra/docker/docker-compose.yml -f infra/docker/docker-compose.override.yml up -d --build
 ```
 
 ---
@@ -109,9 +160,9 @@ A plataforma Eixo utiliza uma arquitetura **multi-cliente** onde cada cliente po
 ├── client1/                        # git clone (branch: client1)
 │   ├── backend/
 │   └── frontend/
-├── docker-compose.prod.yml         # Orquestra todos os serviços
-├── nginx-proxy-v2.conf             # Roteamento por subdomínio
-├── nginx-proxy.Dockerfile          # Build do container proxy
+├── infra/docker/docker-compose.prod.yml         # Orquestra todos os serviços
+├── infra/nginx/nginx-proxy-v2.conf             # Roteamento por subdomínio
+├── infra/nginx/nginx-proxy.Dockerfile          # Build do container proxy
 ├── scripts/
 │   └── init-multiple-dbs.sh        # Cria bancos de clientes automaticamente
 └── postgres_data/                  # Volume persistente do PostgreSQL
@@ -129,7 +180,7 @@ git checkout -b cliente2
 
 #### 2. Criar Configuração Docker
 ```bash
-cp docker-compose.sandbox.yml docker-compose.cliente2.yml
+cp infra/docker/docker-compose.sandbox.yml infra/docker/docker-compose.cliente2.yml
 ```
 Substituir `sandbox` por `cliente2` em: container names, DB_NAME, FRONTEND_URL, VITE_API_URL.
 
@@ -139,7 +190,7 @@ cp .github/workflows/deploy-sandbox.yml .github/workflows/deploy-cliente2.yml
 ```
 Substituir: branch trigger, diretório EC2 (`/opt/eixo-cliente2`), arquivo compose.
 
-#### 4. Atualizar Nginx (`nginx-proxy-v2.conf`)
+#### 4. Atualizar Nginx (`infra/nginx/nginx-proxy-v2.conf`)
 Adicionar um novo `server` block para o subdomínio do cliente. Use o bloco do BRAVO como modelo.
 
 #### 5. Atualizar Core (Banco de Dados)
@@ -198,7 +249,7 @@ O deploy é automatizado via **GitHub Actions**. Ao fazer **merge para a branch 
 
 2. Inicie os containers:
    ```bash
-   docker-compose -f docker-compose.prod.yml up -d --build
+   docker-compose -f infra/docker/docker-compose.prod.yml up -d --build
    ```
 
 3. Acesse:
@@ -225,11 +276,17 @@ Se preferir rodar os serviços individualmente:
     ```
 
 
+## 🔄 Changelog Recente (2026-03-26)
+* **Campanhas (Cliente Bravo):** Implementado layout imersivo fullscreen para o Ranking com suporte a imagem de logo da campanha em largura total, novo campo para definição de texto customizado no rodapé da página.
+* **Campanhas (Regras de Cálculo):** Progressão de Ranking atualizada para cálculo Meta - GAP (limitado 0-100), e barra de ferramentas flutuante de impressão ajustada.
+
 ## 🔄 Changelog Recente (2026-03-14)
 * **Infra:** Correção de HTTPS nos subdomínios (Sandbox/Bravo) e padronização de SSL híbrido, garantindo compatibilidade entre boot local e produção.
 
 ## 🔄 Changelog Recente (2026-03-12)
 * **Infra:** Ativado suporte oficial a SSL Let's Encrypt nos ambientes de Sandbox e Bravo em produção.
+* **Estabilidade:** Otimizado processo de boot e sincronização de APIs para evitar sobrecarga do loop de eventos (Self-DOS).
+* **Bug Fix:** Corrigido erro de sincronização de APIs no módulo Background Jobs (Enum de ambiente e URLs internas).
 * **Portal:** Implementado Menu Mobile responsivo (Drawer) e correção de layout no componente Stats para evitar quebra em telas pequenas.
 * **Drive:** Refinamento do Módulo Drive com suporte a metadados JSONb, rastreamento de usuário por versão, visualização inline e interface de edição.
 * **Portal:** Customização de opacidade para o componente Hero, com controles de overlay e transparência no editor de páginas.
@@ -395,21 +452,20 @@ A aplicação utiliza uma **Arquitetura Modular baseada em Domínios (Feature-ba
 - `audit`: Logs de auditoria.
 - `customization`: Configurações de sistema.
 - `address`, `cost-center`, `organizational-unit`: Cadastros auxiliares.
-- `client/`: Subdiretório para módulos customizados (ex: `campaigns`).
 
-### 📂 Organização de Módulos de Cliente (`/client`)
+### 📂 Organização de Módulos de Cliente (\client)
 
-Para garantir que a plataforma possa evoluir o núcleo (Core) sem sobrescrever customizações específicas de cada cliente, seguimos uma convenção de diretórios:
+Para garantir que a plataforma possa evoluir o núcleo (Core) sem sobrescrever customizações específicas de cada cliente, seguimos uma convenção de diretórios isolados na raiz:
 
-1.  **Localização**: Módulos específicos de clientes devem ser criados dentro de `src/modules/client/` (tanto no Backend quanto no Frontend).
-2.  **Descoberta Automática**: O Backend utiliza um sistema de varredura recursiva. Qualquer pasta dentro de `modules/` (incluindo subpastas) que contenha um arquivo `module.json` será automaticamente:
+1.  **Localização**: Módulos específicos de clientes devem ser criados dentro de `\client\backend\modules\` e `\client\frontend\modules\` na raiz do projeto.
+2.  **Descoberta Automática**: O Backend utiliza um sistema de varredura recursiva que inclui a pasta de cliente. Qualquer subpasta que contenha um arquivo `module.json` será automaticamente:
     - Indexada na **Busca Global** (Ctrl+K).
     - Sincronizada com o sistema de **Permissões (RBAC)**.
     - Registrada no **Portal de APIs**.
 3.  **Vantagens**:
-    - **Merge facilitado**: Atualizações da branch `sandbox` ou `core` não apagam módulos de cliente, pois eles residem em um path isolado.
+    - **Merge facilitado**: Atualizações da branch `sandbox` ou `core` não apagam módulos de cliente, pois eles residem em um path isolado fora da árvore do core.
     - **Governança**: Fica claro o que faz parte do produto base e o que é extensão customizada.
-    - **Escalabilidade**: Permite organizar módulos por categorias ou clientes apenas criando novas subpastas.
+    - **Escalabilidade**: Permite organizar módulos por categorias ou clientes apenas criando novas subpastas em `\client`.
 
 ## ⚙️ Configuration Module System
 

@@ -55,7 +55,7 @@ done
 echo ""
 echo "==== 5. Reiniciando Nginx ===="
 # Sobe o container via compose para garantir volumes e configs novas
-cd /opt/eixo-core && sudo docker compose -f docker-compose.core.yml up -d nginx-proxy
+cd /opt/eixo-core && sudo docker compose -f infra/docker/docker-compose.core.yml up -d nginx-proxy
 
 echo ""
 echo "==== 6. Configurando renovação automática ===="

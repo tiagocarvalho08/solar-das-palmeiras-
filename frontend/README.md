@@ -2,6 +2,9 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
+### 🔄 Changelog Recente (2026-03-26)
+* **Campanhas (Cliente Bravo):** Novo layout imersivo para tela de Ranking com imagem fullscreen, botão flutuante para exportação de imagem nativa, e regra de meta dinâmica (Meta - GAP).
+
 ### 🔄 Changelog Recente (2026-03-14)
 * **Infra:** Suporte a certificados SSL específicos por domínio no build do proxy e links simbólicos para desenvolvimento local.
 

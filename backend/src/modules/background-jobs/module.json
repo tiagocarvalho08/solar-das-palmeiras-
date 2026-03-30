@@ -33,12 +33,12 @@
             "name": "Background Jobs API",
             "description": "Gerenciamento e monitoramento de Filas / Background Jobs.",
             "type": "interna",
-            "baseUrl": "http://backend:3000/api",
-            "swaggerUrl": "http://backend:3000/docs-json",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
             "version": "v1",
             "system": "Bravo Core",
             "businessDomain": "Infraestrutura",
-            "environment": "Produção",
+            "environment": "prod",
             "status": "ativa"
         }
     ]
