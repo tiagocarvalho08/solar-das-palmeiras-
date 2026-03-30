@@ -3,8 +3,8 @@ version: '3.8'
 services:
   nginx-proxy:
     build:
-      context: .
-      dockerfile: nginx-proxy.Dockerfile
+      context: ../../
+      dockerfile: infra/nginx/nginx-proxy.Dockerfile
     container_name: nginx-proxy
     ports:
       - "80:80"
@@ -26,14 +26,14 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data_local:/var/lib/postgresql/data
-      - ./scripts/init-multiple-dbs.sh:/docker-entrypoint-initdb.d/init-multiple-dbs.sh
+      - ../../scripts/init-multiple-dbs.sh:/docker-entrypoint-initdb.d/init-multiple-dbs.sh
     networks:
       - eixo-gateway
 
 networks:
   eixo-gateway:
     name: eixo-gateway
-    driver: bridge
+    external: true
 
 volumes:
   postgres_data_local:

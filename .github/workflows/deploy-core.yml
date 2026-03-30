@@ -17,6 +17,8 @@ jobs:
         username: ${{ secrets.USERNAME }}
         key: ${{ secrets.EC2_SSH_KEY }}
         script: |
+          set -e
+
           # 0. AGGRESSIVE CLEANUP (Prevent "No space left on device")
           echo "==== 0. CLEANING DISK SPACE BEFORE START ===="
           docker system prune -af --volumes || true
@@ -62,7 +64,7 @@ jobs:
 
           # 3. CREATE ENV FILE
           # This file contains sensitive data and is not committed to git
-          cat <<EOF > .env
+          cat <<EOF > infra/docker/.env
           NODE_ENV=production
           DB_HOST=eixo_postgres
           DB_PORT=5432
@@ -84,19 +86,19 @@ jobs:
 
           # 4. REBUILD & DEPLOY (one service at a time to save disk)
           echo "==== 4a. BUILD NGINX-PROXY ===="
-          docker compose -f docker-compose.core.yml build nginx-proxy
+          docker compose -f infra/docker/docker-compose.core.yml build nginx-proxy
           docker builder prune -af || true
           
           echo "==== 4b. BUILD BACKEND ===="
-          docker compose -f docker-compose.core.yml build eixo_backend
+          docker compose -f infra/docker/docker-compose.core.yml build eixo_backend
           docker builder prune -af || true
           
           echo "==== 4c. BUILD FRONTEND ===="
-          docker compose -f docker-compose.core.yml build eixo_frontend
+          docker compose -f infra/docker/docker-compose.core.yml build eixo_frontend
           docker builder prune -af || true
           
           echo "==== 4d. START ALL CONTAINERS ===="
-          docker compose -f docker-compose.core.yml up -d --remove-orphans
+          docker compose -f infra/docker/docker-compose.core.yml up -d --remove-orphans
           
           # Final cleanup
           docker system prune -f

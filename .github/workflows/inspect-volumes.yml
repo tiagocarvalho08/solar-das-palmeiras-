@@ -1,0 +1,33 @@
+name: Inspect EC2 Volumes
+
+on:
+  push:
+    branches:
+      - client-bravo-260324-ranking-ajustes
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Inspect via SSH
+      uses: appleboy/ssh-action@v1.0.3
+      with:
+        host: ${{ secrets.HOST_DNS }}
+        username: ${{ secrets.USERNAME }}
+        key: ${{ secrets.EC2_SSH_KEY }}
+        script: |
+          echo "==== 🐳 1. ALL CONTAINERS ===="
+          docker ps -a --format "table {{.Names}}\t{{.Status}}\t{{.Image}}"
+          
+          echo "==== 💾 2. ALL VOLUMES ===="
+          docker volume ls
+          
+          echo "==== 🔍 3. INSPECT BRAVO BACKEND MOUNTS ===="
+          docker inspect bravo_backend --format '{{json .Mounts}}' | jq . || echo "bravo_backend not found"
+          
+          echo "==== 🔍 4. INSPECT EIXO BACKEND MOUNTS ===="
+          docker inspect eixo_backend --format '{{json .Mounts}}' | jq . || echo "eixo_backend not found"
+
+          echo "==== 📁 5. LIST STORAGE CONTENTS ===="
+          docker exec bravo_backend ls -R /app/storage 2>/dev/null || echo "Could not list bravo_backend storage"
+          docker exec eixo_backend ls -R /app/storage 2>/dev/null || echo "Could not list eixo_backend storage"

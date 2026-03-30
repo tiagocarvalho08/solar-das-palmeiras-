@@ -25,6 +25,9 @@
 
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
+### 🔄 Changelog Recente (2026-03-26)
+* **Campanhas:** Adicionado campo `rankingCustomText` nas entidades e endpoints do Ranking de Campanhas (Cliente Bravo).
+
 ### 🔄 Changelog Recente (2026-03-14)
 * **Infra:** Melhoria na governança de SSL via caminhos padronizados e suporte a certificados Let's Encrypt por domínio.
 

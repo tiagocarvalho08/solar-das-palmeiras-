@@ -1,20 +1,20 @@
 version: '3.8'
 
 services:
-  sandbox_backend:
+  bravo_backend:
     build:
-      context: ./backend
-      dockerfile: Dockerfile.prod
-    container_name: sandbox_backend
+      context: ../../
+      dockerfile: infra/docker/backend.Dockerfile.prod
+    container_name: bravo_backend
     environment:
       NODE_ENV: production
       DB_HOST: eixo_postgres
       DB_PORT: 5432
       DB_USER: ${DB_USER:-admin}
       DB_PASSWORD: ${DB_PASSWORD:-password}
-      DB_NAME: ${DB_NAME:-sandbox_db}
+      DB_NAME: ${DB_NAME:-bravo_db}
       JWT_SECRET: ${JWT_SECRET:-super-secret}
-      FRONTEND_URL: https://sandbox.eixotech.com.br
+      FRONTEND_URL: https://bravo.eixotech.com.br
       BACKEND_INTERNAL_URL: http://localhost:3000
       PORT: 3000
       STORAGE_PATH: /app/storage
@@ -22,15 +22,15 @@ services:
       - drive_data:/app/storage
     networks:
       - eixo-gateway
-    command: sh -c "node start.js && node dist/main"
+    command: sh -c "node scripts/start.js && node dist/main"
 
-  sandbox_frontend:
+  bravo_frontend:
     build:
-      context: ./frontend
-      dockerfile: Dockerfile.prod
+      context: ../../
+      dockerfile: infra/docker/frontend.Dockerfile.prod
       args:
         VITE_API_URL: /api
-    container_name: sandbox_frontend
+    container_name: bravo_frontend
     networks:
       - eixo-gateway
 
@@ -41,3 +41,5 @@ networks:
 
 volumes:
   drive_data:
+    name: eixo-core_drive_data
+    external: true

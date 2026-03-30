@@ -16,20 +16,20 @@ if ($Ambiente -eq 0) {
     $Ambiente = Read-Host "Opção (1, 2 ou 3)"
 }
 
-$ComposeFiles = @("-f", "docker-compose.infra.yml")
+$ComposeFiles = @("-f", "infra/docker/docker-compose.infra.yml")
 
 switch ($Ambiente) {
     1 {
         Write-Host ">>> Atualizando ambiente CORE (Admin)..." -ForegroundColor Yellow
-        $ComposeFiles += @("-f", "docker-compose.admin.yml")
+        $ComposeFiles += @("-f", "infra/docker/docker-compose.admin.yml")
     }
     2 {
         Write-Host ">>> Atualizando ambiente SANDBOX..." -ForegroundColor Yellow
-        $ComposeFiles += @("-f", "docker-compose.sandbox.yml")
+        $ComposeFiles += @("-f", "infra/docker/docker-compose.sandbox.yml")
     }
     3 {
         Write-Host ">>> Atualizando ambiente BRAVO..." -ForegroundColor Yellow
-        $ComposeFiles += @("-f", "docker-compose.bravo.yml")
+        $ComposeFiles += @("-f", "infra/docker/docker-compose.bravo.yml")
     }
     Default {
         Write-Host "Opção inválida!" -ForegroundColor Red
@@ -37,14 +37,26 @@ switch ($Ambiente) {
     }
 }
 
-# Inclui o override se existir na raiz (necessário para ambiente local)
-if (Test-Path "docker-compose.override.yml") {
-    $ComposeFiles += @("-f", "docker-compose.override.yml")
+# Inclui o override apenas para Core (contém serviços backend/frontend específicos do Core)
+if ($Ambiente -eq 1 -and (Test-Path "infra/docker/docker-compose.override.yml")) {
+    $ComposeFiles += @("-f", "infra/docker/docker-compose.override.yml")
 }
 
-# Executa o comando de atualização
-Write-Host "Executando: docker-compose $($ComposeFiles -join ' ') up -d --build" -ForegroundColor Gray
-docker-compose @ComposeFiles up -d --build
+# Garante que o banco de dados do ambiente existe (postgres pode já ter volume antigo)
+$DbMap = @{ 1 = "eixo_db"; 2 = "sandbox_db"; 3 = "bravo_db" }
+$DbName = $DbMap[[int]$Ambiente]
+if ($DbName) {
+    $exists = docker exec eixo_postgres psql -U admin -d template1 -tAc "SELECT 1 FROM pg_database WHERE datname = '$DbName'" 2>$null
+    if ($exists -ne "1") {
+        Write-Host ">>> Criando banco '$DbName'..." -ForegroundColor Yellow
+        docker exec eixo_postgres psql -U admin -d template1 -c "CREATE DATABASE $DbName;" 2>$null
+    }
+}
+
+# Executa o comando de atualização com o nome do projeto fixo para preservar volumes
+$ProjectName = "core2"
+Write-Host "Executando: docker-compose -p $ProjectName $($ComposeFiles -join ' ') up -d --build" -ForegroundColor Gray
+docker-compose -p $ProjectName @ComposeFiles up -d --build
 
 if ($LASTEXITCODE -eq 0) {
     Write-Host "-------------------------------------------" -ForegroundColor Green

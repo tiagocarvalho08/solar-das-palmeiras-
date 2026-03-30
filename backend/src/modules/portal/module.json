@@ -1,7 +1,7 @@
 {
     "id": "e8d9c0a1-b2c3-4d4e-8f56-06173829424e",
     "key": "portal",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "name": "Portal CMS",
     "description": "Gerenciamento de páginas institucionais com editor visual de sessões.",
     "menuItems": [
@@ -55,7 +55,8 @@
             "notes": [
                 "Suporte a customização de opacidade e overlay no Hero Session.",
                 "Melhorias no PageEditor para renderização dinâmica de campos Boolean e Slider.",
-                "Suporte a cabeçalho e rodapé customizados por página."
+                "Suporte a cabeçalho e rodapé customizados por página.",
+                "Adicionado suporte a campos do tipo HTML e sessões puras HTML."
             ]
         },
         {

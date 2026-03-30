@@ -16,9 +16,11 @@ jobs:
         username: ${{ secrets.USERNAME }}
         key: ${{ secrets.EC2_SSH_KEY }}
         script: |
-          # 0. AGGRESSIVE CLEANUP (Prevent "No space left on device")
+          set -e
+
+          # 0. CLEANUP (Safe)
           echo "==== 0. CLEANING DISK SPACE BEFORE START ===="
-          docker system prune -af --volumes || true
+          docker system prune -f || true
           docker builder prune -af --filter "until=2h" || true
 
           # 1. SETUP DIRECTORY
@@ -35,7 +37,7 @@ jobs:
             git remote set-url origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
             git fetch origin client-bravo
             git reset --hard origin/client-bravo
-            git clean -fd
+            git clean -fd -e frontend/public/bravo/
           fi
 
           # 1.1. ENSURE DATABASE EXISTS
@@ -54,7 +56,7 @@ jobs:
           (cd /opt/eixo-bravo/backups && ls -t | tail -n +11 | xargs rm -f || true)
 
           # 3. CREATE ENV FILE
-          cat <<EOF > .env
+          cat <<EOF > infra/docker/.env
           NODE_ENV=production
           DB_HOST=eixo_postgres
           DB_PORT=5432
@@ -69,15 +71,16 @@ jobs:
 
           # 4. REBUILD & DEPLOY (one service at a time to save disk)
           echo "==== 4a. BUILD BACKEND ===="
-          docker compose -f docker-compose.bravo.yml build bravo_backend
+          docker compose -p eixo-core -f infra/docker/docker-compose.bravo.yml build bravo_backend
           docker builder prune -af || true
 
           echo "==== 4b. BUILD FRONTEND ===="
-          docker compose -f docker-compose.bravo.yml build bravo_frontend
+          docker compose -p eixo-core -f infra/docker/docker-compose.bravo.yml build bravo_frontend
           docker builder prune -af || true
 
           echo "==== 4c. START ALL CONTAINERS ===="
-          docker compose -f docker-compose.bravo.yml up -d
+          docker rm -f bravo_frontend bravo_backend || true
+          docker compose -p eixo-core -f infra/docker/docker-compose.bravo.yml up -d
 
           echo "==== 4d. WAIT FOR STARTUP ===="
           sleep 10

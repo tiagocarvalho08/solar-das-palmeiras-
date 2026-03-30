@@ -3,12 +3,16 @@ FROM node:22-alpine AS builder
 
 WORKDIR /app
 
-# Install ALL dependencies (dev + prod)
-COPY package*.json ./
+# Copy package files from backend
+COPY backend/package*.json ./
 RUN npm ci && npm cache clean --force
 
-# Copy source and build
-COPY . .
+# Copy backend source
+COPY backend/ .
+
+# Overlay client modules into the source tree (preserves original import paths)
+COPY client/backend/modules/ src/modules/client/
+
 RUN npm run build
 
 # Prune dev dependencies HERE (reduces folder size before copying to prod stage)
@@ -23,10 +27,10 @@ WORKDIR /app
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/package*.json ./
 COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/start.js ./start.js
+COPY --from=builder /app/scripts/start.js ./scripts/start.js
 
 # Expose port
 EXPOSE 3000
 
 # Start command
-CMD ["sh", "-c", "node start.js && node dist/main"]
+CMD ["sh", "-c", "node scripts/start.js && node dist/main"]
