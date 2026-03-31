@@ -5,12 +5,12 @@ RUN apk add --no-cache python3 make g++ gcc libgcc libstdc++
 
 WORKDIR /app
 
-COPY package*.json ./
+COPY backend/package*.json ./
 
 # Instalar dependências
 RUN npm install && npm cache clean --force
 
-COPY . .
+COPY backend/ .
 
 # Gerar build
 RUN npm run build
