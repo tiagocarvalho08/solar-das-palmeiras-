@@ -3,8 +3,8 @@ version: '3.8'
 services:
   backend:
     build:
-      context: ../../backend
-      dockerfile: ../infra/docker/backend.Dockerfile
+      context: ../../
+      dockerfile: infra/docker/backend.Dockerfile
     container_name: eixo_backend
     volumes:
       - ../../backend:/app
@@ -24,8 +24,8 @@ services:
 
   frontend:
     build:
-      context: ../../frontend
-      dockerfile: ../infra/docker/frontend.Dockerfile
+      context: ../../
+      dockerfile: infra/docker/frontend.Dockerfile
     container_name: eixo_frontend
     volumes:
       - ../../frontend/nginx.local.conf:/etc/nginx/conf.d/default.conf
