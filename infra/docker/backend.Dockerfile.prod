@@ -3,12 +3,16 @@ FROM node:22-alpine AS builder
 
 WORKDIR /app
 
-# Install ALL dependencies (dev + prod)
-COPY package*.json ./
+# Copy package files from backend
+COPY backend/package*.json ./
 RUN npm ci && npm cache clean --force
 
-# Copy source and build
-COPY . .
+# Copy backend source
+COPY backend/ .
+
+# Overlay client modules into the source tree (preserves original import paths)
+COPY client/backend/modules/ src/modules/client/
+
 RUN npm run build
 
 # Prune dev dependencies HERE (reduces folder size before copying to prod stage)

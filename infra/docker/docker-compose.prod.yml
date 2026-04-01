@@ -29,8 +29,8 @@ services:
   # ============================================
   eixo_backend:
     build:
-      context: ../../backend
-      dockerfile: ../infra/docker/backend.Dockerfile.prod
+      context: ../../
+      dockerfile: infra/docker/backend.Dockerfile.prod
     container_name: eixo_backend
     restart: always
     environment:
@@ -52,8 +52,8 @@ services:
 
   eixo_frontend:
     build:
-      context: ../../frontend
-      dockerfile: ../infra/docker/frontend.Dockerfile.prod
+      context: ../../
+      dockerfile: infra/docker/frontend.Dockerfile.prod
     container_name: eixo_frontend
     restart: always
     networks:
@@ -65,8 +65,8 @@ services:
   # ============================================
   cliente1_backend:
     build:
-      context: ../../backend
-      dockerfile: ../infra/docker/backend.Dockerfile.prod
+      context: ../../
+      dockerfile: infra/docker/backend.Dockerfile.prod
     container_name: cliente1_backend
     restart: always
     environment:
@@ -88,8 +88,8 @@ services:
 
   cliente1_frontend:
     build:
-      context: ../../frontend
-      dockerfile: ../infra/docker/frontend.Dockerfile.prod
+      context: ../../
+      dockerfile: infra/docker/frontend.Dockerfile.prod
     container_name: cliente1_frontend
     restart: always
     networks:

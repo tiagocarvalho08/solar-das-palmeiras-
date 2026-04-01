@@ -3,8 +3,8 @@ version: '3.8'
 services:
   bravo_backend:
     build:
-      context: ../../backend
-      dockerfile: ../infra/docker/backend.Dockerfile.prod
+      context: ../../
+      dockerfile: infra/docker/backend.Dockerfile.prod
     container_name: bravo_backend
     environment:
       NODE_ENV: production
@@ -26,8 +26,8 @@ services:
 
   bravo_frontend:
     build:
-      context: ../../frontend
-      dockerfile: ../infra/docker/frontend.Dockerfile.prod
+      context: ../../
+      dockerfile: infra/docker/frontend.Dockerfile.prod
       args:
         VITE_API_URL: /api
     container_name: bravo_frontend
@@ -41,3 +41,5 @@ networks:
 
 volumes:
   drive_data:
+    name: eixo-core_drive_data
+    external: true

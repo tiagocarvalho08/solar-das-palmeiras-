@@ -37,9 +37,20 @@ switch ($Ambiente) {
     }
 }
 
-# Inclui o override se existir na raiz (necessário para ambiente local)
-if (Test-Path "infra/docker/docker-compose.override.yml") {
+# Inclui o override apenas para Core (contém serviços backend/frontend específicos do Core)
+if ($Ambiente -eq 1 -and (Test-Path "infra/docker/docker-compose.override.yml")) {
     $ComposeFiles += @("-f", "infra/docker/docker-compose.override.yml")
+}
+
+# Garante que o banco de dados do ambiente existe (postgres pode já ter volume antigo)
+$DbMap = @{ 1 = "eixo_db"; 2 = "sandbox_db"; 3 = "bravo_db" }
+$DbName = $DbMap[[int]$Ambiente]
+if ($DbName) {
+    $exists = docker exec eixo_postgres psql -U admin -d template1 -tAc "SELECT 1 FROM pg_database WHERE datname = '$DbName'" 2>$null
+    if ($exists -ne "1") {
+        Write-Host ">>> Criando banco '$DbName'..." -ForegroundColor Yellow
+        docker exec eixo_postgres psql -U admin -d template1 -c "CREATE DATABASE $DbName;" 2>$null
+    }
 }
 
 # Executa o comando de atualização com o nome do projeto fixo para preservar volumes
