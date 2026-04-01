@@ -37,7 +37,7 @@ jobs:
             git remote set-url origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
             git fetch origin client-bravo
             git reset --hard origin/client-bravo
-            git clean -fd -e frontend/public/bravo/
+            sudo git clean -fd
           fi
 
           # 1.1. ENSURE DATABASE EXISTS
