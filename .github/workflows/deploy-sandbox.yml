@@ -37,7 +37,7 @@ jobs:
             git remote set-url origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
             git fetch origin sandbox
             git reset --hard origin/sandbox
-            git clean -fd
+            sudo git clean -fd
           fi
 
           docker exec -u postgres eixo_postgres psql -U admin -d template1 -c "SELECT 1 FROM pg_database WHERE datname = 'sandbox_db'" | grep -q 1 || docker exec -u postgres eixo_postgres psql -U admin -d template1 -c "CREATE DATABASE sandbox_db;"
