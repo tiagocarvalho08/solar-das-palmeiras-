@@ -44,7 +44,7 @@ jobs:
             git remote set-url origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
             git fetch origin
             git reset --hard origin/core
-            git clean -fd
+            sudo git clean -fd
           fi
 
           # 2. ENSURE DATABASE EXISTS
