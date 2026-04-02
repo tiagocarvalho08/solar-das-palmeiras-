@@ -98,7 +98,7 @@ jobs:
           docker builder prune -af || true
           
           echo "==== 4d. START ALL CONTAINERS ===="
-          docker compose -f infra/docker/docker-compose.core.yml up -d --remove-orphans
+          docker compose -f infra/docker/docker-compose.core.yml up -d
           
           # Final cleanup
           docker system prune -f
