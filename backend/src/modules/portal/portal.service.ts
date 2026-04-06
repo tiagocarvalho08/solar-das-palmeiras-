@@ -100,7 +100,7 @@ export class PortalService {
         await this.auditService.registerEvent({
             operation: 'PORTAL_PAGE_CREATED',
             moduleName: 'portal',
-            user: { id: user.id, name: user.fullName },
+            user: { id: user?.id || 'system', name: user?.fullName || user?.username || 'Sistema' },
             detail: { pageId: saved.id, slug: saved.slug }
         });
 
@@ -184,8 +184,8 @@ export class PortalService {
             const history = queryRunner.manager.create(PortalHistory, {
                 page_id: id,
                 version_number: newVersion,
-                created_by_user_id: user.id,
-                created_by_user_name: user.fullName,
+                created_by_user_id: user?.id || 'system',
+                created_by_user_name: user?.fullName || user?.username || 'Sistema',
                 snapshot: JSON.stringify(await this.getJson(id)) // Save snapshot
             });
             await queryRunner.manager.save(history);
@@ -195,7 +195,7 @@ export class PortalService {
             await this.auditService.registerEvent({
                 operation: 'PORTAL_PAGE_UPDATED',
                 moduleName: 'portal',
-                user: { id: user.id, name: user.fullName },
+                user: { id: user?.id || 'system', name: user?.fullName || user?.username || 'Sistema' },
                 detail: { pageId: id, version: newVersion }
             });
 
