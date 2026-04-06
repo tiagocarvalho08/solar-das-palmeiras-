@@ -56,13 +56,13 @@ export const HeroSession: React.FC<HeroSessionProps> = ({
             <div className="relative z-10 text-center px-4 max-w-4xl space-y-6">
                 <RenderHtml
                     html={title}
-                    className="text-5xl md:text-6xl font-bold"
+                    className="text-5xl md:text-6xl font-bold text-center"
                     style={{ color: titleColor, fontFamily: titleFont } as any}
                 />
                 {subtitle && (
                     <RenderHtml
                         html={subtitle}
-                        className="text-xl md:text-2xl"
+                        className="text-xl md:text-2xl text-center"
                         style={{ color: subtitleColor, fontFamily: subtitleFont } as any}
                     />
                 )}

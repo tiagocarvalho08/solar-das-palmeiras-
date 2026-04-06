@@ -18,23 +18,33 @@ export const RenderHtml: React.FC<RenderHtmlProps> = ({ html, className, style }
     // converte \n em <br> para manter compatibilidade com texto puro
     const hasHtmlTags = /<[a-z][\s\S]*>/i.test(html);
 
+    // Garantir que classes de alinhamento do Tailwind funcionem em todos os filhos
+    const alignmentClass = className?.includes('text-center') ? 'text-center' : 
+                          className?.includes('text-right') ? 'text-right' : 'text-left';
+
+    const mergedStyle: React.CSSProperties = {
+        ...style,
+        textAlign: alignmentClass === 'text-center' ? 'center' : 
+                   alignmentClass === 'text-right' ? 'right' : 'left'
+    };
+
     if (!hasHtmlTags) {
         return (
-            <span className={className} style={style}>
+            <div className={`w-full ${className || ''} ${alignmentClass}`} style={mergedStyle}>
                 {html.split('\n').map((line, i) => (
                     <React.Fragment key={i}>
                         {line}
                         {i < html.split('\n').length - 1 && <br />}
                     </React.Fragment>
                 ))}
-            </span>
+            </div>
         );
     }
 
     return (
-        <span
-            className={className}
-            style={style}
+        <div
+            className={`w-full ${className || ''} ${alignmentClass}`}
+            style={mergedStyle}
             dangerouslySetInnerHTML={{ __html: html }}
         />
     );

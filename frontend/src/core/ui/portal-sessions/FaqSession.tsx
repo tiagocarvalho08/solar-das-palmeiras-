@@ -48,14 +48,14 @@ export const FaqSession: React.FC<FaqSessionProps> = ({
                     {title && (
                         <RenderHtml
                             html={title}
-                            className="text-3xl font-bold mb-4"
+                            className="text-3xl font-bold mb-4 text-center"
                             style={{ color: titleColor }}
                         />
                     )}
                     {subtitle && (
                         <RenderHtml
                             html={subtitle}
-                            className="text-lg"
+                            className="text-lg text-center"
                             style={{ color: textColor }}
                         />
                     )}

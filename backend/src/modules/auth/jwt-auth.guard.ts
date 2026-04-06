@@ -74,6 +74,13 @@ export class JwtAuthGuard implements CanActivate {
 
         // Se não for pública nem interna gerenciada, deixamos passar (ex: Swagger, root, etc)
         // O default para rotas /api não registradas é liberado no Guard (segurança por exceção)
+        
+        // Fallback de segurança para rotas do portal que alteram dados
+        if (path.includes('/api/v1/portal/pages') && method !== 'GET' && !request.user) {
+            console.warn(`[JwtAuthGuard] Blocking unauthorized non-GET access to portal route: ${path}`);
+            throw new UnauthorizedException('Authentication required');
+        }
+
         return true;
     }
 
