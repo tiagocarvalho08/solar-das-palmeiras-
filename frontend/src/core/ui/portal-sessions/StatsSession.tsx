@@ -33,9 +33,9 @@ export const StatsSession: React.FC<StatsSessionProps> = ({
     return (
         <section className="py-12 md:py-20 px-4 md:px-8" style={{ backgroundColor: bgColor }}>
             <div className="max-w-7xl mx-auto">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-12 text-center">
+                <div className="flex flex-wrap justify-center gap-8 md:gap-12 text-center">
                     {stats.map((stat, index) => (
-                        <div key={index} className="p-4 flex flex-col items-center">
+                        <div key={index} className="p-4 flex flex-col items-center min-w-[200px] flex-1 max-w-[300px]">
                             <RenderHtml
                                 html={stat.number}
                                 className="text-4xl md:text-5xl font-bold mb-2 break-words"

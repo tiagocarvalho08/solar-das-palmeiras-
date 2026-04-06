@@ -1,7 +1,7 @@
 {
     "id": "e8d9c0a1-b2c3-4d4e-8f56-06173829424e",
     "key": "portal",
-    "version": "1.1.0",
+    "version": "1.2.1",
     "name": "Portal CMS",
     "description": "Gerenciamento de páginas institucionais com editor visual de sessões.",
     "menuItems": [
@@ -50,6 +50,21 @@
         }
     ],
     "releaseNotes": [
+        {
+            "version": "1.2.1",
+            "notes": [
+                "Fix: Correção técnica na aplicação de cor de texto em sessões com conteúdo HTML (RenderHtml).",
+                "Fix: Garantia de herança de estilo e suporte a elementos inline em renderização dinâmica."
+            ]
+        },
+        {
+            "version": "1.2.0",
+            "notes": [
+                "Menu: Suporte a customização de fonte e cor específica para os itens de navegação.",
+                "Stats: Layout centralizado dinamicamente com base no número de itens configurados.",
+                "Pricing: Ocultação automática do seletor de faturamento caso não haja preços anuais."
+            ]
+        },
         {
             "version": "1.1.0",
             "notes": [

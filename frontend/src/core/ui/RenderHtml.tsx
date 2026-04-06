@@ -20,20 +20,21 @@ export const RenderHtml: React.FC<RenderHtmlProps> = ({ html, className, style }
 
     if (!hasHtmlTags) {
         return (
-            <div className={className} style={style}>
+            <span className={className} style={style}>
                 {html.split('\n').map((line, i) => (
                     <React.Fragment key={i}>
                         {line}
                         {i < html.split('\n').length - 1 && <br />}
                     </React.Fragment>
                 ))}
-            </div>
+            </span>
         );
     }
 
     return (
-        <div
+        <span
             className={className}
+            style={style}
             dangerouslySetInnerHTML={{ __html: html }}
         />
     );
