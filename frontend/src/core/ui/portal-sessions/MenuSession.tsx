@@ -92,9 +92,9 @@ export const MenuSession: React.FC<MenuSessionProps> = ({
                                 <>
                                     <button
                                         className="flex items-center text-sm font-medium hover:opacity-80 transition-opacity focus:outline-none"
-                                        style={{ color: textColor }}
+                                        style={{ color: textColor, fontFamily: fontFamily }}
                                     >
-                                        <RenderHtml html={link.label} />
+                                        <RenderHtml html={link.label} style={{ color: textColor, fontFamily: fontFamily }} />
                                         <ChevronDown className="w-4 h-4 ml-1" />
                                     </button>
 
@@ -106,8 +106,9 @@ export const MenuSession: React.FC<MenuSessionProps> = ({
                                                     key={subIndex}
                                                     href={subItem.url}
                                                     className="block px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors border-b border-gray-50 last:border-0"
+                                                    style={{ color: textColor, fontFamily: fontFamily }}
                                                 >
-                                                    <RenderHtml html={subItem.label} />
+                                                    <RenderHtml html={subItem.label} style={{ color: textColor, fontFamily: fontFamily }} />
                                                 </a>
                                             ))}
                                         </div>
@@ -117,9 +118,9 @@ export const MenuSession: React.FC<MenuSessionProps> = ({
                                 <a
                                     href={link.url}
                                     className="text-sm font-medium hover:opacity-80 transition-opacity"
-                                    style={{ color: textColor }}
+                                    style={{ color: textColor, fontFamily: fontFamily }}
                                 >
-                                    <RenderHtml html={link.label} />
+                                    <RenderHtml html={link.label} style={{ color: textColor, fontFamily: fontFamily }} />
                                 </a>
                             )}
                         </div>
@@ -193,9 +194,9 @@ export const MenuSession: React.FC<MenuSessionProps> = ({
                                                 <button
                                                     onClick={() => toggleSubmenu(index)}
                                                     className="flex items-center justify-between p-3 rounded-lg text-base font-medium transition-colors hover:bg-black/5"
-                                                    style={{ color: textColor }}
+                                                    style={{ color: textColor, fontFamily: fontFamily }}
                                                 >
-                                                    <RenderHtml html={link.label} />
+                                                    <RenderHtml html={link.label} style={{ color: textColor, fontFamily: fontFamily }} />
                                                     {openSubmenus.includes(index) ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
                                                 </button>
                                                 <div className={`pl-4 overflow-hidden transition-all ${openSubmenus.includes(index) ? 'mt-1 mb-2' : 'h-0'}`}>
@@ -204,10 +205,10 @@ export const MenuSession: React.FC<MenuSessionProps> = ({
                                                             key={subIndex}
                                                             href={subItem.url}
                                                             className="block p-3 rounded-lg text-sm opacity-80 hover:opacity-100 hover:bg-black/5"
-                                                            style={{ color: textColor }}
+                                                            style={{ color: textColor, fontFamily: fontFamily }}
                                                             onClick={() => setIsMenuOpen(false)}
                                                         >
-                                                            <RenderHtml html={subItem.label} />
+                                                            <RenderHtml html={subItem.label} style={{ color: textColor, fontFamily: fontFamily }} />
                                                         </a>
                                                     ))}
                                                 </div>
@@ -216,10 +217,10 @@ export const MenuSession: React.FC<MenuSessionProps> = ({
                                             <a
                                                 href={link.url}
                                                 className="p-3 rounded-lg text-base font-medium transition-colors hover:bg-black/5"
-                                                style={{ color: textColor }}
+                                                style={{ color: textColor, fontFamily: fontFamily }}
                                                 onClick={() => setIsMenuOpen(false)}
                                             >
-                                                <RenderHtml html={link.label} />
+                                                <RenderHtml html={link.label} style={{ color: textColor, fontFamily: fontFamily }} />
                                             </a>
                                         )}
                                     </div>

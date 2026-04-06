@@ -36,6 +36,7 @@ export const PricingSession: React.FC<PricingSessionProps> = ({
     fontFamily = 'Inter'
 }) => {
     const [isAnnual, setIsAnnual] = useState(false);
+    const hasAnnualPrices = plans.some(plan => plan.priceAnnual && plan.priceAnnual.trim() !== '' && plan.priceAnnual !== 'Sob Consulta');
 
     useEffect(() => {
         if (fontFamily) loadFont(fontFamily);
@@ -57,16 +58,18 @@ export const PricingSession: React.FC<PricingSessionProps> = ({
                     )}
 
                     {/* Toggle */}
-                    <div className="flex items-center justify-center gap-4">
-                        <span className={`text-sm font-semibold ${!isAnnual ? 'text-blue-600' : 'text-gray-500'}`}>Mensal</span>
-                        <button
-                            className={`w-14 h-7 flex items-center bg-gray-300 rounded-full p-1 duration-300 ease-in-out ${isAnnual ? 'bg-blue-600' : 'bg-gray-300'}`}
-                            onClick={() => setIsAnnual(!isAnnual)}
-                        >
-                            <div className={`bg-white w-5 h-5 rounded-full shadow-md transform duration-300 ease-in-out ${isAnnual ? 'translate-x-7' : ''}`}></div>
-                        </button>
-                        <span className={`text-sm font-semibold ${isAnnual ? 'text-blue-600' : 'text-gray-500'}`}>Anual <span className="text-xs text-green-500 ml-1 font-normal">(Economize 20%)</span></span>
-                    </div>
+                    {hasAnnualPrices && (
+                        <div className="flex items-center justify-center gap-4">
+                            <span className={`text-sm font-semibold ${!isAnnual ? 'text-blue-600' : 'text-gray-500'}`}>Mensal</span>
+                            <button
+                                className={`w-14 h-7 flex items-center bg-gray-300 rounded-full p-1 duration-300 ease-in-out ${isAnnual ? 'bg-blue-600' : 'bg-gray-300'}`}
+                                onClick={() => setIsAnnual(!isAnnual)}
+                            >
+                                <div className={`bg-white w-5 h-5 rounded-full shadow-md transform duration-300 ease-in-out ${isAnnual ? 'translate-x-7' : ''}`}></div>
+                            </button>
+                            <span className={`text-sm font-semibold ${isAnnual ? 'text-blue-600' : 'text-gray-500'}`}>Anual <span className="text-xs text-green-500 ml-1 font-normal">(Economize 20%)</span></span>
+                        </div>
+                    )}
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
