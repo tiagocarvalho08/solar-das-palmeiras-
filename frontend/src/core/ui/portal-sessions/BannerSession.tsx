@@ -42,7 +42,7 @@ export const BannerSession: React.FC<BannerSessionProps> = ({
                 {title && (
                     <RenderHtml
                         html={title}
-                        className="text-4xl md:text-5xl font-bold tracking-tight"
+                        className="text-4xl md:text-5xl font-bold tracking-tight text-center"
                         style={{ color: titleColor }}
                     />
                 )}
@@ -50,7 +50,7 @@ export const BannerSession: React.FC<BannerSessionProps> = ({
                 {description && (
                     <RenderHtml
                         html={description}
-                        className="text-lg md:text-xl leading-relaxed"
+                        className="text-lg md:text-xl leading-relaxed text-center"
                         style={{ color: descColor }}
                     />
                 )}
