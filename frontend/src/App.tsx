@@ -4,6 +4,7 @@ import { ThemeProvider } from './core/theme/ThemeContext';
 import { ToastProvider } from './core/ui/toast/ToastProvider';
 import { UIProvider } from './core/contexts/UIContext';
 import { PortalRenderer } from './modules/portal/ui/PortalRenderer';
+import { BlogPublicPage } from './modules/blog/ui/BlogPublicPage';
 
 import { UnsubscribePage } from './modules/email/UnsubscribePage';
 import { AuthProvider, useAuth } from './modules/auth/context/AuthContext';
@@ -39,6 +40,8 @@ function App() {
                 <Route path="/unauthorized" element={<UnauthorizedPage />} />
                 <Route path="/unsubscribe" element={<UnsubscribePage />} />
                 <Route path="/p/:slug" element={<PortalRenderer />} />
+                <Route path="/blog" element={<BlogPublicPage />} />
+                <Route path="/blog/:slug" element={<BlogPublicPage />} />
 
 
                 <Route path="/" element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
