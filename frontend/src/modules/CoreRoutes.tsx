@@ -26,6 +26,7 @@ import { PortalModule } from './portal/PortalModule';
 import { UserList } from './users/ui/UserList';
 import { UserForm } from './users/ui/UserForm';
 import { BackgroundJobsModule } from './core/background-jobs/BackgroundJobsModule';
+import { BlogModule } from './blog/ui/BlogModule';
 
 export const coreRoutes = (
     <>
@@ -52,6 +53,7 @@ export const coreRoutes = (
         <Route path="drive/*" element={<DriveModule />} />
         <Route path="kanban/*" element={<KanbanModule />} />
         <Route path="portal/*" element={<PortalModule />} />
+        <Route path="admin/blog/*" element={<BlogModule />} />
 
         <Route path="/admin/users" element={<UserList />} />
         <Route path="/admin/users/new" element={<UserForm />} />
