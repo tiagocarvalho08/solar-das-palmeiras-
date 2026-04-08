@@ -21,6 +21,7 @@ services:
       - eixo-gateway
     volumes:
       - ../../infra/nginx/nginx-proxy-v2.conf:/etc/nginx/conf.d/default.conf:ro
+      - ../../frontend/ssl:/etc/nginx/ssl:ro
       - /etc/letsencrypt:/etc/letsencrypt:ro
       - /var/www/certbot:/var/www/certbot:ro
 
