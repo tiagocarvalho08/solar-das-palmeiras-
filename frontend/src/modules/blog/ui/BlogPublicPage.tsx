@@ -302,10 +302,6 @@ export const BlogPublicPage: React.FC = () => {
                                 <User className="w-4 h-4 text-primary-500" />
                                 {post.author?.fullName || t('post.author', 'Autor')}
                             </div>
-                            <div className="flex items-center gap-2">
-                                <Clock className="w-4 h-4 text-primary-500" />
-                                {post.views} {t('post.views', 'visualizações')}
-                            </div>
                         </div>
 
                         <h1 className="blog-h1 mb-12">
