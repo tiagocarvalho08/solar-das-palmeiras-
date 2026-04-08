@@ -313,7 +313,6 @@ export const BlogPublicPage: React.FC = () => {
         if (!post) return null;
         const shareUrl = `${window.location.origin}/api/v1/blog/share/${post.slug}`;
         const text = `${post.title} - ${settings?.title || 'Blog'}`;
-        const [copied, setCopied] = useState(false);
 
         const handleCopy = () => {
             navigator.clipboard.writeText(window.location.href);
