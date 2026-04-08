@@ -15,27 +15,35 @@ DOMAINS=(
 
 EMAIL="admin@eixotech.com.br"
 NGINX_SSL_DIR="/opt/eixo-core/frontend/ssl"
+WEBROOT_PATH="/var/www/certbot"
 
 echo "==== 1. Instalando Certbot ===="
 sudo apt-get update -qq
 sudo apt-get install -y certbot
 
-echo "==== 2. Parando Nginx temporariamente (libera porta 80 e 443) ===="
-# Para o container se ele existir, não falha o script se não existir
-sudo docker stop nginx-proxy 2>/dev/null || true
+echo "==== 2. Garantindo diretórios de desafio (Webroot) ===="
+sudo mkdir -p $WEBROOT_PATH
 
-echo "==== 3. Emitindo certificados ===="
+echo "==== 3. Emitindo certificados (Zero Downtime) ===="
 for DOMAIN in "${DOMAINS[@]}"; do
     echo ""
-    echo "--- Emitindo certificado para: $DOMAIN ---"
-    sudo certbot certonly \
-        --standalone \
-        --non-interactive \
-        --agree-tos \
-        --email "$EMAIL" \
-        -d "$DOMAIN" \
-        && echo "✅ Certificado emitido para $DOMAIN" \
-        || echo "⚠️  Falha ao emitir certificado para $DOMAIN (DNS não propagado?)"
+    echo "--- Processando: $DOMAIN ---"
+    
+    # Verifica se já existe um certificado válido por pelo menos 30 dias
+    if sudo certbot certificates -d "$DOMAIN" | grep -q "VALID: [30-99]"; then
+        echo "✅ Certificado para $DOMAIN ainda é válido. Pulando emissão."
+    else
+        echo "Obtendo/Renovando certificado para $DOMAIN..."
+        sudo certbot certonly \
+            --webroot \
+            --webroot-path="$WEBROOT_PATH" \
+            --non-interactive \
+            --agree-tos \
+            --email "$EMAIL" \
+            -d "$DOMAIN" \
+            && echo "✅ Certificado emitido para $DOMAIN" \
+            || echo "⚠️  Falha ao emitir certificado para $DOMAIN (DNS propagado?)"
+    fi
 done
 
 echo ""
