@@ -1,5 +1,5 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, UseGuards, Req } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
+import { Controller, Get, Post, Put, Delete, Body, Param, UseGuards, Req, Query } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
 import { BlogService } from './blog.service';
 import { CreateBlogPostDto, UpdateBlogPostDto } from './dto/blog-post.dto';
 import { Public } from '../auth/public.decorator';
@@ -18,8 +18,15 @@ export class BlogController {
     @Public()
     @Get()
     @ApiOperation({ summary: 'List all active and published blog posts' })
-    async findAllPublic() {
-        return this.blogService.findAllPublic();
+    @ApiQuery({ name: 'search', required: false, type: String })
+    @ApiQuery({ name: 'category', required: false, type: String })
+    @ApiQuery({ name: 'limit', required: false, type: Number })
+    async findAllPublic(
+        @Query('search') search?: string,
+        @Query('category') category?: string,
+        @Query('limit') limit?: number,
+    ) {
+        return this.blogService.findAllPublic({ search, category, limit });
     }
 
     @Public()
@@ -85,5 +92,13 @@ export class BlogController {
     @ApiOperation({ summary: 'Restore a deleted blog post' })
     async restore(@Param('id') id: string) {
         return this.blogService.restore(id);
+    }
+
+    @Post(':id/featured')
+    @UseGuards(AuthGuard, PermissionsGuard)
+    @Permissions('BLOG_EDIT')
+    @ApiOperation({ summary: 'Definir postagem como destaque' })
+    async toggleFeatured(@Param('id') id: string) {
+        return this.blogService.toggleFeatured(id);
     }
 }

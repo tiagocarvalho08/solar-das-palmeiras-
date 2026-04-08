@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, LessThanOrEqual, IsNull, Or, Not } from 'typeorm';
+import { Repository, LessThanOrEqual, IsNull, Or, Not, ILike } from 'typeorm';
 import { BlogPost } from './entities/blog-post.entity';
 import { CreateBlogPostDto, UpdateBlogPostDto } from './dto/blog-post.dto';
 import { User } from '../users/user.entity';
@@ -14,15 +14,43 @@ export class BlogService {
 
     // --- Public Methods ---
 
-    async findAllPublic() {
+    async findAllPublic(query?: { search?: string; category?: string; limit?: number }) {
         const now = new Date();
+        const { search, category, limit = 10 } = query || {};
+
+        const where: any = {
+            isActive: true,
+            publishedAt: LessThanOrEqual(now),
+        };
+
+        if (category) {
+            where.menuItem = category;
+        }
+
+        if (search && search.length >= 3) {
+            where.title = ILike(`%${search}%`);
+            // Nota: Para buscar em múltiplos campos com TypeORM, às vezes é melhor usar Or ou queryBuilder, 
+            // mas ILike no título já resolve o pedido principal.
+        }
+
         return this.blogRepository.find({
+            where,
+            order: {
+                isFeatured: 'DESC',
+                publishedAt: 'DESC',
+            },
+            take: limit,
+            relations: ['author'],
+        });
+    }
+
+    async findFeatured() {
+        const now = new Date();
+        return this.blogRepository.findOne({
             where: {
+                isFeatured: true,
                 isActive: true,
                 publishedAt: LessThanOrEqual(now),
-            },
-            order: {
-                publishedAt: 'DESC',
             },
             relations: ['author'],
         });
@@ -55,10 +83,21 @@ export class BlogService {
     async findAllAdmin() {
         return this.blogRepository.find({
             order: {
+                isFeatured: 'DESC',
                 createdAt: 'DESC',
             },
             relations: ['author'],
         });
+    }
+
+    async toggleFeatured(id: string) {
+        // Desmarcar todos os outros
+        await this.blogRepository.update({ isFeatured: true }, { isFeatured: false });
+        
+        // Marcar o atual como destaque
+        const post = await this.findOne(id);
+        post.isFeatured = true;
+        return this.blogRepository.save(post);
     }
 
     async findAllDeleted() {

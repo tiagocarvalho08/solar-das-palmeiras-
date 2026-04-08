@@ -25,6 +25,22 @@ export class CreateBlogPostDto {
     @MaxLength(1000)
     summary?: string;
 
+    @ApiPropertyOptional({ description: 'URL da foto de capa' })
+    @IsString()
+    @IsOptional()
+    coverImage?: string;
+
+    @ApiPropertyOptional({ description: 'Indica se é uma postagem em destaque' })
+    @IsBoolean()
+    @IsOptional()
+    isFeatured?: boolean;
+
+    @ApiPropertyOptional({ description: 'Item de menu / Categoria para navegação' })
+    @IsString()
+    @IsOptional()
+    @MaxLength(100)
+    menuItem?: string;
+
     @ApiPropertyOptional({ description: 'Indica se a postagem está ativa', default: true })
     @IsBoolean()
     @IsOptional()
@@ -55,6 +71,19 @@ export class UpdateBlogPostDto {
     @IsOptional()
     @MaxLength(1000)
     summary?: string;
+
+    @IsString()
+    @IsOptional()
+    coverImage?: string;
+
+    @IsBoolean()
+    @IsOptional()
+    isFeatured?: boolean;
+
+    @IsString()
+    @IsOptional()
+    @MaxLength(100)
+    menuItem?: string;
 
     @IsBoolean()
     @IsOptional()

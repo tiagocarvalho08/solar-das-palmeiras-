@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import { PageHeader } from '../../../core/ui/PageHeader';
@@ -13,6 +13,7 @@ import { useToast } from '../../../core/ui/toast';
 import { blogApi } from '../api/blogApi';
 import type { BlogPost } from '../api/blogApi';
 import { extractErrorMessage } from '../../../core/utils/error';
+import { RichTextToolbar } from '../components/RichTextToolbar';
 
 export const BlogPostForm: React.FC = () => {
     const { t } = useTranslation('blog');
@@ -22,12 +23,15 @@ export const BlogPostForm: React.FC = () => {
     const isEdit = !!id;
 
     const [loading, setLoading] = useState(false);
+    const textareaRef = useRef<HTMLTextAreaElement>(null);
     const [previewMode, setPreviewMode] = useState<'markdown' | 'html'>('markdown');
+    const [showToolbar, setShowToolbar] = useState(true);
     const [formData, setFormData] = useState<Partial<BlogPost>>({
         title: '',
         slug: '',
         content: '',
         summary: '',
+        coverImage: '',
         isActive: true,
         publishedAt: new Date().toISOString()
     });
@@ -65,6 +69,27 @@ export const BlogPostForm: React.FC = () => {
             .trim();
         
         setFormData(prev => ({ ...prev, title, slug: isEdit ? prev.slug : slug }));
+    };
+
+    const handleInsert = (prefix: string, suffix: string = '') => {
+        const textarea = textareaRef.current;
+        if (!textarea) return;
+
+        const start = textarea.selectionStart;
+        const end = textarea.selectionEnd;
+        const text = textarea.value;
+        const before = text.substring(0, start);
+        const selection = text.substring(start, end);
+        const after = text.substring(end);
+
+        const newContent = `${before}${prefix}${selection}${suffix}${after}`;
+        setFormData(prev => ({ ...prev, content: newContent }));
+        
+        // Colocar o cursor novamente no lugar certo após o render
+        setTimeout(() => {
+            textarea.focus();
+            textarea.setSelectionRange(start + prefix.length, end + prefix.length);
+        }, 0);
     };
 
     const handleSubmit = async () => {
@@ -120,11 +145,32 @@ export const BlogPostForm: React.FC = () => {
                         onChange={(e) => setFormData(prev => ({ ...prev, slug: e.target.value }))}
                         required
                     />
+                    <div className="flex gap-4 items-end">
+                        <div className="flex-1">
+                            <Input
+                                label={t('fields.coverImage', 'Foto de Capa (URL)')}
+                                value={formData.coverImage}
+                                onChange={(e) => setFormData(prev => ({ ...prev, coverImage: e.target.value }))}
+                                placeholder="https://exemplo.com/imagem.jpg"
+                            />
+                        </div>
+                        {formData.coverImage && (
+                            <div className="w-16 h-10 border rounded overflow-hidden mb-1 flex items-center justify-center bg-gray-50">
+                                <img src={formData.coverImage} className="w-full h-full object-cover" onError={(e) => (e.currentTarget.style.display = 'none')} />
+                            </div>
+                        )}
+                    </div>
                     <TextArea
                         label={t('fields.summary', 'Resumo')}
-                        value={formData.summary}
+                        value={formData.summary || ''}
                         onChange={(e) => setFormData(prev => ({ ...prev, summary: e.target.value }))}
                         rows={2}
+                    />
+                    <Input
+                        label={t('fields.menuItem', 'Item de Menu / Categoria')}
+                        value={formData.menuItem || ''}
+                        onChange={(e) => setFormData(prev => ({ ...prev, menuItem: e.target.value }))}
+                        placeholder="Ex: Tecnologia, Negócios, Tutoriais..."
                     />
                     <div className="flex gap-6">
                         <div className="flex-1">
@@ -142,14 +188,42 @@ export const BlogPostForm: React.FC = () => {
                             />
                         </div>
                     </div>
-                    <div className="flex flex-col flex-1 min-h-[300px]">
-                        <label className="text-sm font-medium text-gray-700 mb-1">{t('fields.content', 'Conteúdo')}</label>
-                        <textarea
-                            value={formData.content}
-                            onChange={(e) => setFormData(prev => ({ ...prev, content: e.target.value }))}
-                            className="flex-1 w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:outline-none resize-none font-mono text-sm min-h-[250px]"
-                            placeholder={t('placeholders.content', 'Escreva seu post aqui...')}
-                        />
+                    <div className="flex flex-col flex-1 min-h-[350px]">
+                        <div className="flex justify-between items-center mb-1">
+                            <label className="text-sm font-medium text-gray-700">{t('fields.content', 'Conteúdo')}</label>
+                            <button 
+                                type="button"
+                                onClick={() => setShowToolbar(!showToolbar)}
+                                className={`text-xs px-2 py-0.5 rounded ${showToolbar ? 'bg-primary-50 text-primary-600' : 'bg-gray-100 text-gray-400'}`}
+                            >
+                                {showToolbar ? 'Ocultar Ferramentas' : 'Ver Ferramentas'}
+                            </button>
+                        </div>
+                        <div className="flex flex-col flex-1 border border-gray-300 rounded-lg overflow-hidden focus-within:ring-2 focus-within:ring-primary-500">
+                            {showToolbar && (
+                                <RichTextToolbar 
+                                    onInsert={(prefix, suffix) => {
+                                        if (previewMode === 'html') {
+                                            if (prefix === '**') handleInsert('<b>', '</b>');
+                                            else if (prefix === '# ') handleInsert('<h1>', '</h1>');
+                                            else if (prefix === '## ') handleInsert('<h2>', '</h2>');
+                                            else if (prefix === '### ') handleInsert('<h3>', '</h3>');
+                                            else if (prefix === '- ') handleInsert('<li>', '</li>');
+                                            else handleInsert(prefix, suffix);
+                                        } else {
+                                            handleInsert(prefix, suffix);
+                                        }
+                                    }} 
+                                />
+                            )}
+                            <textarea
+                                ref={textareaRef}
+                                value={formData.content}
+                                onChange={(e) => setFormData(prev => ({ ...prev, content: e.target.value }))}
+                                className="flex-1 w-full p-4 focus:outline-none resize-none font-mono text-sm min-h-[250px]"
+                                placeholder={t('placeholders.content', 'Escreva seu post aqui...')}
+                            />
+                        </div>
                     </div>
                 </div>
 
@@ -178,6 +252,11 @@ export const BlogPostForm: React.FC = () => {
                                 <p className="text-xl text-gray-500 italic mb-8 border-l-4 border-primary-500 pl-6 py-2 bg-gray-50 rounded-r-lg">{formData.summary}</p>
                             )}
                             <div className="divider h-px bg-gray-100 mb-8" />
+                            {formData.coverImage && (
+                                <div className="mb-8 rounded-3xl overflow-hidden shadow-lg aspect-video">
+                                    <img src={formData.coverImage} className="w-full h-full object-cover" />
+                                </div>
+                            )}
                             {previewMode === 'markdown' ? (
                                 <MarkdownViewer content={formData.content || ''} />
                             ) : (

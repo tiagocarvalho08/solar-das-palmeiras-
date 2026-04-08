@@ -9,7 +9,7 @@ import { Badge } from '../../../core/ui/Badge';
 import { useToast } from '../../../core/ui/toast';
 import { blogApi } from '../api/blogApi';
 import type { BlogPost } from '../api/blogApi';
-import { Pencil, Trash2, Plus, RotateCcw, Archive } from 'lucide-react';
+import { Pencil, Trash2, Plus, RotateCcw, Archive, Star, Settings as SettingsIcon } from 'lucide-react';
 import { useUI } from '../../../core/contexts/UIContext';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -62,6 +62,16 @@ export const BlogEditorPage: React.FC = () => {
         }
     };
 
+    const handleToggleFeatured = async (id: string) => {
+        try {
+            await blogApi.toggleFeatured(id);
+            addToast({ type: 'success', message: t('messages.featuredUpdated', 'Destaque atualizado') });
+            loadData();
+        } catch (err) {
+            addToast({ type: 'error', message: t('errors.updateFeatured', 'Erro ao atualizar destaque') });
+        }
+    };
+
     const handleRestore = async (id: string) => {
         try {
             await blogApi.restorePost(id);
@@ -73,6 +83,22 @@ export const BlogEditorPage: React.FC = () => {
     };
 
     const columns: ColumnDef<BlogPost>[] = [
+        {
+            header: '',
+            accessorKey: 'isFeatured',
+            cell: (post) => {
+                if (view !== 'active') return null;
+                return (
+                    <button 
+                        onClick={() => handleToggleFeatured(post.id)}
+                        className={`p-1 rounded-full transition-colors ${post.isFeatured ? 'text-yellow-500 fill-yellow-500' : 'text-gray-300 hover:text-yellow-400'}`}
+                        title={t('actions.toggleFeatured', 'Marcar como destaque')}
+                    >
+                        <Star className="w-5 h-5" />
+                    </button>
+                );
+            }
+        },
         { 
             header: t('fields.title', 'Título'), 
             accessorKey: 'title', 
@@ -152,6 +178,15 @@ export const BlogEditorPage: React.FC = () => {
                 subtitle={view === 'active' ? t('subtitle', 'Gerencie suas postagens públicas') : t('recycleBin.subtitle', 'Restaure postagens excluídas')}
                 action={
                     <div className="flex gap-2">
+                        {view === 'active' && (
+                            <Button 
+                                variant="outline"
+                                onClick={() => navigate('/admin/blog/settings')}
+                                icon={<SettingsIcon className="w-4 h-4" />}
+                            >
+                                {t('actions.settings', 'Configurações')}
+                            </Button>
+                        )}
                         <Button 
                             variant="outline"
                             onClick={() => setView(view === 'active' ? 'deleted' : 'active')}

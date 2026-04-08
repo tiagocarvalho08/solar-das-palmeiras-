@@ -21,6 +21,7 @@ import { emailLocales } from '../../modules/email/i18n/locales';
 import { driveEn, drivePt } from '../../modules/drive/i18n/locales';
 import { kanbanEn, kanbanPt } from '../../modules/kanban/i18n/locales';
 import { portalEn, portalPt } from '../../modules/portal/i18n/locales';
+import { blogLocales } from '../../modules/blog/i18n/locales';
 
 import { backgroundJobsEn, backgroundJobsPt } from '../../modules/core/background-jobs/i18n/locales';
 
@@ -46,6 +47,7 @@ export const resources = {
         drive: driveEn,
         kanban: kanbanEn,
         portal: portalEn,
+        blog: blogLocales.en,
 
         'background-jobs': backgroundJobsEn,
     },
@@ -69,6 +71,7 @@ export const resources = {
         drive: drivePt,
         kanban: kanbanPt,
         portal: portalPt,
+        blog: blogLocales.pt,
 
         'background-jobs': backgroundJobsPt,
     },

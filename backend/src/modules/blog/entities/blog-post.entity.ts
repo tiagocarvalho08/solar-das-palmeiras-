@@ -11,6 +11,12 @@ export class BlogPost extends BaseEntity {
     @Column()
     slug: string;
 
+    @Column({ name: 'is_featured', default: false })
+    isFeatured: boolean;
+
+    @Column({ name: 'cover_image', type: 'text', nullable: true })
+    coverImage: string;
+
     @Column({ type: 'text' })
     content: string;
 
@@ -32,6 +38,9 @@ export class BlogPost extends BaseEntity {
 
     @Column({ name: 'author_id' })
     authorId: string;
+
+    @Column({ name: 'menu_item', nullable: true })
+    menuItem: string;
 
     @DeleteDateColumn({ name: 'deleted_at' })
     deletedAt: Date;
