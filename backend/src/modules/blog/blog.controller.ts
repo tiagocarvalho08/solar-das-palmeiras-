@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, UseGuards, Req, Query } from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Body, Param, UseGuards, Req, Query, Header } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
 import { BlogService } from './blog.service';
 import { CreateBlogPostDto, UpdateBlogPostDto } from './dto/blog-post.dto';
@@ -34,6 +34,60 @@ export class BlogController {
     @ApiOperation({ summary: 'Get a published blog post by slug' })
     async findBySlugPublic(@Param('slug') slug: string) {
         return this.blogService.findBySlugPublic(slug);
+    }
+
+    @Public()
+    @Get('share/:slug')
+    @Header('Content-Type', 'text/html')
+    @ApiOperation({ summary: 'Proxy to generate rich social media previews for SPAs' })
+    async getShareMetadata(@Param('slug') slug: string, @Req() req: any) {
+        const post = await this.blogService.findBySlugPublic(slug);
+        const protocol = req.headers['x-forwarded-proto'] || 'https';
+        const host = req.headers['host'];
+        
+        // Determinar a URL do frontend baseada no host do backend
+        // Se o backend é api.domain.com, o frontend geralmente é domain.com
+        let frontendUrl = `${protocol}://${host.replace('api.', '')}`;
+        if (host.includes('localhost')) {
+            frontendUrl = 'https://admin.eixo.localhost'; // Fallback para desenvolvimento local
+        }
+
+        const title = post ? `${post.title} | Blog` : 'Blog';
+        const description = post?.summary || 'Insights e histórias sobre o futuro digital.';
+        const image = post?.coverImage || `${frontendUrl}/logo.png`;
+        const postUrl = `${frontendUrl}/blog/${slug}`;
+
+        return `
+            <!DOCTYPE html>
+            <html lang="pt-br">
+            <head>
+                <meta charset="UTF-8">
+                <title>${title}</title>
+                <meta name="description" content="${description}">
+                
+                <!-- Open Graph / Social Media -->
+                <meta property="og:type" content="article">
+                <meta property="og:url" content="${postUrl}">
+                <meta property="og:title" content="${title}">
+                <meta property="og:description" content="${description}">
+                <meta property="og:image" content="${image}">
+                
+                <!-- Twitter -->
+                <meta property="twitter:card" content="summary_large_image">
+                <meta property="twitter:url" content="${postUrl}">
+                <meta property="twitter:title" content="${title}">
+                <meta property="twitter:description" content="${description}">
+                <meta property="twitter:image" content="${image}">
+
+                <script>
+                    window.location.href = "${postUrl}";
+                </script>
+            </head>
+            <body>
+                Redirecionando para o blog... se não for redirecionado em instantes <a href="${postUrl}">clique aqui</a>.
+            </body>
+            </html>
+        `;
     }
 
     // --- Admin Endpoints ---
