@@ -311,11 +311,12 @@ export const BlogPublicPage: React.FC = () => {
 
     const renderShareBar = () => {
         if (!post) return null;
-        const url = window.location.href;
+        const shareUrl = `${window.location.origin}/api/v1/blog/share/${post.slug}`;
         const text = `${post.title} - ${settings?.title || 'Blog'}`;
+        const [copied, setCopied] = useState(false);
 
         const handleCopy = () => {
-            navigator.clipboard.writeText(url);
+            navigator.clipboard.writeText(window.location.href);
             setCopied(true);
             setTimeout(() => setCopied(false), 2000);
         };
@@ -324,19 +325,19 @@ export const BlogPublicPage: React.FC = () => {
             { 
                 name: 'WhatsApp', 
                 icon: <Share2 className="w-4 h-4" />, 
-                url: `https://api.whatsapp.com/send?text=${encodeURIComponent(text + "\n\n" + url)}`,
+                url: `https://api.whatsapp.com/send?text=${encodeURIComponent(text + "\n\n" + shareUrl)}`,
                 color: 'hover:bg-green-50 hover:text-green-600'
             },
             { 
                 name: 'LinkedIn', 
                 icon: <Linkedin className="w-4 h-4" />, 
-                url: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,
+                url: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`,
                 color: 'hover:bg-blue-50 hover:text-blue-600'
             },
             { 
                 name: 'X', 
                 icon: <Twitter className="w-4 h-4" />, 
-                url: `https://x.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`,
+                url: `https://x.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(text)}`,
                 color: 'hover:bg-gray-100 hover:text-black'
             }
         ];
