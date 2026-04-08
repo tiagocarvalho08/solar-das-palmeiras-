@@ -48,7 +48,8 @@ export const BlogPostForm: React.FC = () => {
             const res = await blogApi.getAdminPost(postId);
             setFormData({
                 ...res.data,
-                publishedAt: res.data.publishedAt ? new Date(res.data.publishedAt).toISOString() : new Date().toISOString()
+                publishedAt: res.data.publishedAt ? new Date(res.data.publishedAt).toISOString() : new Date().toISOString(),
+                displayDate: res.data.displayDate ? new Date(res.data.displayDate).toISOString() : undefined
             });
         } catch (err) {
             addToast({ type: 'error', message: t('errors.loadPost', 'Erro ao carregar postagem') });
@@ -139,12 +140,23 @@ export const BlogPostForm: React.FC = () => {
                         onChange={handleTitleChange}
                         required
                     />
-                    <Input
-                        label={t('fields.slug', 'URL (Slug)')}
-                        value={formData.slug}
-                        onChange={(e) => setFormData(prev => ({ ...prev, slug: e.target.value }))}
-                        required
-                    />
+                    <div className="flex gap-4 items-end">
+                        <div className="flex-1">
+                            <Input
+                                label={t('fields.slug', 'URL (Slug)')}
+                                value={formData.slug}
+                                onChange={(e) => setFormData(prev => ({ ...prev, slug: e.target.value }))}
+                                required
+                            />
+                        </div>
+                        <div className="flex flex-col mb-1 pb-1">
+                            <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1.5">{t('fields.isActive', 'Ativo')}</label>
+                            <Toggle
+                                checked={formData.isActive || false}
+                                onChange={(checked) => setFormData(prev => ({ ...prev, isActive: checked }))}
+                            />
+                        </div>
+                    </div>
                     <div className="flex gap-4 items-end">
                         <div className="flex-1">
                             <Input
@@ -172,20 +184,26 @@ export const BlogPostForm: React.FC = () => {
                         onChange={(e) => setFormData(prev => ({ ...prev, menuItem: e.target.value }))}
                         placeholder="Ex: Tecnologia, Negócios, Tutoriais..."
                     />
-                    <div className="flex gap-6">
-                        <div className="flex-1">
+                    <div className="grid grid-cols-2 gap-6">
+                        <div className="flex flex-col">
                             <DatePicker
                                 label={t('fields.publishedAt', 'Data de Publicação')}
                                 value={formData.publishedAt ? formData.publishedAt.split('T')[0] : ''}
                                 onChange={(date) => setFormData(prev => ({ ...prev, publishedAt: date }))}
                             />
+                            <p className="text-[10px] text-gray-400 mt-1.5 italic">
+                                <strong>{t('help.publishedAt_label', 'Agendamento:')}</strong> {t('help.publishedAt', 'Define quando o post aparecerá no blog.')}
+                            </p>
                         </div>
-                        <div className="flex flex-col justify-center">
-                            <label className="text-sm font-medium text-gray-700 mb-1">{t('fields.isActive', 'Ativo')}</label>
-                            <Toggle
-                                checked={formData.isActive || false}
-                                onChange={(checked) => setFormData(prev => ({ ...prev, isActive: checked }))}
+                        <div className="flex flex-col">
+                            <DatePicker
+                                label={t('fields.displayDate', 'Data de Exibição')}
+                                value={formData.displayDate ? formData.displayDate.split('T')[0] : ''}
+                                onChange={(date) => setFormData(prev => ({ ...prev, displayDate: date }))}
                             />
+                            <p className="text-[10px] text-gray-400 mt-1.5 italic">
+                                <strong>{t('help.displayDate_label', 'Editorial:')}</strong> {t('help.displayDate', 'Data que aparecerá para os leitores.')}
+                            </p>
                         </div>
                     </div>
                     <div className="flex flex-col flex-1 min-h-[350px]">

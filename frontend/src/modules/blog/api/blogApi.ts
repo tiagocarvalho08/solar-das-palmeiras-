@@ -11,6 +11,7 @@ export interface BlogPost {
     views: number;
     isActive: boolean;
     publishedAt: string;
+    displayDate?: string;
     authorId: string;
     menuItem?: string;
     deletedAt?: string;
