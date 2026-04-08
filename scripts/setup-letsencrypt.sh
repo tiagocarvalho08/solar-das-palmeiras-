@@ -9,6 +9,8 @@ DOMAINS=(
     "admin.eixotech.com.br"
     "sandbox.eixotech.com.br"
     "bravo.eixotech.com.br"
+    "eixotech.com.br"
+    "www.eixotech.com.br"
 )
 
 EMAIL="admin@eixotech.com.br"
@@ -67,7 +69,7 @@ docker stop nginx-proxy || true
 certbot renew --quiet
 
 NGINX_SSL_DIR="/opt/eixo-core/frontend/ssl"
-DOMAINS=("admin.eixotech.com.br" "sandbox.eixotech.com.br" "bravo.eixotech.com.br")
+DOMAINS=("admin.eixotech.com.br" "sandbox.eixotech.com.br" "bravo.eixotech.com.br" "eixotech.com.br" "www.eixotech.com.br")
 
 for DOMAIN in "${DOMAINS[@]}"; do
     CERT_SOURCE="/etc/letsencrypt/live/$DOMAIN"
