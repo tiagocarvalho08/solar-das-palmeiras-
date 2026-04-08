@@ -204,11 +204,19 @@ No painel do provedor DNS de `eixotech.com.br` (Registro.br, Cloudflare, Route53
 
 | Tipo | Nome | Valor | TTL |
 |---|---|---|---|
-| **A** | `cliente2` | `<IP_PUBLICO_EC2>` | 300 |
+| **A** | `admin` | `<IP_PUBLICO_EC2>` | 300 |
+| **A** | `www` | `<IP_PUBLICO_EC2>` | 300 |
+| **A** | `@` | `<IP_PUBLICO_EC2>` | 300 |
+| **A** | `sandbox` | `<IP_PUBLICO_EC2>` | 300 |
 
-Verificar propagação: `nslookup cliente2.eixotech.com.br`
+#### 7. Roteamento de Landing Page (Domínio www)
+A plataforma suporta mapeamento dinâmico e oculto para o domínio principal (`www.eixotech.com.br`):
+*   **Home**: Acessar `www.eixotech.com.br/` exibe internamente o conteúdo de `/p/home`.
+*   **Dinâmico**: Qualquer caminho `www.eixotech.com.br/X` exibe o conteúdo de portal `/p/X`.
+*   **Blog**: O caminho `/blog` é uma exceção e mapeia diretamente para o módulo de blog.
+*   **Isolamento**: Rotas administrativas (`/login`, `/users`) são bloqueadas ou redirecionadas no domínio `www` por segurança.
 
-#### 7. Deploy
+#### 8. Deploy
 ```bash
 git add docker-compose.cliente2.yml .github/workflows/deploy-cliente2.yml
 git commit -m "setup: environment for cliente2"

@@ -28,9 +28,11 @@ No repositório do GitHub (Settings -> Secrets and variables -> Actions), adicio
 
 ## 3. DNS (Route53 ou Registro.br)
 Aponte os seguintes domínios (Tipo A) para o IP da sua EC2:
-*   `admin.eixotech.com.br` -> IP da EC2
-*   `cliente1.eixotech.com.br` -> IP da EC2
-*   `eixotech.com.br` -> IP da EC2
+*   `admin.eixotech.com.br` -> IP da EC2 (Portal Administrativo)
+*   `eixotech.com.br` -> IP da EC2 (Landing Page Principal)
+*   `www.eixotech.com.br` -> IP da EC2 (Landing Page Principal - Recomendado)
+*   `cliente1.eixotech.com.br` -> IP da EC2 (Módulo Específico)
+*   `sandbox.eixotech.com.br` -> IP da EC2 (Ambiente de Testes)
 
 ## 4. Primeiro Deploy
 Ao fazer push na branch `main`, o GitHub Actions vai:
