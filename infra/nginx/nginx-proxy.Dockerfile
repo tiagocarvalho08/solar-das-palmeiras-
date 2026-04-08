@@ -12,4 +12,10 @@ RUN mkdir -p /etc/nginx/ssl/admin.eixotech.com.br \
     && ln -s /etc/nginx/ssl/nginx-selfsigned.key /etc/nginx/ssl/sandbox.eixotech.com.br/privkey.pem \
     && mkdir -p /etc/nginx/ssl/bravo.eixotech.com.br \
     && ln -s /etc/nginx/ssl/nginx-selfsigned.crt /etc/nginx/ssl/bravo.eixotech.com.br/fullchain.pem \
-    && ln -s /etc/nginx/ssl/nginx-selfsigned.key /etc/nginx/ssl/bravo.eixotech.com.br/privkey.pem
+    && ln -s /etc/nginx/ssl/nginx-selfsigned.key /etc/nginx/ssl/bravo.eixotech.com.br/privkey.pem \
+    && mkdir -p /etc/nginx/ssl/eixotech.com.br \
+    && ln -s /etc/nginx/ssl/nginx-selfsigned.crt /etc/nginx/ssl/eixotech.com.br/fullchain.pem \
+    && ln -s /etc/nginx/ssl/nginx-selfsigned.key /etc/nginx/ssl/eixotech.com.br/privkey.pem \
+    && mkdir -p /etc/nginx/ssl/www.eixotech.com.br \
+    && ln -s /etc/nginx/ssl/nginx-selfsigned.crt /etc/nginx/ssl/www.eixotech.com.br/fullchain.pem \
+    && ln -s /etc/nginx/ssl/nginx-selfsigned.key /etc/nginx/ssl/www.eixotech.com.br/privkey.pem
