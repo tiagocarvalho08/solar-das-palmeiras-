@@ -59,12 +59,17 @@ function App() {
                 <Route path="/blog" element={<BlogPublicPage />} />
                 <Route path="/blog/:slug" element={<BlogPublicPage />} />
 
-                {/* 3. Dashboard Protegido (Só aparece se NÃO for domínio de Landing Page ou se explicitamente permitido) */}
-                <Route path="/" element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
-                  {coreRoutes}
-                  {clientRoutes}
-                  <Route path="*" element={<Navigate to="/" replace />} />
-                </Route>
+                {/* 3. Dashboard Protegido (Só aparece se NÃO for domínio de Landing Page) */}
+                {!isLandingPageDomain && (
+                  <Route path="/" element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
+                    {coreRoutes}
+                    {clientRoutes}
+                    <Route path="*" element={<Navigate to="/" replace />} />
+                  </Route>
+                )}
+
+                {/* 4. Fallback Global */}
+                <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </BrowserRouter>
           </ToastProvider>

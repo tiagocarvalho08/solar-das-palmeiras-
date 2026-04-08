@@ -22,11 +22,14 @@ apiClient.interceptors.request.use(
 apiClient.interceptors.response.use(
     (response) => response,
     (error) => {
-        if (error.response && error.response.status === 401) {
-            // Dispatch custom event that AuthContext can listen to
+        const isLandingPageDomain = window.location.hostname === 'eixotech.com.br' || 
+                                   window.location.hostname === 'www.eixotech.com.br';
+
+        if (error.response && error.response.status === 401 && !isLandingPageDomain) {
+            // Dispatch custom event that AuthContext can listen to - Only if NOT on Landing Page
             authEvents.dispatchEvent(new Event('auth:unauthorized'));
         }
-        if (error.response && error.response.status === 403) {
+        if (error.response && error.response.status === 403 && !isLandingPageDomain) {
             authEvents.dispatchEvent(new Event('auth:forbidden'));
         }
         return Promise.reject(error);
