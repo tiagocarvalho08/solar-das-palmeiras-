@@ -19,8 +19,9 @@ interface PortalPage {
     sessions: PageSession[];
 }
 
-export const PortalRenderer: React.FC = () => {
-    const { slug } = useParams<{ slug: string }>();
+export const PortalRenderer: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
+    const { slug: paramSlug } = useParams<{ slug: string }>();
+    const slug = propSlug || paramSlug;
     const [page, setPage] = useState<PortalPage | null>(null);
     const [loading, setLoading] = useState(true);
 
