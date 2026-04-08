@@ -97,8 +97,20 @@ jobs:
           docker compose -f infra/docker/docker-compose.core.yml build eixo_frontend
           docker builder prune -af || true
           
-          echo "==== 4d. START ALL CONTAINERS ===="
+          # 5. AUTOMATED SSL SYNC & STARTUP (Zero-Touch)
+          echo "==== 5a. AUTOMATED SSL SYNC (Pre-check) ===="
+          # Try issuing before build if Nginx is already running from previous deploy
+          sudo bash /opt/eixo-core/scripts/setup-letsencrypt.sh || true
+
+          echo "==== 5b. START ALL CONTAINERS ===="
           docker compose -f infra/docker/docker-compose.core.yml up -d
           
+          echo "==== 5c. AUTOMATED SSL SYNC (Final-check) ===="
+          # Ensure certs are issued now that Nginx is definitely up
+          sudo bash /opt/eixo-core/scripts/setup-letsencrypt.sh
+          
+          # Reload nginx to pick up new certificates immediately
+          docker exec nginx-proxy nginx -s reload || true
+
           # Final cleanup
           docker system prune -f
