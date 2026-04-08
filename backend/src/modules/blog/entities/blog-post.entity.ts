@@ -42,6 +42,9 @@ export class BlogPost extends BaseEntity {
     @Column({ name: 'menu_item', nullable: true })
     menuItem: string;
 
+    @Column({ name: 'display_date', type: 'timestamp', nullable: true })
+    displayDate: Date;
+
     @DeleteDateColumn({ name: 'deleted_at' })
     deletedAt: Date;
 }

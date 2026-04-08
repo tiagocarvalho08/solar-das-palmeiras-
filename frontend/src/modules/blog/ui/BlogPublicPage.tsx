@@ -7,7 +7,7 @@ import { MarkdownViewer } from '../../../core/ui/MarkdownViewer';
 import { useDebounce } from '../../../core/hooks/useDebounce';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { ChevronLeft, Calendar, User, Clock, ArrowRight, Star, Search, BookOpen, X, Menu } from 'lucide-react';
+import { ChevronLeft, Calendar, User, Clock, ArrowRight, Star, Search, X, Menu, Share2, Linkedin, Twitter, Copy, Check } from 'lucide-react';
 
 export const BlogPublicPage: React.FC = () => {
     const { t } = useTranslation('blog');
@@ -18,6 +18,7 @@ export const BlogPublicPage: React.FC = () => {
     const [loading, setLoading] = useState(true);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [allCategories, setAllCategories] = useState<string[]>([]);
+    const [copied, setCopied] = useState(false);
 
     // State for Search and Filter
     const [searchQuery, setSearchQuery] = useState('');
@@ -49,12 +50,77 @@ export const BlogPublicPage: React.FC = () => {
         }
     }, [debouncedSearch, activeCategory, slug]);
 
-    // Fetch specific post when slug changes
     useEffect(() => {
         if (slug) {
             loadPostContent(slug);
+        } else {
+            // SEO for Blog Home
+            document.title = settings?.title || 'Blog';
+            updateMetaTags({
+                description: settings?.subtitle || '',
+                'og:title': settings?.title || 'Blog',
+                'og:description': settings?.subtitle || '',
+                'og:type': 'website'
+            });
         }
-    }, [slug]);
+    }, [slug, settings]);
+
+    // SEO Effect for Post
+    useEffect(() => {
+        if (slug && post) {
+            const title = `${post.title} | ${settings?.title || 'Blog'}`;
+            document.title = title;
+            
+            updateMetaTags({
+                description: post.summary || '',
+                'og:title': title,
+                'og:description': post.summary || '',
+                'og:image': post.coverImage || '',
+                'og:url': window.location.href,
+                'og:type': 'article'
+            });
+
+            // JSON-LD Structured Data
+            const jsonLd = {
+                "@context": "https://schema.org",
+                "@type": "BlogPosting",
+                "headline": post.title,
+                "image": post.coverImage ? [post.coverImage] : [],
+                "datePublished": post.publishedAt,
+                "dateModified": post.updatedAt,
+                "author": [{
+                    "@type": "Person",
+                    "name": post.author?.fullName || 'Admin',
+                    "url": window.location.origin
+                }]
+            };
+
+            const script = document.createElement('script');
+            script.type = 'application/ld+json';
+            script.id = 'json-ld-post';
+            script.text = JSON.stringify(jsonLd);
+            document.head.appendChild(script);
+
+            return () => {
+                const oldScript = document.getElementById('json-ld-post');
+                if (oldScript) oldScript.remove();
+            };
+        }
+    }, [post, settings, slug]);
+
+    const updateMetaTags = (tags: Record<string, string>) => {
+        Object.entries(tags).forEach(([name, content]) => {
+            if (!content) return;
+            const attr = name.startsWith('og:') ? 'property' : 'name';
+            let el = document.querySelector(`meta[${attr}="${name}"]`);
+            if (!el) {
+                el = document.createElement('meta');
+                el.setAttribute(attr, name);
+                document.head.appendChild(el);
+            }
+            el.setAttribute('content', content);
+        });
+    };
 
     const loadSettings = async () => {
         try {
@@ -172,7 +238,7 @@ export const BlogPublicPage: React.FC = () => {
                         </span>
                     )}
                     <span className="text-[10px] text-gray-400 font-bold uppercase tracking-widest px-1">
-                        {format(new Date(p.publishedAt), 'dd MMM yyyy', { locale: ptBR })}
+                        {format(new Date(p.displayDate || p.publishedAt), 'dd MMM yyyy', { locale: ptBR })}
                     </span>
                 </div>
                 <h2 className={`blog-h3 font-black mb-6 group-hover:text-primary-600 transition-colors line-clamp-2 leading-tight ${isFeaturedFull ? 'md:text-4xl' : ''}`}>
@@ -223,21 +289,12 @@ export const BlogPublicPage: React.FC = () => {
                 </div>
 
                 {allCategories.map((cat: string) => renderSidebarLink(
-                    <BookOpen className="w-5 h-5" />,
+                    null,
                     cat,
                     activeCategory === cat,
                     () => setActiveCategory(cat)
                 ))}
             </nav>
-
-            <div className="mt-8 pt-8 border-t border-gray-100">
-                <div className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-5 px-4">{t('home.about', 'Sobre')}</div>
-                <div className="p-6 bg-gray-50 rounded-3xl">
-                    <p className="text-xs text-gray-500 leading-relaxed font-medium">
-                        {settings.subtitle || t('home.about_description', 'Insights e histórias sobre o futuro digital.')}
-                    </p>
-                </div>
-            </div>
         </div>
     );
 
@@ -251,6 +308,68 @@ export const BlogPublicPage: React.FC = () => {
             <span className="font-bold text-xs tracking-wider uppercase text-left truncate">{label}</span>
         </button>
     );
+
+    const renderShareBar = () => {
+        if (!post) return null;
+        const url = window.location.href;
+        const text = `${post.title} - ${settings?.title || 'Blog'}`;
+
+        const handleCopy = () => {
+            navigator.clipboard.writeText(url);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+        };
+
+        const shares = [
+            { 
+                name: 'WhatsApp', 
+                icon: <Share2 className="w-4 h-4" />, 
+                url: `https://api.whatsapp.com/send?text=${encodeURIComponent(text + "\n\n" + url)}`,
+                color: 'hover:bg-green-50 hover:text-green-600'
+            },
+            { 
+                name: 'LinkedIn', 
+                icon: <Linkedin className="w-4 h-4" />, 
+                url: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,
+                color: 'hover:bg-blue-50 hover:text-blue-600'
+            },
+            { 
+                name: 'X', 
+                icon: <Twitter className="w-4 h-4" />, 
+                url: `https://x.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`,
+                color: 'hover:bg-gray-100 hover:text-black'
+            }
+        ];
+
+        return (
+            <div className="flex items-center gap-3 py-8 border-y border-gray-100 my-10">
+                <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest mr-4">
+                    {t('post.share', 'Compartilhar Artigo')}
+                </span>
+                <div className="flex items-center gap-2">
+                    {shares.map(s => (
+                        <a 
+                            key={s.name}
+                            href={s.url} 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            title={s.name}
+                            className={`p-3 rounded-full bg-gray-50 text-gray-400 transition-all duration-300 ${s.color}`}
+                        >
+                            {s.icon}
+                        </a>
+                    ))}
+                    <button 
+                        onClick={handleCopy}
+                        title={t('post.copy_link', 'Copiar Link')}
+                        className={`p-3 rounded-full bg-gray-50 text-gray-400 transition-all duration-300 hover:bg-primary-50 hover:text-primary-600 flex items-center justify-center`}
+                    >
+                        {copied ? <Check className="w-4 h-4 text-green-600" /> : <Copy className="w-4 h-4" />}
+                    </button>
+                </div>
+            </div>
+        );
+    };
 
     const renderFooter = () => (
         <footer className="py-24 mt-20" style={{ backgroundColor: 'var(--blog-footer-bg)', borderTop: '1px solid #f3f4f6' }}>
@@ -296,15 +415,11 @@ export const BlogPublicPage: React.FC = () => {
                         <div className="flex flex-wrap items-center gap-8 mb-10 text-xs text-gray-400 font-black uppercase tracking-widest">
                             <div className="flex items-center gap-2">
                                 <Calendar className="w-4 h-4 text-primary-500" />
-                                {format(new Date(post.publishedAt), `dd '${t('post.at', 'de')}' MMMM, yyyy`, { locale: ptBR })}
+                                {format(new Date(post.displayDate || post.publishedAt), `dd '${t('post.at', 'de')}' MMMM, yyyy`, { locale: ptBR })}
                             </div>
                             <div className="flex items-center gap-2">
                                 <User className="w-4 h-4 text-primary-500" />
                                 {post.author?.fullName || t('post.author', 'Autor')}
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <Clock className="w-4 h-4 text-primary-500" />
-                                {post.views} {t('post.views', 'visualizações')}
                             </div>
                         </div>
 
@@ -323,6 +438,8 @@ export const BlogPublicPage: React.FC = () => {
                         <div className="prose prose-lg md:prose-xl max-w-none prose-primary blog-body">
                             <MarkdownViewer content={post.content} />
                         </div>
+
+                        {renderShareBar()}
                     </article>
                 </main>
                 {renderFooter()}

@@ -50,6 +50,11 @@ export class CreateBlogPostDto {
     @IsDateString()
     @IsOptional()
     publishedAt?: Date;
+
+    @ApiPropertyOptional({ description: 'Data de exibição editorial' })
+    @IsDateString()
+    @IsOptional()
+    displayDate?: Date;
 }
 
 export class UpdateBlogPostDto {
@@ -92,4 +97,8 @@ export class UpdateBlogPostDto {
     @IsDateString()
     @IsOptional()
     publishedAt?: Date;
+
+    @IsDateString()
+    @IsOptional()
+    displayDate?: Date;
 }
