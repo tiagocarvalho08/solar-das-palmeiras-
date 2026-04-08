@@ -5,6 +5,9 @@ This template provides a minimal setup to get React working in Vite with HMR and
 ### 🔄 Changelog Recente (2026-04-02)
 * **Portal CMS (v1.2.1):** Melhoria no alinhamento centralizado para componente Stats, lógica condicional de faturamento (Mensal/Anual) no componente Pricing e correção técnica de herança de cor/estilo no componente Menu através do `RenderHtml`.
 
+### 🔄 Changelog Recente (2026-04-08)
+* **Infra:** Suporte a roteamento transparente e oculto via domínio de Landing Page (`www.eixotech.com.br`).
+
 ### 🔄 Changelog Recente (2026-03-26)
 * **Campanhas (Cliente Bravo):** Novo layout imersivo para tela de Ranking com imagem fullscreen, botão flutuante para exportação de imagem nativa, e regra de meta dinâmica (Meta - GAP).
 
