@@ -1,0 +1,52 @@
+{
+    "id": "7b2e1f5a-3d4c-4b6e-9a8b-0c1d2e3f4a5b",
+    "key": "blog",
+    "version": "1.0.0",
+    "name": "Blog",
+    "description": "Gerenciamento de postagens, notícias e conteúdos com área pública e editor administrativo.",
+    "menuItems": [
+        {
+            "id": "7b2e1f5a-3d4c-4b6e-9a8b-0c1d2e3f4a5c",
+            "title": "Novo Blog",
+            "icon": "FileText",
+            "route": "/admin/blog",
+            "permissions": {
+                "ALL": "blog_view",
+                "description": "Permite visualizar o editor de blog e listagem de posts."
+            },
+            "key": "blog-editor"
+        }
+    ],
+    "dependencies": [
+        {
+            "id": "c5982845-f0d5-430c-99d9-69317929424e",
+            "name": "Gestão de Usuários"
+        }
+    ],
+    "releaseNotes": [
+        {
+            "version": "1.0.0",
+            "notes": [
+                "Lançamento inicial do módulo Blog",
+                "Suporte a Soft Delete (Lixeira)",
+                "Agendamento de postagens",
+                "Editor compatível com Markdown e HTML",
+                "Página pública externa"
+            ]
+        }
+    ],
+    "apis": [
+        {
+            "name": "Blog API",
+            "description": "API para gerenciamento e visualização de postagens de blog.",
+            "contextPath": "/api/v1/blog",
+            "permissions": {
+                "GET": "blog_view",
+                "POST": "blog_edit",
+                "PUT": "blog_edit",
+                "DELETE": "blog_edit",
+                "description": "Permite gerenciar postagens via API."
+            }
+        }
+    ]
+}

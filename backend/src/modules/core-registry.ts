@@ -44,6 +44,9 @@ import { SquadMember } from './kanban/entities/squad-member.entity';
 import { PortalModule } from './portal/portal.module';
 import { BackgroundJobsModule } from './background-jobs/background-jobs.module';
 import { BackgroundJob } from './background-jobs/background-job.entity';
+import { BlogModule } from './blog/blog.module';
+import { BlogPost } from './blog/entities/blog-post.entity';
+import { BlogSetting } from './blog/entities/blog-setting.entity';
 
 export const CORE_MODULES = [
     CustomizationModule,
@@ -65,6 +68,7 @@ export const CORE_MODULES = [
     KanbanModule,
     PortalModule,
     BackgroundJobsModule,
+    BlogModule,
 ];
 
 export const CORE_ENTITIES = [
@@ -94,4 +98,6 @@ export const CORE_ENTITIES = [
     Squad,
     SquadMember,
     BackgroundJob,
+    BlogPost,
+    BlogSetting,
 ];
