@@ -1,7 +1,7 @@
 {
     "id": "e8d9c0a1-b2c3-4d4e-8f56-06173829424e",
     "key": "portal",
-    "version": "1.2.2",
+    "version": "1.2.3",
     "name": "Portal CMS",
     "description": "Gerenciamento de páginas institucionais com editor visual de sessões.",
     "menuItems": [
@@ -50,6 +50,12 @@
         }
     ],
     "releaseNotes": [
+        {
+            "version": "1.2.3",
+            "notes": [
+                "FAQ: Adicionado suporte a link de rodapé customizável (Rótulo e URL) no componente de FAQ do portal."
+            ]
+        },
         {
             "version": "1.2.1",
             "notes": [
