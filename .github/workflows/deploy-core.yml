@@ -97,8 +97,31 @@ jobs:
           docker compose -f infra/docker/docker-compose.core.yml build eixo_frontend
           docker builder prune -af || true
           
-          echo "==== 4d. START ALL CONTAINERS ===="
+          # 5. AUTOMATED SSL SYNC & STARTUP (Zero-Touch)
+          echo "==== 5a. AUTOMATED SSL SYNC (Pre-check) ===="
+          # Try issuing before build if Nginx is already running from previous deploy
+          sudo bash /opt/eixo-core/scripts/setup-letsencrypt.sh || true
+
+          echo "==== 5b. START ALL CONTAINERS ===="
           docker compose -f infra/docker/docker-compose.core.yml up -d
           
+          echo "==== 5c. AUTOMATED SSL SYNC (Final-check with retry) ===="
+          # DNS of new domains might take a few minutes to propagate at first
+          # We'll try up to 3 times with 30s delay
+          for i in 1 2 3; do
+             echo "SSL issuance attempt $i..."
+             sudo bash /opt/eixo-core/scripts/setup-letsencrypt.sh && break || {
+                if [ $i -lt 3 ]; then
+                   echo "SSL failed, waiting 30s before retry..."
+                   sleep 30
+                else
+                   echo "⚠️  SSL auto-issue failed after 3 attempts. Nginx is using fallback (self-signed)."
+                fi
+             }
+          done
+          
+          # Reload nginx to pick up new certificates immediately
+          docker exec nginx-proxy nginx -s reload || true
+
           # Final cleanup
           docker system prune -f

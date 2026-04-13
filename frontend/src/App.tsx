@@ -28,6 +28,9 @@ const InactivityHandler = () => {
 };
 
 function App() {
+  const isLandingPageDomain = window.location.hostname === 'eixotech.com.br' || 
+                             window.location.hostname === 'www.eixotech.com.br';
+
   return (
     <ThemeProvider>
       <AuthProvider>
@@ -36,6 +39,19 @@ function App() {
           <ToastProvider>
             <BrowserRouter>
               <Routes>
+                {/* 1. Rotas Exclusivas para o domínio de Landing Page */}
+                {isLandingPageDomain && (
+                  <>
+                    <Route path="/" element={<PortalRenderer slug="home" />} />
+                    <Route path="/blog" element={<BlogPublicPage />} />
+                    <Route path="/blog/:slug" element={<BlogPublicPage />} />
+                    <Route path="/:slug" element={<PortalRenderer />} />
+                    {/* Catch-all para Landing Page (evita mostrar dashboard) */}
+                    <Route path="*" element={<Navigate to="/" replace />} />
+                  </>
+                )}
+
+                {/* 2. Rotas Padrão (Admin/Portal comum) */}
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/unauthorized" element={<UnauthorizedPage />} />
                 <Route path="/unsubscribe" element={<UnsubscribePage />} />
@@ -43,12 +59,17 @@ function App() {
                 <Route path="/blog" element={<BlogPublicPage />} />
                 <Route path="/blog/:slug" element={<BlogPublicPage />} />
 
+                {/* 3. Dashboard Protegido (Só aparece se NÃO for domínio de Landing Page) */}
+                {!isLandingPageDomain && (
+                  <Route path="/" element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
+                    {coreRoutes}
+                    {clientRoutes}
+                    <Route path="*" element={<Navigate to="/" replace />} />
+                  </Route>
+                )}
 
-                <Route path="/" element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
-                  {coreRoutes}
-                  {clientRoutes}
-                  <Route path="*" element={<Navigate to="/" replace />} />
-                </Route>
+                {/* 4. Fallback Global */}
+                <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </BrowserRouter>
           </ToastProvider>
