@@ -59,7 +59,7 @@ export class BlogController {
 
         // Sanitização básica para evitar quebra de HTML nas tags meta
         const escapeHtml = (unsafe: string) => {
-            return unsafe
+            return (unsafe || '')
                 .replace(/&/g, "&amp;")
                 .replace(/</g, "&lt;")
                 .replace(/>/g, "&gt;")
@@ -67,7 +67,8 @@ export class BlogController {
                 .replace(/'/g, "&#039;");
         };
 
-        const rawTitle = post ? `${post.title} | Blog` : 'Blog';
+        const blogName = 'Eixo Tecnologia';
+        const rawTitle = post ? `${post.title} | Blog` : `Blog | ${blogName}`;
         const rawDescription = post?.summary || 'Insights e histórias sobre o futuro digital.';
         const title = escapeHtml(rawTitle);
         const description = escapeHtml(rawDescription);
@@ -84,11 +85,12 @@ export class BlogController {
 
         return `
             <!DOCTYPE html>
-            <html lang="pt-br">
+            <html lang="pt-br" prefix="og: http://ogp.me/ns#">
             <head>
                 <meta charset="UTF-8">
                 <title>${title}</title>
                 <meta name="description" content="${description}">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0">
                 
                 <!-- Open Graph / Social Media -->
                 <meta property="og:type" content="article">
@@ -96,8 +98,11 @@ export class BlogController {
                 <meta property="og:title" content="${title}">
                 <meta property="og:description" content="${description}">
                 <meta property="og:image" content="${image}">
-                <meta property="og:site_name" content="Eixo Tecnologia">
+                <meta property="og:site_name" content="${blogName}">
                 <meta property="og:locale" content="pt_BR">
+                <meta property="og:image:width" content="1200">
+                <meta property="og:image:height" content="630">
+                <meta property="og:image:type" content="image/png">
                 
                 <!-- Twitter / X -->
                 <meta name="twitter:card" content="summary_large_image">
@@ -106,12 +111,18 @@ export class BlogController {
                 <meta name="twitter:description" content="${description}">
                 <meta name="twitter:image" content="${image}">
 
+                <!-- Redirecionamento Híbrido -->
+                <meta http-equiv="refresh" content="0; url=${postUrl}">
                 <script>
                     window.location.href = "${postUrl}";
                 </script>
             </head>
-            <body>
-                Redirecionando para o blog... se não for redirecionado em instantes <a href="${postUrl}">clique aqui</a>.
+            <body style="font-family: sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; background: #f9fafb;">
+                <div style="text-align: center; padding: 20px;">
+                    <h1 style="color: #111827; font-size: 1.5rem;">${title}</h1>
+                    <p style="color: #4b5563;">Redirecionando para o blog...</p>
+                    <p style="font-size: 0.875rem; color: #9ca3af;">Se não for redirecionado em instantes <a href="${postUrl}" style="color: #2563eb;">clique aqui</a>.</p>
+                </div>
             </body>
             </html>
         `;
