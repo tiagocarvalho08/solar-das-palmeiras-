@@ -69,7 +69,13 @@ export class BlogController {
 
         const blogName = 'Eixo Tecnologia';
         const rawTitle = post ? `${post.title} | Blog` : `Blog | ${blogName}`;
-        const rawDescription = post?.summary || 'Insights e histórias sobre o futuro digital.';
+        
+        // Limpar o resumo de quebras de linha e limitar para garantir que o LinkedIn não o ignore
+        const rawDescription = (post?.summary || 'Insights e histórias sobre o futuro digital.')
+            .replace(/[\r\n]+/g, ' ')
+            .trim()
+            .substring(0, 300);
+            
         const title = escapeHtml(rawTitle);
         const description = escapeHtml(rawDescription);
         
@@ -83,56 +89,41 @@ export class BlogController {
         
         const postUrl = `${frontendUrl}/blog/${slug}`;
 
-        // Dados estruturados JSON-LD para maior compatibilidade com LinkedIn/Google
-        const jsonLd = {
-            "@context": "https://schema.org",
-            "@type": "BlogPosting",
-            "headline": rawTitle,
-            "description": rawDescription,
-            "image": [image],
-            "url": postUrl,
-            "publisher": {
-                "@type": "Organization",
-                "name": blogName,
-                "logo": {
-                    "@type": "ImageObject",
-                    "url": `${frontendUrl}/logo.png`
-                }
-            }
-        };
-
         return `
             <!DOCTYPE html>
             <html lang="pt-br" prefix="og: http://ogp.me/ns#">
             <head>
                 <meta charset="UTF-8">
-                <title>${title}</title>
-                <meta name="description" content="${description}">
                 <meta name="viewport" content="width=device-width, initial-scale=1.0">
                 
-                <!-- Open Graph / Social Media -->
+                <!-- Essencial para LinkedIn -->
+                <title>${title}</title>
+                <meta name="description" content="${description}">
+                <link rel="image_src" href="${image}">
+                
+                <!-- Schema.org (Google/LinkedIn) -->
+                <meta itemprop="name" content="${title}">
+                <meta itemprop="description" content="${description}">
+                <meta itemprop="image" content="${image}">
+                
+                <!-- Open Graph / Social Media (Ordem Priorizada) -->
                 <meta property="og:type" content="article">
-                <meta property="og:url" content="${postUrl}">
-                <meta property="og:title" content="${title}">
-                <meta property="og:description" content="${description}">
                 <meta property="og:image" content="${image}">
                 <meta property="og:image:secure_url" content="${image}">
-                <meta property="og:site_name" content="${blogName}">
-                <meta property="og:locale" content="pt_BR">
                 <meta property="og:image:width" content="1200">
                 <meta property="og:image:height" content="630">
+                <meta property="og:title" content="${title}">
+                <meta property="og:description" content="${description}">
+                <meta property="og:url" content="${postUrl}">
+                <meta property="og:site_name" content="${blogName}">
+                <meta property="og:locale" content="pt_BR">
                 
                 <!-- Twitter / X -->
                 <meta name="twitter:card" content="summary_large_image">
-                <meta name="twitter:url" content="${postUrl}">
                 <meta name="twitter:title" content="${title}">
                 <meta name="twitter:description" content="${description}">
                 <meta name="twitter:image" content="${image}">
-
-                <!-- Structured Data -->
-                <script type="application/ld+json">
-                    ${JSON.stringify(jsonLd)}
-                </script>
+                <meta name="twitter:url" content="${postUrl}">
 
                 <!-- Redirecionamento Híbrido -->
                 <meta http-equiv="refresh" content="0; url=${postUrl}">
