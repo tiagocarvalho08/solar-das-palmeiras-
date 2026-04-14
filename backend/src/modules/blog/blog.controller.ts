@@ -68,18 +68,29 @@ export class BlogController {
         };
 
         const blogName = 'Eixo Tecnologia';
+        
+        // Título social otimizado (curto para o LinkedIn liberar o resumo)
+        let socialTitle = post ? post.title : blogName;
+        if (socialTitle.length > 60) {
+            socialTitle = socialTitle.substring(0, 57) + '...';
+        }
+        
         const rawTitle = post ? `${post.title} | Blog` : `Blog | ${blogName}`;
         
-        // Limpar o resumo de quebras de linha e limitar para garantir que o LinkedIn não o ignore
+        // Resumo limpo e conciso
         const rawDescription = (post?.summary || 'Insights e histórias sobre o futuro digital.')
             .replace(/[\r\n]+/g, ' ')
+            .replace(/\s+/g, ' ')
             .trim()
-            .substring(0, 300);
+            .substring(0, 200);
             
         const title = escapeHtml(rawTitle);
+        const sTitle = escapeHtml(socialTitle);
         const description = escapeHtml(rawDescription);
+        const authorName = post?.author?.fullName || 'Redação Eixo';
+        const publishDate = post?.publishedAt ? new Date(post.publishedAt).toISOString() : new Date().toISOString();
         
-        // Garantir que a imagem seja um URL absoluto
+        // Imagem absoluta
         let image = `${frontendUrl}/logo.png`;
         if (post?.coverImage) {
             image = post.coverImage.startsWith('http') 
@@ -91,39 +102,41 @@ export class BlogController {
 
         return `
             <!DOCTYPE html>
-            <html lang="pt-br" prefix="og: http://ogp.me/ns#">
+            <html lang="pt-br" prefix="og: http://ogp.me/ns# article: http://ogp.me/ns/article#">
             <head>
                 <meta charset="UTF-8">
                 <meta name="viewport" content="width=device-width, initial-scale=1.0">
                 
-                <!-- Essencial para LinkedIn -->
                 <title>${title}</title>
                 <meta name="description" content="${description}">
-                <link rel="image_src" href="${image}">
+                <link rel="author" href="${authorName}">
+                <link rel="canonical" href="${postUrl}">
                 
-                <!-- Schema.org (Google/LinkedIn) -->
-                <meta itemprop="name" content="${title}">
-                <meta itemprop="description" content="${description}">
-                <meta itemprop="image" content="${image}">
-                
-                <!-- Open Graph / Social Media (Ordem Priorizada) -->
-                <meta property="og:type" content="article">
+                <!-- Open Graph Principal -->
+                <meta property="og:title" content="${sTitle}">
+                <meta property="og:description" content="${description}">
                 <meta property="og:image" content="${image}">
                 <meta property="og:image:secure_url" content="${image}">
                 <meta property="og:image:width" content="1200">
                 <meta property="og:image:height" content="630">
-                <meta property="og:title" content="${title}">
-                <meta property="og:description" content="${description}">
                 <meta property="og:url" content="${postUrl}">
+                <meta property="og:type" content="article">
                 <meta property="og:site_name" content="${blogName}">
                 <meta property="og:locale" content="pt_BR">
                 
+                <!-- Artigo Detalhes -->
+                <meta property="article:published_time" content="${publishDate}">
+                <meta property="article:author" content="${authorName}">
+                <meta property="article:section" content="Tecnologia">
+                
                 <!-- Twitter / X -->
                 <meta name="twitter:card" content="summary_large_image">
-                <meta name="twitter:title" content="${title}">
+                <meta name="twitter:title" content="${sTitle}">
                 <meta name="twitter:description" content="${description}">
                 <meta name="twitter:image" content="${image}">
-                <meta name="twitter:url" content="${postUrl}">
+
+                <!-- Fallback Image -->
+                <link rel="image_src" href="${image}">
 
                 <!-- Redirecionamento Híbrido -->
                 <meta http-equiv="refresh" content="0; url=${postUrl}">
