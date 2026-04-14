@@ -439,6 +439,8 @@ export const PageEditor: React.FC<{ isNew?: boolean }> = ({ isNew }) => {
             { field_key: 'item_2_answer', field_type: 'TEXT', text_value: 'Sim! Oferecemos 14 dias de teste gratuito.' },
             { field_key: 'item_3_question', field_type: 'TEXT', text_value: 'Preciso de cartão de crédito?' },
             { field_key: 'item_3_answer', field_type: 'TEXT', text_value: 'Não para começar o teste gratuito.' },
+            { field_key: 'footerLabel', field_type: 'TEXT', text_value: 'Mais dúvidas? clique aqui.' },
+            { field_key: 'footerUrl', field_type: 'TEXT', text_value: '' },
         ],
         pricing: [
             { field_key: 'title', field_type: 'TEXT', text_value: 'Nossos Planos' },

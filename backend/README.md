@@ -25,6 +25,9 @@
 
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
+### 🔄 Changelog Recente (2026-04-13)
+* **Governança:** Atualizados manifestos `module.json` dos módulos Portal (v1.2.3) e Blog (v1.0.2) para incluir novas funcionalidades de UI e FAQ.
+
 ### 🔄 Changelog Recente (2026-04-08)
 * **Infra:** Implementado roteamento dinâmico e oculto para Landing Pages no domínio `www.eixotech.com.br`. Mapeamento automático de `/X` para `/p/X`.
 * **Governança:** Atualizados manifestos `module.json` dos módulos Portal (v1.2.2) e Blog (v1.0.1).

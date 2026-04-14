@@ -1,7 +1,7 @@
 {
     "id": "7b2e1f5a-3d4c-4b6e-9a8b-0c1d2e3f4a5b",
     "key": "blog",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "name": "Blog",
     "description": "Gerenciamento de postagens, notícias e conteúdos com área pública e editor administrativo.",
     "menuItems": [
@@ -24,6 +24,12 @@
         }
     ],
     "releaseNotes": [
+        {
+            "version": "1.0.2",
+            "notes": [
+                "UI: Atualizado ícones de compartilhamento (WhatsApp oficial e Link) e implementado scroll automático para o topo ao navegar entre posts."
+            ]
+        },
         {
             "version": "1.0.1",
             "notes": [
