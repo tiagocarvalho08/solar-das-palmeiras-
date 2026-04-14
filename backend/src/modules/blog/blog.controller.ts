@@ -83,6 +83,24 @@ export class BlogController {
         
         const postUrl = `${frontendUrl}/blog/${slug}`;
 
+        // Dados estruturados JSON-LD para maior compatibilidade com LinkedIn/Google
+        const jsonLd = {
+            "@context": "https://schema.org",
+            "@type": "BlogPosting",
+            "headline": rawTitle,
+            "description": rawDescription,
+            "image": [image],
+            "url": postUrl,
+            "publisher": {
+                "@type": "Organization",
+                "name": blogName,
+                "logo": {
+                    "@type": "ImageObject",
+                    "url": `${frontendUrl}/logo.png`
+                }
+            }
+        };
+
         return `
             <!DOCTYPE html>
             <html lang="pt-br" prefix="og: http://ogp.me/ns#">
@@ -98,11 +116,11 @@ export class BlogController {
                 <meta property="og:title" content="${title}">
                 <meta property="og:description" content="${description}">
                 <meta property="og:image" content="${image}">
+                <meta property="og:image:secure_url" content="${image}">
                 <meta property="og:site_name" content="${blogName}">
                 <meta property="og:locale" content="pt_BR">
                 <meta property="og:image:width" content="1200">
                 <meta property="og:image:height" content="630">
-                <meta property="og:image:type" content="image/png">
                 
                 <!-- Twitter / X -->
                 <meta name="twitter:card" content="summary_large_image">
@@ -110,6 +128,11 @@ export class BlogController {
                 <meta name="twitter:title" content="${title}">
                 <meta name="twitter:description" content="${description}">
                 <meta name="twitter:image" content="${image}">
+
+                <!-- Structured Data -->
+                <script type="application/ld+json">
+                    ${JSON.stringify(jsonLd)}
+                </script>
 
                 <!-- Redirecionamento Híbrido -->
                 <meta http-equiv="refresh" content="0; url=${postUrl}">
