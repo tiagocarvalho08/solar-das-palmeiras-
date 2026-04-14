@@ -69,20 +69,20 @@ export class BlogController {
 
         const blogName = 'Eixo Tecnologia';
         
-        // Encurtar o título para redes sociais para dar espaço ao resumo (limite de ~70 caracteres)
-        let socialTitle = post ? post.title : `Blog | ${blogName}`;
-        if (socialTitle.length > 70) {
-            socialTitle = socialTitle.substring(0, 67) + '...';
+        // Título social otimizado (curto para o LinkedIn liberar o resumo)
+        let socialTitle = post ? post.title : blogName;
+        if (socialTitle.length > 60) {
+            socialTitle = socialTitle.substring(0, 57) + '...';
         }
         
         const rawTitle = post ? `${post.title} | Blog` : `Blog | ${blogName}`;
         
-        // Limpar o resumo e garantir que seja curto e direto
+        // Resumo limpo e conciso
         const rawDescription = (post?.summary || 'Insights e histórias sobre o futuro digital.')
             .replace(/[\r\n]+/g, ' ')
             .replace(/\s+/g, ' ')
             .trim()
-            .substring(0, 160); // 160 é o ideal para SEO social
+            .substring(0, 200);
             
         const title = escapeHtml(rawTitle);
         const sTitle = escapeHtml(socialTitle);
@@ -90,7 +90,7 @@ export class BlogController {
         const authorName = post?.author?.fullName || 'Redação Eixo';
         const publishDate = post?.publishedAt ? new Date(post.publishedAt).toISOString() : new Date().toISOString();
         
-        // Garantir que a imagem seja um URL absoluto
+        // Imagem absoluta
         let image = `${frontendUrl}/logo.png`;
         if (post?.coverImage) {
             image = post.coverImage.startsWith('http') 
@@ -109,16 +109,25 @@ export class BlogController {
                 
                 <title>${title}</title>
                 <meta name="description" content="${description}">
+                <link rel="author" href="${authorName}">
+                <link rel="canonical" href="${postUrl}">
                 
-                <!-- Open Graph / Social Media (Priorizando Descrição e Imagem) -->
+                <!-- Open Graph Principal -->
+                <meta property="og:title" content="${sTitle}">
                 <meta property="og:description" content="${description}">
                 <meta property="og:image" content="${image}">
                 <meta property="og:image:secure_url" content="${image}">
-                <meta property="og:image:alt" content="${sTitle}">
-                <meta property="og:title" content="${sTitle}">
-                <meta property="og:type" content="article">
+                <meta property="og:image:width" content="1200">
+                <meta property="og:image:height" content="630">
                 <meta property="og:url" content="${postUrl}">
+                <meta property="og:type" content="article">
                 <meta property="og:site_name" content="${blogName}">
+                <meta property="og:locale" content="pt_BR">
+                
+                <!-- Artigo Detalhes -->
+                <meta property="article:published_time" content="${publishDate}">
+                <meta property="article:author" content="${authorName}">
+                <meta property="article:section" content="Tecnologia">
                 
                 <!-- Twitter / X -->
                 <meta name="twitter:card" content="summary_large_image">
@@ -126,12 +135,8 @@ export class BlogController {
                 <meta name="twitter:description" content="${description}">
                 <meta name="twitter:image" content="${image}">
 
-                <!-- Metadata Adicional -->
-                <meta property="article:published_time" content="${publishDate}">
-                <meta property="article:author" content="${authorName}">
-                <meta itemprop="name" content="${sTitle}">
-                <meta itemprop="description" content="${description}">
-                <meta itemprop="image" content="${image}">
+                <!-- Fallback Image -->
+                <link rel="image_src" href="${image}">
 
                 <!-- Redirecionamento Híbrido -->
                 <meta http-equiv="refresh" content="0; url=${postUrl}">
