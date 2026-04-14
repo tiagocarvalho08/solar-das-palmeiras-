@@ -68,16 +68,24 @@ export class BlogController {
         };
 
         const blogName = 'Eixo Tecnologia';
+        
+        // Encurtar o título para redes sociais para dar espaço ao resumo (limite de ~70 caracteres)
+        let socialTitle = post ? post.title : `Blog | ${blogName}`;
+        if (socialTitle.length > 70) {
+            socialTitle = socialTitle.substring(0, 67) + '...';
+        }
+        
         const rawTitle = post ? `${post.title} | Blog` : `Blog | ${blogName}`;
         
-        // Limpar o resumo de quebras de linha e limitar para garantir que o LinkedIn não o ignore
+        // Limpar o resumo e garantir que seja curto e direto
         const rawDescription = (post?.summary || 'Insights e histórias sobre o futuro digital.')
             .replace(/[\r\n]+/g, ' ')
             .replace(/\s+/g, ' ')
             .trim()
-            .substring(0, 200); // Encurtar um pouco para aumentar chance de exibição
+            .substring(0, 160); // 160 é o ideal para SEO social
             
         const title = escapeHtml(rawTitle);
+        const sTitle = escapeHtml(socialTitle);
         const description = escapeHtml(rawDescription);
         const authorName = post?.author?.fullName || 'Redação Eixo';
         const publishDate = post?.publishedAt ? new Date(post.publishedAt).toISOString() : new Date().toISOString();
@@ -102,36 +110,28 @@ export class BlogController {
                 <title>${title}</title>
                 <meta name="description" content="${description}">
                 
-                <!-- Open Graph / Facebook / LinkedIn -->
-                <meta property="og:type" content="article">
-                <meta property="og:site_name" content="${blogName}">
-                <meta property="og:url" content="${postUrl}">
-                <meta property="og:title" content="${title}">
+                <!-- Open Graph / Social Media (Priorizando Descrição e Imagem) -->
                 <meta property="og:description" content="${description}">
                 <meta property="og:image" content="${image}">
                 <meta property="og:image:secure_url" content="${image}">
-                <meta property="og:image:width" content="1200">
-                <meta property="og:image:height" content="630">
-                <meta property="og:locale" content="pt_BR">
-                
-                <!-- Article Metadata -->
-                <meta property="article:published_time" content="${publishDate}">
-                <meta property="article:author" content="${authorName}">
-                <meta property="article:section" content="Tecnologia">
+                <meta property="og:image:alt" content="${sTitle}">
+                <meta property="og:title" content="${sTitle}">
+                <meta property="og:type" content="article">
+                <meta property="og:url" content="${postUrl}">
+                <meta property="og:site_name" content="${blogName}">
                 
                 <!-- Twitter / X -->
                 <meta name="twitter:card" content="summary_large_image">
-                <meta name="twitter:site" content="@eixotech">
-                <meta name="twitter:title" content="${title}">
+                <meta name="twitter:title" content="${sTitle}">
                 <meta name="twitter:description" content="${description}">
                 <meta name="twitter:image" content="${image}">
-                <meta name="twitter:url" content="${postUrl}">
 
-                <!-- Schema.org / Google -->
-                <meta itemprop="name" content="${title}">
+                <!-- Metadata Adicional -->
+                <meta property="article:published_time" content="${publishDate}">
+                <meta property="article:author" content="${authorName}">
+                <meta itemprop="name" content="${sTitle}">
                 <meta itemprop="description" content="${description}">
                 <meta itemprop="image" content="${image}">
-                <link rel="image_src" href="${image}">
 
                 <!-- Redirecionamento Híbrido -->
                 <meta http-equiv="refresh" content="0; url=${postUrl}">
