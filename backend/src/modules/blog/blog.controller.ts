@@ -73,11 +73,14 @@ export class BlogController {
         // Limpar o resumo de quebras de linha e limitar para garantir que o LinkedIn não o ignore
         const rawDescription = (post?.summary || 'Insights e histórias sobre o futuro digital.')
             .replace(/[\r\n]+/g, ' ')
+            .replace(/\s+/g, ' ')
             .trim()
-            .substring(0, 300);
+            .substring(0, 200); // Encurtar um pouco para aumentar chance de exibição
             
         const title = escapeHtml(rawTitle);
         const description = escapeHtml(rawDescription);
+        const authorName = post?.author?.fullName || 'Redação Eixo';
+        const publishDate = post?.publishedAt ? new Date(post.publishedAt).toISOString() : new Date().toISOString();
         
         // Garantir que a imagem seja um URL absoluto
         let image = `${frontendUrl}/logo.png`;
@@ -91,39 +94,44 @@ export class BlogController {
 
         return `
             <!DOCTYPE html>
-            <html lang="pt-br" prefix="og: http://ogp.me/ns#">
+            <html lang="pt-br" prefix="og: http://ogp.me/ns# article: http://ogp.me/ns/article#">
             <head>
                 <meta charset="UTF-8">
                 <meta name="viewport" content="width=device-width, initial-scale=1.0">
                 
-                <!-- Essencial para LinkedIn -->
                 <title>${title}</title>
                 <meta name="description" content="${description}">
-                <link rel="image_src" href="${image}">
                 
-                <!-- Schema.org (Google/LinkedIn) -->
-                <meta itemprop="name" content="${title}">
-                <meta itemprop="description" content="${description}">
-                <meta itemprop="image" content="${image}">
-                
-                <!-- Open Graph / Social Media (Ordem Priorizada) -->
+                <!-- Open Graph / Facebook / LinkedIn -->
                 <meta property="og:type" content="article">
+                <meta property="og:site_name" content="${blogName}">
+                <meta property="og:url" content="${postUrl}">
+                <meta property="og:title" content="${title}">
+                <meta property="og:description" content="${description}">
                 <meta property="og:image" content="${image}">
                 <meta property="og:image:secure_url" content="${image}">
                 <meta property="og:image:width" content="1200">
                 <meta property="og:image:height" content="630">
-                <meta property="og:title" content="${title}">
-                <meta property="og:description" content="${description}">
-                <meta property="og:url" content="${postUrl}">
-                <meta property="og:site_name" content="${blogName}">
                 <meta property="og:locale" content="pt_BR">
+                
+                <!-- Article Metadata -->
+                <meta property="article:published_time" content="${publishDate}">
+                <meta property="article:author" content="${authorName}">
+                <meta property="article:section" content="Tecnologia">
                 
                 <!-- Twitter / X -->
                 <meta name="twitter:card" content="summary_large_image">
+                <meta name="twitter:site" content="@eixotech">
                 <meta name="twitter:title" content="${title}">
                 <meta name="twitter:description" content="${description}">
                 <meta name="twitter:image" content="${image}">
                 <meta name="twitter:url" content="${postUrl}">
+
+                <!-- Schema.org / Google -->
+                <meta itemprop="name" content="${title}">
+                <meta itemprop="description" content="${description}">
+                <meta itemprop="image" content="${image}">
+                <link rel="image_src" href="${image}">
 
                 <!-- Redirecionamento Híbrido -->
                 <meta http-equiv="refresh" content="0; url=${postUrl}">
