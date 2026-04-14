@@ -206,7 +206,12 @@ export const useFieldMapper = () => {
                         });
                     }
                 }
-                return { ...fields, items: faqItems };
+                return { 
+                    ...fields, 
+                    items: faqItems,
+                    footerLabel: fields.footerLabel,
+                    footerUrl: fields.footerUrl
+                };
             case 'pricing':
                 const plans = [];
                 for (let i = 1; i <= 3; i++) {

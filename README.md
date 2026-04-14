@@ -284,6 +284,10 @@ Se preferir rodar os serviços individualmente:
     ```
 
 
+## 🔄 Changelog Recente (2026-04-13)
+* **Blog:** Atualização da barra de compartilhamento com ícone oficial do WhatsApp (SVG) e ícone de Link. Implementado scroll automático para o topo ao navegar entre posts.
+* **Portal:** Inclusão de suporte a link configurável no rodapé do componente FAQ, permitindo redirecionamento para URLs externas ou canais de suporte.
+
 ## 🔄 Changelog Recente (2026-03-26)
 * **Campanhas (Cliente Bravo):** Implementado layout imersivo fullscreen para o Ranking com suporte a imagem de logo da campanha em largura total, novo campo para definição de texto customizado no rodapé da página.
 * **Campanhas (Regras de Cálculo):** Progressão de Ranking atualizada para cálculo Meta - GAP (limitado 0-100), e barra de ferramentas flutuante de impressão ajustada.

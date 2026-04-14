@@ -41,29 +41,56 @@ export class BlogController {
     @Header('Content-Type', 'text/html')
     @ApiOperation({ summary: 'Proxy to generate rich social media previews for SPAs' })
     async getShareMetadata(@Param('slug') slug: string, @Req() req: any) {
-        const post = await this.blogService.findBySlugPublic(slug);
+        let post;
+        try {
+            post = await this.blogService.findBySlugPublic(slug);
+        } catch (e) {
+            // Se o post não for localizado, retornamos metadados genéricos do blog
+        }
+        
         const protocol = req.headers['x-forwarded-proto'] || 'https';
-        const host = req.headers['host'];
+        const host = req.headers['x-forwarded-host'] || req.headers['host'];
         
         // Determinar a URL do frontend baseada no host do backend
-        // Se o backend é api.domain.com, o frontend geralmente é domain.com
         let frontendUrl = `${protocol}://${host.replace('api.', '')}`;
         if (host.includes('localhost')) {
             frontendUrl = 'https://admin.eixo.localhost'; // Fallback para desenvolvimento local
         }
 
-        const title = post ? `${post.title} | Blog` : 'Blog';
-        const description = post?.summary || 'Insights e histórias sobre o futuro digital.';
-        const image = post?.coverImage || `${frontendUrl}/logo.png`;
+        // Sanitização básica para evitar quebra de HTML nas tags meta
+        const escapeHtml = (unsafe: string) => {
+            return (unsafe || '')
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        };
+
+        const blogName = 'Eixo Tecnologia';
+        const rawTitle = post ? `${post.title} | Blog` : `Blog | ${blogName}`;
+        const rawDescription = post?.summary || 'Insights e histórias sobre o futuro digital.';
+        const title = escapeHtml(rawTitle);
+        const description = escapeHtml(rawDescription);
+        
+        // Garantir que a imagem seja um URL absoluto
+        let image = `${frontendUrl}/logo.png`;
+        if (post?.coverImage) {
+            image = post.coverImage.startsWith('http') 
+                ? post.coverImage 
+                : `${frontendUrl}${post.coverImage.startsWith('/') ? '' : '/'}${post.coverImage}`;
+        }
+        
         const postUrl = `${frontendUrl}/blog/${slug}`;
 
         return `
             <!DOCTYPE html>
-            <html lang="pt-br">
+            <html lang="pt-br" prefix="og: http://ogp.me/ns#">
             <head>
                 <meta charset="UTF-8">
                 <title>${title}</title>
                 <meta name="description" content="${description}">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0">
                 
                 <!-- Open Graph / Social Media -->
                 <meta property="og:type" content="article">
@@ -71,20 +98,31 @@ export class BlogController {
                 <meta property="og:title" content="${title}">
                 <meta property="og:description" content="${description}">
                 <meta property="og:image" content="${image}">
+                <meta property="og:site_name" content="${blogName}">
+                <meta property="og:locale" content="pt_BR">
+                <meta property="og:image:width" content="1200">
+                <meta property="og:image:height" content="630">
+                <meta property="og:image:type" content="image/png">
                 
-                <!-- Twitter -->
-                <meta property="twitter:card" content="summary_large_image">
-                <meta property="twitter:url" content="${postUrl}">
-                <meta property="twitter:title" content="${title}">
-                <meta property="twitter:description" content="${description}">
-                <meta property="twitter:image" content="${image}">
+                <!-- Twitter / X -->
+                <meta name="twitter:card" content="summary_large_image">
+                <meta name="twitter:url" content="${postUrl}">
+                <meta name="twitter:title" content="${title}">
+                <meta name="twitter:description" content="${description}">
+                <meta name="twitter:image" content="${image}">
 
+                <!-- Redirecionamento Híbrido -->
+                <meta http-equiv="refresh" content="0; url=${postUrl}">
                 <script>
                     window.location.href = "${postUrl}";
                 </script>
             </head>
-            <body>
-                Redirecionando para o blog... se não for redirecionado em instantes <a href="${postUrl}">clique aqui</a>.
+            <body style="font-family: sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; background: #f9fafb;">
+                <div style="text-align: center; padding: 20px;">
+                    <h1 style="color: #111827; font-size: 1.5rem;">${title}</h1>
+                    <p style="color: #4b5563;">Redirecionando para o blog...</p>
+                    <p style="font-size: 0.875rem; color: #9ca3af;">Se não for redirecionado em instantes <a href="${postUrl}" style="color: #2563eb;">clique aqui</a>.</p>
+                </div>
             </body>
             </html>
         `;
