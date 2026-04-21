@@ -105,11 +105,6 @@ export class DumontOrchestratorService {
         // Atualizar workflow com o step atual
         await this.workflowRepo.update(workflowId, { current_step_id: stepId });
 
-        // Enviar mensagem de início se houver
-        if (step.start_message) {
-            await this.sendSystemMessage(workflowId, step.start_message);
-        }
-
         try {
             // Resolver o executor via ModuleRef (DI do NestJS)
             const executor = this.moduleRef.get<IDumontStep>(step.executor_class, { strict: false });
@@ -130,11 +125,6 @@ export class DumontOrchestratorService {
                 // Atualizar contexto do workflow
                 const updatedContext = { ...workflow.context, ...result.outputData };
                 await this.workflowRepo.update(workflowId, { context: updatedContext });
-
-                // Enviar mensagem de fim se houver
-                if (step.end_message) {
-                    await this.sendSystemMessage(workflowId, step.end_message);
-                }
 
                 // Ir para o próximo step se houver
                 if (result.nextStepId) {

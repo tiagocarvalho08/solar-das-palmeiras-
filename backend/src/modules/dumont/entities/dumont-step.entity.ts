@@ -12,14 +12,6 @@ export class DumontStep {
     title: string;
 
     @ApiProperty()
-    @Column({ type: 'text', nullable: true })
-    start_message: string;
-
-    @ApiProperty()
-    @Column({ type: 'text', nullable: true })
-    end_message: string;
-
-    @ApiProperty()
     @Column({ type: 'varchar', length: 100 })
     executor_class: string;
 

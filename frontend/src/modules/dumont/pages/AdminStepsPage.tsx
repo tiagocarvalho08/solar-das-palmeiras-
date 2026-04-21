@@ -9,8 +9,6 @@ interface StepDefinition {
     title: string;
     executor_class: string;
     manual_md?: string;
-    start_message?: string;
-    end_message?: string;
     predecessor_id?: string | null;
     is_generic: boolean;
 }
@@ -32,8 +30,6 @@ const EMPTY_STEP: StepDefinition = {
     title: '',
     executor_class: 'GenericStep',
     manual_md: '',
-    start_message: '',
-    end_message: '',
     predecessor_id: null,
     is_generic: true,
 };
