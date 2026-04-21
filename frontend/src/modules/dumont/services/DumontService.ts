@@ -38,5 +38,19 @@ export const DumontService = {
 
     async restoreWorkflow(workflowId: string): Promise<void> {
         await apiClient.post(`/dumont/${workflowId}/restore`);
+    },
+
+    async getGithubConfig(): Promise<any> {
+        const response = await apiClient.get('/dumont/admin/config/github');
+        return response.data;
+    },
+
+    async saveGithubConfig(data: any): Promise<void> {
+        await apiClient.post('/dumont/admin/config/github', data);
+    },
+
+    async testGithubConnection(token: string): Promise<any> {
+        const response = await apiClient.post('/dumont/admin/config/github/test', { token });
+        return response.data;
     }
 };

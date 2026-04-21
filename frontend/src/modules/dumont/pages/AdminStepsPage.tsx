@@ -42,7 +42,7 @@ const AdminStepsPage: React.FC = () => {
     const { t } = useTranslation();
     const { tab } = useParams<{ tab?: string }>();
     const navigate = useNavigate();
-    const activeTab = tab === 'execution' ? 'execution' : 'definitions';
+    const activeTab = tab === 'execution' ? 'execution' : tab === 'config' ? 'config' : 'definitions';
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [steps, setSteps] = useState<StepDefinition[]>([]);
     const [activeWorkflows, setActiveWorkflows] = useState<WorkflowExecution[]>([]);
@@ -58,6 +58,18 @@ const AdminStepsPage: React.FC = () => {
     const [interveneWorkflowData, setInterveneWorkflowData] = useState<any>(null);
     const [pendingArtifacts, setPendingArtifacts] = useState<Array<{ type: string; content: string }>>([]);
     const [isReadOnly, setIsReadOnly] = useState(false);
+
+    // Configuração GitHub
+    const [githubConfig, setGithubConfig] = useState({
+        url: '',
+        base_branch: 'sandbox',
+        username: 'oauth2',
+        token: '',
+        author_name: 'Dumont AI Worker',
+        author_email: 'worker@dumont.ai'
+    });
+    const [isTesting, setIsTesting] = useState(false);
+    const [testResult, setTestResult] = useState<{ success: boolean; message?: string } | null>(null);
 
     const loadSteps = useCallback(async () => {
         try {
@@ -78,10 +90,24 @@ const AdminStepsPage: React.FC = () => {
         }
     }, []);
 
+    const loadGithubConfig = useCallback(async () => {
+        try {
+            const res = await apiClient.get('/dumont/admin/config/github');
+            if (res.data.id) {
+                setGithubConfig(res.data);
+            }
+        } catch (error) {
+            console.error('Failed to load GitHub config', error);
+        }
+    }, []);
+
     useEffect(() => {
         loadSteps();
         loadActiveWorkflows();
-    }, [loadSteps, loadActiveWorkflows]);
+        if (activeTab === 'config') {
+            loadGithubConfig();
+        }
+    }, [loadSteps, loadActiveWorkflows, loadGithubConfig, activeTab]);
 
     const handleOpenNew = () => {
         setEditingStep(EMPTY_STEP);
@@ -208,6 +234,32 @@ const AdminStepsPage: React.FC = () => {
         }
     };
 
+    const handleTestGithub = async () => {
+        if (!githubConfig.token) return;
+        setIsTesting(true);
+        setTestResult(null);
+        try {
+            const res = await apiClient.post('/dumont/admin/config/github/test', { token: githubConfig.token });
+            setTestResult({ success: res.data.success, message: res.data.success ? `Conectado como ${res.data.user}` : res.data.message });
+        } catch (error) {
+            setTestResult({ success: false, message: 'Erro ao conectar com a API do GitHub' });
+        } finally {
+            setIsTesting(false);
+        }
+    };
+
+    const handleSaveGithub = async () => {
+        setSaving(true);
+        try {
+            await apiClient.post('/dumont/admin/config/github', githubConfig);
+            alert('Configurações salvas com sucesso');
+        } catch (error) {
+            alert('Erro ao salvar as configurações');
+        } finally {
+            setSaving(false);
+        }
+    };
+
     const stepsColumns: any[] = [
         { header: t('dumont:title'), accessorKey: 'title' },
         { header: t('dumont:executor'), accessorKey: 'executor_class' },
@@ -258,6 +310,17 @@ const AdminStepsPage: React.FC = () => {
                 >
                     {t('dumont:execution_tab')}
                 </div>
+                <div 
+                    onClick={() => navigate('/admin/dumont/config')}
+                    style={{ 
+                        padding: '0.75rem 1rem', 
+                        cursor: 'pointer', 
+                        borderBottom: activeTab === 'config' ? '2px solid var(--primary)' : 'none',
+                        fontWeight: activeTab === 'config' ? 600 : 400
+                    }}
+                >
+                    Configurações
+                </div>
             </div>
 
             {activeTab === 'definitions' ? (
@@ -269,7 +332,7 @@ const AdminStepsPage: React.FC = () => {
                         emptyMessage={t('dumont:no_steps_configured')}
                     />
                 </Card>
-            ) : (
+            ) : activeTab === 'execution' ? (
                 <Card>
                     <DataTable 
                         columns={[
@@ -341,6 +404,72 @@ const AdminStepsPage: React.FC = () => {
                         keyExtractor={(item: any) => item.id}
                         emptyMessage={t('dumont:no_active_workflows')}
                     />
+                </Card>
+            ) : (
+                <Card title="Credenciais do GitHub">
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', maxWidth: '800px' }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                            <Input 
+                                label="URL do Repositório" 
+                                placeholder="https://github.com/usuario/repo.git"
+                                value={githubConfig.url}
+                                onChange={(e: any) => setGithubConfig(prev => ({ ...prev, url: e.target.value }))}
+                            />
+                            <Input 
+                                label="Branch Base" 
+                                placeholder="sandbox"
+                                value={githubConfig.base_branch}
+                                onChange={(e: any) => setGithubConfig(prev => ({ ...prev, base_branch: e.target.value }))}
+                            />
+                        </div>
+
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '1rem' }}>
+                            <Input 
+                                label="Usuário Git" 
+                                value={githubConfig.username}
+                                onChange={(e: any) => setGithubConfig(prev => ({ ...prev, username: e.target.value }))}
+                            />
+                            <Input 
+                                label="GitHub Token (PAT)" 
+                                type="password"
+                                placeholder="ghp_..."
+                                value={githubConfig.token}
+                                onChange={(e: any) => setGithubConfig(prev => ({ ...prev, token: e.target.value }))}
+                            />
+                        </div>
+
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                            <Input 
+                                label="Nome do Autor (Commits)" 
+                                value={githubConfig.author_name}
+                                onChange={(e: any) => setGithubConfig(prev => ({ ...prev, author_name: e.target.value }))}
+                            />
+                            <Input 
+                                label="Email do Autor (Commits)" 
+                                value={githubConfig.author_email}
+                                onChange={(e: any) => setGithubConfig(prev => ({ ...prev, author_email: e.target.value }))}
+                            />
+                        </div>
+
+                        <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', marginTop: '1rem' }}>
+                            <Button variant="secondary" onClick={handleTestGithub} loading={isTesting}>
+                                Testar Conexão
+                            </Button>
+                            <Button variant="primary" onClick={handleSaveGithub} disabled={saving}>
+                                Salvar Configurações
+                            </Button>
+                            
+                            {testResult && (
+                                <div style={{ 
+                                    fontSize: '0.875rem', 
+                                    color: testResult.success ? '#10b981' : '#ef4444',
+                                    fontWeight: 500 
+                                }}>
+                                    {testResult.success ? '✅ ' : '❌ '} {testResult.message}
+                                </div>
+                            )}
+                        </div>
+                    </div>
                 </Card>
             )}
 

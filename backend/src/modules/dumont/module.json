@@ -16,16 +16,18 @@
             },
             "key": "dumont-chat"
         },
+            "key": "dumont-admin"
+        },
         {
-            "id": "d0eebc99-9c0b-4ef8-bb6d-6bb9bd380d03",
-            "title": "Gestão de Steps",
-            "icon": "Settings",
-            "route": "/admin/dumont",
+            "id": "d0eebc99-9c0b-4ef8-bb6d-6bb9bd380d04",
+            "title": "Configuração Git/Worker",
+            "icon": "Key",
+            "route": "/admin/dumont/config",
             "permissions": {
                 "ALL": "dumont_admin",
-                "description": "Gestão técnica dos steps do orquestrador."
+                "description": "Configuração de credenciais do GitHub para o Worker."
             },
-            "key": "dumont-admin"
+            "key": "dumont-config"
         }
     ],
     "apis": [
@@ -40,6 +42,18 @@
                 "GET": "dumont_view",
                 "POST": "dumont_view",
                 "description": "Permite interagir com o orquestrador."
+            }
+        },
+        {
+            "name": "Dumont Worker Config API",
+            "description": "API externa para fornecer credenciais ao Dumont Worker.",
+            "type": "externa",
+            "baseUrl": "http://localhost:3000/api",
+            "contextPath": "/api/v1/dumont/config/github",
+            "status": "ativa",
+            "permissions": {
+                "GET": "dumont_admin",
+                "description": "Acesso às credenciais do GitHub (Seguro/Criptografado)."
             }
         }
     ],

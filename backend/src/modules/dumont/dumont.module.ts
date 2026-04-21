@@ -4,10 +4,12 @@ import { DumontWorkflow } from './entities/dumont-workflow.entity';
 import { DumontStep } from './entities/dumont-step.entity';
 import { DumontStepExecution } from './entities/dumont-step-execution.entity';
 import { DumontChatMessage } from './entities/dumont-chat-message.entity';
+import { DumontGithubConfig } from './entities/dumont-github-config.entity';
 import { DumontOrchestratorService } from './dumont.orchestrator.service';
 import { GenericStep } from './steps/generic.step';
 import { DumontController } from './dumont.controller';
 import { DumontAdminController } from './dumont-admin.controller';
+import { DumontConfigController } from './dumont-config.controller';
 
 @Module({
     imports: [
@@ -16,9 +18,10 @@ import { DumontAdminController } from './dumont-admin.controller';
             DumontStep,
             DumontStepExecution,
             DumontChatMessage,
+            DumontGithubConfig,
         ]),
     ],
-    controllers: [DumontController, DumontAdminController],
+    controllers: [DumontController, DumontAdminController, DumontConfigController],
     providers: [
         DumontOrchestratorService,
         GenericStep,
