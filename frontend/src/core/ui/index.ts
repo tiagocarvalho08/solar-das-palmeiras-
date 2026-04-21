@@ -22,6 +22,7 @@ import { FontSelector } from './FontSelector';
 import { FileAttachment } from './FileAttachment';
 import { Slider } from './Slider';
 import { RenderHtml } from './RenderHtml';
+import { MarkdownViewer } from './MarkdownViewer';
 
-export { Button, Input, Select, Section, IconSelector, PageHeader, Card, ColorPicker, DatePicker, DataTable, Badge, Tabs, TextArea, AsyncSelect, MultiSelect, Modal, useToast, Checkbox, Sidebar, ConfirmDialog, FontSelector, FileAttachment, Slider, RenderHtml };
+export { Button, Input, Select, Section, IconSelector, PageHeader, Card, ColorPicker, DatePicker, DataTable, Badge, Tabs, TextArea, AsyncSelect, MultiSelect, Modal, useToast, Checkbox, Sidebar, ConfirmDialog, FontSelector, FileAttachment, Slider, RenderHtml, MarkdownViewer };
 

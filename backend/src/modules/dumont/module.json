@@ -1,0 +1,56 @@
+{
+    "id": "d0eebc99-9c0b-4ef8-bb6d-6bb9bd380d01",
+    "key": "dumont",
+    "version": "1.0.0",
+    "name": "Dumont AI",
+    "description": "Orquestrador inteligente de demandas e entregas de software.",
+    "menuItems": [
+        {
+            "id": "d0eebc99-9c0b-4ef8-bb6d-6bb9bd380d02",
+            "title": "Atendimento (Chat)",
+            "icon": "MessageSquare",
+            "route": "/dumont",
+            "permissions": {
+                "GET": "dumont_view",
+                "description": "Acesso ao orquestrador de demandas."
+            },
+            "key": "dumont-chat"
+        },
+        {
+            "id": "d0eebc99-9c0b-4ef8-bb6d-6bb9bd380d03",
+            "title": "Gestão de Steps",
+            "icon": "Settings",
+            "route": "/admin/dumont",
+            "permissions": {
+                "ALL": "dumont_admin",
+                "description": "Gestão técnica dos steps do orquestrador."
+            },
+            "key": "dumont-admin"
+        }
+    ],
+    "apis": [
+        {
+            "name": "Dumont Orchestrator API",
+            "description": "API para gestão de workflows e steps do Dumont.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "contextPath": "/api/v1/dumont",
+            "status": "ativa",
+            "permissions": {
+                "GET": "dumont_view",
+                "POST": "dumont_view",
+                "description": "Permite interagir com o orquestrador."
+            }
+        }
+    ],
+    "releaseNotes": [
+        {
+            "version": "1.0.0",
+            "notes": [
+                "Lançamento inicial do módulo Dumont AI",
+                "Orquestração de steps via engine backend",
+                "Interface Premium Full-Screen"
+            ]
+        }
+    ]
+}

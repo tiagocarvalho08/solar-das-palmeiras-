@@ -1,0 +1,559 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useParams, useNavigate } from 'react-router-dom';
+import { Section, PageHeader, Card, Button, DataTable, Modal, Input, TextArea } from '../../../core/ui';
+import { apiClient } from '../../../core/api/apiClient';
+
+interface StepDefinition {
+    id?: string;
+    title: string;
+    executor_class: string;
+    manual_md?: string;
+    start_message?: string;
+    end_message?: string;
+    predecessor_id?: string | null;
+    is_generic: boolean;
+}
+
+interface WorkflowExecution {
+    id: string;
+    title: string;
+    status: string;
+    step_executions: {
+        id: string;
+        status: string;
+        step_id: string;
+        step: { id: string; title: string };
+        output_data?: any;
+    }[];
+}
+
+const EMPTY_STEP: StepDefinition = {
+    title: '',
+    executor_class: 'GenericStep',
+    manual_md: '',
+    start_message: '',
+    end_message: '',
+    predecessor_id: null,
+    is_generic: true,
+};
+
+const AdminStepsPage: React.FC = () => {
+    const { t } = useTranslation();
+    const { tab } = useParams<{ tab?: string }>();
+    const navigate = useNavigate();
+    const activeTab = tab === 'execution' ? 'execution' : 'definitions';
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [steps, setSteps] = useState<StepDefinition[]>([]);
+    const [activeWorkflows, setActiveWorkflows] = useState<WorkflowExecution[]>([]);
+    const [saving, setSaving] = useState(false);
+    const [editingStep, setEditingStep] = useState<StepDefinition>(EMPTY_STEP);
+
+    // Modal de intervenção Pro
+    const [isInterveneOpen, setIsInterveneOpen] = useState(false);
+    const [interveneTarget, setInterveneTarget] = useState<{ executionId: string; stepTitle: string; workflowTitle: string } | null>(null);
+    const [interveneResponse, setInterveneResponse] = useState('');
+    const [intervening, setIntervening] = useState(false);
+    const [selectedInterveneType, setSelectedInterveneType] = useState<'text' | 'question' | 'list' | 'plan' | 'prototype' | 'link'>('text');
+    const [interveneWorkflowData, setInterveneWorkflowData] = useState<any>(null);
+    const [pendingArtifacts, setPendingArtifacts] = useState<Array<{ type: string; content: string }>>([]);
+    const [isReadOnly, setIsReadOnly] = useState(false);
+
+    const loadSteps = useCallback(async () => {
+        try {
+            const res = await apiClient.get('/dumont/admin/steps');
+            setSteps(res.data);
+        } catch (error) {
+            console.error('Failed to load steps', error);
+        } finally {
+        }
+    }, []);
+
+    const loadActiveWorkflows = useCallback(async () => {
+        try {
+            const res = await apiClient.get('/dumont/admin/workflows/active');
+            setActiveWorkflows(res.data);
+        } catch (error) {
+            console.error('Failed to load active workflows', error);
+        }
+    }, []);
+
+    useEffect(() => {
+        loadSteps();
+        loadActiveWorkflows();
+    }, [loadSteps, loadActiveWorkflows]);
+
+    const handleOpenNew = () => {
+        setEditingStep(EMPTY_STEP);
+        setIsModalOpen(true);
+    };
+
+    const handleOpenEdit = (step: StepDefinition) => {
+        setEditingStep({ ...step });
+        setIsModalOpen(true);
+    };
+
+    const handleSave = async () => {
+        if (!editingStep.title.trim()) return;
+
+        setSaving(true);
+        try {
+            const isEdit = !!editingStep.id;
+
+            if (isEdit) {
+                await apiClient.put(`/dumont/admin/steps/${editingStep.id}`, editingStep);
+            } else {
+                await apiClient.post('/dumont/admin/steps', editingStep);
+            }
+
+            setIsModalOpen(false);
+            setEditingStep(EMPTY_STEP);
+            loadSteps();
+        } catch (error) {
+            console.error('Failed to save step', error);
+            alert('Erro ao salvar step');
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const handleOpenIntervene = async (workflow: WorkflowExecution, readOnly = false) => {
+        try {
+            const res = await apiClient.get(`/dumont/admin/workflows/${workflow.id}`);
+            setInterveneWorkflowData(res.data);
+            setIsReadOnly(readOnly);
+
+            const activeExec = workflow.step_executions?.find(e => e.status === 'RUNNING' || e.status === 'PENDING' || e.status === 'SUSPENDED');
+            setInterveneTarget({
+                executionId: activeExec?.id || '',
+                stepTitle: activeExec?.step?.title || (readOnly ? 'Concluído' : 'N/A'),
+                workflowTitle: workflow.title,
+            });
+            setInterveneResponse('');
+            setSelectedInterveneType('text');
+            setPendingArtifacts([]);
+            setIsInterveneOpen(true);
+        } catch (error) {
+            console.error('Failed to load workflow details', error);
+        }
+    };
+
+    const handleReset = async (workflowId: string) => {
+        if (!window.confirm('Deseja realmente parar este workflow?')) return;
+        try {
+            await apiClient.post(`/dumont/admin/workflows/${workflowId}/reset`);
+            loadActiveWorkflows();
+        } catch (error) {
+            console.error('Failed to stop workflow', error);
+            alert('Erro ao parar workflow');
+        }
+    };
+
+    const handleSoftDelete = async (workflowId: string) => {
+        if (!window.confirm('Deseja realmente excluir este atendimento? (Esta ação é irreversível na visão do administrador)')) return;
+        try {
+            await apiClient.delete(`/dumont/admin/workflows/${workflowId}`);
+            loadActiveWorkflows();
+        } catch (error) {
+            console.error('Failed to delete workflow', error);
+            alert('Erro ao excluir workflow');
+        }
+    };
+
+    const handleAddArtifact = () => {
+        if (!interveneResponse.trim()) return;
+        setPendingArtifacts(prev => [...prev, { type: selectedInterveneType, content: interveneResponse }]);
+        setInterveneResponse('');
+    };
+
+    const handleRemoveArtifact = (index: number) => {
+        setPendingArtifacts(prev => prev.filter((_, i) => i !== index));
+    };
+
+    const handleIntervene = async (stayInStep = false) => {
+        const finalArtifacts = [...pendingArtifacts];
+        if (interveneResponse.trim()) {
+            finalArtifacts.push({ type: selectedInterveneType, content: interveneResponse });
+        }
+
+        if (finalArtifacts.length === 0) return;
+
+        setIntervening(true);
+        try {
+            await apiClient.post(`/dumont/admin/intervene/${interveneTarget?.executionId}`, {
+                artifacts: finalArtifacts,
+                stayInStep,
+            });
+
+            if (!stayInStep) {
+                setIsInterveneOpen(false);
+                setInterveneTarget(null);
+                setInterveneResponse('');
+                setPendingArtifacts([]);
+            } else {
+                // Se ficar, apenas limpa o campo e recarrega para mostrar a nova mensagem no histórico do modal
+                setInterveneResponse('');
+                setPendingArtifacts([]);
+                if (interveneWorkflowData?.id) {
+                    const res = await apiClient.get(`/dumont/admin/workflows/${interveneWorkflowData.id}`);
+                    setInterveneWorkflowData(res.data);
+                }
+            }
+            loadActiveWorkflows();
+        } catch (error) {
+            console.error('Failed to intervene', error);
+            alert('Erro ao gravar intervenção');
+        } finally {
+            setIntervening(false);
+        }
+    };
+
+    const stepsColumns: any[] = [
+        { header: t('dumont:title'), accessorKey: 'title' },
+        { header: t('dumont:executor'), accessorKey: 'executor_class' },
+        { header: t('dumont:generic'), cell: (row: any) => row.is_generic ? t('core:yes') : t('core:no') },
+        {
+            header: t('core:actions'),
+            cell: (row: any) => (
+                <Button variant="ghost" onClick={() => handleOpenEdit(row)}>
+                    {t('core:edit')}
+                </Button>
+            )
+        }
+    ];
+
+    const getCurrentStep = (wf: WorkflowExecution) => {
+        const active = wf.step_executions?.find(e => e.status === 'RUNNING' || e.status === 'PENDING');
+        return active?.step?.title || '-';
+    };
+
+    return (
+        <Section title={t('dumont:admin_page_title')}>
+            <PageHeader 
+                title={t('dumont:admin_page_title')} 
+                subtitle={t('dumont:admin_page_subtitle')}
+                action={<Button onClick={handleOpenNew}>{t('dumont:add_step')}</Button>}
+            />
+
+            <div style={{ display: 'flex', gap: '1rem', marginBottom: '1rem', borderBottom: '1px solid var(--border)' }}>
+                <div 
+                    onClick={() => navigate('/admin/dumont/definitions')}
+                    style={{ 
+                        padding: '0.75rem 1rem', 
+                        cursor: 'pointer', 
+                        borderBottom: activeTab === 'definitions' ? '2px solid var(--primary)' : 'none',
+                        fontWeight: activeTab === 'definitions' ? 600 : 400
+                    }}
+                >
+                    {t('dumont:definitions_tab')}
+                </div>
+                <div 
+                    onClick={() => navigate('/admin/dumont/execution')}
+                    style={{ 
+                        padding: '0.75rem 1rem', 
+                        cursor: 'pointer', 
+                        borderBottom: activeTab === 'execution' ? '2px solid var(--primary)' : 'none',
+                        fontWeight: activeTab === 'execution' ? 600 : 400
+                    }}
+                >
+                    {t('dumont:execution_tab')}
+                </div>
+            </div>
+
+            {activeTab === 'definitions' ? (
+                <Card>
+                    <DataTable 
+                        columns={stepsColumns}
+                        data={steps} 
+                        keyExtractor={(item: any) => item.id}
+                        emptyMessage={t('dumont:no_steps_configured')}
+                    />
+                </Card>
+            ) : (
+                <Card>
+                    <DataTable 
+                        columns={[
+                            { header: t('dumont:title'), cell: (row: any) => row.title || row.id.substring(0, 8) + '...' },
+                            { header: t('dumont:current_step'), cell: (row: any) => getCurrentStep(row) },
+                            { header: t('core:status'), cell: (row: any) => {
+                                const colors: Record<string, string> = {
+                                    RUNNING: 'color: #f59e0b; background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3)',
+                                    COMPLETED: 'color: #10b981; background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3)',
+                                    CANCELLED: 'color: #ef4444; background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3)',
+                                    FAILED: 'color: #ef4444; background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3)',
+                                };
+                                return (
+                                    <span style={{ 
+                                        padding: '0.25rem 0.75rem', 
+                                        borderRadius: '9999px', 
+                                        fontSize: '0.7rem', 
+                                        fontWeight: 700, 
+                                        textTransform: 'uppercase' as const,
+                                        letterSpacing: '0.05em',
+                                        ...Object.fromEntries((colors[row.status] || colors.RUNNING).split(';').map((s: string) => { const [k, v] = s.split(':').map((x: string) => x.trim()); return [k.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase()), v]; }))
+                                    }}>
+                                        {row.status}
+                                    </span>
+                                );
+                            }},
+                            { 
+                                header: t('core:actions'), 
+                                cell: (row: any) => {
+                                    const isRunning = row.status === 'RUNNING';
+                                    return (
+                                        <div style={{ display: 'flex', gap: '0.5rem' }}>
+                                            {isRunning && (
+                                                <>
+                                                    <Button 
+                                                        variant="primary" 
+                                                        onClick={() => handleOpenIntervene(row)}
+                                                        disabled={!row.step_executions?.some((e: any) => e.status === 'RUNNING' || e.status === 'PENDING' || e.status === 'SUSPENDED')}
+                                                    >
+                                                       {t('dumont:intervene')}
+                                                    </Button>
+                                                    <Button 
+                                                        variant="danger" 
+                                                        onClick={() => handleReset(row.id)}
+                                                    >
+                                                        Stop
+                                                    </Button>
+                                                </>
+                                            )}
+                                            <Button 
+                                                variant="ghost" 
+                                                onClick={() => handleOpenIntervene(row, true)}
+                                            >
+                                                View
+                                            </Button>
+                                            <Button 
+                                                variant="ghost" 
+                                                onClick={() => handleSoftDelete(row.id)}
+                                                style={{ color: 'var(--danger)' }}
+                                            >
+                                                Delete
+                                            </Button>
+                                        </div>
+                                    );
+                                }
+                            }
+                        ]}
+                        data={activeWorkflows} 
+                        keyExtractor={(item: any) => item.id}
+                        emptyMessage={t('dumont:no_active_workflows')}
+                    />
+                </Card>
+            )}
+
+            {/* Modal para criar/editar Step */}
+            <Modal
+                isOpen={isModalOpen}
+                onClose={() => setIsModalOpen(false)}
+                title={t('dumont:step_definition')}
+            >
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                    <Input 
+                        label={t('dumont:title')} 
+                        placeholder="Ex: Criando Protótipos"
+                        value={editingStep.title}
+                        onChange={(e: any) => setEditingStep(prev => ({ ...prev, title: e.target.value }))}
+                    />
+                    <Input 
+                        label={t('dumont:executor_class')} 
+                        placeholder="Ex: GenericStep"
+                        value={editingStep.executor_class}
+                        onChange={(e: any) => setEditingStep(prev => ({ ...prev, executor_class: e.target.value }))}
+                    />
+                    <TextArea 
+                        label={t('dumont:manual_md')} 
+                        placeholder="Instruções para o Arquiteto..."
+                        value={editingStep.manual_md || ''}
+                        onChange={(e: any) => setEditingStep(prev => ({ ...prev, manual_md: e.target.value }))}
+                    />
+                    <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end', marginTop: '1rem' }}>
+                        <Button variant="ghost" onClick={() => setIsModalOpen(false)}>{t('core:cancel')}</Button>
+                        <Button variant="primary" onClick={handleSave} disabled={saving || !editingStep.title.trim()}>
+                            {saving ? '...' : t('core:save')}
+                        </Button>
+                    </div>
+                </div>
+            </Modal>
+
+            {/* Modal de Intervenção / Visualização */}
+            <Modal
+                isOpen={isInterveneOpen}
+                onClose={() => setIsInterveneOpen(false)}
+                title={isReadOnly ? `📋 Histórico - ${interveneTarget?.workflowTitle || ''}` : "⚙️ Painel de Intervenção Dumont"}
+                size="xl"
+            >
+                <div style={{ display: 'grid', gridTemplateColumns: isReadOnly ? '1fr' : '350px 1fr', gap: '2rem', height: '600px' }}>
+                    {/* Coluna Esquerda: Histórico */}
+                    <div style={{ borderRight: isReadOnly ? 'none' : '1px solid var(--border)', paddingRight: isReadOnly ? '0' : '1.5rem', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                        <h4 style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Histórico da Conversa</h4>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                            {interveneWorkflowData?.messages?.map((msg: any) => (
+                                <div key={msg.id} style={{ 
+                                    padding: '0.75rem', 
+                                    borderRadius: '0.75rem', 
+                                    background: msg.sender === 'user' ? 'rgba(var(--primary-rgb), 0.05)' : 'var(--bg-subtle)',
+                                    border: '1px solid var(--border)',
+                                    alignSelf: msg.sender === 'user' ? 'flex-start' : 'flex-end',
+                                    width: '100%',
+                                    fontSize: '0.875rem',
+                                    position: 'relative'
+                                }}>
+                                    <div style={{ 
+                                        fontWeight: 600, 
+                                        fontSize: '0.65rem', 
+                                        marginBottom: '0.25rem', 
+                                        color: msg.sender === 'user' ? 'var(--primary)' : msg.sender === 'system' ? '#10b981' : 'var(--text-muted)',
+                                        display: 'flex',
+                                        justifyContent: 'space-between'
+                                    }}>
+                                        <span>{msg.sender === 'system' ? 'ADMIN' : msg.sender.toUpperCase()}</span>
+                                        <span>{new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                                    </div>
+                                    {msg.metadata?.type && (
+                                        <div style={{ fontSize: '0.6rem', fontWeight: 700, color: '#818cf8', textTransform: 'uppercase', marginBottom: '0.25rem' }}>
+                                            [{msg.metadata.type}]
+                                        </div>
+                                    )}
+                                    <div style={{ lineHeight: 1.5 }}>
+                                        {(msg.metadata?.type === 'plan' || msg.metadata?.type === 'prototype') 
+                                            ? `[${msg.metadata.type === 'plan' ? 'Plano de Atendimento' : 'Protótipo HTML'}] - ${msg.content.length} caracteres` 
+                                            : msg.content}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        {/* Step Executions no read-only */}
+                        {isReadOnly && interveneWorkflowData?.step_executions?.length > 0 && (
+                            <div style={{ marginTop: '1rem' }}>
+                                <h4 style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.75rem' }}>Steps Executados</h4>
+                                {interveneWorkflowData.step_executions.map((exec: any) => (
+                                    <div key={exec.id} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem', fontSize: '0.8rem' }}>
+                                        <span style={{ 
+                                            width: '8px', height: '8px', borderRadius: '50%', 
+                                            background: exec.status === 'COMPLETED' ? '#10b981' : exec.status === 'RUNNING' ? '#f59e0b' : '#6b7280'
+                                        }} />
+                                        <span style={{ fontWeight: 600 }}>{exec.step?.title || 'Step'}</span>
+                                        <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>({exec.status})</span>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+
+                        {isReadOnly && (
+                            <div style={{ marginTop: 'auto', display: 'flex', justifyContent: 'flex-end', paddingTop: '1rem', borderTop: '1px solid var(--border)' }}>
+                                <Button variant="ghost" onClick={() => setIsInterveneOpen(false)}>Fechar</Button>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Coluna Direita: Formulário de Resposta (SÓ em modo edição) */}
+                    {!isReadOnly && (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+                            <div style={{ padding: '1rem', borderRadius: '0.75rem', background: 'linear-gradient(135deg, var(--primary), #6366f1)', color: 'white', boxShadow: '0 4px 12px rgba(var(--primary-rgb), 0.2)' }}>
+                                <div style={{ fontSize: '0.75rem', opacity: 0.9, fontWeight: 500, textTransform: 'uppercase', marginBottom: '0.25rem' }}>Aguardando Ação no Step</div>
+                                <div style={{ fontWeight: 700, fontSize: '1.25rem' }}>{interveneTarget?.stepTitle}</div>
+                            </div>
+
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                                <label style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-main)' }}>Formato da Resposta</label>
+                                <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                                    {[
+                                        { id: 'text', label: 'Texto Simples', icon: '📝' },
+                                        { id: 'question', label: 'Pergunta', icon: '❓' },
+                                        { id: 'link', label: 'Link', icon: '🔗' },
+                                        { id: 'plan', label: 'Plano Atendimento', icon: '📋' },
+                                        { id: 'prototype', label: 'Protótipo', icon: '🎨' }
+                                    ].map(type => (
+                                        <Button 
+                                            key={type.id}
+                                            variant={selectedInterveneType === type.id ? 'primary' : 'ghost'}
+                                            size="sm"
+                                            onClick={() => setSelectedInterveneType(type.id as any)}
+                                            style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}
+                                        >
+                                            <span>{type.icon}</span>
+                                            {type.label}
+                                        </Button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <TextArea
+                                label="Conteúdo da Resposta (Suporta Markdown)"
+                                placeholder={
+                                    selectedInterveneType === 'plan' ? "Enumere as etapas e marcos do projeto..." :
+                                    selectedInterveneType === 'question' ? "Cada linha com # vira uma opção clicável para o cliente" :
+                                    selectedInterveneType === 'link' ? "Insira aqui o link (URL) que o cliente deve acessar..." :
+                                    selectedInterveneType === 'prototype' ? "Cole aqui o HTML completo do protótipo..." :
+                                    "Digite a mensagem que o Dumont enviará..."
+                                }
+                                value={interveneResponse}
+                                onChange={(e: any) => setInterveneResponse(e.target.value)}
+                                rows={selectedInterveneType === 'link' ? 4 : 8}
+                                style={{ fontFamily: 'var(--font-mono)', fontSize: '0.9rem' }}
+                            />
+
+                            <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
+                                <Button variant="ghost" size="sm" onClick={handleAddArtifact} disabled={!interveneResponse.trim()}>
+                                    ➕ Adicionar ao Lote de Resposta
+                                </Button>
+                            </div>
+
+                            {pendingArtifacts.length > 0 && (
+                                <div style={{ padding: '0.75rem', borderRadius: '0.75rem', background: 'var(--bg-subtle)', border: '1px solid var(--border)', maxHeight: '150px', overflowY: 'auto' }}>
+                                    <div style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '0.5rem' }}>Lote de Envio ({pendingArtifacts.length})</div>
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                                        {pendingArtifacts.map((art, i) => (
+                                            <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.8rem', padding: '0.25rem 0.5rem', background: 'rgba(255,255,255,0.05)', borderRadius: '0.25rem' }}>
+                                                <span><strong>{art.type.toUpperCase()}:</strong> {art.content.substring(0, 40)}{art.content.length > 40 && '...'}</span>
+                                                <Button variant="ghost" size="sm" onClick={() => handleRemoveArtifact(i)} style={{ color: 'var(--danger)', padding: '0 0.5rem' }}>✕</Button>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+
+                            <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end', marginTop: '1.5rem', borderTop: '1px solid var(--border)', paddingTop: '1.5rem' }}>
+                                <Button 
+                                    variant="ghost" 
+                                    onClick={() => setIsInterveneOpen(false)}
+                                    disabled={intervening}
+                                >
+                                    {t('core:cancel')}
+                                </Button>
+                                
+                                {!isReadOnly && (
+                                    <>
+                                        <Button 
+                                            variant="secondary" 
+                                            onClick={() => handleIntervene(true)} 
+                                            loading={intervening}
+                                            disabled={pendingArtifacts.length === 0 && !interveneResponse.trim()}
+                                        >
+                                            Confirmar e Aguardar
+                                        </Button>
+
+                                        <Button 
+                                            variant="primary" 
+                                            onClick={() => handleIntervene(false)} 
+                                            loading={intervening}
+                                            disabled={pendingArtifacts.length === 0 && !interveneResponse.trim()}
+                                        >
+                                            Confirmar e Prosseguir
+                                        </Button>
+                                    </>
+                                )}
+                            </div>
+                        </div>
+                    )}
+                </div>
+            </Modal>
+        </Section>
+    );
+};
+
+export default AdminStepsPage;
