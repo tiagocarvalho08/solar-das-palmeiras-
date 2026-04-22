@@ -1,3 +1,4 @@
+/** Última modificação: 2026-04-22 14:43 */
 import * as crypto from 'crypto';
 import { PaginationDto, Order } from '../../common/dto/pagination.dto';
 import { PaginatedResult } from '../../common/interfaces/paginated-result.interface';
@@ -58,6 +59,12 @@ export class OrganizationalUnitService {
 
             // Standard generic filters
             TypeORMQueryBuilder.applyFilters(query, standardFilters);
+ 
+            const managerId = filters?.managerId;
+ 
+            if (managerId) {
+                query.andWhere('ou.managerId = :managerId', { managerId });
+            }
 
             if (search) {
                 query.andWhere(new Brackets(qb => {
