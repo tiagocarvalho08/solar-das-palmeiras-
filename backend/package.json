@@ -52,6 +52,7 @@
     "csv-parser": "^3.2.0",
     "dotenv": "^17.2.3",
     "jsonwebtoken": "^9.0.2",
+    "juice": "^11.1.1",
     "nestjs-cls": "^6.1.0",
     "nodemailer": "^7.0.12",
     "passport": "^0.7.0",

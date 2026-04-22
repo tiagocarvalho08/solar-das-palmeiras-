@@ -1,3 +1,4 @@
+/** Última modificação: 2026-04-22 14:43 */
 import { Controller, Get, Post, Body, Param, Delete, Put, Query, Request, BadRequestException } from '@nestjs/common';
 import { EmailService } from './email.service';
 import { CreateEmailTemplateDto } from './dto/create-email-template.dto';
@@ -15,8 +16,8 @@ export class EmailController {
     // --- Templates ---
     @Post('templates')
     @ApiOperation({ summary: 'Create email template' })
-    createTemplate(@Body() dto: CreateEmailTemplateDto) {
-        return this.emailService.createTemplate(dto);
+    createTemplate(@Body() dto: CreateEmailTemplateDto, @Request() req: any) {
+        return this.emailService.createTemplate(dto, { id: req.user?.id, name: req.user?.fullName });
     }
 
     @Get('templates')
@@ -27,14 +28,14 @@ export class EmailController {
 
     @Put('templates/:id')
     @ApiOperation({ summary: 'Update email template' })
-    updateTemplate(@Param('id') id: string, @Body() dto: UpdateEmailTemplateDto) {
-        return this.emailService.updateTemplate(id, dto);
+    updateTemplate(@Param('id') id: string, @Body() dto: UpdateEmailTemplateDto, @Request() req: any) {
+        return this.emailService.updateTemplate(id, dto, { id: req.user?.id, name: req.user?.fullName });
     }
 
     @Delete('templates/:id')
     @ApiOperation({ summary: 'Delete email template' })
-    removeTemplate(@Param('id') id: string) {
-        return this.emailService.removeTemplate(id);
+    removeTemplate(@Param('id') id: string, @Request() req: any) {
+        return this.emailService.removeTemplate(id, { id: req.user?.id, name: req.user?.fullName });
     }
 
     // --- Headers ---
@@ -46,20 +47,20 @@ export class EmailController {
 
     @Post('headers')
     @ApiOperation({ summary: 'Create header' })
-    createHeader(@Body() dto: CreateEmailHeaderDto) {
-        return this.emailService.createHeader(dto);
+    createHeader(@Body() dto: CreateEmailHeaderDto, @Request() req: any) {
+        return this.emailService.createHeader(dto, { id: req.user?.id, name: req.user?.fullName });
     }
 
     @Put('headers/:id')
     @ApiOperation({ summary: 'Update header' })
-    updateHeader(@Param('id') id: string, @Body() dto: UpdateEmailHeaderDto) {
-        return this.emailService.updateHeader(id, dto);
+    updateHeader(@Param('id') id: string, @Body() dto: UpdateEmailHeaderDto, @Request() req: any) {
+        return this.emailService.updateHeader(id, dto, { id: req.user?.id, name: req.user?.fullName });
     }
 
     @Delete('headers/:id')
     @ApiOperation({ summary: 'Delete header' })
-    removeHeader(@Param('id') id: string) {
-        return this.emailService.removeHeader(id);
+    removeHeader(@Param('id') id: string, @Request() req: any) {
+        return this.emailService.removeHeader(id, { id: req.user?.id, name: req.user?.fullName });
     }
 
     // --- Footers ---
@@ -71,20 +72,20 @@ export class EmailController {
 
     @Post('footers')
     @ApiOperation({ summary: 'Create footer' })
-    createFooter(@Body() dto: CreateEmailFooterDto) {
-        return this.emailService.createFooter(dto);
+    createFooter(@Body() dto: CreateEmailFooterDto, @Request() req: any) {
+        return this.emailService.createFooter(dto, { id: req.user?.id, name: req.user?.fullName });
     }
 
     @Put('footers/:id')
     @ApiOperation({ summary: 'Update footer' })
-    updateFooter(@Param('id') id: string, @Body() dto: UpdateEmailFooterDto) {
-        return this.emailService.updateFooter(id, dto);
+    updateFooter(@Param('id') id: string, @Body() dto: UpdateEmailFooterDto, @Request() req: any) {
+        return this.emailService.updateFooter(id, dto, { id: req.user?.id, name: req.user?.fullName });
     }
 
     @Delete('footers/:id')
     @ApiOperation({ summary: 'Delete footer' })
-    removeFooter(@Param('id') id: string) {
-        return this.emailService.removeFooter(id);
+    removeFooter(@Param('id') id: string, @Request() req: any) {
+        return this.emailService.removeFooter(id, { id: req.user?.id, name: req.user?.fullName });
     }
 
     // --- Blocklist & Logs ---

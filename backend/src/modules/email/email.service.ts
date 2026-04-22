@@ -1,3 +1,4 @@
+/** Última modificação: 2026-04-22 14:43 */
 import { Injectable, OnModuleInit, Logger, BadRequestException, InternalServerErrorException } from '@nestjs/common';
 import { ConfigurationService } from '../configuration/configuration.service';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -13,6 +14,7 @@ import { CreateEmailHeaderDto, UpdateEmailHeaderDto, CreateEmailFooterDto, Updat
 import { PaginationDto } from '../../common/dto/pagination.dto';
 import * as nodemailer from 'nodemailer';
 import * as jwt from 'jsonwebtoken';
+import juice from 'juice';
 import { AuditService } from '../audit/audit.service';
 
 @Injectable()
@@ -61,12 +63,20 @@ export class EmailService implements OnModuleInit {
 
     // --- Templates CRUD ---
 
-    async createTemplate(dto: CreateEmailTemplateDto): Promise<EmailTemplate> {
+    async createTemplate(dto: CreateEmailTemplateDto, user?: any): Promise<EmailTemplate> {
         // Validate duplicates
         const existing = await this.templateRepo.findOneBy({ name: dto.name });
         if (existing) throw new BadRequestException('Template name already exists');
-        const template = this.templateRepo.create(dto);
-        return this.templateRepo.save(template);
+        const template = await this.templateRepo.save(this.templateRepo.create(dto));
+
+        await this.auditService.registerEvent({
+            operation: 'CREATE_EMAIL_TEMPLATE',
+            moduleName: 'email',
+            user,
+            detail: { name: template.name, id: template.id }
+        });
+
+        return template;
     }
 
     async findAllTemplates(): Promise<EmailTemplate[]> {
@@ -83,14 +93,31 @@ export class EmailService implements OnModuleInit {
         });
     }
 
-    async updateTemplate(id: string, dto: UpdateEmailTemplateDto): Promise<EmailTemplate> {
+    async updateTemplate(id: string, dto: UpdateEmailTemplateDto, user?: any): Promise<EmailTemplate> {
         await this.templateRepo.update(id, dto);
-        return this.templateRepo.findOneBy({ id: id }) as Promise<EmailTemplate>;
+        const template = await this.templateRepo.findOneBy({ id: id }) as EmailTemplate;
+
+        await this.auditService.registerEvent({
+            operation: 'UPDATE_EMAIL_TEMPLATE',
+            moduleName: 'email',
+            user,
+            detail: { id, name: template.name, ...dto }
+        });
+
+        return template;
     }
 
-    async removeTemplate(id: string): Promise<void> {
-        // Check usage? Ideally yes.
-        await this.templateRepo.delete(id);
+    async removeTemplate(id: string, user?: any): Promise<void> {
+        const template = await this.templateRepo.findOneBy({ id });
+        if (template) {
+            await this.templateRepo.delete(id);
+            await this.auditService.registerEvent({
+                operation: 'DELETE_EMAIL_TEMPLATE',
+                moduleName: 'email',
+                user,
+                detail: { id, name: template.name }
+            });
+        }
     }
 
     // --- Headers & Footers CRUD ---
@@ -99,34 +126,80 @@ export class EmailService implements OnModuleInit {
         return this.headerRepo.find({ order: { name: 'ASC' } });
     }
 
-    async createHeader(dto: CreateEmailHeaderDto): Promise<EmailHeader> {
-        return this.headerRepo.save(this.headerRepo.create(dto));
+    async createHeader(dto: CreateEmailHeaderDto, user?: any): Promise<EmailHeader> {
+        const header = await this.headerRepo.save(this.headerRepo.create(dto));
+        await this.auditService.registerEvent({
+            operation: 'CREATE_EMAIL_HEADER',
+            moduleName: 'email',
+            user,
+            detail: { name: header.name, id: header.id }
+        });
+        return header;
     }
 
-    async updateHeader(id: string, dto: UpdateEmailHeaderDto): Promise<EmailHeader> {
+    async updateHeader(id: string, dto: UpdateEmailHeaderDto, user?: any): Promise<EmailHeader> {
         await this.headerRepo.update(id, dto);
-        return this.headerRepo.findOneBy({ id }) as Promise<EmailHeader>;
+        const header = await this.headerRepo.findOneBy({ id }) as EmailHeader;
+        await this.auditService.registerEvent({
+            operation: 'UPDATE_EMAIL_HEADER',
+            moduleName: 'email',
+            user,
+            detail: { id, name: header.name }
+        });
+        return header;
     }
 
-    async removeHeader(id: string): Promise<void> {
-        await this.headerRepo.delete(id);
+    async removeHeader(id: string, user?: any): Promise<void> {
+        const header = await this.headerRepo.findOneBy({ id });
+        if (header) {
+            await this.headerRepo.delete(id);
+            await this.auditService.registerEvent({
+                operation: 'DELETE_EMAIL_HEADER',
+                moduleName: 'email',
+                user,
+                detail: { id, name: header.name }
+            });
+        }
     }
 
     async findAllFooters(): Promise<EmailFooter[]> {
         return this.footerRepo.find({ order: { name: 'ASC' } });
     }
 
-    async createFooter(dto: CreateEmailFooterDto): Promise<EmailFooter> {
-        return this.footerRepo.save(this.footerRepo.create(dto));
+    async createFooter(dto: CreateEmailFooterDto, user?: any): Promise<EmailFooter> {
+        const footer = await this.footerRepo.save(this.footerRepo.create(dto));
+        await this.auditService.registerEvent({
+            operation: 'CREATE_EMAIL_FOOTER',
+            moduleName: 'email',
+            user,
+            detail: { name: footer.name, id: footer.id }
+        });
+        return footer;
     }
 
-    async updateFooter(id: string, dto: UpdateEmailFooterDto): Promise<EmailFooter> {
+    async updateFooter(id: string, dto: UpdateEmailFooterDto, user?: any): Promise<EmailFooter> {
         await this.footerRepo.update(id, dto);
-        return this.footerRepo.findOneBy({ id }) as Promise<EmailFooter>;
+        const footer = await this.footerRepo.findOneBy({ id }) as EmailFooter;
+        await this.auditService.registerEvent({
+            operation: 'UPDATE_EMAIL_FOOTER',
+            moduleName: 'email',
+            user,
+            detail: { id, name: footer.name }
+        });
+        return footer;
     }
 
-    async removeFooter(id: string): Promise<void> {
-        await this.footerRepo.delete(id);
+    async removeFooter(id: string, user?: any): Promise<void> {
+        const footer = await this.footerRepo.findOneBy({ id });
+        if (footer) {
+            await this.footerRepo.delete(id);
+            await this.auditService.registerEvent({
+                operation: 'DELETE_EMAIL_FOOTER',
+                moduleName: 'email',
+                user,
+                detail: { id, name: footer.name }
+            });
+        }
     }
 
     // --- Blocklist & Logs ---
@@ -291,15 +364,20 @@ export class EmailService implements OnModuleInit {
                 const transporter = nodemailer.createTransport({
                     host,
                     port,
-                    secure,
+                    secure: port === 465, // Use secure transport only for port 465
                     auth: { user, pass },
                 });
+
+                const htmlBody = this.wrapHtml(finalBody, finalSubject);
+                const inlinedHtml = juice(htmlBody);
+                const textBody = this.generatePlainText(finalBody);
 
                 await transporter.sendMail({
                     from: `"${senderName}" <${senderEmail}>`,
                     to,
                     subject: finalSubject,
-                    html: finalBody,
+                    html: inlinedHtml,
+                    text: textBody,
                 });
 
             } else if (provider === 'SENDGRID') {
@@ -338,5 +416,52 @@ export class EmailService implements OnModuleInit {
             moduleOrigin,
             sentAt: status === 'SENT' ? new Date() : undefined,
         });
+    }
+
+    private wrapHtml(content: string, subject: string): string {
+        // If it already looks like a full HTML document, return as is
+        if (content.includes('<html') && content.includes('<body')) return content;
+
+        return `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>${subject}</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 0; }
+        .container { width: 100%; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eee; border-radius: 8px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        ${content}
+    </div>
+</body>
+</html>`;
+    }
+
+    private generatePlainText(html: string): string {
+        if (!html) return '';
+        // Simple regex to strip HTML tags and handle line breaks
+        let text = html
+            .replace(/<style([\s\S]*?)<\/style>/gi, '')
+            .replace(/<script([\s\S]*?)<\/script>/gi, '')
+            .replace(/<br\s*[\/]?>/gi, '\n')
+            .replace(/<p([\s\S]*?)>/gi, '\n')
+            .replace(/<\/p>/gi, '\n')
+            .replace(/<li([\s\S]*?)>/gi, '\n- ')
+            .replace(/<[^>]+>/g, '');
+
+        // Decode basic entities
+        text = text
+            .replace(/&nbsp;/g, ' ')
+            .replace(/&amp;/g, '&')
+            .replace(/&lt;/g, '<')
+            .replace(/&gt;/g, '>')
+            .replace(/&quot;/g, '"');
+
+        return text.trim();
     }
 }
