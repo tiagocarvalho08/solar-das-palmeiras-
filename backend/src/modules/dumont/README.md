@@ -99,6 +99,27 @@ Recupera as chaves de API e URLs do Git de forma centralizada e segura.
 
 ---
 
+### 6. Transição de Steps via API Externa (Gateway)
+Permite que sistemas externos (CRM, ERP, Bots) alterem forçadamente o estado atual do atendimento.
+**Endpoint:** `POST /api/v2/external/dumont/workflow/:workflowId/step`
+
+- **Versão:** `v2` (Obrigatório informar o header `x-api-version: 2` ou via prefixo conforme configuração)
+- **Body:** 
+```json
+{ 
+  "stepId": "uuid-do-step-ou-key",
+  "reason": "Motivo da transição forçada"
+}
+```
+- **Comportamento:**
+    1. Cancela execuções ativas do step anterior.
+    2. Move o `current_step_id` do workflow.
+    3. Dispara a execução do novo step.
+    4. Gera log automático no módulo de **Auditoria**.
+    5. **Proteção de Integridade**: Validação automática de formato UUID para evitar erros de casting no banco de dados.
+
+---
+
 ## 🗑 Apoio Administrativo
 - **Deleção Lógica**: Workflows deletados (`is_deleted: true`) podem ser consultados via: `GET /api/v1/dumont/history/:userId?deleted=true`
 - **Restauração**: É possível restaurar um atendimento excluído via `POST /api/v1/dumont/:workflowId/restore`.

@@ -10,9 +10,12 @@ import { GenericStep } from './steps/generic.step';
 import { DumontController } from './dumont.controller';
 import { DumontAdminController } from './dumont-admin.controller';
 import { DumontConfigController } from './dumont-config.controller';
+import { DumontExternalController } from './dumont-external.controller';
+import { AuditModule } from '../audit/audit.module';
 
 @Module({
     imports: [
+        AuditModule,
         TypeOrmModule.forFeature([
             DumontWorkflow,
             DumontStep,
@@ -21,7 +24,7 @@ import { DumontConfigController } from './dumont-config.controller';
             DumontGithubConfig,
         ]),
     ],
-    controllers: [DumontController, DumontAdminController, DumontConfigController],
+    controllers: [DumontController, DumontAdminController, DumontConfigController, DumontExternalController],
     providers: [
         DumontOrchestratorService,
         GenericStep,

@@ -284,6 +284,9 @@ Se preferir rodar os serviços individualmente:
     ```
 
 
+## 🔄 Changelog Recente (2026-04-23)
+* **Core (Dumont AI):** Implementada API Externa v2 (`POST /api/v2/external/dumont/workflow/:workflowId/step`) para transição forçada de estados por sistemas externos. A funcionalidade conta com cancelamento automático de steps ativos, suporte a busca por `UUID` ou `key` amigável e registro obrigatório no módulo de Auditoria.
+
 ## 🔄 Changelog Recente (2026-04-22)
 * **Core (Dumont AI):** Migração para gestão dinâmica de steps via banco de dados. Implementada interface administrativa com Drag & Drop, suporte a chaves únicas e controle de ativação. Orquestrador refatorado para sequenciamento por ordem numérica.
 * **Core (Módulo de E-mail):** Implementado Inlining de CSS (juice), Wrapping automático de HTML para e-mails incompletos e registro de auditoria em todas as operações de CRUD de templates, headers e footers.

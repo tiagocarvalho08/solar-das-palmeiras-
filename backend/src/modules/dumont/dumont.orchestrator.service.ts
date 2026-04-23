@@ -1,6 +1,6 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, DataSource, IsNull, MoreThan } from 'typeorm';
+import { Repository, DataSource, IsNull, MoreThan, In } from 'typeorm';
 import { DumontWorkflow, WorkflowStatus } from './entities/dumont-workflow.entity';
 import { DumontStep } from './entities/dumont-step.entity';
 import { DumontStepExecution, StepExecutionStatus } from './entities/dumont-step-execution.entity';
@@ -247,5 +247,40 @@ export class DumontOrchestratorService {
                 return;
             }
         }
+    }
+
+    async jumpToStep(workflowId: string, stepIdOrKey: string, reason: string): Promise<void> {
+        this.logger.log(`Forcing jump to step ${stepIdOrKey} for workflow ${workflowId}. Reason: ${reason}`);
+
+        // Buscar o workflow
+        const workflow = await this.workflowRepo.findOne({ where: { id: workflowId } });
+        if (!workflow) throw new NotFoundException('Workflow não encontrado');
+
+        // Verifica se a string é um UUID válido para não quebrar o Postgres
+        const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(stepIdOrKey);
+
+        let step = await this.stepRepo.findOne({ 
+            where: isUuid 
+                ? [{ id: stepIdOrKey }, { key: stepIdOrKey }] // Se for UUID, busca nos dois
+                : { key: stepIdOrKey }                        // Se não for, busca só pela Key
+        });
+
+        if (!step) {
+            throw new NotFoundException(`Step ${stepIdOrKey} não encontrado.`);
+        }
+
+        // Cancelar execuções pendentes/em execução
+        await this.executionRepo.update(
+            { 
+                workflow_id: workflowId, 
+                status: In([StepExecutionStatus.PENDING, StepExecutionStatus.RUNNING, StepExecutionStatus.SUSPENDED]) 
+            },
+            { status: StepExecutionStatus.CANCELLED }
+        );
+
+        await this.sendSystemMessage(workflowId, `Transição externa: O fluxo foi movido para o passo "${step.title}".`);
+        
+        // Iniciar execução do novo step
+        await this.executeStep(workflowId, step.id);
     }
 }
