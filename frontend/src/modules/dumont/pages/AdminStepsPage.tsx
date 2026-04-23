@@ -1,26 +1,9 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Section, PageHeader, Card, Button, DataTable, Modal, Input, TextArea, Checkbox, ConfirmDialog, Select } from '../../../core/ui';
+import { Section, PageHeader, Card, Button, DataTable, SortableDataTable, Modal, Input, TextArea, Checkbox, ConfirmDialog, Select, Badge } from '../../../core/ui';
 import { apiClient } from '../../../core/api/apiClient';
-import { 
-    DndContext, 
-    closestCenter,
-    KeyboardSensor,
-    PointerSensor,
-    useSensor,
-    useSensors,
-} from '@dnd-kit/core';
-import type { DragEndEvent } from '@dnd-kit/core';
-import {
-    arrayMove,
-    SortableContext,
-    sortableKeyboardCoordinates,
-    verticalListSortingStrategy,
-    useSortable
-} from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
-import { GripVertical, Edit2, Trash2 } from 'lucide-react';
+import { Edit2, Trash2 } from 'lucide-react';
 
 interface StepDefinition {
     id?: string;
@@ -56,72 +39,7 @@ const EMPTY_STEP: StepDefinition = {
     is_active: true,
 };
 
-const SortableStepRow = ({ step, onEdit, onDelete }: { step: StepDefinition; onEdit: (s: StepDefinition) => void; onDelete: (s: StepDefinition) => void }) => {
-    const {
-        attributes,
-        listeners,
-        setNodeRef,
-        transform,
-        transition,
-        isDragging
-    } = useSortable({ id: step.id! });
-
-    const style = {
-        transform: CSS.Transform.toString(transform),
-        transition,
-        zIndex: isDragging ? 1 : 0,
-        opacity: isDragging ? 0.5 : 1,
-    };
-
-    return (
-        <div 
-            ref={setNodeRef} 
-            className={`flex items-center gap-4 px-6 py-4 border-b transition-colors ${!step.is_active ? 'opacity-60 grayscale' : ''}`}
-            style={{ 
-                ...style,
-                backgroundColor: 'var(--secondary-color)', 
-                borderColor: 'var(--tertiary-color)',
-                zIndex: isDragging ? 1 : 0,
-                opacity: isDragging ? 0.5 : 1,
-            }}
-        >
-            <div {...attributes} {...listeners} className="cursor-grab active:cursor-grabbing text-slate-400 p-1 hover:text-indigo-500 transition-colors">
-                <GripVertical size={20} />
-            </div>
-            
-            <div className="flex-1 min-w-[200px]">
-                <div className="font-bold text-[var(--text-main)] flex items-center gap-2">
-                    {step.title}
-                    {!step.is_active && <span className="text-[0.6rem] bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded border border-[var(--border)] uppercase opacity-70">Inativo</span>}
-                </div>
-                <div className="text-xs text-slate-400 font-mono opacity-80">{step.key}</div>
-            </div>
- 
-            <div className="text-sm text-slate-500 min-w-[150px]">
-                {step.executor_class}
-            </div>
- 
-            <div className="flex-1 min-w-[200px] text-xs text-slate-400 italic">
-                {step.manual_md ? (step.manual_md.length > 60 ? step.manual_md.substring(0, 60) + '...' : step.manual_md) : '-'}
-            </div>
- 
-            <div className="w-24">
-                <span className="text-[10px] px-2 py-1 bg-slate-100 dark:bg-slate-800 rounded-full border border-[var(--border)] text-slate-500 font-bold uppercase">
-                    {step.is_generic ? 'Generic' : 'Custom'}
-                </span>
-            </div>
- 
-            <div className="flex gap-1 w-24 justify-end">
-                <Button variant="ghost" size="sm" onClick={() => onEdit(step)} title="Editar">
-                    <Edit2 size={16} />
-                </Button>
-                <Button variant="ghost" size="sm" onClick={() => onDelete(step)} className="text-red-500 hover:text-red-600 hover:bg-red-50/10" title="Excluir">
-                    <Trash2 size={16} />
-                </Button>
-            </div>
-        </div>
-    );
-};
+// SortableStepRow removido em favor do SortableDataTable do DS
 
 const AdminStepsPage: React.FC = () => {
     const { t } = useTranslation();
@@ -226,32 +144,18 @@ const AdminStepsPage: React.FC = () => {
         }
     };
 
-    const sensors = useSensors(
-        useSensor(PointerSensor),
-        useSensor(KeyboardSensor, {
-            coordinateGetter: sortableKeyboardCoordinates,
-        })
-    );
 
-    const handleDragEnd = async (event: DragEndEvent) => {
-        const { active, over } = event;
 
-        if (over && active.id !== over.id) {
-            const oldIndex = steps.findIndex((s) => s.id === active.id);
-            const newIndex = steps.findIndex((s) => s.id === over.id);
-
-            const newSteps = arrayMove(steps, oldIndex, newIndex);
-            setSteps(newSteps);
-
-            try {
-                await apiClient.post('/dumont/admin/steps/reorder', { 
-                    ids: newSteps.map(s => s.id) 
-                });
-            } catch (error) {
-                console.error('Failed to save reorder', error);
-                alert('Erro ao salvar nova ordem');
-                loadSteps(); // Reverter
-            }
+    const handleReorder = async (newSteps: StepDefinition[]) => {
+        setSteps(newSteps);
+        try {
+            await apiClient.post('/dumont/admin/steps/reorder', { 
+                ids: newSteps.map(s => s.id) 
+            });
+        } catch (error) {
+            console.error('Failed to save reorder', error);
+            alert('Erro ao salvar nova ordem');
+            loadSteps(); // Reverter
         }
     };
 
@@ -467,44 +371,55 @@ const AdminStepsPage: React.FC = () => {
 
             {activeTab === 'definitions' ? (
                 <Card padding="none">
-                    <div className="flex flex-col">
-                        <div 
-                            className="flex items-center gap-4 px-6 py-3 border-b text-[0.65rem] font-bold uppercase tracking-wider"
-                            style={{ 
-                                backgroundColor: 'var(--primary-color)', 
-                                color: 'var(--section-text-color)',
-                                borderColor: 'var(--tertiary-color)'
-                            }}
-                        >
-                            <div className="w-8"></div>
-                            <div className="flex-1 min-w-[200px]">Step / Chave</div>
-                            <div className="min-w-[150px]">Executor</div>
-                            <div className="flex-1 min-w-[200px]">Manual (Instruções)</div>
-                            <div className="w-24">Tipo</div>
-                            <div className="w-24 text-right">Ações</div>
-                        </div>
-                        
-                        <DndContext 
-                            sensors={sensors}
-                            collisionDetection={closestCenter}
-                            onDragEnd={handleDragEnd}
-                        >
-                            <SortableContext 
-                                items={steps.map(s => s.id!)}
-                                strategy={verticalListSortingStrategy}
-                            >
-                                {steps.map((step) => (
-                                    <SortableStepRow key={step.id} step={step} onEdit={handleOpenEdit} onDelete={handleOpenDelete} />
-                                ))}
-                            </SortableContext>
-                        </DndContext>
-
-                        {steps.length === 0 && (
-                            <div className="p-8 text-center text-[var(--text-muted)]">
-                                {t('dumont:no_steps_configured')}
-                            </div>
-                        )}
-                    </div>
+                    <SortableDataTable 
+                        data={steps}
+                        keyExtractor={(s) => s.id!}
+                        onReorder={handleReorder}
+                        columns={[
+                            { 
+                                header: 'Step / Chave', 
+                                cell: (s) => (
+                                    <div className={!s.is_active ? 'opacity-60 grayscale' : ''}>
+                                        <div className="font-bold flex items-center gap-2">
+                                            {s.title}
+                                            {!s.is_active && <span className="text-[10px] bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded border uppercase">Inativo</span>}
+                                        </div>
+                                        <div className="text-[10px] opacity-60 font-mono">{s.key}</div>
+                                    </div>
+                                )
+                            },
+                            { header: 'Executor', cell: (s) => <span className="text-xs">{s.executor_class}</span> },
+                            { 
+                                header: 'Manual (Instruções)', 
+                                cell: (s) => (
+                                    <div className="text-xs italic text-slate-400 truncate max-w-[250px]" title={s.manual_md}>
+                                        {s.manual_md || '-'}
+                                    </div>
+                                )
+                            },
+                            { 
+                                header: 'Tipo', 
+                                cell: (s) => (
+                                    <Badge variant={s.is_generic ? 'neutral' : 'info'}>
+                                        {s.is_generic ? 'Generic' : 'Custom'}
+                                    </Badge>
+                                )
+                            },
+                            { 
+                                header: 'Ações', 
+                                cell: (s) => (
+                                    <div className="flex gap-1 justify-end">
+                                        <Button variant="ghost" size="sm" onClick={() => handleOpenEdit(s)}>
+                                            <Edit2 size={14} />
+                                        </Button>
+                                        <Button variant="ghost" size="sm" onClick={() => handleOpenDelete(s)} style={{ color: 'var(--danger)' }}>
+                                            <Trash2 size={14} />
+                                        </Button>
+                                    </div>
+                                )
+                            }
+                        ]}
+                    />
                 </Card>
             ) : activeTab === 'execution' ? (
                 <Card>

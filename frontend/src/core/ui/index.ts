@@ -8,6 +8,7 @@ import { Card } from './Card';
 import { ColorPicker } from './ColorPicker';
 import { DatePicker } from './DatePicker';
 import { DataTable } from './DataTable';
+import { SortableDataTable } from './SortableDataTable';
 import { Badge } from './Badge';
 import { Tabs } from './Tabs';
 import { TextArea } from './TextArea';
@@ -24,5 +25,5 @@ import { Slider } from './Slider';
 import { RenderHtml } from './RenderHtml';
 import { MarkdownViewer } from './MarkdownViewer';
 
-export { Button, Input, Select, Section, IconSelector, PageHeader, Card, ColorPicker, DatePicker, DataTable, Badge, Tabs, TextArea, AsyncSelect, MultiSelect, Modal, useToast, Checkbox, Sidebar, ConfirmDialog, FontSelector, FileAttachment, Slider, RenderHtml, MarkdownViewer };
+export { Button, Input, Select, Section, IconSelector, PageHeader, Card, ColorPicker, DatePicker, DataTable, SortableDataTable, Badge, Tabs, TextArea, AsyncSelect, MultiSelect, Modal, useToast, Checkbox, Sidebar, ConfirmDialog, FontSelector, FileAttachment, Slider, RenderHtml, MarkdownViewer };
 
