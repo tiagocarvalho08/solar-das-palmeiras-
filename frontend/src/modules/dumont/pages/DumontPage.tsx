@@ -18,6 +18,17 @@ const DumontPage: React.FC = () => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [newDemandaTitle, setNewDemandaTitle] = useState('');
     const [creating, setCreating] = useState(false);
+    const [stepDefinitions, setStepDefinitions] = useState<any[]>([]);
+
+    const loadSteps = useCallback(async () => {
+        try {
+            const data = await DumontService.getAdminSteps();
+            // O backend já retorna os steps ordenados pelo campo 'order'
+            setStepDefinitions(data);
+        } catch (error) {
+            console.error('Failed to load step definitions', error);
+        }
+    }, []);
 
     const loadHistory = useCallback(async (isDeleted = false) => {
         try {
@@ -33,7 +44,8 @@ const DumontPage: React.FC = () => {
 
     useEffect(() => {
         loadHistory(showDeleted);
-    }, [loadHistory, showDeleted]);
+        loadSteps();
+    }, [loadHistory, loadSteps, showDeleted]);
 
     // Atualizar preview quando o workflow selecionado muda
     useEffect(() => {
@@ -104,9 +116,9 @@ const DumontPage: React.FC = () => {
                         </div>
                     </div>
                 </div>
-                
+
                 <div className="p-4">
-                    <button 
+                    <button
                         onClick={() => setIsModalOpen(true)}
                         disabled={creating}
                         className="w-full flex items-center justify-center gap-2 p-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all text-sm font-bold shadow-lg shadow-indigo-600/20"
@@ -122,7 +134,7 @@ const DumontPage: React.FC = () => {
                             Carregando histórico...
                         </div>
                     ) : (
-                        <SidebarHistory 
+                        <SidebarHistory
                             history={history}
                             showDeleted={showDeleted}
                             onToggleDeleted={() => setShowDeleted(!showDeleted)}
@@ -135,8 +147,8 @@ const DumontPage: React.FC = () => {
                                 } catch {
                                     setSelectedWorkflow(wf);
                                 }
-                            }} 
-                            activeId={selectedWorkflow?.id} 
+                            }}
+                            activeId={selectedWorkflow?.id}
                         />
                     )}
                 </div>
@@ -146,53 +158,62 @@ const DumontPage: React.FC = () => {
                     <div className="px-4 pb-4 border-t border-white/5">
                         <div className="bg-white/[0.03] border border-white/10 rounded-2xl overflow-hidden backdrop-blur-md shadow-2xl mt-4">
                             <div className="bg-white/5 px-4 py-2 border-b border-white/5 flex items-center justify-between">
-                                <span className={`text-[10px] font-bold uppercase tracking-widest ${
-                                    selectedWorkflow.status === 'COMPLETED' ? 'text-emerald-400' :
-                                    selectedWorkflow.step_executions?.some(e => e.status === 'PENDING') ? 'text-amber-400' :
-                                    selectedWorkflow.step_executions?.some(e => e.status === 'SUSPENDED') ? 'text-white/60' : 'text-indigo-400'
-                                }`}>
+                                <span className={`text-[10px] font-bold uppercase tracking-widest ${selectedWorkflow.status === 'COMPLETED' ? 'text-emerald-400' :
+                                        selectedWorkflow.step_executions?.some(e => e.status === 'PENDING') ? 'text-amber-400' :
+                                            selectedWorkflow.step_executions?.some(e => e.status === 'SUSPENDED') ? 'text-white/60' : 'text-indigo-400'
+                                    }`}>
                                     {selectedWorkflow.status === 'COMPLETED' ? 'Concluído' :
-                                     selectedWorkflow.step_executions?.some(e => e.status === 'PENDING') ? 'Intervenção Necessária' : 
-                                     selectedWorkflow.step_executions?.some(e => e.status === 'SUSPENDED') ? 'Aguardando Cliente' : 'Orquestração Ativa'}
+                                        selectedWorkflow.step_executions?.some(e => e.status === 'PENDING') ? 'Processando' :
+                                            selectedWorkflow.step_executions?.some(e => e.status === 'SUSPENDED') ? 'Aguardando Cliente' : 'Orquestração Ativa'}
                                 </span>
                                 {selectedWorkflow.status === 'RUNNING' && (
                                     <div className="flex gap-1">
-                                        <div className="w-1.5 h-1.5 rounded-full animate-pulse bg-indigo-500" />
-                                        <div className="w-1.5 h-1.5 rounded-full animate-pulse delay-75 bg-indigo-500" />
-                                        <div className="w-1.5 h-1.5 rounded-full animate-pulse delay-150 bg-indigo-500" />
+                                        <div className="w-1.5 h-1.5 rounded-full animate-pulse bg-amber-500" />
+                                        <div className="w-1.5 h-1.5 rounded-full animate-pulse delay-75 bg-amber-500" />
+                                        <div className="w-1.5 h-1.5 rounded-full animate-pulse delay-150 bg-amber-500" />
                                     </div>
                                 )}
                             </div>
                             <div className="p-4 flex flex-col gap-3">
-                                {selectedWorkflow.step_executions.map((exec: any, idx: number) => (
-                                    <div key={exec.id} className="flex items-center gap-3 relative">
-                                        {idx > 0 && <div className="absolute left-2.5 top-[-18px] bottom-[22px] w-[1px] bg-white/10" />}
-                                        <div className={`w-5 h-5 rounded-full flex items-center justify-center border transition-all ${
-                                            exec.status === 'COMPLETED' ? 'bg-emerald-500/20 border-emerald-500/40' : 
-                                            exec.status === 'RUNNING' ? 'bg-indigo-500/20 border-indigo-500/40' : 
-                                            exec.status === 'PENDING' ? 'bg-amber-500/20 border-amber-500/40 animate-pulse' :
-                                            exec.status === 'SUSPENDED' ? 'bg-white/10 border-white/20' :
-                                            'bg-white/5 border-white/10'
-                                        }`}>
-                                            {exec.status === 'COMPLETED' ? <CheckCircle2 size={12} className="text-emerald-400" /> : 
-                                             exec.status === 'RUNNING' ? <RefreshCw size={12} className="text-indigo-400 animate-spin" /> : 
-                                             exec.status === 'PENDING' ? <RefreshCw size={12} className="text-amber-400 animate-spin-slow" /> :
-                                             exec.status === 'SUSPENDED' ? <Circle size={10} className="text-white/40" /> :
-                                             <Circle size={10} className="text-white/20" />}
+                                {(stepDefinitions.length > 0 ? stepDefinitions : selectedWorkflow.step_executions).map((stepDef: any, idx: number) => {
+                                    // Tentar encontrar uma execução para este step definition
+                                    // Se estivermos usando step_executions diretamente (fallback), stepDef já é a execução
+                                    const exec = stepDefinitions.length > 0
+                                        ? selectedWorkflow.step_executions.find(e => e.step_id === stepDef.id)
+                                        : stepDef;
+
+                                    const title = stepDef.title || stepDef.step?.title || 'Step';
+                                    const status = exec?.status || (selectedWorkflow.status === 'COMPLETED' ? 'CANCELLED' : 'BACKLOG');
+
+                                    return (
+                                        <div key={exec?.id || stepDef.id} className="flex items-center gap-3 relative">
+                                            {idx > 0 && <div className="absolute left-2.5 top-[-18px] bottom-[22px] w-[1px] bg-white/10" />}
+                                            <div className={`w-5 h-5 rounded-full flex items-center justify-center border transition-all ${status === 'COMPLETED' ? 'bg-emerald-500/20 border-emerald-500/40' :
+                                                    status === 'RUNNING' ? 'bg-amber-500/20 border-amber-500/40' :
+                                                        status === 'PENDING' ? 'bg-amber-500/20 border-amber-500/40 animate-pulse' :
+                                                            status === 'SUSPENDED' ? 'bg-amber-500/20 border-amber-500/40' :
+                                                                'bg-white/5 border-white/10'
+                                                }`}>
+                                                {status === 'COMPLETED' ? <CheckCircle2 size={12} className="text-emerald-400" /> :
+                                                    status === 'RUNNING' ? <RefreshCw size={12} className="text-amber-400 animate-spin" /> :
+                                                        status === 'PENDING' ? <RefreshCw size={12} className="text-amber-400 animate-spin-slow" /> :
+                                                            status === 'SUSPENDED' ? <Circle size={10} className="text-amber-400" /> :
+                                                                <Circle size={10} className="text-white/20" />}
+                                            </div>
+                                            <span className={`text-xs font-medium ${status === 'COMPLETED' ? 'text-emerald-400/80' :
+                                                    status === 'RUNNING' ? 'text-white font-bold' :
+                                                        status === 'PENDING' ? 'text-amber-400 font-bold' :
+                                                            status === 'SUSPENDED' ? 'text-amber-400 font-medium' :
+                                                                'text-white/30'
+                                                }`}>
+                                                {title}
+                                            </span>
                                         </div>
-                                        <span className={`text-xs font-medium ${
-                                            exec.status === 'COMPLETED' ? 'text-emerald-400/80' : 
-                                            exec.status === 'RUNNING' ? 'text-white font-bold' : 
-                                            exec.status === 'PENDING' ? 'text-amber-400 font-bold' :
-                                            'text-white/30'
-                                        }`}>
-                                            {exec.step?.title || 'Step'}
-                                        </span>
-                                    </div>
-                                ))}
+                                    );
+                                })}
 
                                 {selectedWorkflow.status === 'RUNNING' && (
-                                    <button 
+                                    <button
                                         className="mt-2 w-full py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 text-rose-400 text-[10px] font-bold uppercase tracking-[0.15em] transition-all flex items-center justify-center gap-2"
                                         onClick={async () => {
                                             try {
@@ -213,7 +234,7 @@ const DumontPage: React.FC = () => {
                 )}
 
                 <div className="p-4 border-t border-white/5">
-                    <button 
+                    <button
                         onClick={() => window.location.href = '/'}
                         className="w-full flex items-center justify-center gap-2 p-3 rounded-lg bg-white/5 hover:bg-white/10 transition-all text-sm font-medium border border-white/5"
                     >
@@ -330,8 +351,8 @@ const DumontPage: React.FC = () => {
 
                     <div className="flex-1 overflow-y-auto overflow-x-hidden p-6 custom-scrollbar">
                         {selectedWorkflow ? (
-                            <DumontChat 
-                                workflow={selectedWorkflow} 
+                            <DumontChat
+                                workflow={selectedWorkflow}
                                 onPreview={(type, content) => setPreviewContent({ type, content })}
                                 onWorkflowUpdated={(wf) => {
                                     setSelectedWorkflow(wf);
@@ -366,9 +387,9 @@ const DumontPage: React.FC = () => {
                     <div className="flex-1 overflow-y-auto p-8 flex flex-col items-center">
                         {previewContent ? (
                             <div className="w-full max-w-4xl animate-in fade-in slide-in-from-bottom-4 duration-500">
-                                <DeliverablePreview 
-                                    type={previewContent.type} 
-                                    content={previewContent.content} 
+                                <DeliverablePreview
+                                    type={previewContent.type}
+                                    content={previewContent.content}
                                 />
                             </div>
                         ) : (

@@ -1,16 +1,36 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Section, PageHeader, Card, Button, DataTable, Modal, Input, TextArea } from '../../../core/ui';
+import { Section, PageHeader, Card, Button, DataTable, Modal, Input, TextArea, Checkbox, ConfirmDialog, Select } from '../../../core/ui';
 import { apiClient } from '../../../core/api/apiClient';
+import { 
+    DndContext, 
+    closestCenter,
+    KeyboardSensor,
+    PointerSensor,
+    useSensor,
+    useSensors,
+} from '@dnd-kit/core';
+import type { DragEndEvent } from '@dnd-kit/core';
+import {
+    arrayMove,
+    SortableContext,
+    sortableKeyboardCoordinates,
+    verticalListSortingStrategy,
+    useSortable
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import { GripVertical, Edit2, Trash2 } from 'lucide-react';
 
 interface StepDefinition {
     id?: string;
     title: string;
+    key: string;
     executor_class: string;
     manual_md?: string;
-    predecessor_id?: string | null;
     is_generic: boolean;
+    order: number;
+    is_active: boolean;
 }
 
 interface WorkflowExecution {
@@ -28,10 +48,79 @@ interface WorkflowExecution {
 
 const EMPTY_STEP: StepDefinition = {
     title: '',
+    key: '',
     executor_class: 'GenericStep',
     manual_md: '',
-    predecessor_id: null,
     is_generic: true,
+    order: 0,
+    is_active: true,
+};
+
+const SortableStepRow = ({ step, onEdit, onDelete }: { step: StepDefinition; onEdit: (s: StepDefinition) => void; onDelete: (s: StepDefinition) => void }) => {
+    const {
+        attributes,
+        listeners,
+        setNodeRef,
+        transform,
+        transition,
+        isDragging
+    } = useSortable({ id: step.id! });
+
+    const style = {
+        transform: CSS.Transform.toString(transform),
+        transition,
+        zIndex: isDragging ? 1 : 0,
+        opacity: isDragging ? 0.5 : 1,
+    };
+
+    return (
+        <div 
+            ref={setNodeRef} 
+            className={`flex items-center gap-4 px-6 py-4 border-b transition-colors ${!step.is_active ? 'opacity-60 grayscale' : ''}`}
+            style={{ 
+                ...style,
+                backgroundColor: 'var(--secondary-color)', 
+                borderColor: 'var(--tertiary-color)',
+                zIndex: isDragging ? 1 : 0,
+                opacity: isDragging ? 0.5 : 1,
+            }}
+        >
+            <div {...attributes} {...listeners} className="cursor-grab active:cursor-grabbing text-slate-400 p-1 hover:text-indigo-500 transition-colors">
+                <GripVertical size={20} />
+            </div>
+            
+            <div className="flex-1 min-w-[200px]">
+                <div className="font-bold text-[var(--text-main)] flex items-center gap-2">
+                    {step.title}
+                    {!step.is_active && <span className="text-[0.6rem] bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded border border-[var(--border)] uppercase opacity-70">Inativo</span>}
+                </div>
+                <div className="text-xs text-slate-400 font-mono opacity-80">{step.key}</div>
+            </div>
+ 
+            <div className="text-sm text-slate-500 min-w-[150px]">
+                {step.executor_class}
+            </div>
+ 
+            <div className="flex-1 min-w-[200px] text-xs text-slate-400 italic">
+                {step.manual_md ? (step.manual_md.length > 60 ? step.manual_md.substring(0, 60) + '...' : step.manual_md) : '-'}
+            </div>
+ 
+            <div className="w-24">
+                <span className="text-[10px] px-2 py-1 bg-slate-100 dark:bg-slate-800 rounded-full border border-[var(--border)] text-slate-500 font-bold uppercase">
+                    {step.is_generic ? 'Generic' : 'Custom'}
+                </span>
+            </div>
+ 
+            <div className="flex gap-1 w-24 justify-end">
+                <Button variant="ghost" size="sm" onClick={() => onEdit(step)} title="Editar">
+                    <Edit2 size={16} />
+                </Button>
+                <Button variant="ghost" size="sm" onClick={() => onDelete(step)} className="text-red-500 hover:text-red-600 hover:bg-red-50/10" title="Excluir">
+                    <Trash2 size={16} />
+                </Button>
+            </div>
+        </div>
+    );
 };
 
 const AdminStepsPage: React.FC = () => {
@@ -41,19 +130,22 @@ const AdminStepsPage: React.FC = () => {
     const activeTab = tab === 'execution' ? 'execution' : tab === 'config' ? 'config' : 'definitions';
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [steps, setSteps] = useState<StepDefinition[]>([]);
+    const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+    const [stepToDelete, setStepToDelete] = useState<StepDefinition | null>(null);
     const [activeWorkflows, setActiveWorkflows] = useState<WorkflowExecution[]>([]);
     const [saving, setSaving] = useState(false);
     const [editingStep, setEditingStep] = useState<StepDefinition>(EMPTY_STEP);
 
     // Modal de intervenção Pro
     const [isInterveneOpen, setIsInterveneOpen] = useState(false);
-    const [interveneTarget, setInterveneTarget] = useState<{ executionId: string; stepTitle: string; workflowTitle: string } | null>(null);
+    const [interveneTarget, setInterveneTarget] = useState<{ executionId: string; stepTitle: string; workflowTitle: string; workflowId: string; status: string } | null>(null);
     const [interveneResponse, setInterveneResponse] = useState('');
     const [intervening, setIntervening] = useState(false);
     const [selectedInterveneType, setSelectedInterveneType] = useState<'text' | 'question' | 'list' | 'plan' | 'prototype' | 'link'>('text');
     const [interveneWorkflowData, setInterveneWorkflowData] = useState<any>(null);
     const [pendingArtifacts, setPendingArtifacts] = useState<Array<{ type: string; content: string }>>([]);
     const [isReadOnly, setIsReadOnly] = useState(false);
+    const [nextStepId, setNextStepId] = useState<string>('');
 
     // Configuração GitHub
     const [githubConfig, setGithubConfig] = useState({
@@ -111,12 +203,60 @@ const AdminStepsPage: React.FC = () => {
     };
 
     const handleOpenEdit = (step: StepDefinition) => {
-        setEditingStep({ ...step });
+        setEditingStep(step);
         setIsModalOpen(true);
     };
 
+    const handleOpenDelete = (step: StepDefinition) => {
+        setStepToDelete(step);
+        setIsDeleteDialogOpen(true);
+    };
+
+    const handleConfirmDelete = async () => {
+        if (!stepToDelete?.id) return;
+        
+        try {
+            await apiClient.delete(`/dumont/admin/steps/${stepToDelete.id}`);
+            setIsDeleteDialogOpen(false);
+            setStepToDelete(null);
+            loadSteps();
+        } catch (error) {
+            console.error('Failed to delete step', error);
+            alert('Erro ao excluir step');
+        }
+    };
+
+    const sensors = useSensors(
+        useSensor(PointerSensor),
+        useSensor(KeyboardSensor, {
+            coordinateGetter: sortableKeyboardCoordinates,
+        })
+    );
+
+    const handleDragEnd = async (event: DragEndEvent) => {
+        const { active, over } = event;
+
+        if (over && active.id !== over.id) {
+            const oldIndex = steps.findIndex((s) => s.id === active.id);
+            const newIndex = steps.findIndex((s) => s.id === over.id);
+
+            const newSteps = arrayMove(steps, oldIndex, newIndex);
+            setSteps(newSteps);
+
+            try {
+                await apiClient.post('/dumont/admin/steps/reorder', { 
+                    ids: newSteps.map(s => s.id) 
+                });
+            } catch (error) {
+                console.error('Failed to save reorder', error);
+                alert('Erro ao salvar nova ordem');
+                loadSteps(); // Reverter
+            }
+        }
+    };
+
     const handleSave = async () => {
-        if (!editingStep.title.trim()) return;
+        if (!editingStep.title.trim() || !editingStep.key.trim()) return;
 
         setSaving(true);
         try {
@@ -125,7 +265,10 @@ const AdminStepsPage: React.FC = () => {
             if (isEdit) {
                 await apiClient.put(`/dumont/admin/steps/${editingStep.id}`, editingStep);
             } else {
-                await apiClient.post('/dumont/admin/steps', editingStep);
+                await apiClient.post('/dumont/admin/steps', {
+                    ...editingStep,
+                    order: steps.length * 10
+                });
             }
 
             setIsModalOpen(false);
@@ -133,7 +276,7 @@ const AdminStepsPage: React.FC = () => {
             loadSteps();
         } catch (error) {
             console.error('Failed to save step', error);
-            alert('Erro ao salvar step');
+            alert('Erro ao salvar step. Verifique se a chave é única.');
         } finally {
             setSaving(false);
         }
@@ -148,9 +291,12 @@ const AdminStepsPage: React.FC = () => {
             const activeExec = workflow.step_executions?.find(e => e.status === 'RUNNING' || e.status === 'PENDING' || e.status === 'SUSPENDED');
             setInterveneTarget({
                 executionId: activeExec?.id || '',
-                stepTitle: activeExec?.step?.title || (readOnly ? 'Concluído' : 'N/A'),
+                stepTitle: activeExec?.step?.title || (workflow.status === 'COMPLETED' ? 'Finalizado' : 'N/A'),
                 workflowTitle: workflow.title,
+                workflowId: workflow.id,
+                status: workflow.status
             });
+            setNextStepId('');
             setInterveneResponse('');
             setSelectedInterveneType('text');
             setPendingArtifacts([]);
@@ -198,19 +344,32 @@ const AdminStepsPage: React.FC = () => {
             finalArtifacts.push({ type: selectedInterveneType, content: interveneResponse });
         }
 
-        if (finalArtifacts.length === 0) return;
-
+        if (finalArtifacts.length === 0 && !nextStepId) return;
+ 
         setIntervening(true);
         try {
-            await apiClient.post(`/dumont/admin/intervene/${interveneTarget?.executionId}`, {
-                artifacts: finalArtifacts,
-                stayInStep,
-            });
-
+            // Se houver uma execução ativa, fazemos o intervene normal
+            if (interveneTarget?.executionId && interveneTarget.status !== 'COMPLETED') {
+                await apiClient.post(`/dumont/admin/intervene/${interveneTarget.executionId}`, {
+                    artifacts: finalArtifacts,
+                    stayInStep,
+                    nextStepId: nextStepId || undefined
+                });
+            } 
+            // Caso contrário (workflow finalizado ou sem execução), fazemos apenas o jump (e gravamos mensagens se houver)
+            else if (interveneTarget?.workflowId) {
+                // Se houver mensagens, gravamos via um endpoint genérico ou múltiplas chamadas (aqui simplificado para o jump carregar o contexto)
+                // O jump já limpa o status COMPLETED e inicia o stepId
+                await apiClient.post(`/dumont/admin/workflows/${interveneTarget.workflowId}/jump`, {
+                    stepId: nextStepId || steps[0]?.id // Se não escolheu nada, vai pro primeiro
+                });
+            }
+ 
             if (!stayInStep) {
                 setIsInterveneOpen(false);
                 setInterveneTarget(null);
                 setInterveneResponse('');
+                setNextStepId('');
                 setPendingArtifacts([]);
             } else {
                 // Se ficar, apenas limpa o campo e recarrega para mostrar a nova mensagem no histórico do modal
@@ -256,19 +415,6 @@ const AdminStepsPage: React.FC = () => {
         }
     };
 
-    const stepsColumns: any[] = [
-        { header: t('dumont:title'), accessorKey: 'title' },
-        { header: t('dumont:executor'), accessorKey: 'executor_class' },
-        { header: t('dumont:generic'), cell: (row: any) => row.is_generic ? t('core:yes') : t('core:no') },
-        {
-            header: t('core:actions'),
-            cell: (row: any) => (
-                <Button variant="ghost" onClick={() => handleOpenEdit(row)}>
-                    {t('core:edit')}
-                </Button>
-            )
-        }
-    ];
 
     const getCurrentStep = (wf: WorkflowExecution) => {
         const active = wf.step_executions?.find(e => e.status === 'RUNNING' || e.status === 'PENDING');
@@ -320,20 +466,60 @@ const AdminStepsPage: React.FC = () => {
             </div>
 
             {activeTab === 'definitions' ? (
-                <Card>
-                    <DataTable 
-                        columns={stepsColumns}
-                        data={steps} 
-                        keyExtractor={(item: any) => item.id}
-                        emptyMessage={t('dumont:no_steps_configured')}
-                    />
+                <Card padding="none">
+                    <div className="flex flex-col">
+                        <div 
+                            className="flex items-center gap-4 px-6 py-3 border-b text-[0.65rem] font-bold uppercase tracking-wider"
+                            style={{ 
+                                backgroundColor: 'var(--primary-color)', 
+                                color: 'var(--section-text-color)',
+                                borderColor: 'var(--tertiary-color)'
+                            }}
+                        >
+                            <div className="w-8"></div>
+                            <div className="flex-1 min-w-[200px]">Step / Chave</div>
+                            <div className="min-w-[150px]">Executor</div>
+                            <div className="flex-1 min-w-[200px]">Manual (Instruções)</div>
+                            <div className="w-24">Tipo</div>
+                            <div className="w-24 text-right">Ações</div>
+                        </div>
+                        
+                        <DndContext 
+                            sensors={sensors}
+                            collisionDetection={closestCenter}
+                            onDragEnd={handleDragEnd}
+                        >
+                            <SortableContext 
+                                items={steps.map(s => s.id!)}
+                                strategy={verticalListSortingStrategy}
+                            >
+                                {steps.map((step) => (
+                                    <SortableStepRow key={step.id} step={step} onEdit={handleOpenEdit} onDelete={handleOpenDelete} />
+                                ))}
+                            </SortableContext>
+                        </DndContext>
+
+                        {steps.length === 0 && (
+                            <div className="p-8 text-center text-[var(--text-muted)]">
+                                {t('dumont:no_steps_configured')}
+                            </div>
+                        )}
+                    </div>
                 </Card>
             ) : activeTab === 'execution' ? (
                 <Card>
                     <DataTable 
                         columns={[
-                            { header: t('dumont:title'), cell: (row: any) => row.title || row.id.substring(0, 8) + '...' },
-                            { header: t('dumont:current_step'), cell: (row: any) => getCurrentStep(row) },
+                            { header: t('dumont:title'), cell: (row: any) => (
+                                <div style={{ maxWidth: '200px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={row.title}>
+                                    {row.title || row.id.substring(0, 8)}
+                                </div>
+                            )},
+                            { header: t('dumont:current_step'), cell: (row: any) => (
+                                <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                                    {getCurrentStep(row)}
+                                </div>
+                            )},
                             { header: t('core:status'), cell: (row: any) => {
                                 const colors: Record<string, string> = {
                                     RUNNING: 'color: #f59e0b; background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3)',
@@ -343,30 +529,34 @@ const AdminStepsPage: React.FC = () => {
                                 };
                                 return (
                                     <span style={{ 
-                                        padding: '0.25rem 0.75rem', 
-                                        borderRadius: '9999px', 
-                                        fontSize: '0.7rem', 
+                                        padding: '0.15rem 0.5rem', 
+                                        borderRadius: '4px', 
+                                        fontSize: '0.65rem', 
                                         fontWeight: 700, 
                                         textTransform: 'uppercase' as const,
-                                        letterSpacing: '0.05em',
                                         ...Object.fromEntries((colors[row.status] || colors.RUNNING).split(';').map((s: string) => { const [k, v] = s.split(':').map((x: string) => x.trim()); return [k.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase()), v]; }))
                                     }}>
                                         {row.status}
                                     </span>
                                 );
                             }},
+                            { header: 'Criação', cell: (row: any) => (
+                                <div style={{ fontSize: '0.7rem', lineHeight: '1.2', color: 'var(--text-muted)' }}>
+                                    <div>{new Date(row.created_at).toLocaleDateString()}</div>
+                                    <div>{new Date(row.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+                                </div>
+                            )},
                             { 
                                 header: t('core:actions'), 
                                 cell: (row: any) => {
                                     const isRunning = row.status === 'RUNNING';
                                     return (
                                         <div style={{ display: 'flex', gap: '0.5rem' }}>
-                                            {isRunning && (
+                                            {(isRunning || row.status === 'COMPLETED') && (
                                                 <>
                                                     <Button 
                                                         variant="primary" 
                                                         onClick={() => handleOpenIntervene(row)}
-                                                        disabled={!row.step_executions?.some((e: any) => e.status === 'RUNNING' || e.status === 'PENDING' || e.status === 'SUSPENDED')}
                                                     >
                                                        {t('dumont:intervene')}
                                                     </Button>
@@ -476,18 +666,45 @@ const AdminStepsPage: React.FC = () => {
                 title={t('dumont:step_definition')}
             >
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                    <Input 
-                        label={t('dumont:title')} 
-                        placeholder="Ex: Criando Protótipos"
-                        value={editingStep.title}
-                        onChange={(e: any) => setEditingStep(prev => ({ ...prev, title: e.target.value }))}
-                    />
-                    <Input 
-                        label={t('dumont:executor_class')} 
-                        placeholder="Ex: GenericStep"
-                        value={editingStep.executor_class}
-                        onChange={(e: any) => setEditingStep(prev => ({ ...prev, executor_class: e.target.value }))}
-                    />
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                        <Input 
+                            label={t('dumont:title')} 
+                            placeholder="Ex: Criando Protótipos"
+                            value={editingStep.title}
+                            onChange={(e: any) => {
+                                const val = e.target.value;
+                                setEditingStep(prev => ({ 
+                                    ...prev, 
+                                    title: val,
+                                    // Sugerir chave se estiver criando e título mudar
+                                    key: prev.id ? prev.key : val.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, '_').replace(/[^\w]/g, '')
+                                }))
+                            }}
+                        />
+                        <Input 
+                            label="Chave Única" 
+                            placeholder="ex: criando_prototipos"
+                            value={editingStep.key}
+                            onChange={(e: any) => setEditingStep(prev => ({ ...prev, key: e.target.value }))}
+                        />
+                    </div>
+                    
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '1rem' }}>
+                        <Input 
+                            label={t('dumont:executor_class')} 
+                            placeholder="Ex: GenericStep"
+                            value={editingStep.executor_class}
+                            onChange={(e: any) => setEditingStep(prev => ({ ...prev, executor_class: e.target.value }))}
+                        />
+                        <div style={{ alignSelf: 'center', marginTop: '1.5rem' }}>
+                            <Checkbox 
+                                label="Ativo"
+                                checked={editingStep.is_active}
+                                onChange={(e: any) => setEditingStep(prev => ({ ...prev, is_active: e.target.checked }))}
+                            />
+                        </div>
+                    </div>
+
                     <TextArea 
                         label={t('dumont:manual_md')} 
                         placeholder="Instruções para o Arquiteto..."
@@ -585,27 +802,42 @@ const AdminStepsPage: React.FC = () => {
 
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                                 <label style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-main)' }}>Formato da Resposta</label>
-                                <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-                                    {[
-                                        { id: 'text', label: 'Texto Simples', icon: '📝' },
-                                        { id: 'question', label: 'Pergunta', icon: '❓' },
-                                        { id: 'link', label: 'Link', icon: '🔗' },
-                                        { id: 'plan', label: 'Plano Atendimento', icon: '📋' },
-                                        { id: 'prototype', label: 'Protótipo', icon: '🎨' }
-                                    ].map(type => (
-                                        <Button 
-                                            key={type.id}
-                                            variant={selectedInterveneType === type.id ? 'primary' : 'ghost'}
-                                            size="sm"
-                                            onClick={() => setSelectedInterveneType(type.id as any)}
-                                            style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}
-                                        >
-                                            <span>{type.icon}</span>
-                                            {type.label}
-                                        </Button>
-                                    ))}
+                                    <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                                        {[
+                                            { id: 'text', label: 'Texto Simples', icon: '📝' },
+                                            { id: 'question', label: 'Pergunta', icon: '❓' },
+                                            { id: 'link', label: 'Link', icon: '🔗' },
+                                            { id: 'plan', label: 'Plano Atendimento', icon: '📋' },
+                                            { id: 'prototype', label: 'Protótipo', icon: '🎨' }
+                                        ].map(type => (
+                                            <Button 
+                                                key={type.id}
+                                                variant={selectedInterveneType === type.id ? 'primary' : 'ghost'}
+                                                size="sm"
+                                                onClick={() => setSelectedInterveneType(type.id as any)}
+                                                style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}
+                                            >
+                                                <span>{type.icon}</span>
+                                                {type.label}
+                                            </Button>
+                                        ))}
+                                    </div>
                                 </div>
-                            </div>
+ 
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                                    <label style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                                        <span>🚀</span> Saltar para Step (Opcional)
+                                    </label>
+                                    <Select 
+                                        options={[
+                                            { value: '', label: 'Próximo automático (vazio)' },
+                                            ...steps.map(s => ({ value: s.id!, label: `${s.title} [${s.key}]` }))
+                                        ]}
+                                        value={nextStepId}
+                                        onChange={(e: any) => setNextStepId(e.target.value)}
+                                        placeholder="Selecione para pular ou voltar..."
+                                    />
+                                </div>
 
                             <TextArea
                                 label="Conteúdo da Resposta (Suporta Markdown)"
@@ -677,6 +909,16 @@ const AdminStepsPage: React.FC = () => {
                     )}
                 </div>
             </Modal>
+            <ConfirmDialog 
+                isOpen={isDeleteDialogOpen}
+                onCancel={() => setIsDeleteDialogOpen(false)}
+                onConfirm={handleConfirmDelete}
+                title="Excluir Step"
+                description={`Deseja realmente excluir o step "${stepToDelete?.title}"? Esta ação removerá o step do fluxo de orquestração.`}
+                confirmLabel="Excluir"
+                cancelLabel="Cancelar"
+                variant="danger"
+            />
         </Section>
     );
 };

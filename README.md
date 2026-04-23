@@ -285,6 +285,7 @@ Se preferir rodar os serviços individualmente:
 
 
 ## 🔄 Changelog Recente (2026-04-22)
+* **Core (Dumont AI):** Migração para gestão dinâmica de steps via banco de dados. Implementada interface administrativa com Drag & Drop, suporte a chaves únicas e controle de ativação. Orquestrador refatorado para sequenciamento por ordem numérica.
 * **Core (Módulo de E-mail):** Implementado Inlining de CSS (juice), Wrapping automático de HTML para e-mails incompletos e registro de auditoria em todas as operações de CRUD de templates, headers e footers.
 * **Core (Governança):** Instituída a obrigatoriedade de cabeçalho de última modificação (`/** Última modificação: ... */`) em arquivos do núcleo para melhor rastreabilidade.
 * **Core (Cálculos):** Refatorado o método `parseNum` no backend para tratar corretamente separadores de milhar no padrão brasileiro, evitando interpretações errôneas em valores de performance.

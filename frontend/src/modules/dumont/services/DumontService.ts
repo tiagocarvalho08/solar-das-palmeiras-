@@ -52,5 +52,14 @@ export const DumontService = {
     async testGithubConnection(token: string): Promise<any> {
         const response = await apiClient.post('/dumont/admin/config/github/test', { token });
         return response.data;
+    },
+
+    async getAdminSteps(): Promise<any[]> {
+        const response = await apiClient.get('/dumont/admin/steps');
+        return response.data;
+    },
+    
+    async reorderSteps(ids: string[]): Promise<void> {
+        await apiClient.post('/dumont/admin/steps/reorder', { ids });
     }
 };

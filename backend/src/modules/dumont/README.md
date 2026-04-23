@@ -5,8 +5,11 @@ Módulo de orquestração de atendimento inteligente (Dumont AI), projetado para
 O Dumont opera baseado em um **Orquestrador** (`DumontOrchestratorService`) que gerencia a transição entre estados e passos. Cada atendimento gera um `Workflow`, que possui múltiplas `StepExecutions`.
 
 - **Workflows**: Sessão de atendimento completa. Estados: `PENDING`, `RUNNING`, `COMPLETED`, `CANCELLED` ou `SUSPENDED`.
-- **Steps**: Definições estáticas das fases (ex: "Coleta de Requisitos", "AI Coding").
+- **Steps**: Definições dinâmicas gerenciadas via Banco de Dados. Possuem `key` única, `order` numérica e flag `is_active`.
 - **Step Executions**: A instância de execução de um step em um workflow específico.
+
+### ⛓️ Lógica de Sequenciamento
+O orquestrador não utiliza mais `predecessor_id`. A sequência é definida pelo campo `order` (ascendente). Steps com `is_active: false` são ignorados automaticamente durante a progressão do workflow.
 
 ### ⚠️ Estados de Fluxo (Críticos para Workers)
 1. **RUNNING**: O orquestrador está no controle. O campo de input do usuário fica **bloqueado**.
@@ -58,7 +61,15 @@ Enviar mensagens, planos, protótipos ou perguntas interativas.
 
 ---
 
-### 4. Consultar Workflows Pendentes (Modo Polling)
+### 4. Reordenação de Steps (Batch)
+Atualiza a ordem de execução de múltiplos steps simultaneamente.
+**Endpoint:** `POST /api/v1/dumont/admin/steps/reorder`
+- **Body:** `{ "ids": ["uuid-1", "uuid-2", ...] }`
+- **Comportamento**: Atribui valores de `order` (0, 10, 20...) sequencialmente baseados na posição do array.
+
+---
+
+### 5. Consultar Workflows Pendentes (Modo Polling)
 Utilizado por Workers externos para identificar quem precisa de atenção da IA.
 **Endpoint:** `GET /api/v1/dumont/pending`
 

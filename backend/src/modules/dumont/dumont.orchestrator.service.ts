@@ -1,6 +1,6 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, DataSource, IsNull } from 'typeorm';
+import { Repository, DataSource, IsNull, MoreThan } from 'typeorm';
 import { DumontWorkflow, WorkflowStatus } from './entities/dumont-workflow.entity';
 import { DumontStep } from './entities/dumont-step.entity';
 import { DumontStepExecution, StepExecutionStatus } from './entities/dumont-step-execution.entity';
@@ -73,8 +73,11 @@ export class DumontOrchestratorService {
 
         const savedWorkflow = await this.workflowRepo.save(workflow);
 
-        // Disparar o primeiro step (o de boas-vindas)
-        const firstStep = await this.stepRepo.findOne({ where: { predecessor_id: IsNull() } });
+        // Disparar o primeiro step ativo baseado na ordem
+        const firstStep = await this.stepRepo.findOne({ 
+            where: { is_active: true },
+            order: { order: 'ASC' }
+        });
         if (firstStep) {
             await this.executeStep(savedWorkflow.id, firstStep.id);
         }
@@ -130,8 +133,14 @@ export class DumontOrchestratorService {
                 if (result.nextStepId) {
                     await this.executeStep(workflowId, result.nextStepId);
                 } else {
-                    // Buscar sucessor pelo predecessor_id se o executor não retornou um ID específico
-                    const nextStep = await this.stepRepo.findOne({ where: { predecessor_id: stepId } });
+                    // Buscar próximo step ativo baseado na ordem
+                    const nextStep = await this.stepRepo.findOne({ 
+                        where: { 
+                            order: MoreThan(step.order),
+                            is_active: true 
+                        },
+                        order: { order: 'ASC' }
+                    });
                     if (nextStep) {
                         await this.executeStep(workflowId, nextStep.id);
                     } else {
@@ -199,7 +208,10 @@ export class DumontOrchestratorService {
                 context: { ...workflow.context, userDemand: input },
             });
 
-            const firstStep = await this.stepRepo.findOne({ where: { predecessor_id: IsNull() } });
+            const firstStep = await this.stepRepo.findOne({ 
+                where: { is_active: true },
+                order: { order: 'ASC' }
+            });
             if (firstStep) {
                 await this.executeStep(workflowId, firstStep.id);
             }
@@ -225,7 +237,10 @@ export class DumontOrchestratorService {
 
         // Se o plano for recusado, voltar para o primeiro step
         if (input.toLowerCase().includes('recusado') || input.toLowerCase().includes('rejeitado')) {
-            const firstStep = await this.stepRepo.findOne({ where: { predecessor_id: IsNull() } });
+            const firstStep = await this.stepRepo.findOne({ 
+                where: { is_active: true },
+                order: { order: 'ASC' }
+            });
             if (firstStep) {
                 await this.sendSystemMessage(workflowId, 'Reiniciando análise conforme solicitado.');
                 await this.executeStep(workflowId, firstStep.id);

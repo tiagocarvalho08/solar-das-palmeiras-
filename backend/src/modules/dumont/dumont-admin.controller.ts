@@ -4,7 +4,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { DumontStep } from './entities/dumont-step.entity';
 import { DumontWorkflow } from './entities/dumont-workflow.entity';
 import { DumontStepExecution } from './entities/dumont-step-execution.entity';
-import { Repository } from 'typeorm';
+import { Repository, MoreThan } from 'typeorm';
 import { DumontOrchestratorService } from './dumont.orchestrator.service';
 
 @ApiTags('Dumont Admin')
@@ -24,7 +24,16 @@ export class DumontAdminController {
     @Get('steps')
     @ApiOperation({ summary: 'Lista todas as definições de steps' })
     async listSteps() {
-        return this.stepRepo.find({ relations: ['predecessor'] });
+        return this.stepRepo.find({ order: { order: 'ASC' } });
+    }
+
+    @Post('steps/reorder')
+    @ApiOperation({ summary: 'Reordena definições de steps em lote' })
+    async reorderSteps(@Body() body: { ids: string[] }) {
+        for (let i = 0; i < body.ids.length; i++) {
+            await this.stepRepo.update(body.ids[i], { order: i * 10 });
+        }
+        return { success: true };
     }
 
     @Post('steps')
@@ -39,6 +48,13 @@ export class DumontAdminController {
     async updateStep(@Param('id') id: string, @Body() data: Partial<DumontStep>) {
         await this.stepRepo.update(id, data);
         return this.stepRepo.findOne({ where: { id } });
+    }
+
+    @Delete('steps/:id')
+    @ApiOperation({ summary: 'Remove logicamente uma definição de step' })
+    async deleteStep(@Param('id') id: string) {
+        await this.stepRepo.softDelete(id);
+        return { success: true };
     }
 
     // Gestão de Execuções
@@ -106,31 +122,55 @@ export class DumontAdminController {
                 output_data: body.artifacts || body.outputData,
             });
         }
-        // Se não for para ficar no step, atualizar para concluído e seguir
-        else {
-            // Atualizar o status da execução para concluído
-            await this.executionRepo.update(executionId, {
-                status: 'COMPLETED' as any,
-                finished_at: new Date(),
-                output_data: body.artifacts || body.outputData,
-            });
+            // Se não for para ficar no step, atualizar para concluído e seguir
+            else {
+                // Atualizar o status da execução para concluído
+                await this.executionRepo.update(executionId, {
+                    status: 'COMPLETED' as any,
+                    finished_at: new Date(),
+                    output_data: body.artifacts || body.outputData,
+                });
 
-            // Notificar o orquestrador para seguir para o próximo step
-            if (body.nextStepId) {
-                await this.orchestrator.executeStep(execution.workflow_id, body.nextStepId);
-            } else {
-                // Tenta achar o sucessor padrão
-                const nextStep = await this.stepRepo.findOne({ where: { predecessor_id: execution.step_id } });
-                if (nextStep) {
-                    await this.orchestrator.executeStep(execution.workflow_id, nextStep.id);
+                // Notificar o orquestrador para seguir para o próximo step
+                if (body.nextStepId) {
+                    await this.orchestrator.executeStep(execution.workflow_id, body.nextStepId);
                 } else {
-                    // Sem próximo step → workflow concluído
-                    await this.workflowRepo.update(execution.workflow_id, {
-                        status: 'COMPLETED' as any,
+                    // Buscar o step atual para saber a ordem
+                    const currentStep = await this.stepRepo.findOne({ where: { id: execution.step_id } });
+                    
+                    // Tenta achar o sucessor pelo campo 'order'
+                    const nextStep = await this.stepRepo.findOne({ 
+                        where: { 
+                            order: MoreThan(currentStep?.order || 0),
+                            is_active: true 
+                        },
+                        order: { order: 'ASC' }
                     });
+
+                    if (nextStep) {
+                        await this.orchestrator.executeStep(execution.workflow_id, nextStep.id);
+                    } else {
+                        // Sem próximo step → workflow concluído
+                        await this.workflowRepo.update(execution.workflow_id, {
+                            status: 'COMPLETED' as any,
+                        });
+                    }
                 }
             }
-        }
+        return { success: true };
+    }
+
+    @Post('workflows/:id/jump')
+    @ApiOperation({ summary: 'Força o workflow a ir para um step específico' })
+    async jumpToStep(@Param('id') id: string, @Body() body: { stepId: string }) {
+        // Garantir que o status do workflow seja RUNNING se estava COMPLETED ou FAILED
+        await this.workflowRepo.update(id, { 
+            status: 'RUNNING' as any,
+            current_step_id: body.stepId 
+        });
+        
+        // Disparar a execução do step via orquestrador
+        await this.orchestrator.executeStep(id, body.stepId);
         return { success: true };
     }
 
