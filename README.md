@@ -284,6 +284,9 @@ Se preferir rodar os serviços individualmente:
     ```
 
 
+## 🔄 Changelog Recente (2026-04-28)
+* **Core (Módulo de E-mail):** Migração completa do envio de e-mails para Background Jobs. Implementado sistema de Throttling robusto com configurações dinâmicas de limite diário (`max_emails_per_day`), limite por minuto (`max_emails_per_minute`), intervalo mínimo entre envios (`send_interval_ms`) e controle de ativação global. Fallback automático salvando e-mails com falha em caso de inatividade.
+
 ## 🔄 Changelog Recente (2026-04-23)
 * **Core (Dumont AI):** Implementada API Externa v2 (`POST /api/v2/external/dumont/workflow/:workflowId/step`) para transição forçada de estados por sistemas externos. A funcionalidade conta com cancelamento automático de steps ativos, suporte a busca por `UUID` ou `key` amigável e registro obrigatório no módulo de Auditoria.
 

@@ -2,6 +2,9 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
+### 🔄 Changelog Recente (2026-04-28)
+* **Core (Módulo de E-mail):** Adicionadas chaves de tradução no frontend (`pt`/`en`) para as novas configurações de Throttling (limites diários e minutos).
+
 ### 🔄 Changelog Recente (2026-04-13)
 * **Blog:** Atualizada barra de compartilhamento com ícones oficiais (WhatsApp) e comportamento de navegação scroll-to-top.
 * **Portal:** Componente FAQ agora suporta links de ajuda customizados no rodapé, permitindo redirecionar usuários para atendimento.

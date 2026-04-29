@@ -2,7 +2,7 @@
 import { Injectable, OnModuleInit, Logger, BadRequestException, InternalServerErrorException } from '@nestjs/common';
 import { ConfigurationService } from '../configuration/configuration.service';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, Like } from 'typeorm';
+import { Repository, Like, MoreThanOrEqual } from 'typeorm';
 import { EmailTemplate } from './email-template.entity';
 import { EmailHeader } from './email-header.entity';
 import { EmailFooter } from './email-footer.entity';
@@ -16,6 +16,7 @@ import * as nodemailer from 'nodemailer';
 import * as jwt from 'jsonwebtoken';
 import juice from 'juice';
 import { AuditService } from '../audit/audit.service';
+import { BackgroundJobsService } from '../background-jobs/background-jobs.service';
 
 @Injectable()
 export class EmailService implements OnModuleInit {
@@ -23,6 +24,7 @@ export class EmailService implements OnModuleInit {
 
     constructor(
         private readonly configService: ConfigurationService,
+        private readonly bgJobsService: BackgroundJobsService,
         @InjectRepository(EmailTemplate)
         private templateRepo: Repository<EmailTemplate>,
         @InjectRepository(EmailHeader)
@@ -43,6 +45,11 @@ export class EmailService implements OnModuleInit {
             icon: 'Mail',
             category: 'system',
             items: [
+                { key: 'is_active', type: 'boolean', labelI18nKey: 'email:config.is_active', defaultValue: 'true', scope: 'GLOBAL' },
+                { key: 'max_emails_per_day', type: 'number', labelI18nKey: 'email:config.max_emails_per_day', defaultValue: '1000', scope: 'GLOBAL' },
+                { key: 'max_emails_per_minute', type: 'number', labelI18nKey: 'email:config.max_emails_per_minute', defaultValue: '60', scope: 'GLOBAL' },
+                { key: 'send_interval_ms', type: 'number', labelI18nKey: 'email:config.send_interval_ms', defaultValue: '1000', scope: 'GLOBAL' },
+
                 { key: 'provider', type: 'select', labelI18nKey: 'email:config.provider', options: ['SMTP', 'SENDGRID'], defaultValue: 'SMTP', scope: 'GLOBAL' },
                 { key: 'sender_name', type: 'text', labelI18nKey: 'email:config.sender_name', scope: 'GLOBAL' },
                 { key: 'sender_email', type: 'email', labelI18nKey: 'email:config.sender_email', scope: 'GLOBAL' },
@@ -58,7 +65,14 @@ export class EmailService implements OnModuleInit {
                 { key: 'sendgrid_apikey', type: 'password', labelI18nKey: 'email:config.sendgrid_apikey', scope: 'GLOBAL', condition: { key: 'provider', operator: 'eq', value: 'SENDGRID' } },
             ]
         });
-        this.logger.log('Email configuration registered.');
+
+        this.bgJobsService.registerHandler('email_send', {
+            handle: async (payload: any) => {
+                await this.processEmailJob(payload);
+            }
+        });
+
+        this.logger.log('Email configuration and background handler registered.');
     }
 
     // --- Templates CRUD ---
@@ -292,7 +306,19 @@ export class EmailService implements OnModuleInit {
     async sendEmail(to: string, subject: string, templateKey: string | undefined, context: any, moduleOrigin?: string) {
         this.logger.log(`Attempting to send email to ${to} using template ${templateKey}`);
 
-        // 1. Check Blocklist
+        // 1. Load Configuration
+        const configItems = await this.configService.getModuleConfig('email', '');
+        const getVal = (key: string) => configItems?.find(i => i.key === key)?.value;
+
+        const isActive = getVal('is_active') !== 'false';
+
+        if (!isActive) {
+            this.logger.warn(`Email sending is disabled by configuration.`);
+            await this.logEmail(to, subject, 'ERROR', null, 'Falha: O envio de e-mails está desativado na governança.', moduleOrigin);
+            throw new BadRequestException('Falha: O envio de e-mails está desativado na governança.');
+        }
+
+        // 2. Check Blocklist
         const blocked = await this.blocklistRepo.findOneBy({ email: to });
         if (blocked) {
             this.logger.warn(`Email ${to} is blocked. Reason: ${blocked.reason}`);
@@ -300,15 +326,78 @@ export class EmailService implements OnModuleInit {
             throw new BadRequestException('errors.emailBlocked');
         }
 
-        // 2. Load Configuration
+        // 3. Enqueue in Background Jobs
+        const log = await this.logRepo.save({
+            recipient: to,
+            subject,
+            status: 'PENDING',
+            moduleOrigin,
+            metadata: { templateKey, context }
+        });
+
+        await this.bgJobsService.enqueue('email_send', {
+            logId: log.id,
+            to,
+            subject,
+            templateKey,
+            context,
+            moduleOrigin
+        });
+
+        return log;
+    }
+
+    async processEmailJob(payload: any) {
+        const { logId, to, subject, templateKey, context, moduleOrigin } = payload;
+        
+        this.logger.log(`Processing background email job for ${to}`);
+
         const configItems = await this.configService.getModuleConfig('email', '');
         const getVal = (key: string) => configItems?.find(i => i.key === key)?.value;
+
+        const isActive = getVal('is_active') !== 'false';
+        const maxDay = parseInt(getVal('max_emails_per_day') || '1000');
+        const maxMinute = parseInt(getVal('max_emails_per_minute') || '60');
+        const sendIntervalMs = parseInt(getVal('send_interval_ms') || '1000');
+
+        if (!isActive) {
+            await this.logRepo.update(logId, { status: 'ERROR', errorMessage: 'Falha: O envio de e-mails está desativado na governança.' });
+            throw new Error('Email sending is disabled by configuration.');
+        }
+
+        // Validar limite diário
+        const startOfDay = new Date();
+        startOfDay.setHours(0, 0, 0, 0);
+        const sentToday = await this.logRepo.count({
+            where: {
+                status: 'SENT',
+                createdAt: MoreThanOrEqual(startOfDay)
+            }
+        });
+
+        if (sentToday >= maxDay) {
+            await this.logRepo.update(logId, { status: 'ERROR', errorMessage: `Limite diário de e-mails atingido (${maxDay}).` });
+            throw new Error(`Daily email limit reached (${maxDay}).`);
+        }
+
+        // Validar limite por minuto
+        const oneMinuteAgo = new Date(Date.now() - 60000);
+        const sentLastMinute = await this.logRepo.count({
+            where: {
+                status: 'SENT',
+                createdAt: MoreThanOrEqual(oneMinuteAgo)
+            }
+        });
+
+        if (sentLastMinute >= maxMinute) {
+            await this.logRepo.update(logId, { status: 'ERROR', errorMessage: `Limite de e-mails por minuto atingido (${maxMinute}).` });
+            throw new Error(`Per-minute email limit reached (${maxMinute}).`);
+        }
 
         const provider = getVal('provider') || 'SMTP';
         const senderName = getVal('sender_name') || 'No Reply';
         const senderEmail = getVal('sender_email') || 'noreply@example.com';
 
-        // 3. Load and Render Template
         let finalBody = '';
         let finalSubject = subject;
 
@@ -318,7 +407,6 @@ export class EmailService implements OnModuleInit {
                 finalSubject = template.subject || subject;
                 finalSubject = this.replaceVariables(finalSubject, context);
 
-                // Inject Unsubscribe URL into Reference Context
                 const unsubscribeToken = this.getUnsubscribeToken(to);
                 const baseUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
                 const unsubscribeUrl = `${baseUrl}/unsubscribe?token=${unsubscribeToken}`;
@@ -341,14 +429,12 @@ export class EmailService implements OnModuleInit {
                 const bodyContent = this.replaceVariables(template.body, finalContext);
                 finalBody = headerContent + bodyContent + footerContent;
             } else {
-                this.logger.warn(`Template ${templateKey} not found. Sending without body or failing.`);
                 finalBody = `Template ${templateKey} not found. Context: ${JSON.stringify(context)}`;
             }
         } else {
             finalBody = context?.body || '';
         }
 
-        // 4. Send via Provider
         try {
             if (provider === 'SMTP') {
                 const host = getVal('smtp_host');
@@ -364,7 +450,7 @@ export class EmailService implements OnModuleInit {
                 const transporter = nodemailer.createTransport({
                     host,
                     port,
-                    secure: port === 465, // Use secure transport only for port 465
+                    secure: port === 465,
                     auth: { user, pass },
                 });
 
@@ -381,17 +467,29 @@ export class EmailService implements OnModuleInit {
                 });
 
             } else if (provider === 'SENDGRID') {
-                // Simplified SendGrid via SMTP or API placeholder
                 throw new Error('SendGrid API implementation pending. Please use SMTP with SendGrid credentials.');
             }
 
-            await this.logEmail(to, finalSubject, 'SENT', provider, null, moduleOrigin);
-            this.logger.log(`Email sent to ${to}`);
+            await this.logRepo.update(logId, {
+                status: 'SENT',
+                provider,
+                sentAt: new Date()
+            });
+            
+            this.logger.log(`Email sent to ${to} via background job`);
+
+            if (sendIntervalMs > 0) {
+                await new Promise(resolve => setTimeout(resolve, sendIntervalMs));
+            }
 
         } catch (error: any) {
-            this.logger.error(`Failed to send email: ${error.message}`);
-            await this.logEmail(to, finalSubject, 'ERROR', provider, error.message, moduleOrigin);
-            throw new InternalServerErrorException(`Failed to send email: ${error.message}`);
+            this.logger.error(`Failed to send email in background job: ${error.message}`);
+            await this.logRepo.update(logId, {
+                status: 'ERROR',
+                errorMessage: error.message,
+                provider: provider || 'UNKNOWN'
+            });
+            throw error;
         }
     }
 
