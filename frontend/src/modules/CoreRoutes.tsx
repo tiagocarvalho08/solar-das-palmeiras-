@@ -27,6 +27,7 @@ import { UserList } from './users/ui/UserList';
 import { UserForm } from './users/ui/UserForm';
 import { BackgroundJobsModule } from './core/background-jobs/BackgroundJobsModule';
 import { BlogModule } from './blog/ui/BlogModule';
+import AdminStepsPage from './dumont/pages/AdminStepsPage';
 
 export const coreRoutes = (
     <>
@@ -59,5 +60,7 @@ export const coreRoutes = (
         <Route path="/admin/users/new" element={<UserForm />} />
         <Route path="/admin/users/:id" element={<UserForm />} />
         <Route path="background-jobs/*" element={<BackgroundJobsModule />} />
+        <Route path="admin/dumont" element={<AdminStepsPage />} />
+        <Route path="admin/dumont/:tab" element={<AdminStepsPage />} />
     </>
 );

@@ -284,6 +284,18 @@ Se preferir rodar os serviços individualmente:
     ```
 
 
+## 🔄 Changelog Recente (2026-04-28)
+* **Core (Módulo de E-mail):** Migração completa do envio de e-mails para Background Jobs. Implementado sistema de Throttling robusto com configurações dinâmicas de limite diário (`max_emails_per_day`), limite por minuto (`max_emails_per_minute`), intervalo mínimo entre envios (`send_interval_ms`) e controle de ativação global. Fallback automático salvando e-mails com falha em caso de inatividade.
+
+## 🔄 Changelog Recente (2026-04-23)
+* **Core (Dumont AI):** Implementada API Externa v2 (`POST /api/v2/external/dumont/workflow/:workflowId/step`) para transição forçada de estados por sistemas externos. A funcionalidade conta com cancelamento automático de steps ativos, suporte a busca por `UUID` ou `key` amigável e registro obrigatório no módulo de Auditoria.
+
+## 🔄 Changelog Recente (2026-04-22)
+* **Core (Dumont AI):** Migração para gestão dinâmica de steps via banco de dados. Implementada interface administrativa com Drag & Drop, suporte a chaves únicas e controle de ativação. Orquestrador refatorado para sequenciamento por ordem numérica.
+* **Core (Módulo de E-mail):** Implementado Inlining de CSS (juice), Wrapping automático de HTML para e-mails incompletos e registro de auditoria em todas as operações de CRUD de templates, headers e footers.
+* **Core (Governança):** Instituída a obrigatoriedade de cabeçalho de última modificação (`/** Última modificação: ... */`) em arquivos do núcleo para melhor rastreabilidade.
+* **Core (Cálculos):** Refatorado o método `parseNum` no backend para tratar corretamente separadores de milhar no padrão brasileiro, evitando interpretações errôneas em valores de performance.
+
 ## 🔄 Changelog Recente (2026-04-13)
 * **Blog:** Atualização da barra de compartilhamento com ícone oficial do WhatsApp (SVG) e ícone de Link. Implementado scroll automático para o topo ao navegar entre posts.
 * **Portal:** Inclusão de suporte a link configurável no rodapé do componente FAQ, permitindo redirecionamento para URLs externas ou canais de suporte.
@@ -478,6 +490,20 @@ Para garantir que a plataforma possa evoluir o núcleo (Core) sem sobrescrever c
     - **Merge facilitado**: Atualizações da branch `sandbox` ou `core` não apagam módulos de cliente, pois eles residem em um path isolado fora da árvore do core.
     - **Governança**: Fica claro o que faz parte do produto base e o que é extensão customizada.
     - **Escalabilidade**: Permite organizar módulos por categorias ou clientes apenas criando novas subpastas em `\client`.
+
+### 🛡️ Governança: Comunicação entre Módulos
+
+Para manter o desacoplamento e a integridade da plataforma, seguimos uma regra de ouro de comunicação:
+
+> [!IMPORTANT]
+> **A comunicação entre diferentes módulos (Core ou Cliente) deve ser feita EXCLUSIVAMENTE via API (HTTP/Internal API Calls).**
+>
+> 1.  **PROIBIDO**: Injetar Repositories ou Services de outros módulos (ex: `CampaignService` injetando `UserRepository`).
+> 2.  **POR QUE?**: Isso garante que as regras de negócio, auditoria e, principalmente, as **permissões de acesso (ACL)** do módulo alvo sejam sempre respeitadas.
+> 3.  **COMO**: Utilize o `HttpService` ou um cliente centralizado para realizar chamadas para os endpoints do módulo desejado.
+> 4.  **EXCEÇÃO**: Somente entidades e interfaces compartilhadas na pasta `shared` podem ser referenciadas globalmente.
+> 5.  **VALIDAÇÃO SECUNDÁRIA**: Se uma operação no Módulo A depende de uma API do Módulo B, o sistema deve validar se o usuário possui a permissão necessária para essa chamada secundária e lançar um erro explícito imediatamente caso não possua (**Fail Fast**). Isso evita que o processo prossiga com dados incompletos ou falhe silenciosamente.
+> 6.  **CABEÇALHOS DE ARQUIVO**: Toda alteração em arquivos CORE (Backend/Frontend) deve incluir um comentário inicial com a data e hora da última modificação para facilitar o rastreamento manual: `/** Última modificação: YYYY-MM-DD HH:MM */`.
 
 ## ⚙️ Configuration Module System
 

@@ -25,6 +25,9 @@
 
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
+### 🔄 Changelog Recente (2026-04-28)
+* **Core (Módulo de E-mail):** Integração completa com `BackgroundJobsModule` para execução assíncrona. Adicionado mecanismo de Throttling dinâmico para limite diário e por minuto.
+
 ### 🔄 Changelog Recente (2026-04-13)
 * **Governança:** Atualizados manifestos `module.json` dos módulos Portal (v1.2.3) e Blog (v1.0.2) para incluir novas funcionalidades de UI e FAQ.
 
