@@ -13,6 +13,7 @@ import { UnauthorizedPage } from './modules/auth/ui/UnauthorizedPage';
 import { useInactivity } from './core/hooks/useInactivity';
 import { coreRoutes } from './modules/CoreRoutes';
 import { clientRoutes } from './modules/ClientRoutes';
+import DumontPage from './modules/dumont/pages/DumontPage';
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { isAuthenticated, loading } = useAuth();
@@ -61,11 +62,15 @@ function App() {
 
                 {/* 3. Dashboard Protegido (Só aparece se NÃO for domínio de Landing Page) */}
                 {!isLandingPageDomain && (
-                  <Route path="/" element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
-                    {coreRoutes}
-                    {clientRoutes}
+                  <>
+                    <Route path="/" element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
+                      {coreRoutes}
+                      {clientRoutes}
+                    </Route>
+                    {/* Rota Full-Screen (Sem Layout Padrão) */}
+                    <Route path="/dumont" element={<ProtectedRoute><DumontPage /></ProtectedRoute>} />
                     <Route path="*" element={<Navigate to="/" replace />} />
-                  </Route>
+                  </>
                 )}
 
                 {/* 4. Fallback Global */}

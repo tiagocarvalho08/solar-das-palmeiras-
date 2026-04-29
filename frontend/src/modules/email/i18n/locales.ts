@@ -7,6 +7,10 @@ export const emailLocales = {
         'menu.send': 'Enviar E-mail',
 
         'config.title': 'Configurações de E-mail',
+        'config.is_active': 'Envio de E-mails Ativo',
+        'config.max_emails_per_day': 'Qtd Máxima de E-mails por Dia',
+        'config.max_emails_per_minute': 'Qtd Máxima de E-mails por Minuto',
+        'config.send_interval_ms': 'Tempo de Envio entre cada E-mail (em ms)',
         'config.provider': 'Provedor de Envio',
         'config.sender_name': 'Nome do Remetente Padrão',
         'config.sender_email': 'E-mail do Remetente Padrão',
@@ -74,6 +78,10 @@ export const emailLocales = {
         'menu.send': 'Send Email',
 
         'config.title': 'Email Configuration',
+        'config.is_active': 'Email Sending Active',
+        'config.max_emails_per_day': 'Max Emails per Day',
+        'config.max_emails_per_minute': 'Max Emails per Minute',
+        'config.send_interval_ms': 'Send Interval between Emails (in ms)',
         'config.provider': 'Sending Provider',
         'config.sender_name': 'Default Sender Name',
         'config.sender_email': 'Default Sender Email',

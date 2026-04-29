@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { loadFont } from '../FontSelector';
-import { ChevronDown, ChevronUp, ArrowRight } from 'lucide-react';
+import { ChevronDown, ChevronUp, ArrowRight, Search } from 'lucide-react';
 import { RenderHtml } from '../RenderHtml';
 
 interface FaqItem {
@@ -36,6 +36,7 @@ export const FaqSession: React.FC<FaqSessionProps> = ({
     footerUrl
 }) => {
     const [openIndex, setOpenIndex] = useState<number | null>(0);
+    const [searchTerm, setSearchTerm] = useState('');
 
     useEffect(() => {
         if (fontFamily) loadFont(fontFamily);
@@ -44,6 +45,11 @@ export const FaqSession: React.FC<FaqSessionProps> = ({
     const toggleIndex = (index: number) => {
         setOpenIndex(openIndex === index ? null : index);
     };
+
+    const filteredItems = items.filter(item => 
+        item.question.toLowerCase().includes(searchTerm.toLowerCase()) || 
+        item.answer.toLowerCase().includes(searchTerm.toLowerCase())
+    );
 
     return (
         <section className="py-16 px-6" style={{ backgroundColor: bgColor, fontFamily: fontFamily }}>
@@ -65,8 +71,22 @@ export const FaqSession: React.FC<FaqSessionProps> = ({
                     )}
                 </div>
 
+                {/* Barra de Busca Premium */}
+                <div className="max-w-xl mx-auto mb-12 relative group">
+                    <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none text-gray-400 group-focus-within:text-blue-500 transition-colors">
+                        <Search className="w-5 h-5" />
+                    </div>
+                    <input 
+                        type="text" 
+                        placeholder="Busque por termos..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="w-full pl-12 pr-4 py-3.5 bg-gray-50 border-2 border-gray-100 rounded-2xl focus:outline-none focus:border-blue-500/50 focus:ring-4 focus:ring-blue-500/5 transition-all font-medium text-gray-700"
+                    />
+                </div>
+
                 <div className="space-y-4">
-                    {items.map((item, index) => (
+                    {filteredItems.map((item, index) => (
                         <div
                             key={index}
                             className="border rounded-lg overflow-hidden bg-white shadow-sm transition-all duration-200"
@@ -97,6 +117,11 @@ export const FaqSession: React.FC<FaqSessionProps> = ({
                             </div>
                         </div>
                     ))}
+                    {filteredItems.length === 0 && (
+                        <div className="text-center py-12 text-gray-400 bg-gray-50 rounded-2xl border-2 border-dashed border-gray-100">
+                            Nenhum resultado encontrado para "{searchTerm}"
+                        </div>
+                    )}
                 </div>
 
                 {(footerLabel || footerUrl) && (
@@ -106,7 +131,7 @@ export const FaqSession: React.FC<FaqSessionProps> = ({
                             className="inline-flex items-center gap-2 font-bold transition-all hover:translate-x-1 group"
                             style={{ color: titleColor }}
                         >
-                            {footerLabel || 'Mais dúvidas? clique aqui.'}
+                            {footerLabel || 'Ainda tem dúvidas?'}
                             <ArrowRight className="w-4 h-4 opacity-70 group-hover:opacity-100 transition-opacity" />
                         </a>
                     </div>

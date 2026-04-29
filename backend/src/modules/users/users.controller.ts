@@ -1,3 +1,4 @@
+/** Última modificação: 2026-04-22 14:43 */
 import { Controller, Get, Post, Body, Patch, Param, Delete, Put, Query, Res, HttpCode, UseGuards, Request } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery, ApiHeader, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -41,7 +42,12 @@ export class UsersController {
 
     @Get()
     @ApiOperation({ summary: 'Listar usuários', description: 'Retorna uma lista paginada e filtrável.' })
-    findAll(@Query() paginationDto: PaginationDto) {
+    findAll(@Query() paginationDto: PaginationDto, @Query('employeeCode') employeeCode?: string, @Query('managerUserId') managerUserId?: string) {
+        // Garantir que filtros passados diretamente na query sejam processados
+        if (!paginationDto.filters) paginationDto.filters = {};
+        if (employeeCode) paginationDto.filters.employeeCode = employeeCode;
+        if (managerUserId) paginationDto.filters.managerUserId = managerUserId;
+        
         return this.usersService.findAll(paginationDto);
     }
 

@@ -47,6 +47,11 @@ import { BackgroundJob } from './background-jobs/background-job.entity';
 import { BlogModule } from './blog/blog.module';
 import { BlogPost } from './blog/entities/blog-post.entity';
 import { BlogSetting } from './blog/entities/blog-setting.entity';
+import { DumontModule } from './dumont/dumont.module';
+import { DumontWorkflow } from './dumont/entities/dumont-workflow.entity';
+import { DumontStep } from './dumont/entities/dumont-step.entity';
+import { DumontStepExecution } from './dumont/entities/dumont-step-execution.entity';
+import { DumontChatMessage } from './dumont/entities/dumont-chat-message.entity';
 
 export const CORE_MODULES = [
     CustomizationModule,
@@ -69,6 +74,7 @@ export const CORE_MODULES = [
     PortalModule,
     BackgroundJobsModule,
     BlogModule,
+    DumontModule,
 ];
 
 export const CORE_ENTITIES = [
@@ -100,4 +106,8 @@ export const CORE_ENTITIES = [
     BackgroundJob,
     BlogPost,
     BlogSetting,
+    DumontWorkflow,
+    DumontStep,
+    DumontStepExecution,
+    DumontChatMessage,
 ];

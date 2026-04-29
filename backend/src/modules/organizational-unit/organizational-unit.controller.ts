@@ -1,3 +1,4 @@
+/** Última modificação: 2026-04-22 14:43 */
 import { Controller, Get, Post, Put, Delete, Body, Param, Query, Res, HttpCode } from '@nestjs/common';
 import { OrganizationalUnitService } from './organizational-unit.service';
 import { OrganizationalUnit } from './organizational-unit.entity';
@@ -13,7 +14,10 @@ export class OrganizationalUnitController {
     @Get()
     @ApiOperation({ summary: 'Listar UOs', description: 'Retorna uma lista paginada de unidades organizacionais.' })
     @ApiResponse({ status: 200, description: 'Lista recuperada.' })
-    findAll(@Query() paginationDto: PaginationDto) {
+    findAll(@Query() paginationDto: PaginationDto, @Query('managerId') managerId?: string) {
+        if (!paginationDto.filters) paginationDto.filters = {};
+        if (managerId) paginationDto.filters.managerId = managerId;
+        
         return this.ouService.findAll(paginationDto);
     }
 

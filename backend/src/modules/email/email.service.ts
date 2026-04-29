@@ -1,7 +1,8 @@
+/** Última modificação: 2026-04-22 14:43 */
 import { Injectable, OnModuleInit, Logger, BadRequestException, InternalServerErrorException } from '@nestjs/common';
 import { ConfigurationService } from '../configuration/configuration.service';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, Like } from 'typeorm';
+import { Repository, Like, MoreThanOrEqual } from 'typeorm';
 import { EmailTemplate } from './email-template.entity';
 import { EmailHeader } from './email-header.entity';
 import { EmailFooter } from './email-footer.entity';
@@ -13,7 +14,9 @@ import { CreateEmailHeaderDto, UpdateEmailHeaderDto, CreateEmailFooterDto, Updat
 import { PaginationDto } from '../../common/dto/pagination.dto';
 import * as nodemailer from 'nodemailer';
 import * as jwt from 'jsonwebtoken';
+import juice from 'juice';
 import { AuditService } from '../audit/audit.service';
+import { BackgroundJobsService } from '../background-jobs/background-jobs.service';
 
 @Injectable()
 export class EmailService implements OnModuleInit {
@@ -21,6 +24,7 @@ export class EmailService implements OnModuleInit {
 
     constructor(
         private readonly configService: ConfigurationService,
+        private readonly bgJobsService: BackgroundJobsService,
         @InjectRepository(EmailTemplate)
         private templateRepo: Repository<EmailTemplate>,
         @InjectRepository(EmailHeader)
@@ -41,6 +45,11 @@ export class EmailService implements OnModuleInit {
             icon: 'Mail',
             category: 'system',
             items: [
+                { key: 'is_active', type: 'boolean', labelI18nKey: 'email:config.is_active', defaultValue: 'true', scope: 'GLOBAL' },
+                { key: 'max_emails_per_day', type: 'number', labelI18nKey: 'email:config.max_emails_per_day', defaultValue: '1000', scope: 'GLOBAL' },
+                { key: 'max_emails_per_minute', type: 'number', labelI18nKey: 'email:config.max_emails_per_minute', defaultValue: '60', scope: 'GLOBAL' },
+                { key: 'send_interval_ms', type: 'number', labelI18nKey: 'email:config.send_interval_ms', defaultValue: '1000', scope: 'GLOBAL' },
+
                 { key: 'provider', type: 'select', labelI18nKey: 'email:config.provider', options: ['SMTP', 'SENDGRID'], defaultValue: 'SMTP', scope: 'GLOBAL' },
                 { key: 'sender_name', type: 'text', labelI18nKey: 'email:config.sender_name', scope: 'GLOBAL' },
                 { key: 'sender_email', type: 'email', labelI18nKey: 'email:config.sender_email', scope: 'GLOBAL' },
@@ -56,17 +65,32 @@ export class EmailService implements OnModuleInit {
                 { key: 'sendgrid_apikey', type: 'password', labelI18nKey: 'email:config.sendgrid_apikey', scope: 'GLOBAL', condition: { key: 'provider', operator: 'eq', value: 'SENDGRID' } },
             ]
         });
-        this.logger.log('Email configuration registered.');
+
+        this.bgJobsService.registerHandler('email_send', {
+            handle: async (payload: any) => {
+                await this.processEmailJob(payload);
+            }
+        });
+
+        this.logger.log('Email configuration and background handler registered.');
     }
 
     // --- Templates CRUD ---
 
-    async createTemplate(dto: CreateEmailTemplateDto): Promise<EmailTemplate> {
+    async createTemplate(dto: CreateEmailTemplateDto, user?: any): Promise<EmailTemplate> {
         // Validate duplicates
         const existing = await this.templateRepo.findOneBy({ name: dto.name });
         if (existing) throw new BadRequestException('Template name already exists');
-        const template = this.templateRepo.create(dto);
-        return this.templateRepo.save(template);
+        const template = await this.templateRepo.save(this.templateRepo.create(dto));
+
+        await this.auditService.registerEvent({
+            operation: 'CREATE_EMAIL_TEMPLATE',
+            moduleName: 'email',
+            user,
+            detail: { name: template.name, id: template.id }
+        });
+
+        return template;
     }
 
     async findAllTemplates(): Promise<EmailTemplate[]> {
@@ -83,14 +107,31 @@ export class EmailService implements OnModuleInit {
         });
     }
 
-    async updateTemplate(id: string, dto: UpdateEmailTemplateDto): Promise<EmailTemplate> {
+    async updateTemplate(id: string, dto: UpdateEmailTemplateDto, user?: any): Promise<EmailTemplate> {
         await this.templateRepo.update(id, dto);
-        return this.templateRepo.findOneBy({ id: id }) as Promise<EmailTemplate>;
+        const template = await this.templateRepo.findOneBy({ id: id }) as EmailTemplate;
+
+        await this.auditService.registerEvent({
+            operation: 'UPDATE_EMAIL_TEMPLATE',
+            moduleName: 'email',
+            user,
+            detail: { id, name: template.name, ...dto }
+        });
+
+        return template;
     }
 
-    async removeTemplate(id: string): Promise<void> {
-        // Check usage? Ideally yes.
-        await this.templateRepo.delete(id);
+    async removeTemplate(id: string, user?: any): Promise<void> {
+        const template = await this.templateRepo.findOneBy({ id });
+        if (template) {
+            await this.templateRepo.delete(id);
+            await this.auditService.registerEvent({
+                operation: 'DELETE_EMAIL_TEMPLATE',
+                moduleName: 'email',
+                user,
+                detail: { id, name: template.name }
+            });
+        }
     }
 
     // --- Headers & Footers CRUD ---
@@ -99,34 +140,80 @@ export class EmailService implements OnModuleInit {
         return this.headerRepo.find({ order: { name: 'ASC' } });
     }
 
-    async createHeader(dto: CreateEmailHeaderDto): Promise<EmailHeader> {
-        return this.headerRepo.save(this.headerRepo.create(dto));
+    async createHeader(dto: CreateEmailHeaderDto, user?: any): Promise<EmailHeader> {
+        const header = await this.headerRepo.save(this.headerRepo.create(dto));
+        await this.auditService.registerEvent({
+            operation: 'CREATE_EMAIL_HEADER',
+            moduleName: 'email',
+            user,
+            detail: { name: header.name, id: header.id }
+        });
+        return header;
     }
 
-    async updateHeader(id: string, dto: UpdateEmailHeaderDto): Promise<EmailHeader> {
+    async updateHeader(id: string, dto: UpdateEmailHeaderDto, user?: any): Promise<EmailHeader> {
         await this.headerRepo.update(id, dto);
-        return this.headerRepo.findOneBy({ id }) as Promise<EmailHeader>;
+        const header = await this.headerRepo.findOneBy({ id }) as EmailHeader;
+        await this.auditService.registerEvent({
+            operation: 'UPDATE_EMAIL_HEADER',
+            moduleName: 'email',
+            user,
+            detail: { id, name: header.name }
+        });
+        return header;
     }
 
-    async removeHeader(id: string): Promise<void> {
-        await this.headerRepo.delete(id);
+    async removeHeader(id: string, user?: any): Promise<void> {
+        const header = await this.headerRepo.findOneBy({ id });
+        if (header) {
+            await this.headerRepo.delete(id);
+            await this.auditService.registerEvent({
+                operation: 'DELETE_EMAIL_HEADER',
+                moduleName: 'email',
+                user,
+                detail: { id, name: header.name }
+            });
+        }
     }
 
     async findAllFooters(): Promise<EmailFooter[]> {
         return this.footerRepo.find({ order: { name: 'ASC' } });
     }
 
-    async createFooter(dto: CreateEmailFooterDto): Promise<EmailFooter> {
-        return this.footerRepo.save(this.footerRepo.create(dto));
+    async createFooter(dto: CreateEmailFooterDto, user?: any): Promise<EmailFooter> {
+        const footer = await this.footerRepo.save(this.footerRepo.create(dto));
+        await this.auditService.registerEvent({
+            operation: 'CREATE_EMAIL_FOOTER',
+            moduleName: 'email',
+            user,
+            detail: { name: footer.name, id: footer.id }
+        });
+        return footer;
     }
 
-    async updateFooter(id: string, dto: UpdateEmailFooterDto): Promise<EmailFooter> {
+    async updateFooter(id: string, dto: UpdateEmailFooterDto, user?: any): Promise<EmailFooter> {
         await this.footerRepo.update(id, dto);
-        return this.footerRepo.findOneBy({ id }) as Promise<EmailFooter>;
+        const footer = await this.footerRepo.findOneBy({ id }) as EmailFooter;
+        await this.auditService.registerEvent({
+            operation: 'UPDATE_EMAIL_FOOTER',
+            moduleName: 'email',
+            user,
+            detail: { id, name: footer.name }
+        });
+        return footer;
     }
 
-    async removeFooter(id: string): Promise<void> {
-        await this.footerRepo.delete(id);
+    async removeFooter(id: string, user?: any): Promise<void> {
+        const footer = await this.footerRepo.findOneBy({ id });
+        if (footer) {
+            await this.footerRepo.delete(id);
+            await this.auditService.registerEvent({
+                operation: 'DELETE_EMAIL_FOOTER',
+                moduleName: 'email',
+                user,
+                detail: { id, name: footer.name }
+            });
+        }
     }
 
     // --- Blocklist & Logs ---
@@ -219,7 +306,19 @@ export class EmailService implements OnModuleInit {
     async sendEmail(to: string, subject: string, templateKey: string | undefined, context: any, moduleOrigin?: string) {
         this.logger.log(`Attempting to send email to ${to} using template ${templateKey}`);
 
-        // 1. Check Blocklist
+        // 1. Load Configuration
+        const configItems = await this.configService.getModuleConfig('email', '');
+        const getVal = (key: string) => configItems?.find(i => i.key === key)?.value;
+
+        const isActive = getVal('is_active') !== 'false';
+
+        if (!isActive) {
+            this.logger.warn(`Email sending is disabled by configuration.`);
+            await this.logEmail(to, subject, 'ERROR', null, 'Falha: O envio de e-mails está desativado na governança.', moduleOrigin);
+            throw new BadRequestException('Falha: O envio de e-mails está desativado na governança.');
+        }
+
+        // 2. Check Blocklist
         const blocked = await this.blocklistRepo.findOneBy({ email: to });
         if (blocked) {
             this.logger.warn(`Email ${to} is blocked. Reason: ${blocked.reason}`);
@@ -227,15 +326,78 @@ export class EmailService implements OnModuleInit {
             throw new BadRequestException('errors.emailBlocked');
         }
 
-        // 2. Load Configuration
+        // 3. Enqueue in Background Jobs
+        const log = await this.logRepo.save({
+            recipient: to,
+            subject,
+            status: 'PENDING',
+            moduleOrigin,
+            metadata: { templateKey, context }
+        });
+
+        await this.bgJobsService.enqueue('email_send', {
+            logId: log.id,
+            to,
+            subject,
+            templateKey,
+            context,
+            moduleOrigin
+        });
+
+        return log;
+    }
+
+    async processEmailJob(payload: any) {
+        const { logId, to, subject, templateKey, context, moduleOrigin } = payload;
+        
+        this.logger.log(`Processing background email job for ${to}`);
+
         const configItems = await this.configService.getModuleConfig('email', '');
         const getVal = (key: string) => configItems?.find(i => i.key === key)?.value;
+
+        const isActive = getVal('is_active') !== 'false';
+        const maxDay = parseInt(getVal('max_emails_per_day') || '1000');
+        const maxMinute = parseInt(getVal('max_emails_per_minute') || '60');
+        const sendIntervalMs = parseInt(getVal('send_interval_ms') || '1000');
+
+        if (!isActive) {
+            await this.logRepo.update(logId, { status: 'ERROR', errorMessage: 'Falha: O envio de e-mails está desativado na governança.' });
+            throw new Error('Email sending is disabled by configuration.');
+        }
+
+        // Validar limite diário
+        const startOfDay = new Date();
+        startOfDay.setHours(0, 0, 0, 0);
+        const sentToday = await this.logRepo.count({
+            where: {
+                status: 'SENT',
+                createdAt: MoreThanOrEqual(startOfDay)
+            }
+        });
+
+        if (sentToday >= maxDay) {
+            await this.logRepo.update(logId, { status: 'ERROR', errorMessage: `Limite diário de e-mails atingido (${maxDay}).` });
+            throw new Error(`Daily email limit reached (${maxDay}).`);
+        }
+
+        // Validar limite por minuto
+        const oneMinuteAgo = new Date(Date.now() - 60000);
+        const sentLastMinute = await this.logRepo.count({
+            where: {
+                status: 'SENT',
+                createdAt: MoreThanOrEqual(oneMinuteAgo)
+            }
+        });
+
+        if (sentLastMinute >= maxMinute) {
+            await this.logRepo.update(logId, { status: 'ERROR', errorMessage: `Limite de e-mails por minuto atingido (${maxMinute}).` });
+            throw new Error(`Per-minute email limit reached (${maxMinute}).`);
+        }
 
         const provider = getVal('provider') || 'SMTP';
         const senderName = getVal('sender_name') || 'No Reply';
         const senderEmail = getVal('sender_email') || 'noreply@example.com';
 
-        // 3. Load and Render Template
         let finalBody = '';
         let finalSubject = subject;
 
@@ -245,7 +407,6 @@ export class EmailService implements OnModuleInit {
                 finalSubject = template.subject || subject;
                 finalSubject = this.replaceVariables(finalSubject, context);
 
-                // Inject Unsubscribe URL into Reference Context
                 const unsubscribeToken = this.getUnsubscribeToken(to);
                 const baseUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
                 const unsubscribeUrl = `${baseUrl}/unsubscribe?token=${unsubscribeToken}`;
@@ -268,14 +429,12 @@ export class EmailService implements OnModuleInit {
                 const bodyContent = this.replaceVariables(template.body, finalContext);
                 finalBody = headerContent + bodyContent + footerContent;
             } else {
-                this.logger.warn(`Template ${templateKey} not found. Sending without body or failing.`);
                 finalBody = `Template ${templateKey} not found. Context: ${JSON.stringify(context)}`;
             }
         } else {
             finalBody = context?.body || '';
         }
 
-        // 4. Send via Provider
         try {
             if (provider === 'SMTP') {
                 const host = getVal('smtp_host');
@@ -291,29 +450,46 @@ export class EmailService implements OnModuleInit {
                 const transporter = nodemailer.createTransport({
                     host,
                     port,
-                    secure,
+                    secure: port === 465,
                     auth: { user, pass },
                 });
+
+                const htmlBody = this.wrapHtml(finalBody, finalSubject);
+                const inlinedHtml = juice(htmlBody);
+                const textBody = this.generatePlainText(finalBody);
 
                 await transporter.sendMail({
                     from: `"${senderName}" <${senderEmail}>`,
                     to,
                     subject: finalSubject,
-                    html: finalBody,
+                    html: inlinedHtml,
+                    text: textBody,
                 });
 
             } else if (provider === 'SENDGRID') {
-                // Simplified SendGrid via SMTP or API placeholder
                 throw new Error('SendGrid API implementation pending. Please use SMTP with SendGrid credentials.');
             }
 
-            await this.logEmail(to, finalSubject, 'SENT', provider, null, moduleOrigin);
-            this.logger.log(`Email sent to ${to}`);
+            await this.logRepo.update(logId, {
+                status: 'SENT',
+                provider,
+                sentAt: new Date()
+            });
+            
+            this.logger.log(`Email sent to ${to} via background job`);
+
+            if (sendIntervalMs > 0) {
+                await new Promise(resolve => setTimeout(resolve, sendIntervalMs));
+            }
 
         } catch (error: any) {
-            this.logger.error(`Failed to send email: ${error.message}`);
-            await this.logEmail(to, finalSubject, 'ERROR', provider, error.message, moduleOrigin);
-            throw new InternalServerErrorException(`Failed to send email: ${error.message}`);
+            this.logger.error(`Failed to send email in background job: ${error.message}`);
+            await this.logRepo.update(logId, {
+                status: 'ERROR',
+                errorMessage: error.message,
+                provider: provider || 'UNKNOWN'
+            });
+            throw error;
         }
     }
 
@@ -338,5 +514,52 @@ export class EmailService implements OnModuleInit {
             moduleOrigin,
             sentAt: status === 'SENT' ? new Date() : undefined,
         });
+    }
+
+    private wrapHtml(content: string, subject: string): string {
+        // If it already looks like a full HTML document, return as is
+        if (content.includes('<html') && content.includes('<body')) return content;
+
+        return `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>${subject}</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 0; }
+        .container { width: 100%; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eee; border-radius: 8px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        ${content}
+    </div>
+</body>
+</html>`;
+    }
+
+    private generatePlainText(html: string): string {
+        if (!html) return '';
+        // Simple regex to strip HTML tags and handle line breaks
+        let text = html
+            .replace(/<style([\s\S]*?)<\/style>/gi, '')
+            .replace(/<script([\s\S]*?)<\/script>/gi, '')
+            .replace(/<br\s*[\/]?>/gi, '\n')
+            .replace(/<p([\s\S]*?)>/gi, '\n')
+            .replace(/<\/p>/gi, '\n')
+            .replace(/<li([\s\S]*?)>/gi, '\n- ')
+            .replace(/<[^>]+>/g, '');
+
+        // Decode basic entities
+        text = text
+            .replace(/&nbsp;/g, ' ')
+            .replace(/&amp;/g, '&')
+            .replace(/&lt;/g, '<')
+            .replace(/&gt;/g, '>')
+            .replace(/&quot;/g, '"');
+
+        return text.trim();
     }
 }
