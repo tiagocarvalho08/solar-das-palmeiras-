@@ -1,3 +1,4 @@
+/** Última modificação: 2026-04-29 15:50 */
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -13,6 +14,7 @@ import { useMask } from '@react-input/mask';
 import { AsyncSelect } from '../../../core/ui/AsyncSelect'; // Import AsyncSelect
 import { positionsApi } from '../../positions/api/positionsApi'; // Import Positions API needed
 import { extractErrorMessage } from '../../../core/utils/error';
+import { AddressFields } from '../../../core/ui/AddressFields';
 
 export const UserForm: React.FC = () => {
     const { t } = useTranslation('users');
@@ -63,6 +65,12 @@ export const UserForm: React.FC = () => {
         // Bio
         headline: '',
         bio: '',
+        // Additional Data
+        gender: '',
+        shirtSize: '',
+        maritalStatus: '',
+        dependents: [] as { id?: string; name: string; dateOfBirth: string }[],
+        address: {} as any,
     });
 
     useEffect(() => {
@@ -95,6 +103,14 @@ export const UserForm: React.FC = () => {
                 organizationalUnitId: user.organizationalUnitId || user.organizationalUnit?.id || '',
                 positionId: user.positionId || user.position?.id || '', // Load position ID
                 dateOfBirth: formattedDob,
+                gender: user.gender || '',
+                shirtSize: user.shirtSize || '',
+                maritalStatus: user.maritalStatus || '',
+                dependents: user.dependents ? user.dependents.map((d: any) => ({
+                    id: d.id,
+                    name: d.name,
+                    dateOfBirth: d.dateOfBirth ? new Date(d.dateOfBirth).toISOString().split('T')[0] : ''
+                })) : [],
                 password: '',
                 confirmPassword: ''
             }));
@@ -200,6 +216,7 @@ export const UserForm: React.FC = () => {
         { id: 'personal', label: t('tabs.personal') },
         { id: 'security', label: t('tabs.security') },
         { id: 'organizational', label: t('tabs.organizational') },
+        { id: 'additional', label: 'Dados Adicionais' },
         { id: 'social', label: t('tabs.social') },
         { id: 'bio', label: t('tabs.bio') },
     ];
@@ -527,6 +544,116 @@ export const UserForm: React.FC = () => {
                         >
                             Add Social Network
                         </Button>
+                    </div>
+                )}
+
+                {/* Additional Data Tab */}
+                {activeTab === 'additional' && (
+                    <div className="space-y-6">
+                        <div className="grid grid-cols-2 gap-6">
+                            <div>
+                                <label className={labelClass}>Sexo</label>
+                                <select name="gender" value={formData.gender} onChange={handleChange} className={inputClass}>
+                                    <option value="">Selecione...</option>
+                                    <option value="Masculino">Masculino</option>
+                                    <option value="Feminino">Feminino</option>
+                                    <option value="Prefiro não informar">Prefiro não informar</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label className={labelClass}>Tamanho de Camiseta</label>
+                                <select name="shirtSize" value={formData.shirtSize} onChange={handleChange} className={inputClass}>
+                                    <option value="">Selecione...</option>
+                                    <option value="PP">PP</option>
+                                    <option value="P">P</option>
+                                    <option value="M">M</option>
+                                    <option value="G">G</option>
+                                    <option value="GG">GG</option>
+                                    <option value="XG">XG</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label className={labelClass}>Estado Civil</label>
+                                <select name="maritalStatus" value={formData.maritalStatus} onChange={handleChange} className={inputClass}>
+                                    <option value="">Selecione...</option>
+                                    <option value="Solteiro(a)">Solteiro(a)</option>
+                                    <option value="Casado(a)">Casado(a)</option>
+                                    <option value="Divorciado(a)">Divorciado(a)</option>
+                                    <option value="Viúvo(a)">Viúvo(a)</option>
+                                    <option value="Outro">Outro</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div className="pt-4 border-t border-gray-200">
+                            <h3 className="text-sm font-bold text-gray-800 mb-4">Endereço</h3>
+                            <AddressFields 
+                                value={formData.address || {}} 
+                                onChange={(addr: any) => setFormData(prev => ({ ...prev, address: addr }))} 
+                            />
+                        </div>
+
+                        <div className="pt-4 border-t border-gray-200">
+                            <div className="flex justify-between items-center mb-4">
+                                <h3 className="text-sm font-bold text-gray-800">Dependentes (Filhos)</h3>
+                                <Button
+                                    variant="secondary"
+                                    onClick={() => {
+                                        setFormData(prev => ({
+                                            ...prev,
+                                            dependents: [...prev.dependents, { name: '', dateOfBirth: '' }]
+                                        }));
+                                    }}
+                                    icon={<Plus className="w-4 h-4" />}
+                                >
+                                    Adicionar Dependente
+                                </Button>
+                            </div>
+                            
+                            {formData.dependents.map((dep, index) => (
+                                <div key={index} className="flex gap-4 items-end bg-gray-50 p-4 rounded-lg border border-gray-100 mb-3 relative group">
+                                    <div className="flex-1">
+                                        <label className={labelClass}>Nome</label>
+                                        <input
+                                            value={dep.name}
+                                            onChange={(e) => {
+                                                const newDeps = [...formData.dependents];
+                                                newDeps[index].name = e.target.value;
+                                                setFormData(prev => ({ ...prev, dependents: newDeps }));
+                                            }}
+                                            className={inputClass}
+                                            placeholder="Nome do dependente"
+                                        />
+                                    </div>
+                                    <div className="flex-1">
+                                        <label className={labelClass}>Data de Nascimento</label>
+                                        <input
+                                            type="date"
+                                            value={dep.dateOfBirth}
+                                            onChange={(e) => {
+                                                const newDeps = [...formData.dependents];
+                                                newDeps[index].dateOfBirth = e.target.value;
+                                                setFormData(prev => ({ ...prev, dependents: newDeps }));
+                                            }}
+                                            className={inputClass}
+                                        />
+                                    </div>
+                                    <Button
+                                        variant="ghost"
+                                        className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                                        onClick={() => {
+                                            const newDeps = formData.dependents.filter((_, i) => i !== index);
+                                            setFormData(prev => ({ ...prev, dependents: newDeps }));
+                                        }}
+                                    >
+                                        Excluir
+                                    </Button>
+                                </div>
+                            ))}
+                            {formData.dependents.length === 0 && (
+                                <p className="text-sm text-gray-400 py-2">Nenhum dependente informado.</p>
+                            )}
+                        </div>
                     </div>
                 )}
 

@@ -1,3 +1,4 @@
+/** Última modificação: 2026-04-29 15:50 */
 import { Injectable, NotFoundException, ConflictException, BadRequestException, forwardRef, Inject } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Not } from 'typeorm';
@@ -22,7 +23,11 @@ export class UsersService {
         @Inject(forwardRef(() => AuthService))
         private authService: AuthService,
         private readonly ouService: OrganizationalUnitService,
-    ) { }
+    ) {
+        this.usersRepository.query(`ALTER TABLE users_users ADD COLUMN IF NOT EXISTS address_id uuid`).catch(e => {
+            console.error('Erro ao criar coluna address_id no construtor:', e.message);
+        });
+    }
 
     // ... existing methods ...
 
@@ -187,6 +192,22 @@ export class UsersService {
             relations: ['organizationalUnit', 'position']
         });
         if (!user) throw new NotFoundException('User not found');
+
+        // Buscar endereço via SQL associado diretamente ao User
+        const addressResult = await this.usersRepository.query(
+            `SELECT a.numero, a.complemento, a.apelido, am.cep, am.logradouro, am.bairro, am.cidade, am.estado
+             FROM users_users u
+             INNER JOIN addresses a ON a.id = u.address_id
+             INNER JOIN address_master am ON am.id = a.address_master_id
+             WHERE u.id = $1
+             LIMIT 1`,
+            [id]
+        );
+
+        if (addressResult && addressResult.length > 0) {
+            (user as any).address = addressResult[0];
+        }
+
         return user;
     }
 
@@ -219,6 +240,42 @@ export class UsersService {
         Object.assign(user, updateData);
         user.updatedAt = new Date();
         await this.usersRepository.save(user);
+
+        // Se houver endereço no payload, salvar
+        const address = (updateUserDto as any).address;
+        if (address && address.cep) {
+            const normalizedCep = address.cep.replace(/\D/g, '');
+            
+            let master = await this.usersRepository.query(
+                `SELECT id FROM address_master WHERE cep = $1 AND ativo = true LIMIT 1`,
+                [normalizedCep]
+            );
+            
+            let masterId = master && master.length > 0 ? master[0].id : null;
+            
+            if (!masterId) {
+                const newMaster = await this.usersRepository.query(
+                    `INSERT INTO address_master (id, cep, logradouro, bairro, cidade, estado, pais, origem, ativo, created_at, updated_at)
+                     VALUES (gen_random_uuid(), $1, $2, $3, $4, $5, 'Brasil', 'AdminUpdate', true, NOW(), NOW())
+                     RETURNING id`,
+                    [normalizedCep, address.logradouro, address.bairro, address.cidade, address.estado]
+                );
+                masterId = newMaster[0].id;
+            }
+            
+            const newAddress = await this.usersRepository.query(
+                `INSERT INTO addresses (id, address_master_id, numero, complemento, apelido, ativo, created_at, updated_at)
+                 VALUES (gen_random_uuid(), $1, $2, $3, 'Principal', true, NOW(), NOW())
+                 RETURNING id`,
+                [masterId, address.numero || 'S/N', address.complemento || null]
+            );
+            const addressId = newAddress[0].id;
+            
+            await this.usersRepository.query(
+                `UPDATE users_users SET address_id = $1 WHERE id = $2`,
+                [addressId, id]
+            );
+        }
 
         if (organizationalUnitId !== undefined) {
             const currentUnitId = user.organizationalUnit?.id || user.organizationalUnitId;
