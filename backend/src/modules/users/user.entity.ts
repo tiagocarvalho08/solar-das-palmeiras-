@@ -3,6 +3,7 @@ import { OrganizationalUnit } from '../organizational-unit/organizational-unit.e
 
 // Imports fixed
 import { UserSocialLink } from './user-social-link.entity';
+import { UserDependent } from './user-dependent.entity';
 
 export enum UserStatus {
     ACTIVE = 'ACTIVE',
@@ -40,6 +41,15 @@ export class User extends BaseEntity {
 
     @Column({ name: 'date_of_birth', type: 'date', nullable: true })
     dateOfBirth?: string;
+
+    @Column({ name: 'gender', type: 'varchar', length: 20, nullable: true })
+    gender?: string;
+
+    @Column({ name: 'shirt_size', type: 'varchar', length: 10, nullable: true })
+    shirtSize?: string;
+
+    @Column({ name: 'marital_status', type: 'varchar', length: 30, nullable: true })
+    maritalStatus?: string;
 
     @Column({ nullable: true })
     locale?: string;
@@ -128,6 +138,10 @@ export class User extends BaseEntity {
     // --- Social ---
     @OneToMany(() => UserSocialLink, (socialLink) => socialLink.user, { cascade: true, eager: true, orphanRemoval: true } as any)
     socialLinks: UserSocialLink[];
+
+    // --- Dependents ---
+    @OneToMany(() => UserDependent, (dependent) => dependent.user, { cascade: true, eager: true, orphanRemoval: true } as any)
+    dependents: UserDependent[];
 
     // --- Bio ---
     @Column({ nullable: true, length: 2000 })
