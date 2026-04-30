@@ -12,6 +12,8 @@ COPY frontend/ .
 
 # Overlay client modules into the source tree (preserves original import paths)
 COPY client/frontend/modules/ src/modules/client/
+COPY client/frontend/public/ public/
+
 
 ARG VITE_API_URL
 ENV VITE_API_URL=$VITE_API_URL

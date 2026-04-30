@@ -1,3 +1,4 @@
+/** Última modificação: 2026-04-29 15:50 */
 import { Controller, Get, Post, Query, UploadedFile, UseInterceptors, BadRequestException } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { AddressMasterService } from './address-master.service';
@@ -22,9 +23,15 @@ export class AddressMasterController {
     @ApiResponse({ status: 200, description: 'Endereço encontrado.' })
     @ApiResponse({ status: 400, description: 'CEP obrigatório.' })
     @ApiResponse({ status: 404, description: 'CEP não encontrado.' })
-    async findByCep(@Query('cep') cep: string) {
+    async findByCep(
+        @Query('cep') cep: string,
+        @Query('logradouro') logradouro?: string,
+        @Query('bairro') bairro?: string,
+        @Query('cidade') cidade?: string,
+        @Query('estado') estado?: string,
+    ) {
         if (!cep) throw new BadRequestException('CEP is required');
-        return this.addressMasterService.findByCep(cep);
+        return this.addressMasterService.findByCep(cep, { logradouro, bairro, cidade, estado });
     }
 
     @Post('import/csv')

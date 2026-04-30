@@ -1,4 +1,4 @@
-/** Última modificação: 2026-04-22 14:43 */
+/** Última modificação: 2026-04-29 15:50 */
 import { Controller, Get, Post, Body, Patch, Param, Delete, Put, Query, Res, HttpCode, UseGuards, Request } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery, ApiHeader, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "node -e \"const fs=require('fs'); if(fs.existsSync('../client/frontend/public')){fs.cpSync('../client/frontend/public', 'public', {recursive:true, force:true}); console.log('Public client copiado');}\" && tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview"
   },

@@ -138,6 +138,46 @@ export class CreateUserDto {
     @IsString()
     @IsOptional()
     headline?: string;
+
+    // --- Additional Profile Data ---
+    @ApiProperty({ description: 'Gênero', example: 'Masculino', required: false })
+    @IsString()
+    @IsOptional()
+    gender?: string;
+
+    @ApiProperty({ description: 'Tamanho de camiseta', example: 'M', required: false })
+    @IsString()
+    @IsOptional()
+    shirtSize?: string;
+
+    @ApiProperty({ description: 'Estado civil', example: 'Casado(a)', required: false })
+    @IsString()
+    @IsOptional()
+    maritalStatus?: string;
+
+    @ApiProperty({ description: 'Dependentes do usuário', type: () => CreateUserDependentDto, isArray: true, required: false })
+    @IsArray()
+    @ValidateNested({ each: true })
+    @Type(() => CreateUserDependentDto)
+    @IsOptional()
+    dependents?: CreateUserDependentDto[];
+}
+
+export class CreateUserDependentDto {
+    @ApiProperty({ description: 'ID opcional do dependente (para atualizações)', required: false })
+    @IsUUID()
+    @IsOptional()
+    id?: string;
+
+    @ApiProperty({ description: 'Nome do dependente', example: 'Mariazinha Silva' })
+    @IsString()
+    @IsNotEmpty()
+    name: string;
+
+    @ApiProperty({ description: 'Data de nascimento do dependente', example: '2015-10-12' })
+    @IsDateString()
+    @IsNotEmpty()
+    dateOfBirth: string;
 }
 
 export class CreateSocialLinkDto {

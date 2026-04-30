@@ -1,3 +1,4 @@
+/** Última modificação: 2026-04-29 15:50 */
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -15,7 +16,7 @@ export class AddressMasterService {
         private addressMasterRepository: Repository<AddressMaster>,
     ) { }
 
-    async findByCep(cep: string): Promise<AddressMaster> {
+    async findByCep(cep: string, fallbackData?: { logradouro?: string, bairro?: string, cidade?: string, estado?: string }): Promise<AddressMaster> {
         const normalizedCep = this.normalizeCep(cep);
         let address = await this.addressMasterRepository.findOne({
             where: { cep: normalizedCep, ativo: true },
@@ -31,10 +32,10 @@ export class AddressMasterService {
                 if (data && data.cep) {
                     address = this.addressMasterRepository.create({
                         cep: normalizedCep,
-                        logradouro: data.street || 'Não informado',
-                        bairro: data.neighborhood || 'Não informado',
-                        cidade: data.city || 'Não informado',
-                        estado: data.state || 'XX',
+                        logradouro: data.street || fallbackData?.logradouro || 'Não informado',
+                        bairro: data.neighborhood || fallbackData?.bairro || 'Não informado',
+                        cidade: data.city || fallbackData?.cidade || 'Não informado',
+                        estado: data.state || fallbackData?.estado || 'XX',
                         pais: 'Brasil',
                         origem: 'BrasilAPI',
                         ativo: true
@@ -46,8 +47,36 @@ export class AddressMasterService {
             }
         }
 
+        // Se a BrasilAPI falhar ou retornar vazio, MAS temos dados informados pelo participante
+        if (!address && fallbackData?.logradouro) {
+            this.logger.log(`Creating AddressMaster from fallback participant data for CEP ${normalizedCep}`);
+            address = this.addressMasterRepository.create({
+                cep: normalizedCep,
+                logradouro: fallbackData.logradouro,
+                bairro: fallbackData.bairro || 'Não informado',
+                cidade: fallbackData.cidade || 'Não informado',
+                estado: fallbackData.estado || 'XX',
+                pais: 'Brasil',
+                origem: 'UserFallback',
+                ativo: true
+            });
+            address = await this.addressMasterRepository.save(address);
+        }
+
+        // Se ainda assim não temos address, criamos um registro de emergência vazio
         if (!address) {
-            throw new NotFoundException(`Address Master not found for CEP: ${cep}`);
+            this.logger.log(`Creating emergency fallback AddressMaster for CEP ${normalizedCep}`);
+            address = this.addressMasterRepository.create({
+                cep: normalizedCep,
+                logradouro: fallbackData?.logradouro || 'Não informado',
+                bairro: fallbackData?.bairro || 'Não informado',
+                cidade: fallbackData?.cidade || 'Não informado',
+                estado: fallbackData?.estado || 'XX',
+                pais: 'Brasil',
+                origem: 'Emergency',
+                ativo: true
+            });
+            address = await this.addressMasterRepository.save(address);
         }
 
         return address;
