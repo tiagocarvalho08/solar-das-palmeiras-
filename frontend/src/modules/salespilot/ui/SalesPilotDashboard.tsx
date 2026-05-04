@@ -7,7 +7,7 @@ import type { Lead } from '../api/salespilotApi';
 import { useAuth } from '../../auth/context/AuthContext';
 import { 
     Users, Rocket, Brain, Plus, ArrowRight, ChevronRight,
-    TrendingUp, MessageSquare, Target, Calendar, Sparkles, HelpCircle 
+    TrendingUp, MessageSquare, Target, Calendar, Sparkles, HelpCircle, Zap 
 } from 'lucide-react';
 import { Modal } from '../../../core/ui/Modal';
 
@@ -81,10 +81,15 @@ export const SalesPilotDashboard: React.FC = () => {
         return acc + productsTotal + negotiationTotal;
     }, 0);
 
+    const engagedLeads = leads.filter(l => (l.closureProbability || 0) >= 70);
+    const avgClosureScore = engagedLeads.length > 0 
+        ? Math.round(engagedLeads.reduce((acc, l) => acc + (l.closureProbability || 0), 0) / engagedLeads.length)
+        : 0;
+
     const stats = {
         total: leads.length,
         responses: leads.filter(l => (l as any).interactions?.length > 0).length,
-        engaged: leads.filter(l => (l.closureProbability || 0) >= 70).length,
+        engaged: engagedLeads.length,
         opportunities: leads.filter(l => l.status === 'NEGOTIATION').length,
         meetings: leads.filter(l => (l as any).interactions?.some((i: any) => i.type === 'MEETING')).length,
         won: leads.filter(l => l.status === 'WON').length
@@ -122,35 +127,59 @@ export const SalesPilotDashboard: React.FC = () => {
                 </div>
             </div>
 
-            {/* Funil de Performance e Valor Potencial */}
-            <div className="grid grid-cols-1 xl:grid-cols-4 gap-6">
-                <div className="xl:col-span-1 bg-[#0F172A] rounded-[2.5rem] p-8 text-white shadow-2xl shadow-blue-900/20 flex flex-col justify-between relative overflow-hidden group">
-                    <div className="absolute -right-4 -top-4 w-32 h-32 bg-blue-600/20 rounded-full blur-3xl group-hover:bg-blue-500/30 transition-all" />
+            {/* KPIs Financeiros - Primeira Linha (Destaque) */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Valor Potencial */}
+                <div className="bg-[#0F172A] rounded-[2.5rem] p-8 text-white shadow-2xl shadow-blue-900/20 flex flex-col justify-between relative group min-h-[160px]">
+                    <div className="absolute -right-4 -top-4 w-32 h-32 bg-blue-600/20 rounded-full blur-3xl group-hover:bg-blue-500/30 transition-all pointer-events-none" />
                     <div className="flex justify-between items-start">
                         <div>
                             <p className="text-[10px] font-black text-blue-400 uppercase tracking-[0.2em] mb-2 flex items-center gap-1.5">
-                                Valor Potencial
+                                Valor Potencial em Aberto
                                 <KPIHint text="Soma de todos os produtos/serviços em negociação ativa no seu pipeline." />
                             </p>
-                            <h3 className="text-4xl font-black tracking-tighter">
+                            <h3 className="text-4xl xl:text-5xl font-black tracking-tighter">
                                 {totalPipelineValue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })}
                             </h3>
                         </div>
                     </div>
-                    <div className="mt-6 flex items-center gap-2 text-blue-400 font-bold text-sm">
+                    <div className="mt-4 flex items-center gap-2 text-blue-400 font-bold text-sm">
                         <TrendingUp size={16} />
-                        <span>+12% vs mês anterior</span>
+                        <span>Oportunidades em negociação</span>
                     </div>
                 </div>
 
-                <div className="xl:col-span-3 grid grid-cols-2 md:grid-cols-6 gap-4">
-                    <KPICardSmall label="Venda Total" value={totalWonValue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })} subValue={stats.won.toString()} icon={<Target size={16} />} color="text-blue-600" hint="Soma de todos os leads com status GANHO." />
-                    <KPICardSmall label="Leads" value={stats.total.toString()} icon={<Users size={16} />} hint="Total de contatos únicos capturados ou importados." />
-                    <KPICardSmall label="Respostas" value={stats.responses.toString()} subValue={`${responseRate}%`} icon={<MessageSquare size={16} />} color="text-green-600" hint="Leads que interagiram (E-mail/WhatsApp) em relação ao total." />
-                    <KPICardSmall label="Engajados" value={stats.engaged.toString()} icon={<Sparkles size={16} />} color="text-purple-600" hint="Leads com Probabilidade de Fechamento >= 70% detectada pela IA Dumont." />
-                    <KPICardSmall label="Oportunidades" value={stats.opportunities.toString()} icon={<Target size={16} />} color="text-orange-600" hint="Leads qualificados que avançaram para a etapa de negociação." />
-                    <KPICardSmall label="Reuniões" value={stats.meetings.toString()} icon={<Calendar size={16} />} color="text-blue-600" hint="Reuniões agendadas ou realizadas confirmadas na timeline." />
+                {/* Venda Total (Ganho) */}
+                <div className="bg-white rounded-[2.5rem] p-8 text-[#0F172A] border-2 border-blue-600 shadow-2xl shadow-blue-500/10 flex flex-col justify-between relative group min-h-[160px]">
+                    <div className="absolute -right-4 -top-4 w-32 h-32 bg-blue-600/5 rounded-full blur-3xl group-hover:bg-blue-600/10 transition-all pointer-events-none" />
+                    <div className="flex justify-between items-start">
+                        <div>
+                            <p className="text-[10px] font-black text-blue-600 uppercase tracking-[0.2em] mb-2 flex items-center gap-1.5">
+                                Venda Total Realizada
+                                <KPIHint text="Soma de todos os leads com status GANHO." />
+                            </p>
+                            <h3 className="text-4xl xl:text-5xl font-black tracking-tighter text-blue-600">
+                                {totalWonValue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })}
+                            </h3>
+                        </div>
+                        <div className="bg-blue-600 text-white px-4 py-2 rounded-2xl font-black text-xs shadow-lg shadow-blue-500/30">
+                            {stats.won} VENDAS
+                        </div>
+                    </div>
+                    <div className="mt-4 flex items-center gap-2 text-gray-400 font-bold text-sm">
+                        <Zap size={16} className="text-blue-600 fill-current" />
+                        <span>Conversão formalizada</span>
+                    </div>
                 </div>
+            </div>
+
+            {/* KPIs Operacionais - Segunda Linha */}
+            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-6">
+                <KPICardSmall label="Leads" value={stats.total.toString()} icon={<Users size={16} />} hint="Total de contatos únicos capturados ou importados." />
+                <KPICardSmall label="Respostas" value={stats.responses.toString()} subValue={`${responseRate}%`} icon={<MessageSquare size={16} />} color="text-green-600" hint="Leads que interagiram (E-mail/WhatsApp) em relação ao total." />
+                <KPICardSmall label="Engajados" value={stats.engaged.toString()} subValue={`${avgClosureScore}%`} icon={<Sparkles size={16} />} color="text-purple-600" hint="Leads com Probabilidade de Fechamento >= 70% detectada pela IA Dumont." />
+                <KPICardSmall label="Oportunidades" value={stats.opportunities.toString()} icon={<Target size={16} />} color="text-orange-600" hint="Leads qualificados que avançaram para a etapa de negociação." />
+                <KPICardSmall label="Reuniões" value={stats.meetings.toString()} icon={<Calendar size={16} />} color="text-blue-600" hint="Reuniões agendadas ou realizadas confirmadas na timeline." />
             </div>
 
             {/* Copilot: Ações Recomendadas */}
@@ -360,9 +389,9 @@ const KPICardSmall = ({ label, value, subValue, icon, color = 'text-[#0F172A]', 
             {label}
             <KPIHint text={hint} />
         </p>
-        <div className="flex items-baseline gap-1">
-            <p className={`text-2xl font-black ${color}`}>{value}</p>
-            {subValue && <span className="text-[10px] font-bold text-gray-400">({subValue})</span>}
+        <div className="flex items-baseline gap-1 overflow-hidden w-full justify-center">
+            <p className={`text-xl xl:text-2xl font-black truncate ${color}`}>{value}</p>
+            {subValue && <span className="text-[9px] font-bold text-gray-400 shrink-0">({subValue})</span>}
         </div>
     </div>
 );

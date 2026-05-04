@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
-import { LayoutDashboard, Users, Rocket, Zap, Menu } from 'lucide-react';
+import { LayoutDashboard, Users, Rocket, Settings, Zap, Menu } from 'lucide-react';
 import { useAuth } from '../../auth/context/AuthContext';
 
 export const SalesPilotLayout: React.FC = () => {
@@ -23,11 +23,11 @@ export const SalesPilotLayout: React.FC = () => {
                     <span className="text-xl font-black tracking-tighter text-white">SalesPilot</span>
                 </div>
 
-                <nav className="flex-1 px-4 py-4 space-y-2">
+                <nav className="flex-1 px-4 py-4 space-y-3">
                     <NavItem to="/admin/salespilot" icon={<LayoutDashboard size={20} />} label="Dashboard Copilot" end />
                     <NavItem to="/admin/salespilot/leads" icon={<Users size={20} />} label="Gestão de Leads" />
                     <NavItem to="/admin/salespilot/campaigns" icon={<Rocket size={20} />} label="Campanhas IA" />
-                    <NavItem to="/admin/salespilot/settings" icon={<Menu size={20} />} label="Configurações" />
+                    <NavItem to="/admin/salespilot/settings" icon={<Settings size={20} />} label="Configurações" />
                 </nav>
 
                 {/* Perfil do Vendedor */}
@@ -85,13 +85,13 @@ const NavItem = ({ to, icon, label, end = false }: { to: string, icon: React.Rea
         to={to}
         end={end}
         className={({ isActive }) => `
-            flex items-center gap-4 px-5 py-3.5 rounded-2xl transition-all duration-300 group
+            flex items-center gap-4 px-5 py-4 rounded-2xl transition-all duration-300 group
             ${isActive 
-                ? 'bg-blue-600 text-white font-black shadow-[0_0_25px_rgba(37,99,235,0.6)] scale-[1.02]' 
+                ? 'bg-blue-600 text-white font-black shadow-[0_10px_30px_rgba(37,99,235,0.4)] scale-[1.02]' 
                 : 'text-gray-400 hover:text-white hover:bg-white/5'}
         `}
     >
-        <span className={`transition-colors duration-300 ${label.includes('Dashboard') ? 'group-[.active]:text-white' : ''}`}>
+        <span className="shrink-0 transition-colors duration-300">
             {icon}
         </span>
         <span className="text-sm tracking-tight font-black">{label}</span>
