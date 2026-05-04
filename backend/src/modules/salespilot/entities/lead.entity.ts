@@ -54,8 +54,8 @@ export class Lead extends BaseEntity {
     @Column({ name: 'closure_probability', type: 'int', default: 0 })
     closureProbability: number;
 
-    // @Column({ name: 'negotiation_value', type: 'decimal', precision: 12, scale: 2, default: 0 })
-    // negotiationValue: number;
+    @Column({ name: 'negotiation_value', type: 'decimal', precision: 12, scale: 2, default: 0 })
+    negotiationValue: number;
 
     @Column({ type: 'text', nullable: true })
     observations?: string;

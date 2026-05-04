@@ -106,6 +106,9 @@ export class DatabaseRepairService implements OnModuleInit {
             if (!columnNames.includes('behavioralAnalysis')) {
                 await queryRunner.query(`ALTER TABLE salespilot_leads ADD COLUMN "behavioralAnalysis" TEXT;`);
             }
+            if (!columnNames.includes('negotiation_value')) {
+                await queryRunner.query(`ALTER TABLE salespilot_leads ADD COLUMN "negotiation_value" DECIMAL(12,2) DEFAULT 0;`);
+            }
 
         } finally {
             await queryRunner.release();

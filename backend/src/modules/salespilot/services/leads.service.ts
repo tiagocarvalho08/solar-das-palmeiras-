@@ -61,14 +61,12 @@ export class LeadsService {
         const savedInteraction = await this.interactionRepo.save(interaction);
 
         // 2. Se for NEGOCIAÇÃO, atualizar o valor financeiro do Lead
-        /*
         if (type === 'NEGOTIATION' && metadata?.value) {
             const lead = await this.findOne(leadId);
-            const currentValue = Number((lead as any).negotiationValue) || 0;
+            const currentValue = Number(lead.negotiationValue) || 0;
             const newValue = currentValue + Number(metadata.value);
-            await this.leadRepo.update(leadId, { negotiationValue: newValue } as any);
+            await this.leadRepo.update(leadId, { negotiationValue: newValue });
         }
-        */
 
         // 3. Gerar resumo IA (apenas para interações relevantes que não sejam notas simples)
         if (type !== InteractionType.NOTE) {
