@@ -23,16 +23,17 @@ export const SalesPilotLayout: React.FC = () => {
                     <span className="text-xl font-black tracking-tighter text-white">SalesPilot</span>
                 </div>
 
-                <nav className="flex-1 px-4 py-4 space-y-1">
+                <nav className="flex-1 px-4 py-4 space-y-2">
                     <NavItem to="/admin/salespilot" icon={<LayoutDashboard size={20} />} label="Dashboard Copilot" end />
                     <NavItem to="/admin/salespilot/leads" icon={<Users size={20} />} label="Gestão de Leads" />
                     <NavItem to="/admin/salespilot/campaigns" icon={<Rocket size={20} />} label="Campanhas IA" />
+                    <NavItem to="/admin/salespilot/settings" icon={<Menu size={20} />} label="Configurações" />
                 </nav>
 
-                {/* Perfil do Vendedor (Estilo Img 5) */}
+                {/* Perfil do Vendedor */}
                 <div className="p-6 border-t border-white/5 bg-[#0F172A]">
                     <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center text-white font-black text-xl shadow-lg shadow-blue-500/20">
+                        <div className="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center text-white font-black text-xl shadow-lg shadow-blue-500/30">
                             {user?.name?.substring(0, 1) || 'U'}
                         </div>
                         <div className="flex-1">
@@ -68,11 +69,11 @@ export const SalesPilotLayout: React.FC = () => {
                     <Outlet />
                 </div>
 
-                {/* Dock Flutuante Inferior - Mais compacto no Mobile */}
-                <div className="fixed bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-1 bg-[#0F172A]/90 backdrop-blur-md p-1.5 rounded-2xl border border-white/10 shadow-2xl z-50 max-w-[90vw] overflow-x-auto no-scrollbar">
+                {/* Dock Flutuante Inferior */}
+                <div className="fixed bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-1 bg-[#0F172A]/95 backdrop-blur-xl p-2 rounded-[1.5rem] border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.5)] z-50 max-w-[90vw]">
                     <DockItem to="/admin/salespilot" label="DASHBOARD" />
-                    <DockItem to="/admin/salespilot/leads/demo" label="LEAD 360º" />
-                    <DockItem to="/admin/salespilot/campaigns" label="CAMPANHAS IA" />
+                    <DockItem to="/admin/salespilot/leads" label="LEAD 360º" />
+                    <DockItem to="/admin/salespilot/campaigns" label="EDITOR RÉGUA" />
                 </div>
             </main>
         </div>
@@ -84,14 +85,16 @@ const NavItem = ({ to, icon, label, end = false }: { to: string, icon: React.Rea
         to={to}
         end={end}
         className={({ isActive }) => `
-            flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300
+            flex items-center gap-4 px-5 py-3.5 rounded-2xl transition-all duration-300 group
             ${isActive 
-                ? 'bg-blue-600 text-white font-black shadow-[0_0_20px_rgba(37,99,235,0.4)] scale-[1.02]' 
-                : 'text-white/80 hover:text-white hover:bg-white/5'}
+                ? 'bg-blue-600 text-white font-black shadow-[0_0_25px_rgba(37,99,235,0.6)] scale-[1.02]' 
+                : 'text-gray-400 hover:text-white hover:bg-white/5'}
         `}
     >
-        {icon}
-        <span className="text-sm tracking-tight font-bold">{label}</span>
+        <span className={`transition-colors duration-300 ${label.includes('Dashboard') ? 'group-[.active]:text-white' : ''}`}>
+            {icon}
+        </span>
+        <span className="text-sm tracking-tight font-black">{label}</span>
     </NavLink>
 );
 

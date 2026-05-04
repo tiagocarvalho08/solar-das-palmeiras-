@@ -57,6 +57,9 @@ export class Lead extends BaseEntity {
     @Column({ name: 'negotiation_value', type: 'decimal', precision: 12, scale: 2, default: 0 })
     negotiationValue: number;
 
+    @Column({ name: 'sale_date', type: 'timestamp', nullable: true })
+    saleDate?: Date;
+
     @Column({ type: 'text', nullable: true })
     observations?: string;
 

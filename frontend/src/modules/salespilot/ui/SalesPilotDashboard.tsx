@@ -36,10 +36,13 @@ export const SalesPilotDashboard: React.FC = () => {
         load();
     }, [user]);
 
-    const totalPipelineValue = leads.reduce((acc, lead) => {
-        const leadTotal = lead.products?.reduce((sum, p) => sum + Number(p.value), 0) || 0;
-        return acc + leadTotal;
-    }, 0);
+    const totalPipelineValue = leads
+        .filter(l => l.status !== 'WON')
+        .reduce((acc, lead) => {
+            const productsTotal = lead.products?.reduce((sum, p) => sum + Number(p.value), 0) || 0;
+            const negotiationTotal = Number(lead.negotiationValue) || 0;
+            return acc + productsTotal + negotiationTotal;
+        }, 0);
 
     const handleSaveLead = async () => {
         try {
@@ -72,12 +75,19 @@ export const SalesPilotDashboard: React.FC = () => {
         return numbers;
     };
 
+    const totalWonValue = leads.filter(l => l.status === 'WON').reduce((acc, lead) => {
+        const productsTotal = lead.products?.reduce((sum, p) => sum + Number(p.value), 0) || 0;
+        const negotiationTotal = Number(lead.negotiationValue) || 0;
+        return acc + productsTotal + negotiationTotal;
+    }, 0);
+
     const stats = {
         total: leads.length,
         responses: leads.filter(l => (l as any).interactions?.length > 0).length,
         engaged: leads.filter(l => (l.closureProbability || 0) >= 70).length,
         opportunities: leads.filter(l => l.status === 'NEGOTIATION').length,
-        meetings: leads.filter(l => (l as any).interactions?.some((i: any) => i.type === 'MEETING')).length
+        meetings: leads.filter(l => (l as any).interactions?.some((i: any) => i.type === 'MEETING')).length,
+        won: leads.filter(l => l.status === 'WON').length
     };
 
     const responseRate = stats.total > 0 ? Math.round((stats.responses / stats.total) * 100) : 0;
@@ -133,7 +143,8 @@ export const SalesPilotDashboard: React.FC = () => {
                     </div>
                 </div>
 
-                <div className="xl:col-span-3 grid grid-cols-2 md:grid-cols-5 gap-4">
+                <div className="xl:col-span-3 grid grid-cols-2 md:grid-cols-6 gap-4">
+                    <KPICardSmall label="Venda Total" value={totalWonValue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })} subValue={stats.won.toString()} icon={<Target size={16} />} color="text-blue-600" hint="Soma de todos os leads com status GANHO." />
                     <KPICardSmall label="Leads" value={stats.total.toString()} icon={<Users size={16} />} hint="Total de contatos únicos capturados ou importados." />
                     <KPICardSmall label="Respostas" value={stats.responses.toString()} subValue={`${responseRate}%`} icon={<MessageSquare size={16} />} color="text-green-600" hint="Leads que interagiram (E-mail/WhatsApp) em relação ao total." />
                     <KPICardSmall label="Engajados" value={stats.engaged.toString()} icon={<Sparkles size={16} />} color="text-purple-600" hint="Leads com Probabilidade de Fechamento >= 70% detectada pela IA Dumont." />

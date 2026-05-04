@@ -284,6 +284,9 @@ Se preferir rodar os serviços individualmente:
     ```
 
 
+## 🔄 Changelog Recente (2026-04-30)
+* **Core (SalesPilot):** Lançamento do módulo de Gestão de Leads com Inteligência Artificial. Implementada Timeline Unificada de comunicações (WhatsApp/E-mail), Dashboard inteligente ("O Cérebro") com sugestões de IA para vendedores e integração nativa com o **Dumont Assistant** para refinamento iterativo de mensagens. O módulo segue rigorosamente as diretrizes de governança e isolamento modular.
+
 ## 🔄 Changelog Recente (2026-04-28)
 * **Core (Módulo de E-mail):** Migração completa do envio de e-mails para Background Jobs. Implementado sistema de Throttling robusto com configurações dinâmicas de limite diário (`max_emails_per_day`), limite por minuto (`max_emails_per_minute`), intervalo mínimo entre envios (`send_interval_ms`) e controle de ativação global. Fallback automático salvando e-mails com falha em caso de inatividade.
 

@@ -111,8 +111,8 @@ export class SalesPilotController {
     }
 
     @Post('leads/:id/campaigns/:campaignId/complete')
-    async completeAction(@Param('id') id: string, @Param('campaignId') campaignId: string) {
-        return this.campaignExecutionService.completeAction(id, campaignId);
+    async completeAction(@Param('id') id: string, @Param('campaignId') campaignId: string, @Body('content') content?: string) {
+        return this.campaignExecutionService.completeAction(id, campaignId, content);
     }
 
     // --- Copilot ---

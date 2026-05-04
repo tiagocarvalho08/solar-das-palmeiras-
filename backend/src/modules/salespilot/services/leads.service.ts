@@ -60,12 +60,19 @@ export class LeadsService {
         
         const savedInteraction = await this.interactionRepo.save(interaction);
 
-        // 2. Se for NEGOCIAÇÃO, atualizar o valor financeiro do Lead
-        if (type === 'NEGOTIATION' && metadata?.value) {
+        // 2. Se for NEGOCIAÇÃO ou GANHO, atualizar o valor financeiro do Lead
+        if ((type === InteractionType.NEGOTIATION || type === InteractionType.WON) && metadata?.value) {
             const lead = await this.findOne(leadId);
             const currentValue = Number(lead.negotiationValue) || 0;
             const newValue = currentValue + Number(metadata.value);
-            await this.leadRepo.update(leadId, { negotiationValue: newValue });
+            const updateData: any = { negotiationValue: newValue };
+            
+            if (type === InteractionType.WON) {
+                updateData.status = LeadStatus.WON;
+                updateData.saleDate = metadata.saleDate ? new Date(metadata.saleDate) : new Date();
+            }
+            
+            await this.leadRepo.update(leadId, updateData);
         }
 
         // 3. Gerar resumo IA (apenas para interações relevantes que não sejam notas simples)
@@ -103,6 +110,11 @@ export class LeadsService {
         await this.productRepo.delete({ leadId });
         const entities = products.map(p => this.productRepo.create({ ...p, leadId }));
         await this.productRepo.save(entities);
+        
+        // Atualiza o valor de negociação do lead com a soma dos produtos
+        const totalValue = products.reduce((sum, p) => sum + Number(p.value), 0);
+        await this.leadRepo.update(leadId, { negotiationValue: totalValue });
+        
         await this.generateAiSummary(leadId); // Atualiza resumo pois mudou o valor/produto
     }
 

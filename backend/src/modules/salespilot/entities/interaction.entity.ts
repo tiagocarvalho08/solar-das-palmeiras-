@@ -11,6 +11,7 @@ export enum InteractionType {
     CALL = 'CALL',
     MEETING = 'MEETING',
     NEGOTIATION = 'NEGOTIATION',
+    WON = 'WON',
     CAMPAIGN_STEP = 'CAMPAIGN_STEP',
 }
 

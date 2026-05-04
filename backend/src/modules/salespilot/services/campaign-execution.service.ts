@@ -8,6 +8,7 @@ import { Lead } from '../entities/lead.entity';
 import { CopilotService } from './copilot.service';
 import * as fs from 'fs';
 import * as path from 'path';
+import { Interaction, InteractionType } from '../entities/interaction.entity';
 
 @Injectable()
 export class CampaignExecutionService {
@@ -22,6 +23,8 @@ export class CampaignExecutionService {
         private stepRepo: Repository<CampaignStep>,
         @InjectRepository(Lead)
         private leadRepo: Repository<Lead>,
+        @InjectRepository(Interaction)
+        private interactionRepo: Repository<Interaction>,
         private copilotService: CopilotService,
     ) {}
 
@@ -194,7 +197,7 @@ export class CampaignExecutionService {
     /**
      * Registra a execução de uma ação e avança o lead na régua
      */
-    async completeAction(leadId: string, campaignId: string): Promise<void> {
+    async completeAction(leadId: string, campaignId: string, content?: string): Promise<void> {
         const lc = await this.leadCampaignRepo.findOne({ 
             where: { leadId, campaignId }, 
             relations: ['campaign', 'campaign.steps'] 
@@ -203,6 +206,17 @@ export class CampaignExecutionService {
 
         const nextStepOrder = lc.currentStepOrder + 1;
         const nextStep = lc.campaign.steps.find(s => s.order === nextStepOrder);
+
+        // REGISTRAR NA TIMELINE (Fazer ANTES de avançar para garantir que pegamos o step atual se necessário, 
+        // ou usar o order correto)
+        const currentStep = lc.campaign.steps.find(s => s.order === lc.currentStepOrder);
+        if (currentStep) {
+            const interaction = new Interaction();
+            interaction.leadId = leadId;
+            interaction.type = currentStep.channel as any;
+            interaction.content = content || `[Campanha: ${lc.campaign.name}] Ação executada: ${currentStep.contentTemplate}`;
+            await this.interactionRepo.save(interaction);
+        }
 
         if (nextStep) {
             lc.currentStepOrder = nextStepOrder;

@@ -109,6 +109,9 @@ export class DatabaseRepairService implements OnModuleInit {
             if (!columnNames.includes('negotiation_value')) {
                 await queryRunner.query(`ALTER TABLE salespilot_leads ADD COLUMN "negotiation_value" DECIMAL(12,2) DEFAULT 0;`);
             }
+            if (!columnNames.includes('sale_date')) {
+                await queryRunner.query(`ALTER TABLE salespilot_leads ADD COLUMN "sale_date" TIMESTAMP;`);
+            }
 
         } finally {
             await queryRunner.release();

@@ -1,3 +1,5 @@
+import * as fs from 'fs';
+import * as path from 'path';
 
 import { CustomizationModule } from './customization/customization.module';
 import { Settings } from './customization/settings.entity';
@@ -52,62 +54,58 @@ import { DumontWorkflow } from './dumont/entities/dumont-workflow.entity';
 import { DumontStep } from './dumont/entities/dumont-step.entity';
 import { DumontStepExecution } from './dumont/entities/dumont-step-execution.entity';
 import { DumontChatMessage } from './dumont/entities/dumont-chat-message.entity';
+import { SalesPilotModule } from './salespilot/salespilot.module';
+import { Lead } from './salespilot/entities/lead.entity';
+import { Interaction } from './salespilot/entities/interaction.entity';
+import { Campaign } from './salespilot/entities/campaign.entity';
+import { CampaignStep } from './salespilot/entities/campaign-step.entity';
+import { Task as SalesPilotTask } from './salespilot/entities/task.entity';
+import { LeadCampaign } from './salespilot/entities/lead-campaign.entity';
 
-export const CORE_MODULES = [
-    CustomizationModule,
-    DbEditorModule,
-    AuditModule,
-    AddressModule,
-    CostCenterModule,
-    OrganizationalUnitModule,
-    UsersModule,
-    ConfigurationModule,
-    NotificationsModule,
-    ModulesModule,
-    SearchModule,
-    PositionsModule,
-    PermissionsModule,
-    AuthModule,
-    EmailModule,
-    DriveModule,
-    KanbanModule,
-    PortalModule,
-    BackgroundJobsModule,
-    BlogModule,
-    DumontModule,
+// Lógica de Orquestração Dinâmica
+let modulesConfig: any = { modules: {} };
+try {
+    const configPath = path.join(process.cwd(), '..', 'frontend', 'src', 'modules.config.json');
+    if (fs.existsSync(configPath)) {
+        modulesConfig = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+    }
+} catch (e) {
+    console.warn('Erro ao ler modules.config.json no frontend/src, carregando todos os módulos.', e);
+}
+
+const isEnabled = (moduleName: string) => {
+    return modulesConfig.modules[moduleName] !== false;
+};
+
+const ALL_CORE_MODULES: { name: string, module: any, entities: any[] }[] = [
+    { name: 'CustomizationModule', module: CustomizationModule, entities: [Settings, MenuItem] },
+    { name: 'DbEditorModule', module: DbEditorModule, entities: [] },
+    { name: 'AuditModule', module: AuditModule, entities: [AuditEntry, AuditEntryField] },
+    { name: 'AddressModule', module: AddressModule, entities: [AddressMaster, Address] },
+    { name: 'CostCenterModule', module: CostCenterModule, entities: [CostCenter] },
+    { name: 'OrganizationalUnitModule', module: OrganizationalUnitModule, entities: [OrganizationalUnit, OrganizationalUnitManagerHistory] },
+    { name: 'UsersModule', module: UsersModule, entities: [User, UserSocialLink] },
+    { name: 'ConfigurationModule', module: ConfigurationModule, entities: [SettingsDefinition, ConfigurationValue] },
+    { name: 'NotificationsModule', module: NotificationsModule, entities: [Notification] },
+    { name: 'ModulesModule', module: ModulesModule, entities: [ModuleEntity, ModuleApiPermission] },
+    { name: 'SearchModule', module: SearchModule, entities: [] },
+    { name: 'PositionsModule', module: PositionsModule, entities: [] },
+    { name: 'PermissionsModule', module: PermissionsModule, entities: [Permission, UserPermission, PermissionRequest, PermissionSetting, PermissionGroupHome] },
+    { name: 'AuthModule', module: AuthModule, entities: [] },
+    { name: 'EmailModule', module: EmailModule, entities: [] },
+    { name: 'DriveModule', module: DriveModule, entities: [DriveFile, DriveFileVersion] },
+    { name: 'KanbanModule', module: KanbanModule, entities: [Squad, SquadMember] },
+    { name: 'PortalModule', module: PortalModule, entities: [] },
+    { name: 'BackgroundJobsModule', module: BackgroundJobsModule, entities: [BackgroundJob] },
+    { name: 'BlogModule', module: BlogModule, entities: [BlogPost, BlogSetting] },
+    { name: 'DumontModule', module: DumontModule, entities: [DumontWorkflow, DumontStep, DumontStepExecution, DumontChatMessage] },
+    { name: 'SalesPilotModule', module: SalesPilotModule, entities: [Lead, Interaction, Campaign, CampaignStep, SalesPilotTask, LeadCampaign] },
 ];
 
-export const CORE_ENTITIES = [
-    Settings,
-    MenuItem,
-    AuditEntry,
-    AuditEntryField,
-    AddressMaster,
-    Address,
-    CostCenter,
-    OrganizationalUnit,
-    OrganizationalUnitManagerHistory,
-    User,
-    UserSocialLink,
-    SettingsDefinition,
-    ConfigurationValue,
-    Notification,
-    ModuleEntity,
-    Permission,
-    UserPermission,
-    PermissionRequest,
-    PermissionSetting,
-    PermissionGroupHome,
-    DriveFile,
-    DriveFileVersion,
-    ModuleApiPermission,
-    Squad,
-    SquadMember,
-    BackgroundJob,
-    BlogPost,
-    BlogSetting,
-    DumontWorkflow,
-    DumontStep,
-    DumontStepExecution,
-    DumontChatMessage,
-];
+export const CORE_MODULES = ALL_CORE_MODULES
+    .filter(m => isEnabled(m.name))
+    .map(m => m.module) as any[];
+
+export const CORE_ENTITIES = ALL_CORE_MODULES
+    .filter(m => isEnabled(m.name))
+    .flatMap(m => m.entities) as any[];

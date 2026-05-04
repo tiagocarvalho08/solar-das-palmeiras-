@@ -28,7 +28,7 @@ export const LeadDetails: React.FC = () => {
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [editData, setEditData] = useState({ name: '', company: '', whatsapp: '', email: '' });
     const [users, setUsers] = useState<any[]>([]);
-    const [eventData, setEventData] = useState({ type: 'NOTE', content: '' });
+    const [eventData, setEventData] = useState({ type: 'NOTE', content: '', product: '', value: '', saleDate: new Date().toISOString().split('T')[0] });
     const [isEventDumontOpen, setIsEventDumontOpen] = useState(false);
     
     // Estados para o Modal de Execução de Ação
@@ -106,7 +106,8 @@ export const LeadDetails: React.FC = () => {
 
         setIsSaving(true);
         try {
-            await salespilotApi.completeAction(id, selectedAction.campaignId);
+            const finalMessage = actionMessage || personalizedMessage || '';
+            await salespilotApi.completeAction(id, selectedAction.campaignId, finalMessage);
             setIsActionModalOpen(false);
             setSelectedAction(null);
             setPersonalizedMessage('');
@@ -137,9 +138,10 @@ export const LeadDetails: React.FC = () => {
         if (!id || !eventData.content) return;
         setIsSaving(true);
         try {
-            const metadata = eventData.type === 'NEGOTIATION' ? { 
+            const metadata = (eventData.type === 'NEGOTIATION' || eventData.type === 'WON') ? { 
                 product: (eventData as any).product, 
-                value: (eventData as any).value 
+                value: (eventData as any).value,
+                saleDate: eventData.type === 'WON' ? (eventData as any).saleDate : undefined
             } : undefined;
 
             await salespilotApi.addInteraction(
@@ -149,7 +151,7 @@ export const LeadDetails: React.FC = () => {
                 metadata
             );
             setIsEventModalOpen(false);
-            setEventData({ type: 'NOTE', content: '' });
+            setEventData({ type: 'NOTE', content: '', product: '', value: '', saleDate: new Date().toISOString().split('T')[0] });
             loadData();
         } catch (err) {
             console.error('Erro ao salvar evento:', err);
@@ -206,6 +208,12 @@ export const LeadDetails: React.FC = () => {
                                 <Badge variant="info" className="bg-blue-50 text-blue-600 border-blue-100 px-4 py-1 rounded-full text-xs font-black">
                                     {lead.status}
                                 </Badge>
+                                {lead.status === 'WON' && lead.saleDate && (
+                                    <span className="bg-green-50 text-green-700 px-4 py-1 rounded-full text-[10px] font-black border border-green-100 uppercase tracking-widest flex items-center gap-2">
+                                        <CheckCircle2 size={12} />
+                                        Vendido em: {new Date(lead.saleDate).toLocaleDateString()}
+                                    </span>
+                                )}
                             </div>
                             <div className="flex flex-wrap gap-6 text-gray-400 font-bold text-sm">
                                 <span className="flex items-center gap-2"><Building2 size={16} /> {lead.company || 'Pessoa Física'}</span>
@@ -283,7 +291,7 @@ export const LeadDetails: React.FC = () => {
                             <div>
                                 <p className="text-[10px] font-black text-gray-400 uppercase mb-1">Valor em Negociação</p>
                                 <p className="text-2xl font-black text-blue-600">
-                                    {Number(lead.negotiationValue || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+                                    {Number((Number(lead.negotiationValue) || 0) + (lead.products?.reduce((sum, p) => sum + Number(p.value), 0) || 0)).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
                                 </p>
                             </div>
                             <div>
@@ -395,6 +403,7 @@ export const LeadDetails: React.FC = () => {
                                           it.type === 'MEETING' ? <Calendar size={16} className="text-purple-500" /> :
                                           it.type === 'CALL' ? <Phone size={16} className="text-orange-500" /> :
                                           it.type === 'NEGOTIATION' ? <DollarSign size={16} className="text-blue-600" /> :
+                                          it.type === 'WON' ? <CheckCircle2 size={16} className="text-green-600" /> :
                                           <StickyNote size={16} className="text-blue-500" />}
                                      </div>
                                      <div className="bg-gray-50/50 p-6 rounded-[2rem] border border-gray-100 hover:border-blue-100 hover:bg-white transition-all">
@@ -686,7 +695,8 @@ export const LeadDetails: React.FC = () => {
                             { id: 'NOTE', label: 'Nota/Insight', icon: <StickyNote size={20} />, color: 'text-blue-600' },
                             { id: 'CALL', label: 'Chamada', icon: <Phone size={20} />, color: 'text-orange-600' },
                             { id: 'MEETING', label: 'Reunião', icon: <Calendar size={20} />, color: 'text-purple-600' },
-                            { id: 'NEGOTIATION', label: 'Negociação', icon: <DollarSign size={20} />, color: 'text-blue-600' }
+                            { id: 'NEGOTIATION', label: 'Negociação', icon: <DollarSign size={20} />, color: 'text-blue-600' },
+                            { id: 'WON', label: 'Ganho', icon: <CheckCircle2 size={20} />, color: 'text-green-600' }
                         ].map(type => (
                             <button
                                 key={type.id}
@@ -703,15 +713,16 @@ export const LeadDetails: React.FC = () => {
                         ))}
                     </div>
 
-                    {eventData.type === 'NEGOTIATION' && (
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 animate-in fade-in slide-in-from-top-2 duration-300">
+                    {(eventData.type === 'NEGOTIATION' || eventData.type === 'WON') && (
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 animate-in fade-in slide-in-from-top-2 duration-300">
                             <div className="space-y-2">
                                 <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest px-2">Nome do Produto</label>
                                 <input 
                                     type="text"
                                     placeholder="Ex: Consultoria Premium"
                                     className="w-full bg-gray-50 border-2 border-gray-100 focus:border-blue-500 rounded-2xl p-4 font-bold outline-none transition-all"
-                                    onChange={(e) => setEventData({...eventData, product: e.target.value} as any)}
+                                    value={eventData.product}
+                                    onChange={(e) => setEventData({...eventData, product: e.target.value})}
                                 />
                             </div>
                             <div className="space-y-2">
@@ -720,9 +731,21 @@ export const LeadDetails: React.FC = () => {
                                     type="number"
                                     placeholder="0,00"
                                     className="w-full bg-gray-50 border-2 border-gray-100 focus:border-blue-500 rounded-2xl p-4 font-bold outline-none transition-all"
-                                    onChange={(e) => setEventData({...eventData, value: e.target.value} as any)}
+                                    value={eventData.value}
+                                    onChange={(e) => setEventData({...eventData, value: e.target.value})}
                                 />
                             </div>
+                            {eventData.type === 'WON' && (
+                                <div className="space-y-2">
+                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest px-2">Data da Venda</label>
+                                    <input 
+                                        type="date"
+                                        className="w-full bg-gray-50 border-2 border-gray-100 focus:border-blue-500 rounded-2xl p-4 font-bold outline-none transition-all"
+                                        value={eventData.saleDate}
+                                        onChange={(e) => setEventData({...eventData, saleDate: e.target.value})}
+                                    />
+                                </div>
+                            )}
                         </div>
                     )}
 
@@ -762,7 +785,7 @@ export const LeadDetails: React.FC = () => {
                 onClose={() => setIsEventDumontOpen(false)}
                 originalText={eventData.content}
                 onAccept={(refined) => {
-                    setEventData({ ...eventData, content: refined });
+                    setEventData(prev => ({ ...prev, content: refined }));
                     setIsEventDumontOpen(false);
                 }}
             />

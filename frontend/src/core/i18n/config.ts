@@ -25,6 +25,7 @@ import { blogLocales } from '../../modules/blog/i18n/locales';
 
 import { backgroundJobsEn, backgroundJobsPt } from '../../modules/core/background-jobs/i18n/locales';
 import { dumontEn, dumontPt } from '../../modules/dumont/i18n/locales';
+import { salespilotEn, salespilotPt } from '../../modules/salespilot/i18n/locales';
 
 // Module translations will be added here
 export const resources = {
@@ -52,6 +53,7 @@ export const resources = {
 
         'background-jobs': backgroundJobsEn,
         dumont: dumontEn,
+        salespilot: salespilotEn,
     },
     pt: {
         common: commonPt,
@@ -77,6 +79,7 @@ export const resources = {
 
         'background-jobs': backgroundJobsPt,
         dumont: dumontPt,
+        salespilot: salespilotPt,
     },
 } as const;
 

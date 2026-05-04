@@ -30,6 +30,7 @@ export interface Lead {
     behavioralAnalysis?: string;
     closureProbability?: number;
     negotiationValue?: number;
+    saleDate?: string;
     isAiManaged?: boolean;
     products?: LeadProduct[];
     interactions?: any[];
@@ -61,8 +62,8 @@ export const salespilotApi = {
         const response = await apiClient.get(`/salespilot/leads/${id}/campaigns/${campaignId}/personalize`);
         return response.data;
     },
-    completeAction: async (id: string, campaignId: string) => {
-        const response = await apiClient.post(`/salespilot/leads/${id}/campaigns/${campaignId}/complete`);
+    completeAction: async (id: string, campaignId: string, content?: string) => {
+        const response = await apiClient.post(`/salespilot/leads/${id}/campaigns/${campaignId}/complete`, { content });
         return response.data;
     },
     addInteraction: async (id: string, type: string, content: string, metadata?: any) => {
