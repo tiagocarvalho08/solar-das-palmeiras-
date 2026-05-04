@@ -90,17 +90,22 @@ export const LeadDetails: React.FC = () => {
 
     const handleCompleteAction = async () => {
         if (!id || !selectedAction) return;
+
+        // 1. Abre o link imediatamente (evita bloqueio de popup)
+        const channel = (selectedAction.channel || selectedAction.type || 'WHATSAPP').toUpperCase();
+        if (channel.includes('WHATSAPP') || channel.includes('WA')) {
+            let phone = lead?.whatsapp?.replace(/\D/g, '');
+            if (phone) {
+                if (!phone.startsWith('55') && (phone.length === 10 || phone.length === 11)) {
+                    phone = `55${phone}`;
+                }
+                const text = encodeURIComponent(actionMessage || personalizedMessage || '');
+                window.open(`https://wa.me/${phone}?text=${text}`, '_blank');
+            }
+        }
+
         setIsSaving(true);
         try {
-            // Se for WhatsApp, abre o link
-            if (selectedAction.channel === 'WHATSAPP') {
-                const phone = lead?.whatsapp?.replace(/\D/g, '');
-                if (phone) {
-                    const text = encodeURIComponent(actionMessage || personalizedMessage || '');
-                    window.open(`https://wa.me/55${phone}?text=${text}`, '_blank');
-                }
-            }
-
             await salespilotApi.completeAction(id, selectedAction.campaignId);
             setIsActionModalOpen(false);
             setSelectedAction(null);
