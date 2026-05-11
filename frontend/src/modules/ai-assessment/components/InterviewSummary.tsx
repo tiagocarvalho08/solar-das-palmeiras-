@@ -98,7 +98,7 @@ export const InterviewSummary: React.FC = () => {
 
             <div className="bg-radial-gradient min-h-screen p-6 md:p-12">
                 <div className="max-w-7xl mx-auto">
-                    
+
                     {/* Header */}
                     <header className="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 pb-6 border-b border-slate-800 animate-slide-up">
                         <div className="header-info">
@@ -113,7 +113,7 @@ export const InterviewSummary: React.FC = () => {
                             <span className="px-4 py-1.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-bold tracking-wider uppercase">
                                 Protocolo #{interview.id.substring(0, 6).toUpperCase()}
                             </span>
-                            <button 
+                            <button
                                 onClick={() => window.print()}
                                 className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg transition-all shadow-lg shadow-indigo-600/20 text-sm"
                             >
@@ -123,7 +123,7 @@ export const InterviewSummary: React.FC = () => {
                     </header>
 
                     <div className="grid grid-cols-12 gap-6">
-                        
+
                         {/* Resumo Executivo */}
                         <div className="glass-card col-span-12 lg:col-span-8 p-7 animate-slide-up [animation-delay:0.1s]">
                             <div className="flex justify-between items-start mb-6">
@@ -135,7 +135,7 @@ export const InterviewSummary: React.FC = () => {
                             <p className="text-lg text-slate-300 leading-relaxed font-medium">
                                 {interview.executive_summary || "Análise semântica pendente."}
                             </p>
-                            
+
                             <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mt-10">
                                 <div className="p-4 bg-white/5 border border-white/10 rounded-xl text-center">
                                     <span className="block text-3xl font-bold text-indigo-400">{interview.overload_index}/10</span>
@@ -160,7 +160,7 @@ export const InterviewSummary: React.FC = () => {
                         <div className="glass-card col-span-12 lg:col-span-4 p-7 animate-slide-up [animation-delay:0.2s]">
                             <h3 className="text-xl font-bold font-outfit text-white mb-1">Maturidade em IA</h3>
                             <p className="text-slate-500 text-xs font-medium mb-8 uppercase tracking-tighter">Índice baseado em 7 pilares estruturais</p>
-                            
+
                             <div className="space-y-6">
                                 {[
                                     { label: 'Uso de IA Atual', value: maturity?.current_ai_usage || 0 },
@@ -175,8 +175,8 @@ export const InterviewSummary: React.FC = () => {
                                             <span className="text-white">{m.value * 10}%</span>
                                         </div>
                                         <div className="h-2 w-full bg-slate-800 rounded-full overflow-hidden">
-                                            <div 
-                                                className="h-full bg-gradient-to-r from-indigo-600 to-indigo-400 transition-all duration-1000 ease-out" 
+                                            <div
+                                                className="h-full bg-gradient-to-r from-indigo-600 to-indigo-400 transition-all duration-1000 ease-out"
                                                 style={{ width: `${m.value * 10}%` }}
                                             ></div>
                                         </div>
@@ -193,7 +193,7 @@ export const InterviewSummary: React.FC = () => {
                                     <p className="text-slate-500 text-sm mt-1">Sugestões geradas por extração semântica profunda</p>
                                 </div>
                             </div>
-                            
+
                             <div className="overflow-x-auto">
                                 <table className="w-full">
                                     <thead>
@@ -211,11 +211,10 @@ export const InterviewSummary: React.FC = () => {
                                                 <td className="py-5 px-4"><strong className="text-slate-200">{opt.title}</strong></td>
                                                 <td className="py-5 px-4 text-sm text-slate-400">{opt.ai_type?.replace('_', ' ')}</td>
                                                 <td className="py-5 px-4">
-                                                    <span className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase border ${
-                                                        opt.priority === 'alta' ? 'bg-rose-500/10 text-rose-400 border-rose-500/20' : 
-                                                        opt.priority === 'media' ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' : 
-                                                        'bg-indigo-500/10 text-indigo-400 border-indigo-500/20'
-                                                    }`}>
+                                                    <span className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase border ${opt.priority === 'alta' ? 'bg-rose-500/10 text-rose-400 border-rose-500/20' :
+                                                            opt.priority === 'media' ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' :
+                                                                'bg-indigo-500/10 text-indigo-400 border-indigo-500/20'
+                                                        }`}>
                                                         {opt.priority}
                                                     </span>
                                                 </td>
@@ -244,7 +243,7 @@ export const InterviewSummary: React.FC = () => {
                                     </div>
                                 ))}
                             </div>
-                            
+
                             {insights.length > 0 && (
                                 <div className="mt-8 p-4 bg-indigo-500/5 border-l-4 border-indigo-500 rounded-r-lg">
                                     <p className="text-sm italic text-slate-400">"{insights[0].description}"</p>
@@ -277,17 +276,17 @@ export const InterviewSummary: React.FC = () => {
                                 )}
                             </div>
                             <p className="text-slate-300 text-sm leading-relaxed">
-                                {frictions.length > 0 
-                                    ? frictions[0].dependency_reason 
+                                {frictions.length > 0
+                                    ? frictions[0].dependency_reason
                                     : "As dependências entre áreas parecem estar sob controle neste setor."}
                             </p>
                         </div>
 
                     </div>
-                    
+
                     <footer className="mt-16 py-8 border-t border-slate-800 text-center">
                         <p className="text-slate-500 text-[10px] font-bold uppercase tracking-[0.2em]">
-                            AI Assessment Module • SquadForge Intelligence Platform
+                            AI Assessment Module • Eixo Tech
                         </p>
                     </footer>
                 </div>

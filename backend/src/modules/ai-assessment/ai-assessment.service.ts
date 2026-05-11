@@ -236,7 +236,6 @@ export class AiAssessmentService {
     async completeInterview(participantId: string) {
         this.logger.log(`Finalizando entrevista para o participante ${participantId}`);
         
-        // Marcar como finalizado no cabeçalho ou criar o cabeçalho se não existir
         let interview = await this.interviewRepository.findOne({ where: { participant_id: participantId } });
         
         if (!interview) {
@@ -256,12 +255,15 @@ export class AiAssessmentService {
         
         await this.interviewRepository.save(interview);
 
-        // Disparar extração em background (assíncrono)
-        this.extractStructuredData(participantId).catch(err => {
-            this.logger.error(`Erro na extração assíncrona para ${participantId}: ${err.message}`);
-        });
+        // Aguardamos a extração para que o frontend não abra um resumo vazio
+        try {
+            await this.extractStructuredData(participantId);
+        } catch (err) {
+            this.logger.error(`Erro na extração para ${participantId}: ${err.message}`);
+            // Mesmo com erro na extração, a entrevista foi salva como completed
+        }
 
-        return { success: true, message: 'Entrevista finalizada. Processando insights...' };
+        return { success: true, message: 'Entrevista finalizada e insights processados.' };
     }
 
     async extractStructuredData(participantId: string) {

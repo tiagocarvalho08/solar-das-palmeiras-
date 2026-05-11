@@ -25,6 +25,7 @@ export const InterviewChat: React.FC = () => {
     const [inputValue, setInputValue] = useState('');
     const [loading, setLoading] = useState(false);
     const [isTyping, setIsTyping] = useState(false);
+    const [isProcessingSummary, setIsProcessingSummary] = useState(false);
     const [showAuthModal, setShowAuthModal] = useState(false);
     const [modalMode, setModalMode] = useState<'register' | 'edit'>('register');
     const [isRegistered, setIsRegistered] = useState(false);
@@ -144,7 +145,7 @@ export const InterviewChat: React.FC = () => {
     const handleCompleteInterview = async () => {
         if (!participant || !window.confirm('Deseja realmente finalizar a entrevista e gerar os insights?')) return;
         
-        setLoading(true);
+        setIsProcessingSummary(true);
         try {
             await aiAssessmentApi.completeInterview(participant.id);
             toast.success('Entrevista finalizada com sucesso!');
@@ -153,7 +154,7 @@ export const InterviewChat: React.FC = () => {
         } catch (error) {
             toast.error('Erro ao finalizar entrevista.');
         } finally {
-            setLoading(false);
+            setIsProcessingSummary(false);
         }
     };
 
@@ -178,6 +179,27 @@ export const InterviewChat: React.FC = () => {
             {/* Background Effects */}
             <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-teal-900/40 blur-[120px] pointer-events-none animate-pulse"></div>
             <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-indigo-900/30 blur-[150px] pointer-events-none animate-pulse"></div>
+
+            {/* Processing Overlay */}
+            {isProcessingSummary && (
+                <div className="absolute inset-0 z-[100] flex flex-col items-center justify-center bg-slate-900/90 backdrop-blur-2xl">
+                    <div className="relative mb-8">
+                        <div className="w-24 h-24 rounded-full border-4 border-teal-500/20 border-t-teal-500 animate-spin"></div>
+                        <div className="absolute inset-0 flex items-center justify-center">
+                            <i className="fa-solid fa-brain text-teal-400 text-3xl animate-pulse"></i>
+                        </div>
+                    </div>
+                    <h2 className="text-2xl font-bold text-white mb-2">Gerando Diagnóstico...</h2>
+                    <p className="text-slate-400 text-center max-w-xs">
+                        Nossa IA está analisando sua entrevista para extrair os melhores insights operacionais.
+                    </p>
+                    <div className="mt-8 flex gap-1">
+                        <div className="w-2 h-2 rounded-full bg-teal-500 animate-bounce [animation-delay:-0.3s]"></div>
+                        <div className="w-2 h-2 rounded-full bg-teal-500 animate-bounce [animation-delay:-0.15s]"></div>
+                        <div className="w-2 h-2 rounded-full bg-teal-500 animate-bounce"></div>
+                    </div>
+                </div>
+            )}
 
             <main className="w-full max-w-4xl h-[95vh] flex flex-col relative z-10 bg-slate-900/70 backdrop-blur-xl border border-white/10 md:rounded-3xl shadow-2xl overflow-hidden">
                 {/* Header */}
@@ -204,7 +226,7 @@ export const InterviewChat: React.FC = () => {
                         <div className="flex items-center gap-2">
                             <button 
                                 onClick={handleCompleteInterview} 
-                                disabled={loading || isTyping}
+                                disabled={loading || isTyping || isProcessingSummary}
                                 className="hidden md:flex items-center gap-2 px-4 py-2 bg-emerald-600/20 hover:bg-emerald-600 text-emerald-400 hover:text-white border border-emerald-500/50 rounded-xl text-xs font-bold transition-all disabled:opacity-50"
                             >
                                 <i className="fa-solid fa-check-double"></i> CONCLUIR ENTREVISTA
@@ -402,8 +424,19 @@ export const InterviewChat: React.FC = () => {
                         ) : (
                             <>
                                 <div className="text-center mb-6">
-                                    <div className="w-20 h-20 rounded-full bg-teal-500/20 border-2 border-teal-500/50 flex items-center justify-center text-teal-400 font-bold text-3xl uppercase mx-auto mb-4 shadow-lg shadow-teal-500/10">
-                                        {(formData.name || participant?.name || 'U').charAt(0)}
+                                    <div className="mb-6 flex justify-center">
+                                        <img 
+                                            src="/assets/ai-assessment/logo-client.png" 
+                                            alt="Logo" 
+                                            className="h-16 w-auto object-contain"
+                                            onError={(e) => {
+                                                e.currentTarget.style.display = 'none';
+                                                const container = e.currentTarget.parentElement;
+                                                if (container) {
+                                                    container.innerHTML = '<div class="w-16 h-16 rounded-full bg-teal-500/20 border-2 border-teal-500/50 flex items-center justify-center text-teal-400 font-bold text-2xl uppercase mx-auto">U</div>';
+                                                }
+                                            }}
+                                        />
                                     </div>
                                     <h2 className="text-2xl font-bold text-white leading-tight">
                                         {modalMode === 'register' ? 'Acesso à Avaliação' : 'Seu Perfil'}
