@@ -83,15 +83,6 @@ export function ConfigurationDetail() {
                                     control={control}
                                     render={({ field }) => {
                                         switch (item.type) {
-                                            case 'boolean':
-                                                return (
-                                                    <Toggle
-                                                        label={t(item.labelI18nKey)}
-                                                        description={item.descriptionI18nKey ? t(item.descriptionI18nKey) : undefined}
-                                                        checked={!!field.value}
-                                                        onChange={field.onChange}
-                                                    />
-                                                );
                                             case 'textarea':
                                                 return (
                                                     <TextArea
@@ -99,6 +90,15 @@ export function ConfigurationDetail() {
                                                         description={item.descriptionI18nKey ? t(item.descriptionI18nKey) : undefined}
                                                         {...field}
                                                         rows={6}
+                                                    />
+                                                );
+                                            case 'boolean':
+                                                return (
+                                                    <Toggle
+                                                        label={t(item.labelI18nKey)}
+                                                        description={item.descriptionI18nKey ? t(item.descriptionI18nKey) : undefined}
+                                                        checked={!!field.value}
+                                                        onChange={field.onChange}
                                                     />
                                                 );
                                             case 'text':
