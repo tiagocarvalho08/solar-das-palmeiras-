@@ -1,0 +1,43 @@
+{
+    "id": "b2c3d4e5-f6a7-4890-abcd-ef1234567890",
+    "key": "ai_assessment",
+    "version": "1.0.0",
+    "name": "AI Assessment",
+    "description": "Módulo de entrevista técnica automatizada utilizando Inteligência Artificial.",
+    "menuItems": [],
+    "apis": [
+        {
+            "name": "AI Assessment Public API",
+            "description": "API para registro e condução de entrevistas públicas.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/ai-assessment",
+            "status": "ativa",
+            "permissions": {
+                "description": "Endpoints públicos para a condução de entrevistas."
+            }
+        }
+    ],
+    "dependencies": [
+        {
+            "id": "c5982845-f0d5-430c-99d9-69317929424e",
+            "name": "Gestão de Usuários"
+        },
+        {
+            "id": "e4f5g6h7-i8j9-4890-abcd-ef1234567890",
+            "name": "Configuração"
+        }
+    ],
+    "releaseNotes": [
+        {
+            "version": "1.0.0",
+            "notes": [
+                "Lançamento inicial do módulo de entrevistas IA.",
+                "Integração com OpenAI para condução de chat dinâmico.",
+                "Sistema de registro público via token por e-mail.",
+                "Design premium responsivo."
+            ]
+        }
+    ]
+}

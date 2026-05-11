@@ -1,4 +1,4 @@
-export type ConfigType = 'boolean' | 'date' | 'color' | 'email' | 'money' | 'text' | 'number' | 'select' | 'multiselect' | 'password';
+export type ConfigType = 'boolean' | 'date' | 'color' | 'email' | 'money' | 'text' | 'number' | 'select' | 'multiselect' | 'password' | 'textarea';
 
 export interface ConfigItem {
     key: string;

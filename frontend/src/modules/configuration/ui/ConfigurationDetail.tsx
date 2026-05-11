@@ -12,6 +12,7 @@ import { MoneyInput } from "../../../core/ui/MoneyInput";
 import { Select } from "../../../core/ui/Select";
 import { ColorPicker } from "../../../core/ui/ColorPicker";
 import { MultiSelect } from "../../../core/ui/MultiSelect";
+import { TextArea } from "../../../core/ui/TextArea";
 import clsx from "clsx";
 
 export function ConfigurationDetail() {
@@ -89,6 +90,15 @@ export function ConfigurationDetail() {
                                                         description={item.descriptionI18nKey ? t(item.descriptionI18nKey) : undefined}
                                                         checked={!!field.value}
                                                         onChange={field.onChange}
+                                                    />
+                                                );
+                                            case 'textarea':
+                                                return (
+                                                    <TextArea
+                                                        label={t(item.labelI18nKey)}
+                                                        description={item.descriptionI18nKey ? t(item.descriptionI18nKey) : undefined}
+                                                        {...field}
+                                                        rows={6}
                                                     />
                                                 );
                                             case 'text':
