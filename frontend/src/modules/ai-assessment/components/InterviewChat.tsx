@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useMask } from '@react-input/mask';
 import { aiAssessmentApi } from '../api/aiAssessmentApi';
 import { MarkdownViewer } from '../../../core/ui/MarkdownViewer';
@@ -15,6 +15,7 @@ interface Message {
 
 export const InterviewChat: React.FC = () => {
     const [searchParams] = useSearchParams();
+    const navigate = useNavigate();
     const token = searchParams.get('token');
     const phoneMaskRef = useMask({ mask: '(__) _____-____', replacement: { _: /\d/ } });
 
@@ -140,6 +141,22 @@ export const InterviewChat: React.FC = () => {
         }
     };
 
+    const handleCompleteInterview = async () => {
+        if (!participant || !window.confirm('Deseja realmente finalizar a entrevista e gerar os insights?')) return;
+        
+        setLoading(true);
+        try {
+            await aiAssessmentApi.completeInterview(participant.id);
+            toast.success('Entrevista finalizada com sucesso!');
+            // Redirecionar para a tela de resumo imersiva
+            navigate(`/assessment/summary/${participant.id}?token=${token}`);
+        } catch (error) {
+            toast.error('Erro ao finalizar entrevista.');
+        } finally {
+            setLoading(false);
+        }
+    };
+
     const openEditProfile = () => {
         setFormData({
             name: participant.name,
@@ -184,15 +201,24 @@ export const InterviewChat: React.FC = () => {
                     </div>
                     
                     {participant && (
-                        <button onClick={openEditProfile} className="flex items-center gap-3 hover:bg-white/5 p-2 rounded-xl transition-colors group">
-                            <div className="text-right hidden sm:block">
-                                <p className="text-sm font-medium text-white group-hover:text-teal-400">{participant.name}</p>
-                                <p className="text-[10px] text-slate-400 uppercase tracking-wider">{participant.role || 'Candidato'}</p>
-                            </div>
-                            <div className="w-9 h-9 rounded-full bg-teal-500/20 border border-teal-500/50 flex items-center justify-center text-teal-400 font-bold text-sm uppercase">
-                                {participant.name.charAt(0)}
-                            </div>
-                        </button>
+                        <div className="flex items-center gap-2">
+                            <button 
+                                onClick={handleCompleteInterview} 
+                                disabled={loading || isTyping}
+                                className="hidden md:flex items-center gap-2 px-4 py-2 bg-emerald-600/20 hover:bg-emerald-600 text-emerald-400 hover:text-white border border-emerald-500/50 rounded-xl text-xs font-bold transition-all disabled:opacity-50"
+                            >
+                                <i className="fa-solid fa-check-double"></i> CONCLUIR ENTREVISTA
+                            </button>
+                            <button onClick={openEditProfile} className="flex items-center gap-3 hover:bg-white/5 p-2 rounded-xl transition-colors group">
+                                <div className="text-right hidden sm:block">
+                                    <p className="text-sm font-medium text-white group-hover:text-teal-400">{participant.name}</p>
+                                    <p className="text-[10px] text-slate-400 uppercase tracking-wider">{participant.role || 'Candidato'}</p>
+                                </div>
+                                <div className="w-9 h-9 rounded-full bg-teal-500/20 border border-teal-500/50 flex items-center justify-center text-teal-400 font-bold text-sm uppercase">
+                                    {participant.name.charAt(0)}
+                                </div>
+                            </button>
+                        </div>
                     )}
                 </header>
 

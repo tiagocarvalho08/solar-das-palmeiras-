@@ -4,13 +4,34 @@ import { AiAssessmentController } from './ai-assessment.controller';
 import { AiAssessmentService } from './ai-assessment.service';
 import { AiAssessmentParticipant } from './entities/ai-assessment-participant.entity';
 import { AiAssessmentMessage } from './entities/ai-assessment-message.entity';
+import { AiAssessmentInterview } from './entities/ai-assessment-interview.entity';
+import { AiAssessmentProcess } from './entities/ai-assessment-process.entity';
+import { AiAssessmentPain } from './entities/ai-assessment-pain.entity';
+import { AiAssessmentAreaFriction } from './entities/ai-assessment-friction.entity';
+import { AiAssessmentSystem } from './entities/ai-assessment-system.entity';
+import { AiAssessmentActivity } from './entities/ai-assessment-activity.entity';
+import { AiAssessmentAiOpportunity } from './entities/ai-assessment-opportunity.entity';
+import { AiAssessmentMaturity } from './entities/ai-assessment-maturity.entity';
+import { AiAssessmentInsight } from './entities/ai-assessment-insight.entity';
 import { EmailModule } from '../email/email.module';
 import { ConfigurationModule } from '../configuration/configuration.module';
 import { ConfigurationService } from '../configuration/configuration.service';
 
 @Module({
     imports: [
-        TypeOrmModule.forFeature([AiAssessmentParticipant, AiAssessmentMessage]),
+        TypeOrmModule.forFeature([
+            AiAssessmentParticipant,
+            AiAssessmentMessage,
+            AiAssessmentInterview,
+            AiAssessmentProcess,
+            AiAssessmentPain,
+            AiAssessmentAreaFriction,
+            AiAssessmentSystem,
+            AiAssessmentActivity,
+            AiAssessmentAiOpportunity,
+            AiAssessmentMaturity,
+            AiAssessmentInsight
+        ]),
         EmailModule,
         ConfigurationModule
     ],

@@ -2,6 +2,9 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
+### 🔄 Changelog Recente (2026-05-11)
+* **AI Assessment UI:** Lançamento do Dashboard de Insights Operacionais com layout imersivo (menu-free). Implementada interface premium com glassmorphism para visualização de indicadores (Sobrecarga, Retrabalho, Dependência e Maturidade IA) e matriz de projetos prioritários extraídos semânticamente.
+
 ### 🔄 Changelog Recente (2026-04-28)
 * **Core (Módulo de E-mail):** Adicionadas chaves de tradução no frontend (`pt`/`en`) para as novas configurações de Throttling (limites diários e minutos).
 

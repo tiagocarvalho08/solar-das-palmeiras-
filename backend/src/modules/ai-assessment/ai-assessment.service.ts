@@ -8,6 +8,16 @@ import * as path from 'path';
 
 import { AiAssessmentParticipant } from './entities/ai-assessment-participant.entity';
 import { AiAssessmentMessage } from './entities/ai-assessment-message.entity';
+import { AiAssessmentInterview } from './entities/ai-assessment-interview.entity';
+import { AiAssessmentProcess } from './entities/ai-assessment-process.entity';
+import { AiAssessmentPain } from './entities/ai-assessment-pain.entity';
+import { AiAssessmentAreaFriction } from './entities/ai-assessment-friction.entity';
+import { AiAssessmentSystem } from './entities/ai-assessment-system.entity';
+import { AiAssessmentActivity } from './entities/ai-assessment-activity.entity';
+import { AiAssessmentAiOpportunity } from './entities/ai-assessment-opportunity.entity';
+import { AiAssessmentMaturity } from './entities/ai-assessment-maturity.entity';
+import { AiAssessmentInsight } from './entities/ai-assessment-insight.entity';
+
 import { RegisterParticipantDto } from './dto/register-participant.dto';
 import { EmailService } from '../email/email.service';
 import { ConfigurationService } from '../configuration/configuration.service';
@@ -21,6 +31,24 @@ export class AiAssessmentService {
         private readonly participantRepository: Repository<AiAssessmentParticipant>,
         @InjectRepository(AiAssessmentMessage)
         private readonly messageRepository: Repository<AiAssessmentMessage>,
+        @InjectRepository(AiAssessmentInterview)
+        private readonly interviewRepository: Repository<AiAssessmentInterview>,
+        @InjectRepository(AiAssessmentProcess)
+        private readonly processRepository: Repository<AiAssessmentProcess>,
+        @InjectRepository(AiAssessmentPain)
+        private readonly painRepository: Repository<AiAssessmentPain>,
+        @InjectRepository(AiAssessmentAreaFriction)
+        private readonly frictionRepository: Repository<AiAssessmentAreaFriction>,
+        @InjectRepository(AiAssessmentSystem)
+        private readonly systemRepository: Repository<AiAssessmentSystem>,
+        @InjectRepository(AiAssessmentActivity)
+        private readonly activityRepository: Repository<AiAssessmentActivity>,
+        @InjectRepository(AiAssessmentAiOpportunity)
+        private readonly opportunityRepository: Repository<AiAssessmentAiOpportunity>,
+        @InjectRepository(AiAssessmentMaturity)
+        private readonly maturityRepository: Repository<AiAssessmentMaturity>,
+        @InjectRepository(AiAssessmentInsight)
+        private readonly insightRepository: Repository<AiAssessmentInsight>,
         private readonly emailService: EmailService,
         private readonly configService: ConfigurationService,
     ) { }
@@ -203,5 +231,167 @@ export class AiAssessmentService {
         }
 
         return parsedResult;
+    }
+
+    async completeInterview(participantId: string) {
+        this.logger.log(`Finalizando entrevista para o participante ${participantId}`);
+        
+        // Marcar como finalizado no cabeçalho ou criar o cabeçalho se não existir
+        let interview = await this.interviewRepository.findOne({ where: { participant_id: participantId } });
+        
+        if (!interview) {
+            const participant = await this.participantRepository.findOne({ where: { id: participantId } });
+            interview = this.interviewRepository.create({
+                participant_id: participantId,
+                started_at: new Date(),
+                interviewee_name: participant?.name,
+                role: participant?.role,
+                department: participant?.department,
+                status: 'completed'
+            });
+        } else {
+            interview.status = 'completed';
+            interview.finished_at = new Date();
+        }
+        
+        await this.interviewRepository.save(interview);
+
+        // Disparar extração em background (assíncrono)
+        this.extractStructuredData(participantId).catch(err => {
+            this.logger.error(`Erro na extração assíncrona para ${participantId}: ${err.message}`);
+        });
+
+        return { success: true, message: 'Entrevista finalizada. Processando insights...' };
+    }
+
+    async extractStructuredData(participantId: string) {
+        const participant = await this.participantRepository.findOne({ where: { id: participantId } });
+        const interview = await this.interviewRepository.findOne({ where: { participant_id: participantId } });
+        
+        if (!participant || !interview) return;
+
+        const history = await this.messageRepository.find({
+            where: { participantId },
+            order: { createdAt: 'ASC' }
+        });
+
+        const transcript = history.map(m => `${m.role.toUpperCase()}: ${m.content}`).join('\n\n');
+
+        // Configuração OpenAI
+        let apiKey = await this.configService.getValue('ai_assessment', 'openai_api_key');
+        if (!apiKey) apiKey = await this.configService.getValue('kanban', 'openai_api_key');
+        if (!apiKey) apiKey = process.env.OPENAI_API_KEY;
+
+        const model = await this.configService.getValue('ai_assessment', 'openai_model') || 'gpt-4o';
+        const baseUrl = await this.configService.getValue('ai_assessment', 'openai_base_url') || 'https://api.openai.com/v1';
+
+        // Carregar prompt de extração
+        let extractionPrompt = '';
+        try {
+            const promptPath = path.join(process.cwd(), 'dist', 'modules', 'ai-assessment', 'extraction-prompt.md');
+            const fallbackPath = path.join(__dirname, 'extraction-prompt.md');
+            const finalPath = fs.existsSync(promptPath) ? promptPath : fallbackPath;
+            extractionPrompt = fs.readFileSync(finalPath, 'utf-8');
+        } catch (e) {
+            this.logger.error('Erro ao ler extraction-prompt.md', e.message);
+            return;
+        }
+
+        try {
+            const response = await axios.post(
+                `${baseUrl}/chat/completions`,
+                {
+                    model,
+                    messages: [
+                        { role: 'system', content: extractionPrompt },
+                        { role: 'user', content: `Aqui está a transcrição da entrevista:\n\n${transcript}` }
+                    ],
+                    response_format: { type: "json_object" }
+                },
+                { headers: { 'Authorization': `Bearer ${apiKey}` } }
+            );
+
+            const data = JSON.parse(response.data.choices[0].message.content);
+
+            // Persistir dados estruturados
+            await this.saveStructuredData(interview.id, data);
+            
+            interview.status = 'analyzed';
+            interview.executive_summary = data.interview.executive_summary;
+            interview.general_sentiment = data.interview.general_sentiment;
+            interview.overload_index = data.interview.overload_index;
+            interview.rework_index = data.interview.rework_index;
+            interview.dependency_index = data.interview.dependency_index;
+            interview.ai_maturity_index = data.interview.ai_maturity_index;
+            
+            await this.interviewRepository.save(interview);
+            this.logger.log(`Extração concluída com sucesso para ${participantId}`);
+        } catch (error) {
+            this.logger.error('Erro ao extrair dados com OpenAI', error.message);
+        }
+    }
+
+    private async saveStructuredData(interviewId: string, data: any) {
+        // Limpar dados anteriores se houver (para permitir re-processamento)
+        await this.processRepository.delete({ interview_id: interviewId });
+        await this.painRepository.delete({ interview_id: interviewId });
+        await this.frictionRepository.delete({ interview_id: interviewId });
+        await this.systemRepository.delete({ interview_id: interviewId });
+        await this.activityRepository.delete({ interview_id: interviewId });
+        await this.opportunityRepository.delete({ interview_id: interviewId });
+        await this.maturityRepository.delete({ interview_id: interviewId });
+        await this.insightRepository.delete({ interview_id: interviewId });
+
+        // Inserir novos dados
+        if (data.processes) {
+            await this.processRepository.save(data.processes.map(p => ({ ...p, interview_id: interviewId })));
+        }
+        if (data.pains) {
+            await this.painRepository.save(data.pains.map(p => ({ ...p, interview_id: interviewId })));
+        }
+        if (data.frictions) {
+            await this.frictionRepository.save(data.frictions.map(f => ({ ...f, interview_id: interviewId })));
+        }
+        if (data.systems) {
+            await this.systemRepository.save(data.systems.map(s => ({ ...s, interview_id: interviewId })));
+        }
+        if (data.activities) {
+            await this.activityRepository.save(data.activities.map(a => ({ ...a, interview_id: interviewId })));
+        }
+        if (data.opportunities) {
+            await this.opportunityRepository.save(data.opportunities.map(o => ({ ...o, interview_id: interviewId })));
+        }
+        if (data.maturity) {
+            await this.maturityRepository.save({ ...data.maturity, interview_id: interviewId });
+        }
+        if (data.insights) {
+            await this.insightRepository.save(data.insights.map(i => ({ ...i, interview_id: interviewId })));
+        }
+    }
+
+    async getInterviewSummary(participantId: string) {
+        const interview = await this.interviewRepository.findOne({ where: { participant_id: participantId } });
+        if (!interview) throw new NotFoundException('Resumo não encontrado.');
+
+        const processes = await this.processRepository.find({ where: { interview_id: interview.id } });
+        const pains = await this.painRepository.find({ where: { interview_id: interview.id } });
+        const frictions = await this.frictionRepository.find({ where: { interview_id: interview.id } });
+        const systems = await this.systemRepository.find({ where: { interview_id: interview.id } });
+        const activities = await this.activityRepository.find({ where: { interview_id: interview.id } });
+        const opportunities = await this.opportunityRepository.find({ where: { interview_id: interview.id } });
+        const maturity = await this.maturityRepository.findOne({ where: { interview_id: interview.id } });
+        const insights = await this.insightRepository.find({ where: { interview_id: interview.id } });
+
+        return {
+            interview,
+            processes,
+            pains,
+            frictions,
+            systems,
+            activities,
+            opportunities,
+            maturity,
+            insights
+        };
     }
 }

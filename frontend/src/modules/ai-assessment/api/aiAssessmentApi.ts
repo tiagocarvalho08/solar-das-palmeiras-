@@ -19,4 +19,12 @@ export const aiAssessmentApi = {
         const response = await axios.post(`${API_BASE_URL}/ai-assessment/interview/${participantId}/chat`, { message });
         return response.data;
     },
+    completeInterview: async (participantId: string) => {
+        const response = await axios.post(`${API_BASE_URL}/ai-assessment/interview/${participantId}/complete`);
+        return response.data;
+    },
+    getSummary: async (participantId: string) => {
+        const response = await axios.get(`${API_BASE_URL}/ai-assessment/interview/${participantId}/summary`);
+        return response.data;
+    }
 };

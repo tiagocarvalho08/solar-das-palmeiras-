@@ -17,6 +17,7 @@ import DumontPage from './modules/dumont/pages/DumontPage';
 import { SalesPilotModule } from './modules/salespilot/SalesPilotModule';
 import modulesConfig from './modules.config.json';
 import { InterviewChat } from './modules/ai-assessment/components/InterviewChat';
+import { InterviewSummary } from './modules/ai-assessment/components/InterviewSummary';
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { isAuthenticated, loading } = useAuth();
@@ -63,6 +64,7 @@ function App() {
                 <Route path="/blog" element={<BlogPublicPage />} />
                 <Route path="/blog/:slug" element={<BlogPublicPage />} />
                 <Route path="/assessment/interview" element={<InterviewChat />} />
+                <Route path="/assessment/summary/:id" element={<InterviewSummary />} />
 
                 {/* 3. Dashboard Protegido (Só aparece se NÃO for domínio de Landing Page) */}
                 {!isLandingPageDomain && (

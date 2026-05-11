@@ -32,4 +32,16 @@ export class AiAssessmentController {
         if (!message) throw new HttpException('Mensagem é obrigatória', HttpStatus.BAD_REQUEST);
         return this.aiAssessmentService.chatInteraction(id, message);
     }
+
+    @Public()
+    @Post('interview/:id/complete')
+    async complete(@Param('id') id: string) {
+        return this.aiAssessmentService.completeInterview(id);
+    }
+
+    @Public()
+    @Get('interview/:id/summary')
+    async getSummary(@Param('id') id: string) {
+        return this.aiAssessmentService.getInterviewSummary(id);
+    }
 }
