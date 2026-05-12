@@ -3,9 +3,12 @@ export interface DashboardKpisDto {
   totalAreas: number;
   totalPains: number;
   totalOpportunities: number;
-  priorityOpportunities: number;
+  quickWins: number;
   averageMaturity: number;
   averageFriction: number;
+  estimatedTotalROI: number;
+  estimatedHoursSaved: number;
+  maturityStage: string;
 }
 
 export interface OpportunityMatrixItemDto {
@@ -15,6 +18,7 @@ export interface OpportunityMatrixItemDto {
   potentialReturn: number;
   complexity: number;
   impact: 'HIGH' | 'MEDIUM' | 'LOW';
+  quadrant: string;
 }
 
 export interface AreaFrictionDto {
@@ -27,6 +31,7 @@ export interface AreaFrictionDto {
 export interface MaturityDimensionDto {
   dimension: string;
   score: number;
+  weight: number;
 }
 
 export interface OperationalJourneyStepDto {

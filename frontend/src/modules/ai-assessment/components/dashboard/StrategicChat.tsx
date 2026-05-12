@@ -70,7 +70,7 @@ export const StrategicChat: React.FC<StrategicChatProps> = ({ isFixed = false })
                     <h3 className="text-lg font-bold font-outfit text-white">IA Consultiva Estratégica</h3>
                     <p className="text-[10px] text-emerald-400 font-bold uppercase tracking-widest flex items-center gap-1.5 mt-1">
                         <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
-                        Contexto de Dados Ativo
+                        Frameworks McKinsey/Gartner Ativos
                     </p>
                 </div>
                 {!isFixed && (

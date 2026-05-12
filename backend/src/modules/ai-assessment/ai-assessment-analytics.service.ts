@@ -17,6 +17,41 @@ import { AiAssessmentMessage } from './entities/ai-assessment-message.entity';
 import { DashboardDataDto, DashboardKpisDto, OpportunityMatrixItemDto, AreaFrictionDto, MaturityDimensionDto } from './dto/dashboard-data.dto';
 import { ConfigurationService } from '../configuration/configuration.service';
 
+/**
+ * Pesos das dimensões de maturidade conforme modelo integrado
+ * McKinsey/Gartner/Deloitte (§1.8 da documentação de frameworks)
+ */
+const MATURITY_DIMENSIONS = [
+    { field: 'strategy_leadership', label: 'Estratégia & Liderança', weight: 0.20 },
+    { field: 'data_readiness', label: 'Dados', weight: 0.20 },
+    { field: 'technology_platform', label: 'Tecnologia & Plataforma', weight: 0.15 },
+    { field: 'people_culture', label: 'Pessoas & Cultura', weight: 0.15 },
+    { field: 'processes_operations', label: 'Processos & Operações', weight: 0.10 },
+    { field: 'governance_responsible_ai', label: 'Governança & IA Responsável', weight: 0.10 },
+    { field: 'use_case_portfolio', label: 'Portfólio & Valor Capturado', weight: 0.10 },
+];
+
+/**
+ * Estágios de maturidade Gartner (§1.5)
+ */
+function getMaturityStage(score: number): string {
+    if (score >= 80) return 'Transformational';
+    if (score >= 60) return 'Systemic';
+    if (score >= 40) return 'Operational';
+    if (score >= 20) return 'Active';
+    return 'Awareness';
+}
+
+/**
+ * Classifica oportunidade em quadrante da Matriz Impacto × Viabilidade (§5.1)
+ */
+function classifyQuadrant(impact: number, complexity: number): string {
+    if (impact >= 3 && complexity <= 3) return 'quick_win';
+    if (impact >= 3 && complexity > 3) return 'aposta_estrategica';
+    if (impact < 3 && complexity <= 3) return 'incremental';
+    return 'baixa_prioridade';
+}
+
 @Injectable()
 export class AiAssessmentAnalyticsService {
     private readonly logger = new Logger(AiAssessmentAnalyticsService.name);
@@ -42,7 +77,7 @@ export class AiAssessmentAnalyticsService {
     ) { }
 
     async getDashboardData(): Promise<DashboardDataDto> {
-        this.logger.log('Gerando dados analíticos para o Dashboard Executivo');
+        this.logger.log('Gerando dados analíticos para o Dashboard Executivo v2');
 
         const [interviews, count] = await this.interviewRepository.findAndCount({
             where: { status: 'analyzed' }
@@ -118,16 +153,40 @@ export class AiAssessmentAnalyticsService {
 
         const painsCount = await this.painRepository.count();
         const oppsCount = await this.opportunityRepository.count();
-        const priorityOpps = await this.opportunityRepository.count({ where: { priority: 'alta' } });
+
+        // Quick Wins: alto impacto (>=3) E baixa complexidade (<=3)
+        const quickWins = await this.opportunityRepository.createQueryBuilder('o')
+            .where('o.estimated_impact >= :minImpact', { minImpact: 3 })
+            .andWhere('o.execution_complexity <= :maxComplexity', { maxComplexity: 3 })
+            .getCount();
+
+        // ROI total estimado (soma de estimated_financial_gain)
+        const roiResult = await this.opportunityRepository.createQueryBuilder('o')
+            .select('COALESCE(SUM(o.estimated_financial_gain), 0)', 'totalROI')
+            .getRawOne();
+
+        // Horas salvas total (soma de monthly_hours_saving)
+        const hoursResult = await this.opportunityRepository.createQueryBuilder('o')
+            .select('COALESCE(SUM(o.monthly_hours_saving), 0)', 'totalHours')
+            .getRawOne();
+
+        // Score ponderado de maturidade (média ponderada das 7 dimensões)
+        const avgMaturityScore = parseFloat(stats.avgMaturity || 0);
+        // Converter escala 0-10 para 0-100 (*10)
+        const maturityPercent = Math.round(avgMaturityScore * 10);
+        const maturityStage = getMaturityStage(maturityPercent);
 
         return {
             totalInterviews: interviewCount,
             totalAreas: areas.length,
             totalPains: painsCount,
             totalOpportunities: oppsCount,
-            priorityOpportunities: priorityOpps,
-            averageMaturity: parseFloat(stats.avgMaturity || 0).toFixed(1) as any,
-            averageFriction: parseFloat(stats.avgFriction || 0).toFixed(1) as any,
+            quickWins,
+            averageMaturity: parseFloat(avgMaturityScore.toFixed(1)),
+            averageFriction: parseFloat(parseFloat(stats.avgFriction || 0).toFixed(1)),
+            estimatedTotalROI: parseFloat(parseFloat(roiResult.totalROI).toFixed(2)),
+            estimatedHoursSaved: parseFloat(parseFloat(hoursResult.totalHours).toFixed(0)),
+            maturityStage,
         };
     }
 
@@ -137,14 +196,18 @@ export class AiAssessmentAnalyticsService {
             take: 50
         });
 
-        return opps.map(o => ({
-            id: o.id,
-            title: o.title,
-            area: o.interview?.department || 'N/A',
-            potentialReturn: o.estimated_impact,
-            complexity: o.execution_complexity,
-            impact: o.priority === 'alta' ? 'HIGH' : o.priority === 'media' ? 'MEDIUM' : 'LOW'
-        }));
+        return opps.map(o => {
+            const quadrant = classifyQuadrant(o.estimated_impact, o.execution_complexity);
+            return {
+                id: o.id,
+                title: o.title,
+                area: o.interview?.department || 'N/A',
+                potentialReturn: o.estimated_impact,
+                complexity: o.execution_complexity,
+                impact: o.priority === 'alta' ? 'HIGH' : o.priority === 'media' ? 'MEDIUM' : 'LOW',
+                quadrant,
+            };
+        });
     }
 
     private async generateFrictionMap(): Promise<AreaFrictionDto[]> {
@@ -165,22 +228,19 @@ export class AiAssessmentAnalyticsService {
     }
 
     private async generateMaturityDimensions(): Promise<MaturityDimensionDto[]> {
-        const dimensions = [
-            { field: 'structured_data', label: 'Dados Estruturados' },
-            { field: 'systems_integration', label: 'Integração de Sistemas' },
-            { field: 'process_standardization', label: 'Padronização' },
-            { field: 'cultural_openness', label: 'Cultura e Abertura' }
-        ];
-
         const results: MaturityDimensionDto[] = [];
-        for (const dim of dimensions) {
+
+        for (const dim of MATURITY_DIMENSIONS) {
             const stats = await this.maturityRepository.createQueryBuilder('m')
                 .select(`AVG(m.${dim.field})`, 'avg')
                 .getRawOne();
-            
+
+            // Escala 0-10 → 0-100 (multiplicar por 10, não 20)
+            const rawAvg = parseFloat(stats.avg || 0);
             results.push({
                 dimension: dim.label,
-                score: Math.round(parseFloat(stats.avg || 0) * 20) // Convert 0-5 to 0-100
+                score: Math.round(rawAvg * 10),
+                weight: dim.weight,
             });
         }
 
@@ -274,7 +334,18 @@ export class AiAssessmentAnalyticsService {
 
     private getEmptyDashboard(): DashboardDataDto {
         return {
-            kpis: { totalInterviews: 0, totalAreas: 0, totalPains: 0, totalOpportunities: 0, priorityOpportunities: 0, averageMaturity: 0, averageFriction: 0 },
+            kpis: {
+                totalInterviews: 0,
+                totalAreas: 0,
+                totalPains: 0,
+                totalOpportunities: 0,
+                quickWins: 0,
+                averageMaturity: 0,
+                averageFriction: 0,
+                estimatedTotalROI: 0,
+                estimatedHoursSaved: 0,
+                maturityStage: 'Awareness',
+            },
             matrix: [],
             friction: [],
             maturity: [],

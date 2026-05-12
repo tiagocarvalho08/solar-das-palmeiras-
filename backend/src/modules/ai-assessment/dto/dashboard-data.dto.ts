@@ -14,13 +14,22 @@ export class DashboardKpisDto {
   totalOpportunities: number;
 
   @IsNumber()
-  priorityOpportunities: number;
+  quickWins: number;
 
   @IsNumber()
   averageMaturity: number;
 
   @IsNumber()
   averageFriction: number;
+
+  @IsNumber()
+  estimatedTotalROI: number;
+
+  @IsNumber()
+  estimatedHoursSaved: number;
+
+  @IsString()
+  maturityStage: string;
 }
 
 export class OpportunityMatrixItemDto {
@@ -34,13 +43,16 @@ export class OpportunityMatrixItemDto {
   area: string;
 
   @IsNumber()
-  potentialReturn: number; // 0-100
+  potentialReturn: number;
 
   @IsNumber()
-  complexity: number; // 0-100
+  complexity: number;
 
   @IsString()
   impact: string;
+
+  @IsString()
+  quadrant: string;
 }
 
 export class AreaFrictionDto {
@@ -63,6 +75,9 @@ export class MaturityDimensionDto {
 
   @IsNumber()
   score: number;
+
+  @IsNumber()
+  weight: number;
 }
 
 export class OperationalJourneyStepDto {

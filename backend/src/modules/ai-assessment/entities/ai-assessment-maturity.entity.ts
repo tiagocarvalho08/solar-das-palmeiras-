@@ -11,24 +11,33 @@ export class AiAssessmentMaturity extends BaseEntity {
     @JoinColumn({ name: 'interview_id' })
     interview: AiAssessmentInterview;
 
-    @Column({ type: 'int', default: 0 })
-    current_ai_usage: number;
+    // --- 7 Dimensões de Maturidade (Modelo Integrado McKinsey/Gartner/Deloitte) ---
 
+    /** Visão de IA, sponsorship C-level, alinhamento com objetivos, ROI tracking (Peso: 20%) */
     @Column({ type: 'int', default: 0 })
-    structured_data: number;
+    strategy_leadership: number;
 
+    /** Qualidade, disponibilidade, arquitetura, governança de dados, data products (Peso: 20%) */
     @Column({ type: 'int', default: 0 })
-    systems_integration: number;
+    data_readiness: number;
 
+    /** Cloud, MLOps/LLMOps, APIs, segurança, plataforma de IA reutilizável (Peso: 15%) */
     @Column({ type: 'int', default: 0 })
-    process_standardization: number;
+    technology_platform: number;
 
+    /** Talento técnico, AI literacy, change management, pods/squads (Peso: 15%) */
     @Column({ type: 'int', default: 0 })
-    cultural_openness: number;
+    people_culture: number;
 
+    /** Redesenho end-to-end, assetização, scaling de pilotos, value tracking (Peso: 10%) */
     @Column({ type: 'int', default: 0 })
-    governance: number;
+    processes_operations: number;
 
+    /** Políticas, accountability, riscos, LGPD, explicabilidade, shadow AI (Peso: 10%) */
     @Column({ type: 'int', default: 0 })
-    existing_automation: number;
+    governance_responsible_ai: number;
+
+    /** Nº de use cases em produção, maturidade, % receita/operação impactada (Peso: 10%) */
+    @Column({ type: 'int', default: 0 })
+    use_case_portfolio: number;
 }

@@ -32,6 +32,7 @@ export class AiAssessmentController {
         return this.aiAssessmentService.updateParticipant(id, dto);
     }
 
+    @Public()
     @Post('interview/:id/chat')
     async sendChat(@Param('id') id: string, @Body('message') message: string) {
         if (!message) throw new HttpException('Mensagem é obrigatória', HttpStatus.BAD_REQUEST);
