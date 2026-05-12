@@ -1,0 +1,103 @@
+import { IsArray, IsBoolean, IsNumber, IsObject, IsString } from 'class-validator';
+
+export class DashboardKpisDto {
+  @IsNumber()
+  totalInterviews: number;
+
+  @IsNumber()
+  totalAreas: number;
+
+  @IsNumber()
+  totalPains: number;
+
+  @IsNumber()
+  totalOpportunities: number;
+
+  @IsNumber()
+  priorityOpportunities: number;
+
+  @IsNumber()
+  averageMaturity: number;
+
+  @IsNumber()
+  averageFriction: number;
+}
+
+export class OpportunityMatrixItemDto {
+  @IsString()
+  id: string;
+
+  @IsString()
+  title: string;
+
+  @IsString()
+  area: string;
+
+  @IsNumber()
+  potentialReturn: number; // 0-100
+
+  @IsNumber()
+  complexity: number; // 0-100
+
+  @IsString()
+  impact: string;
+}
+
+export class AreaFrictionDto {
+  @IsString()
+  sourceArea: string;
+
+  @IsString()
+  targetArea: string;
+
+  @IsNumber()
+  intensity: number;
+
+  @IsString()
+  level: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
+}
+
+export class MaturityDimensionDto {
+  @IsString()
+  dimension: string;
+
+  @IsNumber()
+  score: number;
+}
+
+export class OperationalJourneyStepDto {
+  @IsString()
+  stepName: string;
+
+  @IsString()
+  description: string;
+
+  @IsString()
+  painPoints: string[];
+
+  @IsBoolean()
+  hasAiPotential: boolean;
+
+  @IsString()
+  aiBenefit?: string;
+}
+
+export class DashboardDataDto {
+  @IsObject()
+  kpis: DashboardKpisDto;
+
+  @IsArray()
+  matrix: OpportunityMatrixItemDto[];
+
+  @IsArray()
+  friction: AreaFrictionDto[];
+
+  @IsArray()
+  maturity: MaturityDimensionDto[];
+
+  @IsArray()
+  journeys: {
+    processName: string;
+    steps: OperationalJourneyStepDto[];
+  }[];
+}

@@ -2,6 +2,7 @@ import { Module, OnModuleInit } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AiAssessmentController } from './ai-assessment.controller';
 import { AiAssessmentService } from './ai-assessment.service';
+import { AiAssessmentAnalyticsService } from './ai-assessment-analytics.service';
 import { AiAssessmentParticipant } from './entities/ai-assessment-participant.entity';
 import { AiAssessmentMessage } from './entities/ai-assessment-message.entity';
 import { AiAssessmentInterview } from './entities/ai-assessment-interview.entity';
@@ -36,8 +37,8 @@ import { ConfigurationService } from '../configuration/configuration.service';
         ConfigurationModule
     ],
     controllers: [AiAssessmentController],
-    providers: [AiAssessmentService],
-    exports: [AiAssessmentService]
+    providers: [AiAssessmentService, AiAssessmentAnalyticsService],
+    exports: [AiAssessmentService, AiAssessmentAnalyticsService]
 })
 export class AiAssessmentModule implements OnModuleInit {
     constructor(private readonly configService: ConfigurationService) { }
@@ -75,6 +76,20 @@ export class AiAssessmentModule implements OnModuleInit {
                     type: 'textarea',
                     labelI18nKey: 'ai_assessment:config.openai_system_prompt',
                     descriptionI18nKey: 'ai_assessment:config.openai_system_prompt_desc',
+                    scope: 'GLOBAL'
+                },
+                {
+                    key: 'openai_extraction_prompt',
+                    type: 'textarea',
+                    labelI18nKey: 'ai_assessment:config.openai_extraction_prompt',
+                    descriptionI18nKey: 'ai_assessment:config.openai_extraction_prompt_desc',
+                    scope: 'GLOBAL'
+                },
+                {
+                    key: 'openai_strategic_prompt',
+                    type: 'textarea',
+                    labelI18nKey: 'ai_assessment:config.openai_strategic_prompt',
+                    descriptionI18nKey: 'ai_assessment:config.openai_strategic_prompt_desc',
                     scope: 'GLOBAL'
                 }
             ]

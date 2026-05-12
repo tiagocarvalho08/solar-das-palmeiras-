@@ -2,11 +2,16 @@ import { Controller, Post, Get, Put, Body, Query, Param, HttpException, HttpStat
 import { AiAssessmentService } from './ai-assessment.service';
 import { RegisterParticipantDto } from './dto/register-participant.dto';
 import { Public } from '../auth/public.decorator';
+import { RequirePermissions } from '../../common/decorators/require-permissions.decorator';
+import { AiAssessmentAnalyticsService } from './ai-assessment-analytics.service';
+import { DashboardDataDto } from './dto/dashboard-data.dto';
 
-@Public()
 @Controller('ai-assessment')
 export class AiAssessmentController {
-    constructor(private readonly aiAssessmentService: AiAssessmentService) { }
+    constructor(
+        private readonly aiAssessmentService: AiAssessmentService,
+        private readonly analyticsService: AiAssessmentAnalyticsService
+    ) { }
 
     @Public()
     @Post('register')
@@ -43,5 +48,33 @@ export class AiAssessmentController {
     @Get('interview/:id/summary')
     async getSummary(@Param('id') id: string) {
         return this.aiAssessmentService.getInterviewSummary(id);
+    }
+
+    // --- ENDPOINTS ANALÍTICOS (EXECUTIVOS) ---
+
+    @RequirePermissions('ai_assessment.executive_view')
+    @Get('analytics/dashboard')
+    async getDashboard() {
+        return this.analyticsService.getDashboardData();
+    }
+
+    @RequirePermissions('ai_assessment.executive_view')
+    @Get('analytics/audit')
+    async getAudit(@Query('search') search: string, @Query('page') page: number) {
+        return this.analyticsService.getAuditInterviews(search, page);
+    }
+
+    @RequirePermissions('ai_assessment.executive_view')
+    @Get('analytics/interview/:id/messages')
+    async getInterviewMessages(@Param('id') id: string) {
+        return this.analyticsService.getInterviewMessages(id);
+    }
+
+    @RequirePermissions('ai_assessment.executive_view')
+    @Post('analytics/chat')
+    async strategicChat(@Body('question') question: string) {
+        if (!question) throw new HttpException('Pergunta é obrigatória', HttpStatus.BAD_REQUEST);
+        const data = await this.analyticsService.getDashboardData();
+        return this.analyticsService.getStrategicChatResponse(question, data);
     }
 }

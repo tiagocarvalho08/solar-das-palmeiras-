@@ -287,16 +287,19 @@ export class AiAssessmentService {
         const model = await this.configService.getValue('ai_assessment', 'openai_model') || 'gpt-4o';
         const baseUrl = await this.configService.getValue('ai_assessment', 'openai_base_url') || 'https://api.openai.com/v1';
 
-        // Carregar prompt de extração
-        let extractionPrompt = '';
-        try {
-            const promptPath = path.join(process.cwd(), 'dist', 'modules', 'ai-assessment', 'extraction-prompt.md');
-            const fallbackPath = path.join(__dirname, 'extraction-prompt.md');
-            const finalPath = fs.existsSync(promptPath) ? promptPath : fallbackPath;
-            extractionPrompt = fs.readFileSync(finalPath, 'utf-8');
-        } catch (e) {
-            this.logger.error('Erro ao ler extraction-prompt.md', e.message);
-            return;
+        // Carregar prompt de extração (Prioridade: Banco de Dados > Arquivo)
+        let extractionPrompt = await this.configService.getValue('ai_assessment', 'openai_extraction_prompt');
+        
+        if (!extractionPrompt) {
+            try {
+                const promptPath = path.join(process.cwd(), 'dist', 'modules', 'ai-assessment', 'extraction-prompt.md');
+                const fallbackPath = path.join(__dirname, 'extraction-prompt.md');
+                const finalPath = fs.existsSync(promptPath) ? promptPath : fallbackPath;
+                extractionPrompt = fs.readFileSync(finalPath, 'utf-8');
+            } catch (e) {
+                this.logger.error('Erro ao ler extraction-prompt.md', e.message);
+                return;
+            }
         }
 
         try {

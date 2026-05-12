@@ -18,6 +18,7 @@ import { SalesPilotModule } from './modules/salespilot/SalesPilotModule';
 import modulesConfig from './modules.config.json';
 import { InterviewChat } from './modules/ai-assessment/components/InterviewChat';
 import { InterviewSummary } from './modules/ai-assessment/components/InterviewSummary';
+import { AiAssessmentDashboard } from './modules/ai-assessment/components/AiAssessmentDashboard';
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { isAuthenticated, loading } = useAuth();
@@ -73,6 +74,7 @@ function App() {
                         {coreRoutes}
                         {clientRoutes}
                       </Route>
+                      <Route path="/assessment/dashboard" element={<ProtectedRoute><AiAssessmentDashboard /></ProtectedRoute>} />
                       {/* Rota Full-Screen (Sem Layout Padrão) */}
                       {modulesConfig.modules.DumontModule && (
                         <Route path="/dumont" element={<ProtectedRoute><DumontPage /></ProtectedRoute>} />
