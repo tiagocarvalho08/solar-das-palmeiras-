@@ -25,6 +25,9 @@
 
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
+### 🔄 Changelog Recente (2026-05-11)
+* **AI Assessment:** Implementação do motor de extração assíncrona. Ao finalizar uma entrevista, o `AiAssessmentService` orquestra a chamada para a OpenAI utilizando um prompt estruturado (`extraction-prompt.md`) e persiste os insights em 9 entidades relacionadas (Interviews, Processes, Pains, Frictions, Systems, Activities, Opportunities, Maturity, Insights).
+
 ### 🔄 Changelog Recente (2026-04-28)
 * **Core (Módulo de E-mail):** Integração completa com `BackgroundJobsModule` para execução assíncrona. Adicionado mecanismo de Throttling dinâmico para limite diário e por minuto.
 

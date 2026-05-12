@@ -3,6 +3,16 @@ import { NavLink } from 'react-router-dom';
 import * as Icons from 'lucide-react';
 import { clsx } from 'clsx';
 import { useTheme } from '../theme/ThemeContext';
+import modulesConfig from '../../modules.config.json';
+
+const modulePathMap: Record<string, string> = {
+    '/admin/salespilot': 'SalesPilotModule',
+    '/kanban': 'KanbanModule',
+    '/blog': 'BlogModule',
+    '/portal': 'PortalModule',
+    '/dumont': 'DumontModule',
+    '/settings': 'CustomizationModule'
+};
 
 interface SidebarProps {
     isOpen: boolean;
@@ -37,7 +47,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
             )}
         >
             <nav className="p-4 space-y-2 text-sm"> {/* text-sm added for cleaner look with more items */}
-                {settings.menuItems.map((item) => {
+                {Array.isArray(settings?.menuItems) && settings.menuItems.filter(item => {
+                    const moduleName = Object.entries(modulePathMap).find(([path]) => item.path.startsWith(path))?.[1];
+                    if (moduleName && modulesConfig.modules[moduleName as keyof typeof modulesConfig.modules] === false) {
+                        return false;
+                    }
+                    return true;
+                }).map((item) => {
                     const Icon = getIcon(item.icon);
 
                     return (

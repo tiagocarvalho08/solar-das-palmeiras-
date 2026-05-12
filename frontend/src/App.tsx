@@ -14,6 +14,11 @@ import { useInactivity } from './core/hooks/useInactivity';
 import { coreRoutes } from './modules/CoreRoutes';
 import { clientRoutes } from './modules/ClientRoutes';
 import DumontPage from './modules/dumont/pages/DumontPage';
+import { SalesPilotModule } from './modules/salespilot/SalesPilotModule';
+import modulesConfig from './modules.config.json';
+import { InterviewChat } from './modules/ai-assessment/components/InterviewChat';
+import { InterviewSummary } from './modules/ai-assessment/components/InterviewSummary';
+import { AiAssessmentDashboard } from './modules/ai-assessment/components/AiAssessmentDashboard';
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { isAuthenticated, loading } = useAuth();
@@ -59,18 +64,26 @@ function App() {
                 <Route path="/p/:slug" element={<PortalRenderer />} />
                 <Route path="/blog" element={<BlogPublicPage />} />
                 <Route path="/blog/:slug" element={<BlogPublicPage />} />
+                <Route path="/assessment/interview" element={<InterviewChat />} />
+                <Route path="/assessment/summary/:id" element={<InterviewSummary />} />
 
                 {/* 3. Dashboard Protegido (Só aparece se NÃO for domínio de Landing Page) */}
                 {!isLandingPageDomain && (
-                  <>
-                    <Route path="/" element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
-                      {coreRoutes}
-                      {clientRoutes}
-                    </Route>
-                    {/* Rota Full-Screen (Sem Layout Padrão) */}
-                    <Route path="/dumont" element={<ProtectedRoute><DumontPage /></ProtectedRoute>} />
-                    <Route path="*" element={<Navigate to="/" replace />} />
-                  </>
+                    <>
+                      <Route path="/" element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
+                        {coreRoutes}
+                        {clientRoutes}
+                      </Route>
+                      <Route path="/assessment/dashboard" element={<ProtectedRoute><AiAssessmentDashboard /></ProtectedRoute>} />
+                      {/* Rota Full-Screen (Sem Layout Padrão) */}
+                      {modulesConfig.modules.DumontModule && (
+                        <Route path="/dumont" element={<ProtectedRoute><DumontPage /></ProtectedRoute>} />
+                      )}
+                      {modulesConfig.modules.SalesPilotModule && (
+                        <Route path="/admin/salespilot/*" element={<ProtectedRoute><SalesPilotModule /></ProtectedRoute>} />
+                      )}
+                      <Route path="*" element={<Navigate to="/" replace />} />
+                    </>
                 )}
 
                 {/* 4. Fallback Global */}

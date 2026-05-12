@@ -1,0 +1,55 @@
+{
+    "id": "e8a9f3b2-d1c4-428a-8a9a-b4d5e6f7a8b9",
+    "key": "salespilot",
+    "version": "1.0.0",
+    "name": "SalesPilot Copilot",
+    "description": "Gestão inteligente de leads, campanhas automatizadas via IA e dashboard de vendas.",
+    "menuItems": [
+        {
+            "id": "e8a9f3b2-d1c4-428a-8a9a-b4d5e6f7a8b1",
+            "title": "SalesPilot",
+            "icon": "Zap",
+            "route": "/admin/salespilot",
+            "permissions": {
+                "GET": "salespilot_view",
+                "description": "Permite visualizar o dashboard e leads do SalesPilot."
+            },
+            "key": "admin-salespilot"
+        }
+    ],
+    "apis": [
+        {
+            "name": "SalesPilot API",
+            "description": "API para gestão de leads e campanhas de IA.",
+            "type": "interna",
+            "environment": "dev",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/salespilot",
+            "status": "ativa",
+            "permissions": {
+                "GET": "salespilot_view",
+                "POST": "salespilot_create",
+                "PUT": "salespilot_edit",
+                "DELETE": "salespilot_delete"
+            }
+        }
+    ],
+    "dependencies": [
+        { "id": "c5982845-f0d5-430c-99d9-69317929424e", "name": "Gestão de Usuários" },
+        { "id": "123e4567-e89b-12d3-a456-426614174000", "name": "Auditoria" },
+        { "id": "d0eebc99-9c0b-4ef8-bb6d-6bb9bd380d01", "name": "Dumont AI" },
+        { "id": "2e3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d", "name": "Configuração" }
+    ],
+    "releaseNotes": [
+        {
+            "version": "1.0.0",
+            "notes": [
+                "Lançamento inicial do módulo SalesPilot",
+                "Gestão de Leads e Timeline Unificada",
+                "Dashboard inteligente (O Cérebro) com sugestões de IA",
+                "Integração com Dumont Assistant para refinamento de mensagens"
+            ]
+        }
+    ]
+}

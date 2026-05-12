@@ -284,7 +284,17 @@ Se preferir rodar os serviços individualmente:
     ```
 
 
-## 🔄 Changelog Recente (2026-04-28)
+## 🔄 Changelog Recente (2026-05-11)
+* **AI Assessment:** Implementada a camada de persistência estruturada com extração automática via IA. Ao concluir uma entrevista, o sistema agora processa a conversa via LLM (OpenAI) e popula 9 entidades operacionais (Interviews, Processes, Pains, Frictions, Systems, Activities, Opportunities, Maturity, Insights). 
+* **AI Assessment UI:** Lançamento do Dashboard de Insights Operacionais com layout imersivo fullscreen (menu-free), visualização de maturidade IA, matriz de oportunidades priorizadas e mapeamento de fricções interdepartamentais.
+
+## 🔄 Changelog Recente (2026-04-30)
+* **Core (SalesPilot):** Lançamento do módulo de Gestão de Leads com Inteligência Artificial. Implementada Timeline Unificada de comunicações (WhatsApp/E-mail), Dashboard inteligente ("O Cérebro") com sugestões de IA para vendedores e integração nativa com o **Dumont Assistant** para refinamento iterativo de mensagens. O módulo segue rigorosamente as diretrizes de governança e isolamento modular.
+
+### 🔄 Changelog Recente (2026-05-11)
+* **AI Assessment:** Implementação do motor de extração assíncrona. Ao finalizar uma entrevista, o `AiAssessmentService` orquestra a chamada para a OpenAI utilizando um prompt estruturado (`extraction-prompt.md`) e persiste os insights em 9 entidades relacionadas (Interviews, Processes, Pains, Frictions, Systems, Activities, Opportunities, Maturity, Insights).
+
+### 🔄 Changelog Recente (2026-04-28)
 * **Core (Módulo de E-mail):** Migração completa do envio de e-mails para Background Jobs. Implementado sistema de Throttling robusto com configurações dinâmicas de limite diário (`max_emails_per_day`), limite por minuto (`max_emails_per_minute`), intervalo mínimo entre envios (`send_interval_ms`) e controle de ativação global. Fallback automático salvando e-mails com falha em caso de inatividade.
 
 ## 🔄 Changelog Recente (2026-04-23)
