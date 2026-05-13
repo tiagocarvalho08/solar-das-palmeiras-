@@ -178,11 +178,11 @@ export const AiAssessmentDashboard: React.FC = () => {
                                     const barColor = dim.score >= 60 ? '#6366f1' : dim.score >= 30 ? '#f59e0b' : '#f43f5e';
                                     return (
                                         <div key={idx}>
-                                            <div className="flex justify-between items-center text-[10px] font-bold mb-2 uppercase tracking-widest text-white">
-                                                <span>{dim.dimension}</span>
+                                            <div className="flex justify-between items-center text-[10px] font-bold mb-2 uppercase tracking-widest">
+                                                <span className="text-white">{dim.dimension || 'Dimensão Indefinida'}</span>
                                                 <div className="flex gap-1.5 items-center">
                                                     <span className="weight-tag">{Math.round(dim.weight * 100)}%</span>
-                                                    <span>{dim.score}%</span>
+                                                    <span className="text-white">{dim.score}%</span>
                                                 </div>
                                             </div>
                                             <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">

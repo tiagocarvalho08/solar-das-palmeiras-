@@ -76,6 +76,31 @@ export class AiAssessmentAnalyticsService {
         private readonly configService: ConfigurationService,
     ) { }
 
+    private cachedManuals: { kpi: string, frameworks: string } | null = null;
+
+    private async getManuals(): Promise<{ kpi: string, frameworks: string }> {
+        if (this.cachedManuals) return this.cachedManuals;
+
+        const loadFile = (fileName: string) => {
+            try {
+                const p = path.join(process.cwd(), 'dist', 'modules', 'ai-assessment', 'prompts', fileName);
+                const fallback = path.join(__dirname, 'prompts', fileName);
+                const finalPath = fs.existsSync(p) ? p : fallback;
+                return fs.readFileSync(finalPath, 'utf-8');
+            } catch (e) {
+                this.logger.error(`Erro ao carregar ${fileName}`, e.message);
+                return '';
+            }
+        };
+
+        this.cachedManuals = {
+            kpi: loadFile('kpi-manual.md'),
+            frameworks: loadFile('ai-maturity-frameworks.md')
+        };
+
+        return this.cachedManuals;
+    }
+
     async getDashboardData(): Promise<DashboardDataDto> {
         this.logger.log('Gerando dados analíticos para o Dashboard Executivo v2');
 
@@ -293,8 +318,8 @@ export class AiAssessmentAnalyticsService {
         
         if (!strategicPrompt) {
             try {
-                const promptPath = path.join(process.cwd(), 'dist', 'modules', 'ai-assessment', 'strategic-prompt.md');
-                const fallbackPath = path.join(__dirname, 'strategic-prompt.md');
+                const promptPath = path.join(process.cwd(), 'dist', 'modules', 'ai-assessment', 'prompts', 'strategic-prompt.md');
+                const fallbackPath = path.join(__dirname, 'prompts', 'strategic-prompt.md');
                 const finalPath = fs.existsSync(promptPath) ? promptPath : fallbackPath;
                 strategicPrompt = fs.readFileSync(finalPath, 'utf-8');
             } catch (e) {
@@ -303,7 +328,17 @@ export class AiAssessmentAnalyticsService {
             }
         }
 
-        const systemPrompt = strategicPrompt.replace('{{dashboardData}}', JSON.stringify(dashboardData, null, 2));
+        const manuals = await this.getManuals();
+        
+        let systemPrompt = strategicPrompt
+            .replace('{{dashboardData}}', JSON.stringify(dashboardData, null, 2))
+            .replace('{{kpiManual}}', manuals.kpi)
+            .replace('{{frameworksManual}}', manuals.frameworks);
+
+        // Se o prompt original não tinha os placeholders, vamos anexar no início para garantir o contexto
+        if (!strategicPrompt.includes('{{kpiManual}}')) {
+            systemPrompt = `# MANUAIS DE REFERÊNCIA\n\n${manuals.kpi}\n\n${manuals.frameworks}\n\n${systemPrompt}`;
+        }
 
         try {
             const response = await axios.post(

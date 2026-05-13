@@ -21,6 +21,7 @@
         "BackgroundJobsModule": true,
         "BlogModule": false,
         "DumontModule": true,
-        "SalesPilotModule": true
+        "SalesPilotModule": true,
+        "LearningModule": true
     }
 }

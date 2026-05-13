@@ -61,6 +61,8 @@ import { Campaign } from './salespilot/entities/campaign.entity';
 import { CampaignStep } from './salespilot/entities/campaign-step.entity';
 import { Task as SalesPilotTask } from './salespilot/entities/task.entity';
 import { LeadCampaign } from './salespilot/entities/lead-campaign.entity';
+import { LearningModule } from './learning/learning.module';
+
 
 // Lógica de Orquestração Dinâmica
 let modulesConfig: any = { modules: {} };
@@ -100,7 +102,9 @@ const ALL_CORE_MODULES: { name: string, module: any, entities: any[] }[] = [
     { name: 'BlogModule', module: BlogModule, entities: [BlogPost, BlogSetting] },
     { name: 'DumontModule', module: DumontModule, entities: [DumontWorkflow, DumontStep, DumontStepExecution, DumontChatMessage] },
     { name: 'SalesPilotModule', module: SalesPilotModule, entities: [Lead, Interaction, Campaign, CampaignStep, SalesPilotTask, LeadCampaign] },
+    { name: 'LearningModule', module: LearningModule, entities: [] },
 ];
+
 
 export const CORE_MODULES = ALL_CORE_MODULES
     .filter(m => isEnabled(m.name))
