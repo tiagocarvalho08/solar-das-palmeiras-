@@ -171,7 +171,7 @@ export const InterviewSummary: React.FC = () => {
                                 ].map((m, idx) => (
                                     <div key={idx} className="w-full">
                                         <div className="flex justify-between text-xs font-bold mb-2">
-                                            <span className="text-slate-400 uppercase tracking-tighter">{m.label}</span>
+                                            <span className="text-white uppercase tracking-tighter">{m.label}</span>
                                             <span className="text-white">{m.value * 10}%</span>
                                         </div>
                                         <div className="h-2 w-full bg-slate-800 rounded-full overflow-hidden">
