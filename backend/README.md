@@ -25,6 +25,9 @@
 
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
+### 🔄 Changelog Recente (2026-05-12)
+* **Learning:** Lançamento do módulo de treinamento imersivo. Interface full-screen, trilha de produtividade com 14 vídeos, sistema de gamificação (badges), avaliações e persistência de progresso local (React). Preparado esqueleto de backend para futura integração de persistência em banco.
+
 ### 🔄 Changelog Recente (2026-05-11)
 * **AI Assessment:** Implementação do motor de extração assíncrona. Ao finalizar uma entrevista, o `AiAssessmentService` orquestra a chamada para a OpenAI utilizando um prompt estruturado (`extraction-prompt.md`) e persiste os insights em 9 entidades relacionadas (Interviews, Processes, Pains, Frictions, Systems, Activities, Opportunities, Maturity, Insights).
 
