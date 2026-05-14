@@ -8,12 +8,16 @@ interface AudioRecorderProps {
     onTranscriptionComplete: (text: string) => void;
     onStart?: () => void;
     uploadEndpoint: string;
+    stopLabel?: string;
+    stopIcon?: React.ReactNode;
 }
 
 export const AudioRecorder: React.FC<AudioRecorderProps> = ({
     onTranscriptionComplete,
     onStart,
-    uploadEndpoint
+    uploadEndpoint,
+    stopLabel = 'Parar',
+    stopIcon = <Square size={14} fill="currentColor" />
 }) => {
     const {
         isRecording,
@@ -96,11 +100,11 @@ export const AudioRecorder: React.FC<AudioRecorderProps> = ({
                     </button>
                     <Button 
                         size="sm" 
-                        variant="danger" 
+                        variant={stopLabel === 'Enviar' ? 'primary' : 'danger'}
                         onClick={stopRecording}
-                        icon={<Square size={14} fill="currentColor" />}
+                        icon={stopIcon}
                     >
-                        Parar
+                        {stopLabel}
                     </Button>
                 </div>
 
