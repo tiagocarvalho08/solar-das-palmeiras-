@@ -3,12 +3,14 @@ import { twMerge } from 'tailwind-merge';
 
 interface TextAreaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
     label?: string;
+    description?: string;
     error?: string;
 }
 
 export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(({
     className,
     label,
+    description,
     error,
     style,
     ...props
@@ -19,6 +21,9 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(({
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                     {label}
                 </label>
+            )}
+            {description && (
+                <p className="text-sm text-gray-500 mb-2">{description}</p>
             )}
             <textarea
                 ref={ref}

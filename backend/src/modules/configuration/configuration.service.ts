@@ -6,7 +6,7 @@ import { ConfigurationValue } from './configuration-value.entity';
 
 export interface ConfigItem {
     key: string;
-    type: 'boolean' | 'date' | 'color' | 'email' | 'money' | 'text' | 'number' | 'select' | 'multiselect' | 'password';
+    type: 'boolean' | 'date' | 'color' | 'email' | 'money' | 'text' | 'number' | 'select' | 'multiselect' | 'password' | 'textarea';
     labelI18nKey: string;
     descriptionI18nKey?: string;
     defaultValue?: string;
