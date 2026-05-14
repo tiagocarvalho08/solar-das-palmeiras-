@@ -284,6 +284,11 @@ Se preferir rodar os serviços individualmente:
     ```
 
 
+## 🔄 Changelog Recente (2026-05-14)
+* **AI Assessment:** Integração profunda da Base de Conhecimento Organizacional (`organization_knowledge_base.md`) no motor de entrevista, permitindo que a IA conduza diálogos com contexto operacional completo da empresa.
+* **AI Assessment:** Implementada personalização dinâmica de contexto utilizando metadados do participante (Nome, Cargo, Área), eliminando redundâncias na entrevista e aumentando o engajamento através de saudações personalizadas.
+* **AI Assessment:** Otimização arquitetural para **OpenAI Prompt Caching** e migração para o modelo **gpt-4o-mini** como padrão, garantindo suporte a volumes massivos de tokens (200k+ TPM) e redução drástica de latência.
+
 ## 🔄 Changelog Recente (2026-05-11)
 * **AI Assessment:** Implementada a camada de persistência estruturada com extração automática via IA. Ao concluir uma entrevista, o sistema agora processa a conversa via LLM (OpenAI) e popula 9 entidades operacionais (Interviews, Processes, Pains, Frictions, Systems, Activities, Opportunities, Maturity, Insights). 
 * **AI Assessment UI:** Lançamento do Dashboard de Insights Operacionais com layout imersivo fullscreen (menu-free), visualização de maturidade IA, matriz de oportunidades priorizadas e mapeamento de fricções interdepartamentais.

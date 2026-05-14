@@ -13,6 +13,7 @@ Seguindo o padrão de isolamento de artefatos de IA, todos os prompts e manuais 
 **Arquivos Atuais:**
 *   `prompt.md`: Orquestração da conversa em tempo real (Chatbot).
 *   `extraction-prompt.md`: Motor de extração semântica para conversão de transcrição em dados JSON.
+*   `organization_knowledge_base.md`: Base de conhecimento completa da empresa para contextualização profunda do entrevistador.
 *   `strategic-prompt.md`: Consultor estratégico para análise de dashboard.
 *   `kpi-manual.md`: Racional detalhado dos 5 Pilares de Evidência para cada dimensão de maturidade.
 
@@ -31,9 +32,12 @@ Toda extração gera logs que permitem ao usuário clicar em um KPI e visualizar
 
 ### 4. Otimização e Performance (OpenAI Prompt Caching)
 Como o módulo utiliza prompts extensos e manuais de referência (KPIs e Frameworks) que são enviados em todas as requisições estratégicas, o sistema é desenhado para maximizar o **Prompt Caching** da OpenAI:
-*   **Prefixos Estáticos**: Mantemos os manuais (`{{kpiManual}}`, `{{frameworksManual}}`) obrigatoriamente no **início** do system prompt.
+*   **Prefixos Estáticos**: Mantemos a base de conhecimento (`organization_knowledge_base.md`) e os manuais (`{{kpiManual}}`, `{{frameworksManual}}`) obrigatoriamente no **início** do system prompt.
 *   **Por que no início?**: O sistema de cache da OpenAI (`Prompt Caching`) funciona exclusivamente de forma sequencial a partir do primeiro token. Se houver qualquer variação no início da mensagem (como dados dinâmicos do dashboard), o cache é totalmente invalidado para todo o conteúdo que viria depois. Mantendo os manuais extensos como prefixo fixo, garantimos o reaproveitamento máximo.
 *   **Benefício**: Redução de custos em até 50% (tokens de cache são mais baratos) e resposta até 80% mais rápida (cache hits não exigem re-processamento).
+
+### 5. Personalização e Contexto
+O sistema agora injeta dinamicamente os dados do entrevistado (`{{name}}`, `{{role}}`, `{{department}}`) no prompt, instruindo a IA a realizar uma abordagem personalizada e evitar perguntas redundantes sobre a identidade do usuário.
 
 ---
 
