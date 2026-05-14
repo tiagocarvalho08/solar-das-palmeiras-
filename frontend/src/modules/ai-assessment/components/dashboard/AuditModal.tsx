@@ -168,16 +168,28 @@ export const AuditModal: React.FC<AuditModalProps> = ({ isOpen, title, onClose }
                             </button>
                         </div>
                         <div className="flex-grow overflow-y-auto p-8 space-y-6 custom-scrollbar bg-slate-900/20">
-                            {viewMessages.data.map((msg, mIdx) => (
-                                <div key={mIdx} className={`flex gap-4 ${msg.role === 'ai' ? '' : 'flex-row-reverse'}`}>
-                                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 text-[10px] font-bold ${msg.role === 'ai' ? 'bg-indigo-600 text-white' : 'bg-slate-700 text-white'}`}>
-                                        {msg.role === 'ai' ? 'IA' : 'USER'}
+                            {viewMessages.data.map((msg, mIdx) => {
+                                let displayContent = msg.content;
+                                if (msg.role === 'ai') {
+                                    try {
+                                        const parsed = JSON.parse(msg.content);
+                                        displayContent = parsed.message || msg.content;
+                                    } catch (e) {
+                                        displayContent = msg.content;
+                                    }
+                                }
+
+                                return (
+                                    <div key={mIdx} className={`flex gap-4 ${msg.role === 'ai' ? '' : 'flex-row-reverse'}`}>
+                                        <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 text-[10px] font-bold ${msg.role === 'ai' ? 'bg-indigo-600 text-white' : 'bg-slate-700 text-white'}`}>
+                                            {msg.role === 'ai' ? 'IA' : 'USER'}
+                                        </div>
+                                        <div className={`max-w-[80%] p-4 rounded-2xl text-sm leading-relaxed ${msg.role === 'ai' ? 'bg-slate-800/80 text-slate-300 border border-slate-700 rounded-tl-none shadow-sm' : 'bg-indigo-600/90 text-white shadow-lg shadow-indigo-600/10 rounded-tr-none'}`}>
+                                            {displayContent}
+                                        </div>
                                     </div>
-                                    <div className={`max-w-[80%] p-4 rounded-2xl text-sm leading-relaxed ${msg.role === 'ai' ? 'bg-slate-800/80 text-slate-300 border border-slate-700 rounded-tl-none shadow-sm' : 'bg-indigo-600/90 text-white shadow-lg shadow-indigo-600/10 rounded-tr-none'}`}>
-                                        {msg.content}
-                                    </div>
-                                </div>
-                            ))}
+                                );
+                            })}
                         </div>
                     </div>
                 )}

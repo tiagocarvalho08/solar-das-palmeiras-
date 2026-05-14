@@ -62,6 +62,18 @@ import { CampaignStep } from './salespilot/entities/campaign-step.entity';
 import { Task as SalesPilotTask } from './salespilot/entities/task.entity';
 import { LeadCampaign } from './salespilot/entities/lead-campaign.entity';
 import { LearningModule } from './learning/learning.module';
+import { AiAssessmentModule } from './ai-assessment/ai-assessment.module';
+import { AiAssessmentParticipant } from './ai-assessment/entities/ai-assessment-participant.entity';
+import { AiAssessmentMessage } from './ai-assessment/entities/ai-assessment-message.entity';
+import { AiAssessmentInterview } from './ai-assessment/entities/ai-assessment-interview.entity';
+import { AiAssessmentProcess } from './ai-assessment/entities/ai-assessment-process.entity';
+import { AiAssessmentPain } from './ai-assessment/entities/ai-assessment-pain.entity';
+import { AiAssessmentAreaFriction } from './ai-assessment/entities/ai-assessment-friction.entity';
+import { AiAssessmentSystem } from './ai-assessment/entities/ai-assessment-system.entity';
+import { AiAssessmentActivity } from './ai-assessment/entities/ai-assessment-activity.entity';
+import { AiAssessmentAiOpportunity } from './ai-assessment/entities/ai-assessment-opportunity.entity';
+import { AiAssessmentMaturity } from './ai-assessment/entities/ai-assessment-maturity.entity';
+import { AiAssessmentInsight } from './ai-assessment/entities/ai-assessment-insight.entity';
 
 
 // Lógica de Orquestração Dinâmica
@@ -103,6 +115,23 @@ const ALL_CORE_MODULES: { name: string, module: any, entities: any[] }[] = [
     { name: 'DumontModule', module: DumontModule, entities: [DumontWorkflow, DumontStep, DumontStepExecution, DumontChatMessage] },
     { name: 'SalesPilotModule', module: SalesPilotModule, entities: [Lead, Interaction, Campaign, CampaignStep, SalesPilotTask, LeadCampaign] },
     { name: 'LearningModule', module: LearningModule, entities: [] },
+    { 
+        name: 'AiAssessmentModule', 
+        module: AiAssessmentModule, 
+        entities: [
+            AiAssessmentParticipant, 
+            AiAssessmentMessage, 
+            AiAssessmentInterview, 
+            AiAssessmentProcess, 
+            AiAssessmentPain, 
+            AiAssessmentAreaFriction, 
+            AiAssessmentSystem, 
+            AiAssessmentActivity, 
+            AiAssessmentAiOpportunity, 
+            AiAssessmentMaturity, 
+            AiAssessmentInsight
+        ] 
+    },
 ];
 
 

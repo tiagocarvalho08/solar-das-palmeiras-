@@ -18,6 +18,8 @@ import { EmailModule } from '../email/email.module';
 import { ConfigurationModule } from '../configuration/configuration.module';
 import { ConfigurationService } from '../configuration/configuration.service';
 
+import { AiAssessmentAudioService } from './ai-assessment-audio.service';
+
 @Module({
     imports: [
         TypeOrmModule.forFeature([
@@ -37,8 +39,8 @@ import { ConfigurationService } from '../configuration/configuration.service';
         ConfigurationModule
     ],
     controllers: [AiAssessmentController],
-    providers: [AiAssessmentService, AiAssessmentAnalyticsService],
-    exports: [AiAssessmentService, AiAssessmentAnalyticsService]
+    providers: [AiAssessmentService, AiAssessmentAnalyticsService, AiAssessmentAudioService],
+    exports: [AiAssessmentService, AiAssessmentAnalyticsService, AiAssessmentAudioService]
 })
 export class AiAssessmentModule implements OnModuleInit {
     constructor(private readonly configService: ConfigurationService) { }

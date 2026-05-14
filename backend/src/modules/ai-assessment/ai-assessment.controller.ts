@@ -1,17 +1,29 @@
-import { Controller, Post, Get, Put, Body, Query, Param, HttpException, HttpStatus } from '@nestjs/common';
+import { Controller, Post, Get, Put, Body, Query, Param, HttpException, HttpStatus, UseInterceptors, UploadedFile } from '@nestjs/common';
 import { AiAssessmentService } from './ai-assessment.service';
 import { RegisterParticipantDto } from './dto/register-participant.dto';
 import { Public } from '../auth/public.decorator';
 import { RequirePermissions } from '../../common/decorators/require-permissions.decorator';
 import { AiAssessmentAnalyticsService } from './ai-assessment-analytics.service';
 import { DashboardDataDto } from './dto/dashboard-data.dto';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { AiAssessmentAudioService } from './ai-assessment-audio.service';
 
 @Controller('ai-assessment')
 export class AiAssessmentController {
     constructor(
         private readonly aiAssessmentService: AiAssessmentService,
-        private readonly analyticsService: AiAssessmentAnalyticsService
+        private readonly analyticsService: AiAssessmentAnalyticsService,
+        private readonly audioService: AiAssessmentAudioService
     ) { }
+
+    @Public()
+    @Post('audio-to-text')
+    @UseInterceptors(FileInterceptor('file'))
+    async audioToText(@UploadedFile() file: Express.Multer.File) {
+        if (!file) throw new HttpException('Arquivo de áudio é obrigatório', HttpStatus.BAD_REQUEST);
+        const text = await this.audioService.transcribeAudio(file);
+        return { text };
+    }
 
     @Public()
     @Post('register')

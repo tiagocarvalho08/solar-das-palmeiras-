@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { useMask } from '@react-input/mask';
+import { Bot, SendHorizontal } from 'lucide-react';
 import { aiAssessmentApi } from '../api/aiAssessmentApi';
-import { MarkdownViewer } from '../../../core/ui/MarkdownViewer';
+import { MarkdownViewer, AudioRecorder } from '../../../core/ui';
 import { toast } from 'react-toastify';
 
 interface Message {
@@ -15,7 +16,6 @@ interface Message {
 
 export const InterviewChat: React.FC = () => {
     const [searchParams] = useSearchParams();
-    const navigate = useNavigate();
     const token = searchParams.get('token');
     const phoneMaskRef = useMask({ mask: '(__) _____-____', replacement: { _: /\d/ } });
 
@@ -29,6 +29,7 @@ export const InterviewChat: React.FC = () => {
     const [showAuthModal, setShowAuthModal] = useState(false);
     const [modalMode, setModalMode] = useState<'register' | 'edit'>('register');
     const [isRegistered, setIsRegistered] = useState(false);
+    const [isCompleted, setIsCompleted] = useState(false);
 
     const chatContainerRef = useRef<HTMLDivElement>(null);
 
@@ -61,6 +62,11 @@ export const InterviewChat: React.FC = () => {
             setLoading(true);
             const data = await aiAssessmentApi.getInterview(t);
             setParticipant(data.participant);
+            
+            // Se a entrevista já estiver concluída, mostramos a tela de agradecimento
+            if (data.participant.status === 'completed' || data.participant.status === 'analyzed') {
+                setIsCompleted(true);
+            }
             
             const history = data.history.map((m: any) => {
                 let parsed = null;
@@ -149,8 +155,7 @@ export const InterviewChat: React.FC = () => {
         try {
             await aiAssessmentApi.completeInterview(participant.id);
             toast.success('Entrevista finalizada com sucesso!');
-            // Redirecionar para a tela de resumo imersiva
-            navigate(`/assessment/summary/${participant.id}?token=${token}`);
+            setIsCompleted(true);
         } catch (error) {
             toast.error('Erro ao finalizar entrevista.');
         } finally {
@@ -186,7 +191,7 @@ export const InterviewChat: React.FC = () => {
                     <div className="relative mb-8">
                         <div className="w-24 h-24 rounded-full border-4 border-teal-500/20 border-t-teal-500 animate-spin"></div>
                         <div className="absolute inset-0 flex items-center justify-center">
-                            <i className="fa-solid fa-brain text-teal-400 text-3xl animate-pulse"></i>
+                            <Bot className="text-teal-400 animate-pulse" size={40} />
                         </div>
                     </div>
                     <h2 className="text-2xl font-bold text-white mb-2">Gerando Diagnóstico...</h2>
@@ -197,6 +202,34 @@ export const InterviewChat: React.FC = () => {
                         <div className="w-2 h-2 rounded-full bg-teal-500 animate-bounce [animation-delay:-0.3s]"></div>
                         <div className="w-2 h-2 rounded-full bg-teal-500 animate-bounce [animation-delay:-0.15s]"></div>
                         <div className="w-2 h-2 rounded-full bg-teal-500 animate-bounce"></div>
+                    </div>
+                </div>
+            )}
+
+            {/* Completion Screen */}
+            {isCompleted && (
+                <div className="absolute inset-0 z-[110] flex flex-col items-center justify-center bg-[#0f172a] p-6 text-center">
+                    <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-teal-900/20 blur-[120px] pointer-events-none"></div>
+                    <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-indigo-900/10 blur-[150px] pointer-events-none"></div>
+
+                    <div className="max-w-md w-full glass rounded-3xl p-10 border-white/10 shadow-2xl relative z-10 animate-in fade-in zoom-in duration-500">
+                        <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-teal-500 to-emerald-300 flex items-center justify-center mx-auto mb-8 shadow-lg shadow-teal-500/20">
+                            <Bot className="text-white" size={40} />
+                        </div>
+                        
+                        <h2 className="text-3xl font-bold text-white mb-4">Entrevista Concluída!</h2>
+                        <p className="text-slate-300 mb-8 leading-relaxed">
+                            Obrigado, <span className="text-teal-400 font-semibold">{participant?.name}</span>! 
+                            Sua participação foi fundamental para mapearmos as oportunidades de melhoria em seu processo.
+                        </p>
+
+                        <div className="p-5 bg-teal-500/10 border border-teal-500/20 rounded-2xl mb-8">
+                            <p className="text-teal-400 text-sm font-medium">
+                                Seus insights já estão sendo processados e estarão disponíveis para a gestão da empresa em breve.
+                            </p>
+                        </div>
+
+                        <p className="text-xs text-slate-500 uppercase tracking-widest">Você já pode fechar esta aba com segurança.</p>
                     </div>
                 </div>
             )}
@@ -214,7 +247,7 @@ export const InterviewChat: React.FC = () => {
                             />
                         </div>
                         <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-teal-500 to-emerald-300 flex items-center justify-center border border-white/20 shadow-lg shadow-teal-500/20">
-                            <i className="fa-solid fa-robot text-white text-lg"></i>
+                            <Bot className="text-white" size={20} />
                         </div>
                         <div>
                             <h1 className="font-semibold text-lg text-white leading-tight">AI Assessor</h1>
@@ -250,7 +283,7 @@ export const InterviewChat: React.FC = () => {
                         <div key={i} className={`flex w-full gap-4 max-w-3xl ${msg.role === 'user' ? 'ml-auto justify-end' : ''}`}>
                             {msg.role !== 'user' && (
                                 <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-teal-500 to-emerald-300 flex-shrink-0 flex items-center justify-center mt-1">
-                                    <i className="fa-solid fa-robot text-white text-sm"></i>
+                                    <Bot className="text-white" size={16} />
                                 </div>
                             )}
                             <div className={`flex-1 flex flex-col ${msg.role === 'user' ? 'items-end' : ''}`}>
@@ -357,7 +390,7 @@ export const InterviewChat: React.FC = () => {
                     {isTyping && (
                         <div className="flex w-full gap-4 max-w-3xl">
                             <div className="w-8 h-8 rounded-full bg-white/10 flex-shrink-0 flex items-center justify-center mt-1">
-                                <i className="fa-solid fa-robot text-white/50 text-sm"></i>
+                                <Bot className="text-white/50" size={16} />
                             </div>
                             <div className="bg-white/5 border border-white/10 rounded-2xl rounded-tl-none p-4 py-3 flex items-center gap-1">
                                 <div className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce"></div>
@@ -377,15 +410,22 @@ export const InterviewChat: React.FC = () => {
                             onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && (e.preventDefault(), handleSendMessage())}
                             rows={1} 
                             placeholder="Digite sua resposta..." 
-                            className="w-full bg-white/5 border border-white/10 text-white rounded-2xl py-3.5 pl-5 pr-14 focus:outline-none focus:ring-2 focus:ring-teal-500/50 resize-none overflow-hidden"
+                            className="w-full bg-white/5 border border-white/10 text-white rounded-2xl py-3.5 pl-5 pr-28 focus:outline-none focus:ring-2 focus:ring-teal-500/50 resize-none overflow-hidden"
                         />
-                        <button 
-                            onClick={() => handleSendMessage()}
-                            disabled={!inputValue.trim() || isTyping}
-                            className="absolute right-2 bottom-2 w-9 h-9 rounded-xl bg-teal-600 hover:bg-teal-500 disabled:opacity-50 text-white flex items-center justify-center transition-colors"
-                        >
-                            <i className="fa-solid fa-paper-plane text-sm"></i>
-                        </button>
+                        <div className="absolute right-2 bottom-2 flex items-center gap-2">
+                            <AudioRecorder 
+                                uploadEndpoint="/api/v1/ai-assessment/audio-to-text"
+                                onTranscriptionComplete={(text) => handleSendMessage(text)}
+                                onStart={() => setIsTyping(false)}
+                            />
+                            <button 
+                                onClick={() => handleSendMessage()}
+                                disabled={!inputValue.trim() || isTyping}
+                                className="w-9 h-9 rounded-xl bg-teal-600 hover:bg-teal-500 disabled:opacity-50 text-white flex items-center justify-center transition-colors"
+                            >
+                                <SendHorizontal size={18} />
+                            </button>
+                        </div>
                     </div>
                 </div>
             </main>
