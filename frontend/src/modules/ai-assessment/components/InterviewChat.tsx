@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useMask } from '@react-input/mask';
-import { Bot, SendHorizontal } from 'lucide-react';
+import { Bot, Send } from 'lucide-react';
 import { aiAssessmentApi } from '../api/aiAssessmentApi';
 import { MarkdownViewer, AudioRecorder } from '../../../core/ui';
 import { toast } from 'react-toastify';
@@ -415,7 +415,17 @@ export const InterviewChat: React.FC = () => {
                         <div className="absolute right-2 bottom-2 flex items-center gap-2">
                             <AudioRecorder 
                                 uploadEndpoint="/api/v1/ai-assessment/audio-to-text"
-                                onTranscriptionComplete={(text) => handleSendMessage(text)}
+                                stopLabel="Enviar"
+                                stopIcon={<Send size={14} />}
+                                onTranscriptionComplete={(text) => {
+                                    if (!text || !text.trim()) return;
+                                    const blacklisted = ['amara.org', 'legendas pela comunidade', 'subtitles by the amara.org'];
+                                    if (blacklisted.some(b => text.toLowerCase().includes(b))) {
+                                        console.warn('Transcrição ignorada (artefato Whisper):', text);
+                                        return;
+                                    }
+                                    handleSendMessage(text);
+                                }}
                                 onStart={() => setIsTyping(false)}
                             />
                             <button 
@@ -423,7 +433,7 @@ export const InterviewChat: React.FC = () => {
                                 disabled={!inputValue.trim() || isTyping}
                                 className="w-9 h-9 rounded-xl bg-teal-600 hover:bg-teal-500 disabled:opacity-50 text-white flex items-center justify-center transition-colors"
                             >
-                                <SendHorizontal size={18} />
+                                <Send size={18} />
                             </button>
                         </div>
                     </div>

@@ -69,8 +69,8 @@ export class AiAssessmentService {
         await this.emailService.sendEmail(
             dto.email,
             'Seu Acesso: AI Assessment',
-            '',
-            { body: bodyText }
+            'ai_assessment_access',
+            { body: bodyText, name: dto.name, url: assessmentUrl }
         ).catch(err => {
             this.logger.error(`Erro ao enviar e-mail para ${dto.email}: ${err.message}`);
             // Não quebramos o fluxo do front, o fallback foi registrado no log
