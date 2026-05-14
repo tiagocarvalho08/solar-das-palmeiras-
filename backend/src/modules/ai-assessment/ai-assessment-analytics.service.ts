@@ -145,6 +145,7 @@ export class AiAssessmentAnalyticsService {
         return {
             items: items.map(i => ({
                 id: i.participant_id, // Usando ID do participante para o link de resumo
+                interviewId: i.id,    // ID da entrevista para visualização do chat bruto
                 participantName: i.participant?.name || 'Anônimo',
                 area: i.participant?.department || 'N/A',
                 date: i.createdAt,
