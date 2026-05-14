@@ -429,7 +429,8 @@ export class EmailService implements OnModuleInit {
                 const bodyContent = this.replaceVariables(template.body, finalContext);
                 finalBody = headerContent + bodyContent + footerContent;
             } else {
-                finalBody = `Template ${templateKey} not found. Context: ${JSON.stringify(context)}`;
+                // Fallback: Se o template não existir, usamos o body do context se disponível
+                finalBody = context?.body || `Template ${templateKey} not found.`;
             }
         } else {
             finalBody = context?.body || '';
