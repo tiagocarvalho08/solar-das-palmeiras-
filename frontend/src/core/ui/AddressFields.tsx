@@ -58,7 +58,39 @@ export const AddressFields: React.FC<AddressFieldsProps> = ({ value, onChange, d
                 onChange(newData);
             }
         } catch (error) {
-            console.error('CEP not found', error);
+            console.error('CEP not found in local API, trying external', error);
+            try {
+                const res = await fetch(`https://brasilapi.com.br/api/cep/v1/${cepOnly}`);
+                if (res.ok) {
+                    const data = await res.json();
+                    const newData = {
+                        ...localData,
+                        logradouro: data.street || '',
+                        bairro: data.neighborhood || '',
+                        cidade: data.city || '',
+                        estado: data.state || '',
+                    };
+                    setLocalData(newData);
+                    onChange(newData);
+                } else {
+                    // Tenta ViaCEP
+                    const viaRes = await fetch(`https://viacep.com.br/ws/${cepOnly}/json/`);
+                    const viaData = await viaRes.json();
+                    if (!viaData.erro) {
+                        const newData = {
+                            ...localData,
+                            logradouro: viaData.logradouro || '',
+                            bairro: viaData.bairro || '',
+                            cidade: viaData.localidade || '',
+                            estado: viaData.uf || '',
+                        };
+                        setLocalData(newData);
+                        onChange(newData);
+                    }
+                }
+            } catch (extError) {
+                console.error('External CEP fetch failed', extError);
+            }
         } finally {
             setLoading(false);
         }

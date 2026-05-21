@@ -27,6 +27,7 @@ import { backgroundJobsEn, backgroundJobsPt } from '../../modules/core/backgroun
 import { dumontEn, dumontPt } from '../../modules/dumont/i18n/locales';
 import { salespilotEn, salespilotPt } from '../../modules/salespilot/i18n/locales';
 import { aiAssessmentEn, aiAssessmentPt } from '../../modules/ai-assessment/i18n/locales';
+import { sftpTranslations } from '../../modules/sftp-import/i18n/locales';
 
 // Module translations will be added here
 export const resources = {
@@ -56,6 +57,7 @@ export const resources = {
         dumont: dumontEn,
         salespilot: salespilotEn,
         ai_assessment: aiAssessmentEn,
+        sftp: sftpTranslations.pt,
     },
     pt: {
         common: commonPt,
@@ -83,6 +85,7 @@ export const resources = {
         dumont: dumontPt,
         salespilot: salespilotPt,
         ai_assessment: aiAssessmentPt,
+        sftp: sftpTranslations.pt,
     },
 } as const;
 

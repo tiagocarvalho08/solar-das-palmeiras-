@@ -28,6 +28,7 @@ import { UserForm } from './users/ui/UserForm';
 import { BackgroundJobsModule } from './core/background-jobs/BackgroundJobsModule';
 import { BlogModule } from './blog/ui/BlogModule';
 import AdminStepsPage from './dumont/pages/AdminStepsPage';
+import SftpImportModule from './sftp-import/SftpImportModule';
 
 export const coreRoutes = (
     <>
@@ -62,5 +63,6 @@ export const coreRoutes = (
         <Route path="background-jobs/*" element={<BackgroundJobsModule />} />
         <Route path="admin/dumont" element={<AdminStepsPage />} />
         <Route path="admin/dumont/:tab" element={<AdminStepsPage />} />
+        <Route path="sftp-import/*" element={<SftpImportModule />} />
     </>
 );

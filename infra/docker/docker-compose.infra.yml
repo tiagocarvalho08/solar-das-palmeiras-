@@ -30,6 +30,18 @@ services:
     networks:
       - eixo-gateway
 
+  sftp:
+    image: atmoz/sftp
+    container_name: eixo_sftp
+    ports:
+      - "2222:22"
+    volumes:
+      - sftp_data_local:/home/${SFTP_USER:-client_user}
+      - ./sftp/users.conf:/etc/sftp/users.conf:ro
+    restart: always
+    networks:
+      - eixo-gateway
+
 networks:
   eixo-gateway:
     name: eixo-gateway
@@ -37,3 +49,4 @@ networks:
 
 volumes:
   postgres_data_local:
+  sftp_data_local:

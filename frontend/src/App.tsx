@@ -36,8 +36,9 @@ const InactivityHandler = () => {
 };
 
 function App() {
-  const isLandingPageDomain = window.location.hostname === 'eixotech.com.br' || 
-                             window.location.hostname === 'www.eixotech.com.br';
+  const isLandingPageDomain = !window.location.hostname.startsWith('admin.') && 
+                             !window.location.hostname.startsWith('sandbox.') &&
+                             !window.location.hostname.includes('localhost');
 
   return (
     <ThemeProvider>

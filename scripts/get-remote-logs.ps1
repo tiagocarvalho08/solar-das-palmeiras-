@@ -58,3 +58,4 @@ Write-Host "`n==== 📋 Conectando ao host $HostName para ver logs de $Container
 
 # Executa o comando SSH
 ssh -i "$KeyPath" -o StrictHostKeyChecking=no "$($UserName)@$($HostName)" "docker logs --tail 200 $Container"
+

@@ -54,7 +54,18 @@ services:
       - backend
     restart: always
 
+  sftp:
+    image: atmoz/sftp
+    container_name: eixo_sftp
+    ports:
+      - "2222:22"
+    volumes:
+      - sftp_data:/home/client_user
+    command: client_user:password:1001:100:upload,processed
+    restart: always
+
 volumes:
   postgres_data:
   postgres_data_v2:
   drive_data:
+  sftp_data:

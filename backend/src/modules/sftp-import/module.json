@@ -1,0 +1,35 @@
+{
+    "id": "e5f22845-f0d5-430c-99d9-693179294242",
+    "name": "SFTP Import",
+    "key": "sftp-import",
+    "description": "Módulo para recebimento e processamento de arquivos via SFTP",
+    "version": "1.0.0",
+    "category": "system",
+    "icon": "DownloadCloud",
+    "menuItems": [
+        {
+            "id": "e5f22845-f0d5-430c-99d9-693179294242-1",
+            "key": "sftp-import-dashboard",
+            "label": "Importação SFTP",
+            "title": "Importação SFTP",
+            "labelI18nKey": "sftp:menu.dashboard",
+            "path": "/sftp-import",
+            "icon": "Activity",
+            "order": 10
+        }
+
+    ],
+    "apis": [
+        {
+            "name": "SFTP Import API",
+            "description": "API para gestão de importações SFTP",
+            "baseUrl": "http://localhost:3000/api",
+            "contextPath": "/api/v1/sftp-import",
+            "permissions": {
+                "ALL": "viewSftpImport",
+                "POST": "manageSftpImport",
+                "description": "Permissões para gerir importações SFTP"
+            }
+        }
+    ]
+}
