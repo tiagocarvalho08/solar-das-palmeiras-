@@ -17,6 +17,7 @@ import { DatabaseRepairService } from './services/database-repair.service';
 import { UsersModule } from '../users/users.module';
 import { DumontModule } from '../dumont/dumont.module';
 import { ConfigurationModule } from '../configuration/configuration.module';
+import { SalesPilotAiService } from './services/salespilot-ai.service';
 
 @Module({
     imports: [
@@ -40,8 +41,9 @@ import { ConfigurationModule } from '../configuration/configuration.module';
         CampaignsService, 
         CopilotService,
         CampaignExecutionService,
-        DatabaseRepairService
+        DatabaseRepairService,
+        SalesPilotAiService
     ],
-    exports: [LeadsService, CampaignsService, CopilotService, CampaignExecutionService],
+    exports: [LeadsService, CampaignsService, CopilotService, CampaignExecutionService, SalesPilotAiService],
 })
 export class SalesPilotModule {}

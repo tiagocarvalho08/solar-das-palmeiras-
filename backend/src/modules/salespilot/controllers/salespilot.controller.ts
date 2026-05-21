@@ -6,6 +6,7 @@ import { CampaignExecutionService } from '../services/campaign-execution.service
 import { Lead, LeadStatus } from '../entities/lead.entity';
 import { InteractionType } from '../entities/interaction.entity';
 import { UsersService } from '../../users/users.service';
+import { SalesPilotAiService } from '../services/salespilot-ai.service';
 
 @Controller('salespilot')
 export class SalesPilotController {
@@ -15,6 +16,7 @@ export class SalesPilotController {
         private readonly campaignsService: CampaignsService,
         private readonly campaignExecutionService: CampaignExecutionService,
         private readonly usersService: UsersService,
+        private readonly aiService: SalesPilotAiService,
     ) {}
 
     // --- Leads ---
@@ -141,5 +143,27 @@ export class SalesPilotController {
     @Post('copilot/campaign/generate')
     async generateCampaign(@Body('briefing') briefing: string) {
         return this.copilotService.generateCampaign(briefing);
+    }
+
+    @Post('copilot/confirm-suggestions')
+    async confirmSuggestions(@Body() data: any, @Query('userId') userId: string) {
+        return this.aiService.confirmAiSuggestions(userId, data);
+    }
+
+    // --- AI Intelligence ---
+    @Post('ai/process-minute')
+    async processMinute(@Body('text') text: string, @Query('userId') userId: string) {
+        return this.aiService.processMinute(text, userId);
+    }
+
+    @Post('ai/summarize/:leadId')
+    async summarizeLead(@Param('leadId') leadId: string) {
+        const summary = await this.aiService.updateLeadSummary(leadId);
+        return { summary };
+    }
+
+    @Patch('ai/summary/:leadId')
+    async saveManualSummary(@Param('leadId') leadId: string, @Body('summary') summary: string) {
+        return this.aiService.saveManualSummary(leadId, summary);
     }
 }

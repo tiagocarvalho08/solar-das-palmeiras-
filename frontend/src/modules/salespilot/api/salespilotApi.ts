@@ -129,5 +129,22 @@ export const salespilotApi = {
     getCampaignById: async (id: string): Promise<any> => {
         const response = await apiClient.get(`/salespilot/campaigns/${id}`);
         return response.data;
+    },
+    // AI Intelligence Methods
+    processMinute: async (text: string, userId: string) => {
+        const response = await apiClient.post('/salespilot/ai/process-minute', { text }, { params: { userId } });
+        return response.data;
+    },
+    summarizeLead: async (leadId: string): Promise<{ summary: string }> => {
+        const response = await apiClient.post(`/salespilot/ai/summarize/${leadId}`);
+        return response.data;
+    },
+    saveManualSummary: async (leadId: string, summary: string) => {
+        const response = await apiClient.patch(`/salespilot/ai/summary/${leadId}`, { summary });
+        return response.data;
+    },
+    confirmSuggestions: async (userId: string, data: { leadMatch: any, suggestedTasks: any[], minuteText: string, interactionType?: string }) => {
+        const response = await apiClient.post('/salespilot/copilot/confirm-suggestions', data, { params: { userId } });
+        return response.data;
     }
 };
