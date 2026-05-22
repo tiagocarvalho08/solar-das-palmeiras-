@@ -74,7 +74,11 @@ jobs:
           JWT_SECRET=${{ secrets.JWT_SECRET }}
           ADMIN_EMAIL=${{ secrets.ADMIN_EMAIL }}
           ADMIN_PASSWORD=${{ secrets.ADMIN_PASSWORD }}
-          FRONTEND_URL=https://admin.eixotech.com.br
+          FRONTEND_URL=https://${{ secrets.DOMAIN_ADMIN }}
+          DOMAIN_ADMIN=${{ secrets.DOMAIN_ADMIN }}
+          DOMAIN_MAIN=${{ secrets.DOMAIN_MAIN }}
+          DOMAIN_SANDBOX=${{ secrets.DOMAIN_SANDBOX }}
+          DOMAIN_WWW=${{ secrets.DOMAIN_WWW }}
           EOF
           cp .env infra/docker/.env
           
