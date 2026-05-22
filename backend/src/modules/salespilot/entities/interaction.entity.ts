@@ -13,6 +13,8 @@ export enum InteractionType {
     NEGOTIATION = 'NEGOTIATION',
     WON = 'WON',
     CAMPAIGN_STEP = 'CAMPAIGN_STEP',
+    MEETING_MINUTES = 'MEETING_MINUTES',
+    TASK = 'TASK',
 }
 
 @Entity('salespilot_interactions')

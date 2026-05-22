@@ -19,6 +19,7 @@ import { OrganizationalUnitManagerHistory } from './organizational-unit/organiza
 import { UsersModule } from './users/users.module';
 import { User } from './users/user.entity';
 import { UserSocialLink } from './users/user-social-link.entity';
+import { UserDependent } from './users/user-dependent.entity';
 import { ConfigurationModule } from './configuration/configuration.module';
 import { SettingsDefinition } from './configuration/settings-definition.entity';
 import { ConfigurationValue } from './configuration/configuration-value.entity';
@@ -74,6 +75,8 @@ import { AiAssessmentActivity } from './ai-assessment/entities/ai-assessment-act
 import { AiAssessmentAiOpportunity } from './ai-assessment/entities/ai-assessment-opportunity.entity';
 import { AiAssessmentMaturity } from './ai-assessment/entities/ai-assessment-maturity.entity';
 import { AiAssessmentInsight } from './ai-assessment/entities/ai-assessment-insight.entity';
+import { SftpImportModule } from './sftp-import/sftp-import.module';
+import { SftpImportFile } from './sftp-import/sftp-import-file.entity';
 
 
 // Lógica de Orquestração Dinâmica
@@ -98,7 +101,7 @@ const ALL_CORE_MODULES: { name: string, module: any, entities: any[] }[] = [
     { name: 'AddressModule', module: AddressModule, entities: [AddressMaster, Address] },
     { name: 'CostCenterModule', module: CostCenterModule, entities: [CostCenter] },
     { name: 'OrganizationalUnitModule', module: OrganizationalUnitModule, entities: [OrganizationalUnit, OrganizationalUnitManagerHistory] },
-    { name: 'UsersModule', module: UsersModule, entities: [User, UserSocialLink] },
+    { name: 'UsersModule', module: UsersModule, entities: [User, UserSocialLink, UserDependent] },
     { name: 'ConfigurationModule', module: ConfigurationModule, entities: [SettingsDefinition, ConfigurationValue] },
     { name: 'NotificationsModule', module: NotificationsModule, entities: [Notification] },
     { name: 'ModulesModule', module: ModulesModule, entities: [ModuleEntity, ModuleApiPermission] },
@@ -132,6 +135,7 @@ const ALL_CORE_MODULES: { name: string, module: any, entities: any[] }[] = [
             AiAssessmentInsight
         ] 
     },
+    { name: 'SftpImportModule', module: SftpImportModule, entities: [SftpImportFile] },
 ];
 
 

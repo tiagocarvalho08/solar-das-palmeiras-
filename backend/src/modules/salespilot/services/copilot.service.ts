@@ -33,6 +33,27 @@ export class CopilotService implements OnModuleInit {
                     labelI18nKey: 'salespilot:config.openai_key',
                     descriptionI18nKey: 'salespilot:config.openai_key_desc',
                     scope: 'GLOBAL'
+                },
+                {
+                    key: 'openai_model',
+                    type: 'text',
+                    labelI18nKey: 'salespilot:config.openai_model',
+                    defaultValue: 'gpt-4o-mini',
+                    scope: 'GLOBAL'
+                },
+                {
+                    key: 'minute_processing_prompt',
+                    type: 'textarea',
+                    labelI18nKey: 'salespilot:config.minute_prompt',
+                    defaultValue: '',
+                    scope: 'GLOBAL'
+                },
+                {
+                    key: 'lead_summarization_prompt',
+                    type: 'textarea',
+                    labelI18nKey: 'salespilot:config.summary_prompt',
+                    defaultValue: '',
+                    scope: 'GLOBAL'
                 }
             ]
         });

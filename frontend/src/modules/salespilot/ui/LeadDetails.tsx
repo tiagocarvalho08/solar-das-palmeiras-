@@ -4,13 +4,15 @@ import {
     User, Phone, Mail, Building2, Calendar, History, 
     MessageSquare, StickyNote, Plus, Brain, Sparkles, 
     ArrowRight, Zap, CheckCircle2, Search, ChevronRight,
-    Filter, AlertCircle, Edit, DollarSign
+    Filter, AlertCircle, Edit, DollarSign, Rocket as LucideRocket,
+    CheckSquare
 } from 'lucide-react';
 import { Button } from '../../../core/ui/Button';
 import { Badge } from '../../../core/ui/Badge';
 import { Modal } from '../../../core/ui/Modal';
 import { salespilotApi } from '../api/salespilotApi';
 import type { Lead } from '../api/salespilotApi';
+import { AiSummaryCard } from './AiSummaryCard';
 import { DumontRefinementModal } from './DumontRefinementModal';
 
 export const LeadDetails: React.FC = () => {
@@ -304,10 +306,13 @@ export const LeadDetails: React.FC = () => {
 
                 {/* Coluna Central: Próximas Ações */}
                 <div className="lg:col-span-2 space-y-10">
+                    {/* Resumo Estratégico IA */}
+                    <AiSummaryCard leadId={lead.id} initialSummary={lead.aiSummary || ''} />
+
                     <div className="bg-white rounded-[2.5rem] p-10 border border-gray-100 shadow-2xl shadow-gray-200/50">
                         <div className="flex justify-between items-center mb-10">
                             <div className="flex items-center gap-3">
-                                <RocketIcon size={24} className="text-orange-500" />
+                                <LucideRocket size={24} className="text-orange-500" />
                                 <h3 className="text-xl font-black text-[#0F172A]">PRÓXIMAS AÇÕES SUGERIDAS</h3>
                             </div>
                             <div className="flex gap-2">
@@ -404,6 +409,8 @@ export const LeadDetails: React.FC = () => {
                                           it.type === 'CALL' ? <Phone size={16} className="text-orange-500" /> :
                                           it.type === 'NEGOTIATION' ? <DollarSign size={16} className="text-blue-600" /> :
                                           it.type === 'WON' ? <CheckCircle2 size={16} className="text-green-600" /> :
+                                          it.type === 'TASK' ? <CheckSquare size={16} className="text-indigo-600" /> :
+                                          it.type === 'MEETING_MINUTES' ? <Brain size={16} className="text-blue-600" /> :
                                           <StickyNote size={16} className="text-blue-500" />}
                                      </div>
                                      <div className="bg-gray-50/50 p-6 rounded-[2rem] border border-gray-100 hover:border-blue-100 hover:bg-white transition-all">
@@ -695,6 +702,7 @@ export const LeadDetails: React.FC = () => {
                             { id: 'NOTE', label: 'Nota/Insight', icon: <StickyNote size={20} />, color: 'text-blue-600' },
                             { id: 'CALL', label: 'Chamada', icon: <Phone size={20} />, color: 'text-orange-600' },
                             { id: 'MEETING', label: 'Reunião', icon: <Calendar size={20} />, color: 'text-purple-600' },
+                            { id: 'TASK', label: 'Tarefa', icon: <CheckSquare size={20} />, color: 'text-indigo-600' },
                             { id: 'NEGOTIATION', label: 'Negociação', icon: <DollarSign size={20} />, color: 'text-blue-600' },
                             { id: 'WON', label: 'Ganho', icon: <CheckCircle2 size={20} />, color: 'text-green-600' }
                         ].map(type => (
@@ -759,9 +767,9 @@ export const LeadDetails: React.FC = () => {
                         />
                         <button 
                             onClick={() => setIsEventDumontOpen(true)}
-                            className="absolute top-6 right-6 p-4 bg-blue-600 text-white rounded-2xl shadow-xl shadow-blue-500/30 hover:scale-110 transition-all flex items-center gap-2 font-black"
+                            className="absolute top-1/2 -translate-y-1/2 right-6 p-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-2xl shadow-xl shadow-blue-500/40 hover:scale-110 active:scale-95 transition-all flex items-center gap-3 font-black group"
                         >
-                            <Brain size={20} />
+                            <Brain size={20} className="group-hover:animate-bounce" />
                             Dumont Auxiliar
                         </button>
                     </div>
@@ -802,9 +810,3 @@ export const LeadDetails: React.FC = () => {
         </div>
     );
 };
-
-const RocketIcon = ({ size, className }: { size: number, className?: string }) => (
-    <div className={`w-12 h-12 bg-orange-50 rounded-xl flex items-center justify-center ${className}`}>
-        <Zap size={size} />
-    </div>
-);

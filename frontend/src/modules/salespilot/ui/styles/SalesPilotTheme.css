@@ -1,0 +1,14 @@
+/* SalesPilot Theme Variables - Encapsulated in Module Root */
+
+#salespilot-layout-root {
+    --salespilot-bg-sidebar: #020617; /* Deep Navy Premium */
+    --salespilot-bg-main: #F1F5F9;
+    --salespilot-primary: #3B82F6; /* Bright Blue */
+    --salespilot-primary-dark: #2563EB;
+    --salespilot-text-white: #FFFFFF;
+    --salespilot-text-white-muted: rgba(255, 255, 255, 0.85); /* Increased for readability */
+    --salespilot-text-dark: #0F172A;
+    --salespilot-border: rgba(255, 255, 255, 0.1);
+    --salespilot-font-sans: 'Outfit', 'Inter', system-ui, -apple-system, sans-serif;
+    --salespilot-shadow-premium: 0 20px 40px rgba(0, 0, 0, 0.1);
+}

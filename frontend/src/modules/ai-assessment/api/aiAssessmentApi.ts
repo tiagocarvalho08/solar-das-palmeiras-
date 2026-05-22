@@ -33,12 +33,24 @@ export const aiAssessmentApi = {
         const response = await apiClient.get('/ai-assessment/analytics/audit', { params: { search, page } });
         return response.data;
     },
+    getPains: async (search?: string, page: number = 1) => {
+        const response = await apiClient.get('/ai-assessment/analytics/pains', { params: { search, page } });
+        return response.data;
+    },
+    getOpportunities: async (search?: string, page: number = 1) => {
+        const response = await apiClient.get('/ai-assessment/analytics/opportunities', { params: { search, page } });
+        return response.data;
+    },
     getInterviewMessages: async (id: string) => {
         const response = await apiClient.get(`/ai-assessment/analytics/interview/${id}/messages`);
         return response.data;
     },
     sendStrategicChat: async (question: string) => {
         const response = await apiClient.post('/ai-assessment/analytics/chat', { question });
+        return response.data;
+    },
+    reprocessInterview: async (id: string) => {
+        const response = await apiClient.post(`/ai-assessment/analytics/interview/${id}/reprocess`);
         return response.data;
     }
 };

@@ -14,7 +14,34 @@ export const AuditModal: React.FC<AuditModalProps> = ({ isOpen, title, onClose }
     const [data, setData] = useState<{ items: any[], total: number, pages: number }>({ items: [], total: 0, pages: 0 });
     const [loading, setLoading] = useState(false);
     const [viewMessages, setViewMessages] = useState<{ open: boolean, data: any[] }>({ open: false, data: [] });
+    const [viewSummary, setViewSummary] = useState<{ open: boolean; loading: boolean; data: any }>({ open: false, loading: false, data: null });
+    const [reprocessing, setReprocessing] = useState(false);
     const navigate = useNavigate();
+
+    const handleViewSummary = async (participantId: string) => {
+        try {
+            setViewSummary({ open: true, loading: true, data: null });
+            const summaryData = await aiAssessmentApi.getSummary(participantId);
+            setViewSummary({ open: true, loading: false, data: summaryData });
+        } catch (error) {
+            console.error('Erro ao carregar resumo', error);
+            setViewSummary({ open: true, loading: false, data: null });
+        }
+    };
+
+    const handleReprocess = async (participantId: string) => {
+        try {
+            setReprocessing(true);
+            await aiAssessmentApi.reprocessInterview(participantId);
+            const summaryData = await aiAssessmentApi.getSummary(participantId);
+            setViewSummary({ open: true, loading: false, data: summaryData });
+            await loadAuditData();
+        } catch (error) {
+            console.error('Erro ao reprocessar entrevista', error);
+        } finally {
+            setReprocessing(false);
+        }
+    };
 
     useEffect(() => {
         if (isOpen) {
@@ -37,9 +64,10 @@ export const AuditModal: React.FC<AuditModalProps> = ({ isOpen, title, onClose }
     const handleViewChat = async (interviewId: string) => {
         try {
             const messages = await aiAssessmentApi.getInterviewMessages(interviewId);
-            setViewMessages({ open: true, data: messages });
+            setViewMessages({ open: true, data: messages || [] });
         } catch (error) {
             console.error('Erro ao carregar mensagens', error);
+            setViewMessages({ open: true, data: [] });
         }
     };
 
@@ -51,7 +79,7 @@ export const AuditModal: React.FC<AuditModalProps> = ({ isOpen, title, onClose }
             onClick={onClose}
         >
             <div 
-                className="bg-[#0f172a] border border-slate-800 rounded-[28px] w-[95%] max-w-[800px] h-[80vh] flex flex-col overflow-hidden shadow-2xl animate-in zoom-in-95 duration-300"
+                className="relative bg-[#0f172a] border border-slate-800 rounded-[28px] w-[95%] max-w-[800px] h-[80vh] flex flex-col overflow-hidden shadow-2xl animate-in zoom-in-95 duration-300"
                 onClick={e => e.stopPropagation()}
             >
                 {/* Header */}
@@ -116,11 +144,19 @@ export const AuditModal: React.FC<AuditModalProps> = ({ isOpen, title, onClose }
                                         className="h-9 px-4 bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white rounded-lg text-[9px] font-bold uppercase tracking-widest transition-all border border-slate-700 flex items-center gap-2"
                                     >
                                         <i className="fa-solid fa-message text-[11px]"></i>
-                                        Chat Bruto
+                                        Chat
                                     </button>
                                     <button 
-                                        onClick={() => navigate(`/assessment/summary/${item.id}`)}
-                                        className="h-9 px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-[9px] font-bold uppercase tracking-widest transition-all shadow-lg shadow-indigo-600/20 flex items-center gap-2"
+                                        disabled={!(item.status === 'completed' || item.status === 'analyzed')}
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            handleViewSummary(item.id);
+                                        }}
+                                        className={`h-9 px-4 rounded-lg text-[9px] font-bold uppercase tracking-widest transition-all flex items-center gap-2 ${
+                                            (item.status === 'completed' || item.status === 'analyzed')
+                                            ? "bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-600/20"
+                                            : "bg-slate-800 text-slate-500 border border-slate-700 opacity-50 cursor-not-allowed"
+                                        }`}
                                     >
                                         Resumo
                                         <i className="fa-solid fa-chevron-right text-[10px]"></i>
@@ -168,29 +204,286 @@ export const AuditModal: React.FC<AuditModalProps> = ({ isOpen, title, onClose }
                             </button>
                         </div>
                         <div className="flex-grow overflow-y-auto p-8 space-y-6 custom-scrollbar bg-slate-900/20">
-                            {viewMessages.data.map((msg, mIdx) => {
-                                let displayContent = msg.content;
-                                if (msg.role === 'ai') {
-                                    try {
-                                        const parsed = JSON.parse(msg.content);
-                                        displayContent = parsed.message || msg.content;
-                                    } catch (e) {
-                                        displayContent = msg.content;
+                            {viewMessages.data.length === 0 ? (
+                                <div className="h-full flex flex-col items-center justify-center text-slate-500 py-12">
+                                    <i className="fa-solid fa-comments text-4xl mb-3 text-slate-600 animate-pulse"></i>
+                                    <p className="text-sm font-medium">Nenhuma mensagem registrada nesta entrevista.</p>
+                                    <p className="text-xs text-slate-600 mt-1">O participante pode não ter iniciado a conversa ou o histórico não está disponível.</p>
+                                </div>
+                            ) : (
+                                viewMessages.data.map((msg, mIdx) => {
+                                    let displayContent = msg.content;
+                                    if (msg.role === 'ai') {
+                                        try {
+                                            const parsed = JSON.parse(msg.content);
+                                            displayContent = parsed.message || msg.content;
+                                        } catch (e) {
+                                            displayContent = msg.content;
+                                        }
                                     }
-                                }
 
-                                return (
-                                    <div key={mIdx} className={`flex gap-4 ${msg.role === 'ai' ? '' : 'flex-row-reverse'}`}>
-                                        <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 text-[10px] font-bold ${msg.role === 'ai' ? 'bg-indigo-600 text-white' : 'bg-slate-700 text-white'}`}>
-                                            {msg.role === 'ai' ? 'IA' : 'USER'}
+                                    return (
+                                        <div key={mIdx} className={`flex gap-4 ${msg.role === 'ai' ? '' : 'flex-row-reverse'}`}>
+                                            <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 text-[10px] font-bold ${msg.role === 'ai' ? 'bg-indigo-600 text-white' : 'bg-slate-700 text-white'}`}>
+                                                {msg.role === 'ai' ? 'IA' : 'USER'}
+                                            </div>
+                                            <div className={`max-w-[80%] p-4 rounded-2xl text-sm leading-relaxed ${msg.role === 'ai' ? 'bg-slate-800/80 text-slate-300 border border-slate-700 rounded-tl-none shadow-sm' : 'bg-indigo-600/90 text-white shadow-lg shadow-indigo-600/10 rounded-tr-none'}`}>
+                                                {displayContent}
+                                            </div>
                                         </div>
-                                        <div className={`max-w-[80%] p-4 rounded-2xl text-sm leading-relaxed ${msg.role === 'ai' ? 'bg-slate-800/80 text-slate-300 border border-slate-700 rounded-tl-none shadow-sm' : 'bg-indigo-600/90 text-white shadow-lg shadow-indigo-600/10 rounded-tr-none'}`}>
-                                            {displayContent}
+                                    );
+                                })
+                            )}
+                        </div>
+                    </div>
+                )}
+
+                {/* Full Summary Modal Overlay */}
+                {viewSummary.open && (
+                    <div className="absolute inset-0 bg-[#0f172a] z-[120] flex flex-col animate-in slide-in-from-bottom duration-500">
+                        {/* Header */}
+                        <div className="p-6 border-b border-slate-800 flex justify-between items-center bg-slate-900/50 backdrop-blur-md">
+                            <div>
+                                <h3 className="text-xl font-bold font-outfit text-white tracking-tighter uppercase">Diagnóstico AI Assessment</h3>
+                                <p className="text-[9px] text-indigo-400 font-bold uppercase tracking-widest mt-1">
+                                    {viewSummary.loading ? 'Carregando diagnóstico consolidado...' : `Consolidado Estruturado: ${viewSummary.data?.interview?.interviewee_name || ''} (${viewSummary.data?.interview?.department || ''})`}
+                                </p>
+                            </div>
+                            <div className="flex items-center gap-3">
+                                {!viewSummary.loading && viewSummary.data?.interview && (
+                                    <>
+                                        <button
+                                            disabled={reprocessing}
+                                            onClick={() => handleReprocess(viewSummary.data.interview.participant_id)}
+                                            className={`px-3 py-2 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 font-bold rounded-xl transition-all border border-emerald-500/30 text-[9px] uppercase tracking-wider flex items-center gap-1.5 ${
+                                                reprocessing ? 'opacity-50 cursor-not-allowed' : ''
+                                            }`}
+                                        >
+                                            <i className={`fa-solid ${reprocessing ? 'fa-rotate animate-spin' : 'fa-rotate'} text-[10px]`}></i>
+                                            {reprocessing ? 'Reprocessando...' : 'Reprocessar'}
+                                        </button>
+                                        <button
+                                            disabled={reprocessing}
+                                            onClick={() => navigate(`/assessment/summary/${viewSummary.data.interview.participant_id}`)}
+                                            className={`px-3 py-2 bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-400 font-bold rounded-xl transition-all border border-indigo-500/30 text-[9px] uppercase tracking-wider flex items-center gap-1.5 ${
+                                                reprocessing ? 'opacity-50 cursor-not-allowed' : ''
+                                            }`}
+                                        >
+                                            <i className="fa-solid fa-up-right-from-square text-[10px]"></i> Tela Cheia
+                                        </button>
+                                    </>
+                                )}
+                                <button 
+                                    disabled={reprocessing}
+                                    onClick={() => !reprocessing && setViewSummary({ open: false, loading: false, data: null })}
+                                    className={`w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center text-slate-400 hover:text-white transition-all border border-slate-700 ${
+                                        reprocessing ? 'opacity-50 cursor-not-allowed' : ''
+                                    }`}
+                                >
+                                    <i className="fa-solid fa-chevron-down"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Content */}
+                        {viewSummary.loading || reprocessing ? (
+                            <div className="flex-grow flex flex-col items-center justify-center text-slate-400 py-12 bg-slate-900/20">
+                                <div className="relative mb-6">
+                                    <div className="absolute inset-0 bg-indigo-500/20 rounded-full blur-xl animate-pulse"></div>
+                                    <div className="w-16 h-16 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin relative z-10 flex items-center justify-center">
+                                        <i className="fa-solid fa-brain text-indigo-400 text-xl animate-pulse"></i>
+                                    </div>
+                                </div>
+                                <p className="font-semibold text-white animate-pulse text-base tracking-wide font-outfit">
+                                    {reprocessing ? 'Processando Modelos Neurais da IA...' : 'Sincronizando modelos neurais...'}
+                                </p>
+                                <p className="text-xs text-slate-500 mt-2 max-w-[320px] text-center leading-relaxed">
+                                    {reprocessing 
+                                        ? 'Limpando dados históricos de dores, fricções e oportunidades, re-analisando a transcrição e gerando novos insights estratégicos em tempo real.'
+                                        : 'Consolidando dados semânticos e índices de produtividade.'}
+                                </p>
+                            </div>
+                        ) : !viewSummary.data || !viewSummary.data.interview ? (
+                            <div className="flex-grow flex flex-col items-center justify-center text-slate-500 py-12 bg-slate-900/20">
+                                <i className="fa-solid fa-triangle-exclamation text-4xl text-amber-500 mb-2"></i>
+                                <p className="text-sm font-semibold">Resumo não encontrado.</p>
+                            </div>
+                        ) : (
+                            <div className="flex-grow overflow-y-auto p-6 md:p-8 space-y-6 custom-scrollbar bg-slate-900/20">
+                                <div className="grid grid-cols-12 gap-6 pb-8">
+                                    {/* Resumo Executivo */}
+                                    <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 col-span-12 lg:col-span-8 relative overflow-hidden group">
+                                        <div className="absolute top-0 left-0 w-full h-[3px] bg-gradient-to-r from-indigo-500 to-transparent"></div>
+                                        <div className="flex justify-between items-start mb-4">
+                                            <h4 className="font-outfit font-bold text-white text-lg">Resumo Executivo</h4>
+                                            <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider ${
+                                                viewSummary.data.interview.overload_index >= 7 
+                                                ? 'bg-rose-500/10 text-rose-400 border border-rose-500/20' 
+                                                : 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20'
+                                            }`}>
+                                                Impacto {viewSummary.data.interview.overload_index >= 7 ? 'Crítico' : 'Moderado'}
+                                            </span>
+                                        </div>
+                                        <p className="text-sm text-slate-300 leading-relaxed font-medium">
+                                            {viewSummary.data.interview.executive_summary || "Análise semântica pendente."}
+                                        </p>
+
+                                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+                                            <div className="p-3 bg-slate-950/60 border border-slate-800/80 rounded-xl text-center">
+                                                <span className="block text-2xl font-bold font-outfit text-indigo-400">{viewSummary.data.interview.overload_index}/10</span>
+                                                <span className="text-[9px] uppercase tracking-wider text-slate-500 font-bold block mt-1">Sobrecarga</span>
+                                            </div>
+                                            <div className="p-3 bg-slate-950/60 border border-slate-800/80 rounded-xl text-center">
+                                                <span className="block text-2xl font-bold font-outfit text-indigo-400">{viewSummary.data.interview.rework_index}/10</span>
+                                                <span className="text-[9px] uppercase tracking-wider text-slate-500 font-bold block mt-1">Retrabalho</span>
+                                            </div>
+                                            <div className="p-3 bg-slate-950/60 border border-slate-800/80 rounded-xl text-center">
+                                                <span className="block text-2xl font-bold font-outfit text-indigo-400">{viewSummary.data.interview.dependency_index}/10</span>
+                                                <span className="text-[9px] uppercase tracking-wider text-slate-500 font-bold block mt-1">Dependência</span>
+                                            </div>
+                                            <div className="p-3 bg-slate-950/60 border border-slate-800/80 rounded-xl text-center">
+                                                <span className="block text-2xl font-bold font-outfit text-indigo-400">{viewSummary.data.interview.ai_maturity_index}/10</span>
+                                                <span className="text-[9px] uppercase tracking-wider text-slate-500 font-bold block mt-1">Maturidade IA</span>
+                                            </div>
                                         </div>
                                     </div>
-                                );
-                            })}
-                        </div>
+
+                                    {/* Maturidade IA */}
+                                    <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 col-span-12 lg:col-span-4 relative overflow-hidden">
+                                        <div className="absolute top-0 left-0 w-full h-[3px] bg-gradient-to-r from-emerald-500 to-transparent"></div>
+                                        <h4 className="font-outfit font-bold text-white text-lg mb-1">Maturidade em IA</h4>
+                                        <p className="text-slate-500 text-[10px] font-bold uppercase tracking-tight mb-4">Índice baseado em 5 pilares</p>
+
+                                        <div className="space-y-4">
+                                            {[
+                                                { label: 'Uso de IA Atual', value: viewSummary.data.maturity?.current_ai_usage || 0 },
+                                                { label: 'Dados Estruturados', value: viewSummary.data.maturity?.structured_data || 0 },
+                                                { label: 'Integração', value: viewSummary.data.maturity?.systems_integration || 0 },
+                                                { label: 'Padronização', value: viewSummary.data.maturity?.process_standardization || 0 },
+                                                { label: 'Abertura Cultural', value: viewSummary.data.maturity?.cultural_openness || 0 },
+                                            ].map((m, idx) => (
+                                                <div key={idx} className="w-full">
+                                                    <div className="flex justify-between text-[11px] font-bold mb-1.5">
+                                                        <span className="text-slate-300 uppercase tracking-tighter">{m.label}</span>
+                                                        <span className="text-indigo-400">{m.value * 10}%</span>
+                                                    </div>
+                                                    <div className="h-1.5 w-full bg-slate-950 rounded-full overflow-hidden">
+                                                        <div
+                                                            className="h-full bg-gradient-to-r from-indigo-500 to-indigo-400 rounded-full transition-all duration-1000 ease-out"
+                                                            style={{ width: `${m.value * 10}%` }}
+                                                        ></div>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    {/* Oportunidades de IA Priorizadas */}
+                                    <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 col-span-12 relative overflow-hidden">
+                                        <div className="absolute top-0 left-0 w-full h-[3px] bg-gradient-to-r from-amber-500 to-transparent"></div>
+                                        <h4 className="font-outfit font-bold text-white text-lg mb-1">Oportunidades de IA Priorizadas</h4>
+                                        <p className="text-slate-500 text-[10px] font-bold uppercase tracking-tight mb-4">Sugestões baseadas no diagnóstico de áudio</p>
+
+                                        <div className="overflow-x-auto">
+                                            <table className="w-full">
+                                                <thead>
+                                                    <tr className="border-b border-slate-800 text-left">
+                                                        <th className="py-2 px-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider">Projeto Sugerido</th>
+                                                        <th className="py-2 px-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider">Tipo de Solução</th>
+                                                        <th className="py-2 px-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider">Prioridade</th>
+                                                        <th className="py-2 px-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider">Impacto</th>
+                                                        <th className="py-2 px-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider">ROI Est.</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody className="divide-y divide-slate-800/40 text-xs">
+                                                    {viewSummary.data.opportunities?.map((opt: any, idx: number) => (
+                                                        <tr key={idx} className="hover:bg-slate-800/20 transition-colors">
+                                                            <td className="py-3 px-3 font-semibold text-slate-200">{opt.title}</td>
+                                                            <td className="py-3 px-3 text-slate-400">{opt.ai_type?.replace('_', ' ')}</td>
+                                                            <td className="py-3 px-3">
+                                                                <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold uppercase border ${
+                                                                    opt.priority === 'alta' ? 'bg-rose-500/10 text-rose-400 border-rose-500/20' :
+                                                                    opt.priority === 'media' ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' :
+                                                                    'bg-indigo-500/10 text-indigo-400 border-indigo-500/20'
+                                                                }`}>
+                                                                    {opt.priority}
+                                                                </span>
+                                                            </td>
+                                                            <td className="py-3 px-3 font-bold text-white">{opt.estimated_impact}/5</td>
+                                                            <td className="py-3 px-3 text-indigo-400 font-bold">{(opt.viability * 1.5).toFixed(1)}x</td>
+                                                        </tr>
+                                                    ))}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+
+                                    {/* Dores Operacionais */}
+                                    <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 col-span-12 md:col-span-6 relative overflow-hidden">
+                                        <div className="absolute top-0 left-0 w-full h-[3px] bg-gradient-to-r from-red-500 to-transparent"></div>
+                                        <h4 className="font-outfit font-bold text-white text-lg mb-4">Principais Dores Operacionais</h4>
+                                        
+                                        <div className="space-y-4">
+                                            {viewSummary.data.pains?.map((pain: any, idx: number) => (
+                                                <div key={idx} className="flex gap-3 items-start text-xs">
+                                                    <div className="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-sm flex-shrink-0 border border-slate-700">
+                                                        {idx % 2 === 0 ? '🚫' : '⏳'}
+                                                    </div>
+                                                    <div>
+                                                        <p className="font-bold text-slate-200">{pain.category}</p>
+                                                        <p className="text-slate-400 leading-relaxed mt-0.5">{pain.description}</p>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+
+                                        {viewSummary.data.insights && viewSummary.data.insights.length > 0 && (
+                                            <div className="mt-5 p-3.5 bg-indigo-500/5 border-l-4 border-indigo-500 rounded-r-xl">
+                                                <p className="text-xs italic text-slate-400">"{viewSummary.data.insights[0].description}"</p>
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {/* Fricções Interdepartamentais */}
+                                    <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 col-span-12 md:col-span-6 relative overflow-hidden flex flex-col justify-between">
+                                        <div>
+                                            <div className="absolute top-0 left-0 w-full h-[3px] bg-gradient-to-r from-purple-500 to-transparent"></div>
+                                            <h4 className="font-outfit font-bold text-white text-lg mb-4">Fricções Interdepartamentais</h4>
+                                            
+                                            <div className="bg-slate-950/60 rounded-xl p-4 mb-4 border border-slate-800">
+                                                {viewSummary.data.frictions && viewSummary.data.frictions.length > 0 ? (
+                                                    <div className="flex items-center justify-between gap-2">
+                                                        <div className="text-center w-20">
+                                                            <div className="w-10 h-10 bg-indigo-600/90 text-white rounded-lg flex items-center justify-center text-md mx-auto mb-1.5 border border-indigo-500/20">📦</div>
+                                                            <p className="text-[8px] font-bold uppercase text-slate-300 truncate">{viewSummary.data.frictions[0].origin_area}</p>
+                                                        </div>
+                                                        
+                                                        <div className="flex-grow h-[1px] border-t border-dashed border-rose-500/50 relative flex items-center justify-center">
+                                                            <span className="absolute -top-3 text-[8px] text-rose-400 font-bold uppercase bg-slate-950 px-2 py-0.5 rounded border border-rose-500/20 scale-90">
+                                                                Gargalo
+                                                            </span>
+                                                        </div>
+
+                                                        <div className="text-center w-20">
+                                                            <div className="w-10 h-10 bg-indigo-600/90 text-white rounded-lg flex items-center justify-center text-md mx-auto mb-1.5 border border-indigo-500/20">💰</div>
+                                                            <p className="text-[8px] font-bold uppercase text-slate-300 truncate">{viewSummary.data.frictions[0].dependent_area}</p>
+                                                        </div>
+                                                    </div>
+                                                ) : (
+                                                    <p className="text-center text-slate-500 italic text-xs py-2">Nenhuma fricção crítica mapeada.</p>
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        <p className="text-slate-300 text-xs leading-relaxed mt-2 bg-slate-950/30 p-3 rounded-lg border border-slate-800">
+                                            {viewSummary.data.frictions && viewSummary.data.frictions.length > 0
+                                                ? viewSummary.data.frictions[0].dependency_reason
+                                                : "As dependências entre áreas parecem estar sob controle neste setor."}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
                     </div>
                 )}
             </div>

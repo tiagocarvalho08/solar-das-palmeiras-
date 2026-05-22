@@ -5,9 +5,9 @@ O módulo de **Email** é o gateway de comunicação externa da plataforma. Ele 
 
 ## Funcionalidades Principais
 *   **Provedores Múltiplos**: Suporte nativo a envio via SMTP padrão ou API dedicada (ex: SendGrid).
-*   **Templating**: Sistema de templates dinâmicos com substituição de variáveis (`{{variavel}}`).
+*   **Templating & Rendering**: Sistema de templates dinâmicos com substituição de variáveis (`{{variavel}}`) e **Inlining de CSS dinâmico (Juice)** para compatibilidade total com Gmail/Outlook.
 *   **Blocklist**: Mecanismo de segurança para impedir envio a endereços inválidos ou que solicitaram descadastro.
-*   **Logs de Envio**: Rastreabilidade total (Enviado, Erro, Bloqueado).
+*   **Logs & Auditoria**: Rastreabilidade total de envios e auditoria de alterações em templates e configurações via módulo `Audit`.
 
 ## Regras de Negócio
 1.  **Verificação de Blocklist**:
@@ -18,8 +18,11 @@ O módulo de **Email** é o gateway de comunicação externa da plataforma. Ele 
     *   Se uma chave de template for informada mas não encontrada, o sistema tenta enviar apenas o corpo texto/html fornecido no contexto, ou loga um erro (dependendo da severidade).
 4.  **Substituição de Variáveis**:
     *   O motor de renderização é simples e substitui todas as ocorrências de `{{key}}` pelos valores do contexto.
-5.  **Log Obrigatório**:
-    *   Todo disparo, com sucesso ou falha, gera um registro em `EmailLog`.
+5.  **Log & Auditoria Obrigatória**:
+    *   Todo disparo gera um registro em `EmailLog`.
+    *   Toda alteração em templates, headers ou footers é auditada via `AuditService` para governança corporativa.
+6.  **Compatibilidade de Design**:
+    *   O motor de envio injeta automaticamente o CSS Inline em tempo real, permitindo que layouts complexos (como o orange-theme) funcionem em todos os clientes de e-mail.
 
 ## Como Utilizar (Desenvolvedores)
 

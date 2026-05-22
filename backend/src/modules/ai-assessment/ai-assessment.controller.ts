@@ -78,6 +78,18 @@ export class AiAssessmentController {
     }
 
     @RequirePermissions('ai_assessment.executive_view')
+    @Get('analytics/pains')
+    async getAuditPains(@Query('search') search: string, @Query('page') page: number) {
+        return this.analyticsService.getAuditPains(search, Number(page || 1));
+    }
+
+    @RequirePermissions('ai_assessment.executive_view')
+    @Get('analytics/opportunities')
+    async getAuditOpportunities(@Query('search') search: string, @Query('page') page: number) {
+        return this.analyticsService.getAuditOpportunities(search, Number(page || 1));
+    }
+
+    @RequirePermissions('ai_assessment.executive_view')
     @Get('analytics/interview/:id/messages')
     async getInterviewMessages(@Param('id') id: string) {
         return this.analyticsService.getInterviewMessages(id);
@@ -89,5 +101,11 @@ export class AiAssessmentController {
         if (!question) throw new HttpException('Pergunta é obrigatória', HttpStatus.BAD_REQUEST);
         const data = await this.analyticsService.getDashboardData();
         return this.analyticsService.getStrategicChatResponse(question, data);
+    }
+
+    @RequirePermissions('ai_assessment.executive_view')
+    @Post('analytics/interview/:id/reprocess')
+    async reprocess(@Param('id') id: string) {
+        return this.aiAssessmentService.reprocessInterview(id);
     }
 }

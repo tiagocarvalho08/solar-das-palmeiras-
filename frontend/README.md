@@ -134,3 +134,11 @@ export default defineConfig([
   },
 ])
 ```
+
+## [client-bravo-campanha-import] Refatoração da Importação de Participantes
+- **Backend:** Implementada ordenação topológica (resolução de hierarquia raiz->folha antes da inserção).
+- **Backend:** Sobrescrita pontual de informações do usuário no cadastro existente (atualizando fullName, telefone, email, etc).
+- **Backend:** Correção de parentId ao vincular chefias. Usuários com cargo de liderança geram unidades de times que os abrigam e são aninhados adequadamente.
+- **Backend:** Throttle e backoff exponencial inseridos no handler antispam (SendCampaignImportEmailsHandler) para evitar bloqueios do Google Workspace.
+- **Frontend:** Parametrização em GoalImportModal max='9999' para datas. Inserção de seleção de Grupo de Permissão base no modal importador.
+

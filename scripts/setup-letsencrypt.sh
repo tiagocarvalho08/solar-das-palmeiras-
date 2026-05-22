@@ -1,19 +1,21 @@
 #!/bin/bash
 # ============================================================
-# Setup Let's Encrypt (Certbot) para os subdomínios da Eixo
+# Setup Let's Encrypt (Certbot) Dinâmico
 # Executar na EC2: sudo bash /opt/eixo-core/scripts/setup-letsencrypt.sh
 # ============================================================
 set -e
 
-DOMAINS=(
-    "admin.eixotech.com.br"
-    "sandbox.eixotech.com.br"
-    "bravo.eixotech.com.br"
-    "eixotech.com.br"
-    "www.eixotech.com.br"
-)
+# 0. Carrega variáveis do .env
+ENV_FILE="/opt/eixo-core/.env"
+if [ -f "$ENV_FILE" ]; then
+    export $(grep -v '^#' "$ENV_FILE" | xargs)
+else
+    echo "❌ Arquivo .env não encontrado em /opt/eixo-core/"
+    exit 1
+fi
 
-EMAIL="admin@eixotech.com.br"
+DOMAINS=("$DOMAIN_ADMIN" "$DOMAIN_SANDBOX" "$DOMAIN_MAIN" "$DOMAIN_WWW")
+EMAIL="$ADMIN_EMAIL"
 NGINX_SSL_DIR="/opt/eixo-core/frontend/ssl"
 WEBROOT_PATH="/var/www/certbot"
 
@@ -24,13 +26,29 @@ sudo apt-get install -y certbot
 echo "==== 2. Garantindo diretórios de desafio (Webroot) ===="
 sudo mkdir -p $WEBROOT_PATH
 
+echo "==== 2.5. Fake SSL para o Nginx não crashar (Problema Tostines) ===="
+for DOMAIN in "${DOMAINS[@]}"; do
+    if [ -z "$DOMAIN" ]; then continue; fi
+    CERT_DEST="$NGINX_SSL_DIR/$DOMAIN"
+    if [ ! -f "$CERT_DEST/fullchain.pem" ]; then
+        echo "Criando certificado temporário para $DOMAIN..."
+        sudo mkdir -p "$CERT_DEST"
+        sudo cp "$NGINX_SSL_DIR/nginx-selfsigned.crt" "$CERT_DEST/fullchain.pem"
+        sudo cp "$NGINX_SSL_DIR/nginx-selfsigned.key" "$CERT_DEST/privkey.pem"
+    fi
+done
+
+echo "Iniciando Nginx temporariamente para o Certbot..."
+cd /opt/eixo-core && sudo docker compose -f infra/docker/docker-compose.core.yml --env-file .env up -d nginx-proxy
+sleep 5
+
 echo "==== 3. Emitindo certificados (Zero Downtime) ===="
 for DOMAIN in "${DOMAINS[@]}"; do
+    if [ -z "$DOMAIN" ]; then continue; fi
     echo ""
     echo "--- Processando: $DOMAIN ---"
     
-    # Verifica se já existe um certificado válido por pelo menos 30 dias
-    if sudo certbot certificates -d "$DOMAIN" | grep -q "VALID: [30-99]"; then
+    if sudo certbot certificates -d "$DOMAIN" 2>/dev/null | grep -q "VALID: [30-99]"; then
         echo "✅ Certificado para $DOMAIN ainda é válido. Pulando emissão."
     else
         echo "Obtendo/Renovando certificado para $DOMAIN..."
@@ -48,8 +66,8 @@ done
 
 echo ""
 echo "==== 4. Organizando certificados para o volume do Nginx ===="
-# Criamos uma pasta para cada domínio dentro de $NGINX_SSL_DIR
 for DOMAIN in "${DOMAINS[@]}"; do
+    if [ -z "$DOMAIN" ]; then continue; fi
     CERT_SOURCE="/etc/letsencrypt/live/$DOMAIN"
     CERT_DEST="$NGINX_SSL_DIR/$DOMAIN"
     
@@ -64,33 +82,37 @@ done
 
 echo ""
 echo "==== 5. Reiniciando Nginx ===="
-# Sobe o container via compose para garantir volumes e configs novas
-cd /opt/eixo-core && sudo docker compose -f infra/docker/docker-compose.core.yml up -d nginx-proxy
+cd /opt/eixo-core && sudo docker compose -f infra/docker/docker-compose.core.yml --env-file .env restart nginx-proxy
 
 echo ""
 echo "==== 6. Configurando renovação automática ===="
-# Cria script de renovação atualizado
-sudo tee /opt/eixo-core/scripts/renew-certs.sh > /dev/null << 'RENEW_SCRIPT'
+sudo tee /opt/eixo-core/scripts/renew-certs.sh > /dev/null << EOF
 #!/bin/bash
-# Renova certificados e organiza para o volume do nginx
+# Renova certificados dinamicamente baseados no .env
+ENV_FILE="/opt/eixo-core/.env"
+if [ -f "\$ENV_FILE" ]; then
+    export \$(grep -v '^#' "\$ENV_FILE" | xargs)
+fi
+
 docker stop nginx-proxy || true
 certbot renew --quiet
 
 NGINX_SSL_DIR="/opt/eixo-core/frontend/ssl"
-DOMAINS=("admin.eixotech.com.br" "sandbox.eixotech.com.br" "bravo.eixotech.com.br" "eixotech.com.br" "www.eixotech.com.br")
+DOMAINS=("\$DOMAIN_ADMIN" "\$DOMAIN_SANDBOX" "\$DOMAIN_MAIN" "\$DOMAIN_WWW")
 
-for DOMAIN in "${DOMAINS[@]}"; do
-    CERT_SOURCE="/etc/letsencrypt/live/$DOMAIN"
-    CERT_DEST="$NGINX_SSL_DIR/$DOMAIN"
-    if [ -d "$CERT_SOURCE" ]; then
-        mkdir -p "$CERT_DEST"
-        cp "$CERT_SOURCE/fullchain.pem" "$CERT_DEST/fullchain.pem"
-        cp "$CERT_SOURCE/privkey.pem" "$CERT_DEST/privkey.pem"
+for DOMAIN in "\${DOMAINS[@]}"; do
+    if [ -z "\$DOMAIN" ]; then continue; fi
+    CERT_SOURCE="/etc/letsencrypt/live/\$DOMAIN"
+    CERT_DEST="\$NGINX_SSL_DIR/\$DOMAIN"
+    if [ -d "\$CERT_SOURCE" ]; then
+        mkdir -p "\$CERT_DEST"
+        cp "\$CERT_SOURCE/fullchain.pem" "\$CERT_DEST/fullchain.pem"
+        cp "\$CERT_SOURCE/privkey.pem" "\$CERT_DEST/privkey.pem"
     fi
 done
 
 docker start nginx-proxy
-RENEW_SCRIPT
+EOF
 sudo chmod +x /opt/eixo-core/scripts/renew-certs.sh
 
 # Cron: renova a cada 12h
@@ -100,8 +122,6 @@ echo ""
 echo "============================================"
 echo "✅ SETUP COMPLETO"
 echo "============================================"
-echo ""
-echo "Certificados organizados em: $NGINX_SSL_DIR/<dominio>/"
-echo "Renovação automática: crontab (a cada 12h)"
-echo ""
-echo "Para verificar: curl -vI https://admin.eixotech.com.br 2>&1 | grep 'subject:'"
+echo "Certificados em: $NGINX_SSL_DIR"
+echo "Renovação automática configurada no crontab."
+echo "============================================"

@@ -48,6 +48,9 @@ export class Lead extends BaseEntity {
     @Column({ name: 'ai_summary', type: 'text', nullable: true })
     aiSummary?: string;
 
+    @Column({ name: 'summary_updated_at', type: 'timestamp', nullable: true })
+    summaryUpdatedAt?: Date;
+
     @Column({ name: 'behavioral_analysis', type: 'text', nullable: true })
     behavioralAnalysis?: string;
 

@@ -422,4 +422,15 @@ export class AiAssessmentService {
             insights
         };
     }
+
+    async reprocessInterview(participantId: string) {
+        this.logger.log(`Reprocessando entrevista do participante ${participantId}`);
+        const interview = await this.interviewRepository.findOne({ where: { participant_id: participantId } });
+        if (!interview) throw new NotFoundException('Entrevista não encontrada.');
+
+        // Re-executamos a extração de dados (que automaticamente apaga os dados antigos e salva os novos da IA)
+        await this.extractStructuredData(participantId);
+
+        return { success: true, message: 'Entrevista reprocessada e insights atualizados com sucesso.' };
+    }
 }

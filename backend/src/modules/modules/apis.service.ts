@@ -250,12 +250,19 @@ export class ApisService implements OnModuleInit {
 
         for (let i = 0; i < retries; i++) {
             try {
-                this.logger.log(`Tentativa ${i + 1} de baixar especificação de ${url}...`);
+                // Se estiver rodando no Docker, substitui localhost pelo URL interno do container
+                let targetUrl = url;
+                const internalBackendUrl = process.env.INTERNAL_BACKEND_URL;
+                if (internalBackendUrl && targetUrl.includes('localhost:3000')) {
+                    targetUrl = targetUrl.replace('http://localhost:3000', internalBackendUrl);
+                }
+
+                this.logger.log(`Tentativa ${i + 1} de baixar especificação de ${targetUrl}...`);
                 
                 const controller = new AbortController();
                 const timeoutId = setTimeout(() => controller.abort(), 5000); // 5s timeout
 
-                const response = await fetch(url, { signal: controller.signal });
+                const response = await fetch(targetUrl, { signal: controller.signal });
                 clearTimeout(timeoutId);
 
                 if (!response.ok) {

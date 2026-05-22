@@ -1,5 +1,7 @@
 export interface DashboardKpisDto {
   totalInterviews: number;
+  totalCompletedInterviews: number;
+  totalStartedInterviews: number;
   totalAreas: number;
   totalPains: number;
   totalOpportunities: number;

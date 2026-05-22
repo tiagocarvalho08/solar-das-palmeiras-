@@ -5,6 +5,12 @@ export class DashboardKpisDto {
   totalInterviews: number;
 
   @IsNumber()
+  totalCompletedInterviews: number;
+
+  @IsNumber()
+  totalStartedInterviews: number;
+
+  @IsNumber()
   totalAreas: number;
 
   @IsNumber()
