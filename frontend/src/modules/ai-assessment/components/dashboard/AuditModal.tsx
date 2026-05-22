@@ -15,6 +15,7 @@ export const AuditModal: React.FC<AuditModalProps> = ({ isOpen, title, onClose }
     const [loading, setLoading] = useState(false);
     const [viewMessages, setViewMessages] = useState<{ open: boolean, data: any[] }>({ open: false, data: [] });
     const [viewSummary, setViewSummary] = useState<{ open: boolean; loading: boolean; data: any }>({ open: false, loading: false, data: null });
+    const [reprocessing, setReprocessing] = useState(false);
     const navigate = useNavigate();
 
     const handleViewSummary = async (participantId: string) => {
@@ -25,6 +26,20 @@ export const AuditModal: React.FC<AuditModalProps> = ({ isOpen, title, onClose }
         } catch (error) {
             console.error('Erro ao carregar resumo', error);
             setViewSummary({ open: true, loading: false, data: null });
+        }
+    };
+
+    const handleReprocess = async (participantId: string) => {
+        try {
+            setReprocessing(true);
+            await aiAssessmentApi.reprocessInterview(participantId);
+            const summaryData = await aiAssessmentApi.getSummary(participantId);
+            setViewSummary({ open: true, loading: false, data: summaryData });
+            await loadAuditData();
+        } catch (error) {
+            console.error('Erro ao reprocessar entrevista', error);
+        } finally {
+            setReprocessing(false);
         }
     };
 
@@ -236,16 +251,34 @@ export const AuditModal: React.FC<AuditModalProps> = ({ isOpen, title, onClose }
                             </div>
                             <div className="flex items-center gap-3">
                                 {!viewSummary.loading && viewSummary.data?.interview && (
-                                    <button
-                                        onClick={() => navigate(`/assessment/summary/${viewSummary.data.interview.participant_id}`)}
-                                        className="px-3 py-2 bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-400 font-bold rounded-xl transition-all border border-indigo-500/30 text-[9px] uppercase tracking-wider flex items-center gap-1.5"
-                                    >
-                                        <i className="fa-solid fa-up-right-from-square text-[10px]"></i> Tela Cheia
-                                    </button>
+                                    <>
+                                        <button
+                                            disabled={reprocessing}
+                                            onClick={() => handleReprocess(viewSummary.data.interview.participant_id)}
+                                            className={`px-3 py-2 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 font-bold rounded-xl transition-all border border-emerald-500/30 text-[9px] uppercase tracking-wider flex items-center gap-1.5 ${
+                                                reprocessing ? 'opacity-50 cursor-not-allowed' : ''
+                                            }`}
+                                        >
+                                            <i className={`fa-solid ${reprocessing ? 'fa-rotate animate-spin' : 'fa-rotate'} text-[10px]`}></i>
+                                            {reprocessing ? 'Reprocessando...' : 'Reprocessar'}
+                                        </button>
+                                        <button
+                                            disabled={reprocessing}
+                                            onClick={() => navigate(`/assessment/summary/${viewSummary.data.interview.participant_id}`)}
+                                            className={`px-3 py-2 bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-400 font-bold rounded-xl transition-all border border-indigo-500/30 text-[9px] uppercase tracking-wider flex items-center gap-1.5 ${
+                                                reprocessing ? 'opacity-50 cursor-not-allowed' : ''
+                                            }`}
+                                        >
+                                            <i className="fa-solid fa-up-right-from-square text-[10px]"></i> Tela Cheia
+                                        </button>
+                                    </>
                                 )}
                                 <button 
-                                    onClick={() => setViewSummary({ open: false, loading: false, data: null })}
-                                    className="w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center text-slate-400 hover:text-white transition-all border border-slate-700"
+                                    disabled={reprocessing}
+                                    onClick={() => !reprocessing && setViewSummary({ open: false, loading: false, data: null })}
+                                    className={`w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center text-slate-400 hover:text-white transition-all border border-slate-700 ${
+                                        reprocessing ? 'opacity-50 cursor-not-allowed' : ''
+                                    }`}
                                 >
                                     <i className="fa-solid fa-chevron-down"></i>
                                 </button>
@@ -253,11 +286,22 @@ export const AuditModal: React.FC<AuditModalProps> = ({ isOpen, title, onClose }
                         </div>
 
                         {/* Content */}
-                        {viewSummary.loading ? (
+                        {viewSummary.loading || reprocessing ? (
                             <div className="flex-grow flex flex-col items-center justify-center text-slate-400 py-12 bg-slate-900/20">
-                                <div className="w-12 h-12 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin mb-4"></div>
-                                <p className="font-semibold text-white animate-pulse">Sincronizando modelos neurais...</p>
-                                <p className="text-xs text-slate-500 mt-1">Consolidando dados semânticos e índices de produtividade.</p>
+                                <div className="relative mb-6">
+                                    <div className="absolute inset-0 bg-indigo-500/20 rounded-full blur-xl animate-pulse"></div>
+                                    <div className="w-16 h-16 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin relative z-10 flex items-center justify-center">
+                                        <i className="fa-solid fa-brain text-indigo-400 text-xl animate-pulse"></i>
+                                    </div>
+                                </div>
+                                <p className="font-semibold text-white animate-pulse text-base tracking-wide font-outfit">
+                                    {reprocessing ? 'Processando Modelos Neurais da IA...' : 'Sincronizando modelos neurais...'}
+                                </p>
+                                <p className="text-xs text-slate-500 mt-2 max-w-[320px] text-center leading-relaxed">
+                                    {reprocessing 
+                                        ? 'Limpando dados históricos de dores, fricções e oportunidades, re-analisando a transcrição e gerando novos insights estratégicos em tempo real.'
+                                        : 'Consolidando dados semânticos e índices de produtividade.'}
+                                </p>
                             </div>
                         ) : !viewSummary.data || !viewSummary.data.interview ? (
                             <div className="flex-grow flex flex-col items-center justify-center text-slate-500 py-12 bg-slate-900/20">

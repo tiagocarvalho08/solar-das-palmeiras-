@@ -48,5 +48,9 @@ export const aiAssessmentApi = {
     sendStrategicChat: async (question: string) => {
         const response = await apiClient.post('/ai-assessment/analytics/chat', { question });
         return response.data;
+    },
+    reprocessInterview: async (id: string) => {
+        const response = await apiClient.post(`/ai-assessment/analytics/interview/${id}/reprocess`);
+        return response.data;
     }
 };

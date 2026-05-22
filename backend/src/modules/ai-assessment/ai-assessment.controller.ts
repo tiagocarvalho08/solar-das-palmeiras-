@@ -102,4 +102,10 @@ export class AiAssessmentController {
         const data = await this.analyticsService.getDashboardData();
         return this.analyticsService.getStrategicChatResponse(question, data);
     }
+
+    @RequirePermissions('ai_assessment.executive_view')
+    @Post('analytics/interview/:id/reprocess')
+    async reprocess(@Param('id') id: string) {
+        return this.aiAssessmentService.reprocessInterview(id);
+    }
 }
