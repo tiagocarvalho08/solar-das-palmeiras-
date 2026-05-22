@@ -37,6 +37,10 @@ export const aiAssessmentApi = {
         const response = await apiClient.get('/ai-assessment/analytics/pains', { params: { search, page } });
         return response.data;
     },
+    getOpportunities: async (search?: string, page: number = 1) => {
+        const response = await apiClient.get('/ai-assessment/analytics/opportunities', { params: { search, page } });
+        return response.data;
+    },
     getInterviewMessages: async (id: string) => {
         const response = await apiClient.get(`/ai-assessment/analytics/interview/${id}/messages`);
         return response.data;

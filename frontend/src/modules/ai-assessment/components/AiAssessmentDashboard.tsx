@@ -6,6 +6,7 @@ import { StrategicChat } from './dashboard/StrategicChat';
 import { AuditModal } from './dashboard/AuditModal';
 import { OpportunityModal } from './dashboard/OpportunityModal';
 import { PainsModal } from './dashboard/PainsModal';
+import { OpportunitiesModal } from './dashboard/OpportunitiesModal';
 
 /** Labels dos quadrantes da Matriz Impacto × Viabilidade */
 const QUADRANT_LABELS: Record<string, { label: string; icon: string; color: string }> = {
@@ -28,6 +29,7 @@ export const AiAssessmentDashboard: React.FC = () => {
     const [auditModal, setAuditModal] = useState<{ open: boolean; title: string }>({ open: false, title: '' });
     const [oppModal, setOppModal] = useState<{ open: boolean; opportunity: any }>({ open: false, opportunity: null });
     const [painsModalOpen, setPainsModalOpen] = useState(false);
+    const [opportunitiesModalOpen, setOpportunitiesModalOpen] = useState(false);
 
     useEffect(() => {
         loadDashboard();
@@ -57,6 +59,42 @@ export const AiAssessmentDashboard: React.FC = () => {
     if (!data) return null;
 
     const { kpis, matrix, friction, maturity, journeys } = data;
+
+    // Agrupar oportunidades pelas coordenadas para calcular o jitter determinístico radial
+    const coordinatesCount: Record<string, number> = {};
+    const matrixWithJitter = matrix.map((opt) => {
+        const impact = opt.potentialReturn || 1;
+        const complexity = opt.complexity || 3;
+        const key = `${impact}-${complexity}`;
+        
+        if (coordinatesCount[key] === undefined) {
+            coordinatesCount[key] = 0;
+        } else {
+            coordinatesCount[key]++;
+        }
+        
+        const index = coordinatesCount[key];
+        
+        let dx = 0;
+        let dy = 0;
+        if (index > 0) {
+            const step = 4; // Deslocamento de 4% por colisão
+            const angle = (index * 72 * Math.PI) / 180; // Padrão de estrela (72 graus por passo)
+            dx = Math.cos(angle) * step;
+            dy = Math.sin(angle) * step;
+        }
+
+        // Mapeia de 1-5 para uma área segura de 8% a 92% (evitando que bolinhas batam na borda)
+        const viabilityScore = 6 - complexity;
+        const baseLeft = 8 + ((viabilityScore - 1) / 4) * 84;
+        const baseBottom = 8 + ((impact - 1) / 4) * 84;
+
+        return {
+            ...opt,
+            left: Math.max(5, Math.min(95, baseLeft + dx)),
+            bottom: Math.max(5, Math.min(95, baseBottom + dy))
+        };
+    });
 
     // Calcular score ponderado global de maturidade
     const weightedScore = maturity.reduce((acc, dim) => acc + (dim.score * dim.weight), 0);
@@ -110,7 +148,7 @@ export const AiAssessmentDashboard: React.FC = () => {
                         <KpiCard label="Entrevistas" value={`${kpis.totalCompletedInterviews}/${kpis.totalStartedInterviews}`} border="border-indigo-500" onClick={() => setAuditModal({ open: true, title: 'Entrevistas Realizadas' })} />
                         <KpiCard label="Áreas" value={kpis.totalAreas} border="border-slate-600" onClick={() => setAuditModal({ open: true, title: 'Áreas Mapeadas' })} />
                         <KpiCard label="Dores" value={kpis.totalPains} border="border-rose-500" onClick={() => setPainsModalOpen(true)} />
-                        <KpiCard label="Oportunidades" value={kpis.totalOpportunities} border="border-emerald-500" onClick={() => setAuditModal({ open: true, title: 'Oportunidades de IA' })} />
+                        <KpiCard label="Oportunidades" value={kpis.totalOpportunities} border="border-emerald-500" onClick={() => setOpportunitiesModalOpen(true)} />
                         <KpiCard label="Quick Wins" value={kpis.quickWins} border="border-amber-500" onClick={() => setAuditModal({ open: true, title: 'Quick Wins Identificados' })} />
                         <KpiCard label="ROI Estimado" value={formatCurrency(kpis.estimatedTotalROI)} border="border-purple-500" suffix="/ano" />
                         <KpiCard label="Horas Salvas" value={kpis.estimatedHoursSaved} border="border-cyan-500" suffix="h/mês" />
@@ -147,7 +185,7 @@ export const AiAssessmentDashboard: React.FC = () => {
                                         </span>
                                     </div>
                                 </div>
-                                {matrix.map((opt) => {
+                                {matrixWithJitter.map((opt) => {
                                     const ql = QUADRANT_LABELS[opt.quadrant] || QUADRANT_LABELS.incremental;
                                     return (
                                         <div 
@@ -156,8 +194,8 @@ export const AiAssessmentDashboard: React.FC = () => {
                                             style={{ 
                                                 background: ql.color,
                                                 boxShadow: opt.quadrant === 'quick_win' ? `0 0 15px ${ql.color}80` : undefined,
-                                                bottom: `${(opt.potentialReturn / 5) * 100}%`, 
-                                                left: `${(1 - opt.complexity / 5) * 100}%`
+                                                bottom: `${opt.bottom}%`, 
+                                                left: `${opt.left}%`
                                             }}
                                             title={`${opt.title} (${ql.label})`}
                                             onClick={() => setOppModal({ open: true, opportunity: opt })}
@@ -275,6 +313,11 @@ export const AiAssessmentDashboard: React.FC = () => {
                 isOpen={painsModalOpen} 
                 title="Dores & Gargalos Mapeados" 
                 onClose={() => setPainsModalOpen(false)} 
+            />
+            <OpportunitiesModal 
+                isOpen={opportunitiesModalOpen} 
+                title="Oportunidades de IA Mapeadas" 
+                onClose={() => setOpportunitiesModalOpen(false)} 
             />
         </div>
     );

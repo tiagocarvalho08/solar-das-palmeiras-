@@ -84,6 +84,12 @@ export class AiAssessmentController {
     }
 
     @RequirePermissions('ai_assessment.executive_view')
+    @Get('analytics/opportunities')
+    async getAuditOpportunities(@Query('search') search: string, @Query('page') page: number) {
+        return this.analyticsService.getAuditOpportunities(search, Number(page || 1));
+    }
+
+    @RequirePermissions('ai_assessment.executive_view')
     @Get('analytics/interview/:id/messages')
     async getInterviewMessages(@Param('id') id: string) {
         return this.analyticsService.getInterviewMessages(id);

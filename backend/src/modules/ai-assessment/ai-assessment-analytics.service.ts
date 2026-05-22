@@ -197,6 +197,44 @@ export class AiAssessmentAnalyticsService {
         };
     }
 
+    async getAuditOpportunities(search?: string, page: number = 1, limit: number = 10) {
+        const query = this.opportunityRepository.createQueryBuilder('opp')
+            .leftJoinAndSelect('opp.interview', 'interview')
+            .leftJoinAndSelect('interview.participant', 'participant');
+
+        if (search) {
+            query.where('(opp.title ILIKE :search OR opp.description ILIKE :search OR opp.ai_type ILIKE :search OR participant.name ILIKE :search OR participant.department ILIKE :search)', { search: `%${search}%` });
+        }
+
+        const [items, total] = await query
+            .orderBy('opp.createdAt', 'DESC')
+            .skip((page - 1) * limit)
+            .take(limit)
+            .getManyAndCount();
+
+        return {
+            items: items.map(o => ({
+                id: o.id,
+                title: o.title,
+                description: o.description,
+                aiType: o.ai_type,
+                estimatedImpact: o.estimated_impact,
+                executionComplexity: o.execution_complexity,
+                viability: o.viability,
+                monthlyHoursSaving: o.monthly_hours_saving,
+                estimatedFinancialGain: o.estimated_financial_gain,
+                priority: o.priority,
+                aiConfidence: o.ai_confidence,
+                implementationRecommendation: o.implementation_recommendation || 'Sem recomendações registradas.',
+                participantName: o.interview?.participant?.name || 'Anônimo',
+                area: o.interview?.participant?.department || 'N/A',
+                role: o.interview?.participant?.role || 'N/A'
+            })),
+            total,
+            pages: Math.ceil(total / limit)
+        };
+    }
+
     async getInterviewMessages(id: string) {
         const interview = await this.interviewRepository.findOne({ where: { id } });
         const participantId = interview ? interview.participant_id : id;
