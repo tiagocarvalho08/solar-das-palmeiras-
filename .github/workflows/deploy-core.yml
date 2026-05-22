@@ -75,6 +75,10 @@ jobs:
           ADMIN_EMAIL=${{ secrets.ADMIN_EMAIL }}
           ADMIN_PASSWORD=${{ secrets.ADMIN_PASSWORD }}
           FRONTEND_URL=https://admin.eixotech.com.br
+          DOMAIN_ADMIN=admin.eixotech.com.br
+          DOMAIN_MAIN=eixotech.com.br
+          DOMAIN_SANDBOX=sandbox.eixotech.com.br
+          DOMAIN_WWW=www.eixotech.com.br
           EOF
           cp .env infra/docker/.env
           
