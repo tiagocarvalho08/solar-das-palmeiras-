@@ -5,6 +5,7 @@ import type { DashboardDataDto } from '../dto/dashboard-data.dto';
 import { StrategicChat } from './dashboard/StrategicChat';
 import { AuditModal } from './dashboard/AuditModal';
 import { OpportunityModal } from './dashboard/OpportunityModal';
+import { PainsModal } from './dashboard/PainsModal';
 
 /** Labels dos quadrantes da Matriz Impacto × Viabilidade */
 const QUADRANT_LABELS: Record<string, { label: string; icon: string; color: string }> = {
@@ -26,6 +27,7 @@ export const AiAssessmentDashboard: React.FC = () => {
     const [loading, setLoading] = useState(true);
     const [auditModal, setAuditModal] = useState<{ open: boolean; title: string }>({ open: false, title: '' });
     const [oppModal, setOppModal] = useState<{ open: boolean; opportunity: any }>({ open: false, opportunity: null });
+    const [painsModalOpen, setPainsModalOpen] = useState(false);
 
     useEffect(() => {
         loadDashboard();
@@ -107,7 +109,7 @@ export const AiAssessmentDashboard: React.FC = () => {
                     <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4 animate-slide-up" style={{ animationDelay: '0.1s' }}>
                         <KpiCard label="Entrevistas" value={`${kpis.totalCompletedInterviews}/${kpis.totalStartedInterviews}`} border="border-indigo-500" onClick={() => setAuditModal({ open: true, title: 'Entrevistas Realizadas' })} />
                         <KpiCard label="Áreas" value={kpis.totalAreas} border="border-slate-600" onClick={() => setAuditModal({ open: true, title: 'Áreas Mapeadas' })} />
-                        <KpiCard label="Dores" value={kpis.totalPains} border="border-rose-500" onClick={() => setAuditModal({ open: true, title: 'Dores Identificadas' })} />
+                        <KpiCard label="Dores" value={kpis.totalPains} border="border-rose-500" onClick={() => setPainsModalOpen(true)} />
                         <KpiCard label="Oportunidades" value={kpis.totalOpportunities} border="border-emerald-500" onClick={() => setAuditModal({ open: true, title: 'Oportunidades de IA' })} />
                         <KpiCard label="Quick Wins" value={kpis.quickWins} border="border-amber-500" onClick={() => setAuditModal({ open: true, title: 'Quick Wins Identificados' })} />
                         <KpiCard label="ROI Estimado" value={formatCurrency(kpis.estimatedTotalROI)} border="border-purple-500" suffix="/ano" />
@@ -268,6 +270,11 @@ export const AiAssessmentDashboard: React.FC = () => {
                 isOpen={oppModal.open} 
                 opportunity={oppModal.opportunity} 
                 onClose={() => setOppModal({ ...oppModal, open: false })} 
+            />
+            <PainsModal 
+                isOpen={painsModalOpen} 
+                title="Dores & Gargalos Mapeados" 
+                onClose={() => setPainsModalOpen(false)} 
             />
         </div>
     );

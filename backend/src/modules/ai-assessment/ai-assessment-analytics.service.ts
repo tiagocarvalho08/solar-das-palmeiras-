@@ -162,6 +162,41 @@ export class AiAssessmentAnalyticsService {
         };
     }
 
+    async getAuditPains(search?: string, page: number = 1, limit: number = 10) {
+        const query = this.painRepository.createQueryBuilder('pain')
+            .leftJoinAndSelect('pain.interview', 'interview')
+            .leftJoinAndSelect('interview.participant', 'participant');
+
+        if (search) {
+            query.where('(pain.description ILIKE :search OR pain.category ILIKE :search OR participant.name ILIKE :search OR participant.department ILIKE :search)', { search: `%${search}%` });
+        }
+
+        const [items, total] = await query
+            .orderBy('pain.createdAt', 'DESC')
+            .skip((page - 1) * limit)
+            .take(limit)
+            .getManyAndCount();
+
+        return {
+            items: items.map(p => ({
+                id: p.id,
+                category: p.category,
+                description: p.description,
+                impact: p.impact,
+                frequency: p.frequency,
+                lostTimeHoursMonth: p.lost_time_hours_month,
+                detectedEmotion: p.detected_emotion || 'Neutra',
+                suspectedRootCause: p.suspected_root_cause || 'Não identificada',
+                involvesOtherAreas: p.involves_other_areas,
+                participantName: p.interview?.participant?.name || 'Anônimo',
+                area: p.interview?.participant?.department || 'N/A',
+                role: p.interview?.participant?.role || 'N/A'
+            })),
+            total,
+            pages: Math.ceil(total / limit)
+        };
+    }
+
     async getInterviewMessages(id: string) {
         const interview = await this.interviewRepository.findOne({ where: { id } });
         const participantId = interview ? interview.participant_id : id;
