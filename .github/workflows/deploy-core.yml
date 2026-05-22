@@ -64,7 +64,7 @@ jobs:
 
           # 3. CREATE ENV FILE
           # This file contains sensitive data and is not committed to git
-          cat <<EOF > infra/docker/.env
+          cat <<'EOF' > .env
           NODE_ENV=production
           DB_HOST=eixo_postgres
           DB_PORT=5432
@@ -76,6 +76,7 @@ jobs:
           ADMIN_PASSWORD=${{ secrets.ADMIN_PASSWORD }}
           FRONTEND_URL=https://admin.eixotech.com.br
           EOF
+          cp .env infra/docker/.env
           
           # 3. EXTRA PREPARATIONS
           # Stop host nginx if running (to free up port 80/443 for Docker)

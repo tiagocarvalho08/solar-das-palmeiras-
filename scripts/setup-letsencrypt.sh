@@ -8,7 +8,12 @@ set -e
 # 0. Carrega variáveis do .env
 ENV_FILE="/opt/eixo-core/.env"
 if [ -f "$ENV_FILE" ]; then
-    export $(grep -v '^#' "$ENV_FILE" | xargs)
+    while IFS= read -r line || [ -n "$line" ]; do
+        # Ignora comentários e linhas vazias
+        if [[ ! "$line" =~ ^# && "$line" =~ = ]]; then
+            export "$line"
+        fi
+    done < "$ENV_FILE"
 else
     echo "❌ Arquivo .env não encontrado em /opt/eixo-core/"
     exit 1
@@ -91,7 +96,11 @@ sudo tee /opt/eixo-core/scripts/renew-certs.sh > /dev/null << EOF
 # Renova certificados dinamicamente baseados no .env
 ENV_FILE="/opt/eixo-core/.env"
 if [ -f "\$ENV_FILE" ]; then
-    export \$(grep -v '^#' "\$ENV_FILE" | xargs)
+    while IFS= read -r line || [ -n "\$line" ]; do
+        if [[ ! "\$line" =~ ^# && "\$line" =~ = ]]; then
+            export "\$line"
+        fi
+    done < "\$ENV_FILE"
 fi
 
 docker stop nginx-proxy || true
