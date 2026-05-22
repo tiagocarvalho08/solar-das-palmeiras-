@@ -237,7 +237,7 @@ export const AuditModal: React.FC<AuditModalProps> = ({ isOpen, title, onClose }
                             <div className="flex items-center gap-3">
                                 {!viewSummary.loading && viewSummary.data?.interview && (
                                     <button
-                                        onClick={() => navigate(`/assessment/summary/${viewSummary.data.interview.id}`)}
+                                        onClick={() => navigate(`/assessment/summary/${viewSummary.data.interview.participant_id}`)}
                                         className="px-3 py-2 bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-400 font-bold rounded-xl transition-all border border-indigo-500/30 text-[9px] uppercase tracking-wider flex items-center gap-1.5"
                                     >
                                         <i className="fa-solid fa-up-right-from-square text-[10px]"></i> Tela Cheia
