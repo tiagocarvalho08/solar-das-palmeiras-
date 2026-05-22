@@ -79,6 +79,10 @@ jobs:
           DOMAIN_MAIN=${{ secrets.DOMAIN_MAIN }}
           DOMAIN_SANDBOX=${{ secrets.DOMAIN_SANDBOX }}
           DOMAIN_WWW=${{ secrets.DOMAIN_WWW }}
+          SFTP_HOST=${{ secrets.SFTP_HOST }}
+          SFTP_PORT=${{ secrets.SFTP_PORT }}
+          SFTP_USER=${{ secrets.SFTP_USER }}
+          SFTP_PASS=${{ secrets.SFTP_PASS }}
           EOF
           cp .env infra/docker/.env
           
