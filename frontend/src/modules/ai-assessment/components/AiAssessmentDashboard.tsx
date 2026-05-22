@@ -105,7 +105,7 @@ export const AiAssessmentDashboard: React.FC = () => {
 
                     {/* KPIs */}
                     <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4 animate-slide-up" style={{ animationDelay: '0.1s' }}>
-                        <KpiCard label="Entrevistas" value={kpis.totalInterviews} border="border-indigo-500" onClick={() => setAuditModal({ open: true, title: 'Entrevistas Realizadas' })} />
+                        <KpiCard label="Entrevistas" value={`${kpis.totalCompletedInterviews}/${kpis.totalStartedInterviews}`} border="border-indigo-500" onClick={() => setAuditModal({ open: true, title: 'Entrevistas Realizadas' })} />
                         <KpiCard label="Áreas" value={kpis.totalAreas} border="border-slate-600" onClick={() => setAuditModal({ open: true, title: 'Áreas Mapeadas' })} />
                         <KpiCard label="Dores" value={kpis.totalPains} border="border-rose-500" onClick={() => setAuditModal({ open: true, title: 'Dores Identificadas' })} />
                         <KpiCard label="Oportunidades" value={kpis.totalOpportunities} border="border-emerald-500" onClick={() => setAuditModal({ open: true, title: 'Oportunidades de IA' })} />

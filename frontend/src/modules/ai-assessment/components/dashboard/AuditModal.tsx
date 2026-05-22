@@ -37,9 +37,10 @@ export const AuditModal: React.FC<AuditModalProps> = ({ isOpen, title, onClose }
     const handleViewChat = async (interviewId: string) => {
         try {
             const messages = await aiAssessmentApi.getInterviewMessages(interviewId);
-            setViewMessages({ open: true, data: messages });
+            setViewMessages({ open: true, data: messages || [] });
         } catch (error) {
             console.error('Erro ao carregar mensagens', error);
+            setViewMessages({ open: true, data: [] });
         }
     };
 
@@ -51,7 +52,7 @@ export const AuditModal: React.FC<AuditModalProps> = ({ isOpen, title, onClose }
             onClick={onClose}
         >
             <div 
-                className="bg-[#0f172a] border border-slate-800 rounded-[28px] w-[95%] max-w-[800px] h-[80vh] flex flex-col overflow-hidden shadow-2xl animate-in zoom-in-95 duration-300"
+                className="relative bg-[#0f172a] border border-slate-800 rounded-[28px] w-[95%] max-w-[800px] h-[80vh] flex flex-col overflow-hidden shadow-2xl animate-in zoom-in-95 duration-300"
                 onClick={e => e.stopPropagation()}
             >
                 {/* Header */}
@@ -116,11 +117,16 @@ export const AuditModal: React.FC<AuditModalProps> = ({ isOpen, title, onClose }
                                         className="h-9 px-4 bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white rounded-lg text-[9px] font-bold uppercase tracking-widest transition-all border border-slate-700 flex items-center gap-2"
                                     >
                                         <i className="fa-solid fa-message text-[11px]"></i>
-                                        Chat Bruto
+                                        Chat
                                     </button>
                                     <button 
+                                        disabled={!(item.status === 'completed' || item.status === 'analyzed')}
                                         onClick={() => navigate(`/assessment/summary/${item.id}`)}
-                                        className="h-9 px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-[9px] font-bold uppercase tracking-widest transition-all shadow-lg shadow-indigo-600/20 flex items-center gap-2"
+                                        className={`h-9 px-4 rounded-lg text-[9px] font-bold uppercase tracking-widest transition-all flex items-center gap-2 ${
+                                            (item.status === 'completed' || item.status === 'analyzed')
+                                            ? "bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-600/20"
+                                            : "bg-slate-800 text-slate-500 border border-slate-700 opacity-50 cursor-not-allowed"
+                                        }`}
                                     >
                                         Resumo
                                         <i className="fa-solid fa-chevron-right text-[10px]"></i>
@@ -168,28 +174,36 @@ export const AuditModal: React.FC<AuditModalProps> = ({ isOpen, title, onClose }
                             </button>
                         </div>
                         <div className="flex-grow overflow-y-auto p-8 space-y-6 custom-scrollbar bg-slate-900/20">
-                            {viewMessages.data.map((msg, mIdx) => {
-                                let displayContent = msg.content;
-                                if (msg.role === 'ai') {
-                                    try {
-                                        const parsed = JSON.parse(msg.content);
-                                        displayContent = parsed.message || msg.content;
-                                    } catch (e) {
-                                        displayContent = msg.content;
+                            {viewMessages.data.length === 0 ? (
+                                <div className="h-full flex flex-col items-center justify-center text-slate-500 py-12">
+                                    <i className="fa-solid fa-comments text-4xl mb-3 text-slate-600 animate-pulse"></i>
+                                    <p className="text-sm font-medium">Nenhuma mensagem registrada nesta entrevista.</p>
+                                    <p className="text-xs text-slate-600 mt-1">O participante pode não ter iniciado a conversa ou o histórico não está disponível.</p>
+                                </div>
+                            ) : (
+                                viewMessages.data.map((msg, mIdx) => {
+                                    let displayContent = msg.content;
+                                    if (msg.role === 'ai') {
+                                        try {
+                                            const parsed = JSON.parse(msg.content);
+                                            displayContent = parsed.message || msg.content;
+                                        } catch (e) {
+                                            displayContent = msg.content;
+                                        }
                                     }
-                                }
 
-                                return (
-                                    <div key={mIdx} className={`flex gap-4 ${msg.role === 'ai' ? '' : 'flex-row-reverse'}`}>
-                                        <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 text-[10px] font-bold ${msg.role === 'ai' ? 'bg-indigo-600 text-white' : 'bg-slate-700 text-white'}`}>
-                                            {msg.role === 'ai' ? 'IA' : 'USER'}
+                                    return (
+                                        <div key={mIdx} className={`flex gap-4 ${msg.role === 'ai' ? '' : 'flex-row-reverse'}`}>
+                                            <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 text-[10px] font-bold ${msg.role === 'ai' ? 'bg-indigo-600 text-white' : 'bg-slate-700 text-white'}`}>
+                                                {msg.role === 'ai' ? 'IA' : 'USER'}
+                                            </div>
+                                            <div className={`max-w-[80%] p-4 rounded-2xl text-sm leading-relaxed ${msg.role === 'ai' ? 'bg-slate-800/80 text-slate-300 border border-slate-700 rounded-tl-none shadow-sm' : 'bg-indigo-600/90 text-white shadow-lg shadow-indigo-600/10 rounded-tr-none'}`}>
+                                                {displayContent}
+                                            </div>
                                         </div>
-                                        <div className={`max-w-[80%] p-4 rounded-2xl text-sm leading-relaxed ${msg.role === 'ai' ? 'bg-slate-800/80 text-slate-300 border border-slate-700 rounded-tl-none shadow-sm' : 'bg-indigo-600/90 text-white shadow-lg shadow-indigo-600/10 rounded-tr-none'}`}>
-                                            {displayContent}
-                                        </div>
-                                    </div>
-                                );
-                            })}
+                                    );
+                                })
+                            )}
                         </div>
                     </div>
                 )}

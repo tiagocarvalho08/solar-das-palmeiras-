@@ -108,11 +108,14 @@ export class AiAssessmentAnalyticsService {
             where: { status: 'analyzed' }
         });
 
+        const kpis = await this.calculateKpis(count);
+
         if (count === 0) {
-            return this.getEmptyDashboard();
+            const empty = this.getEmptyDashboard();
+            empty.kpis = kpis;
+            return empty;
         }
 
-        const kpis = await this.calculateKpis(count);
         const matrix = await this.generateOpportunityMatrix();
         const friction = await this.generateFrictionMap();
         const maturity = await this.generateMaturityDimensions();
@@ -128,40 +131,43 @@ export class AiAssessmentAnalyticsService {
     }
 
     async getAuditInterviews(search?: string, page: number = 1, limit: number = 10) {
-        const query = this.interviewRepository.createQueryBuilder('interview')
-            .leftJoinAndSelect('interview.participant', 'participant')
-            .where('interview.status = :status', { status: 'analyzed' });
+        const query = this.participantRepository.createQueryBuilder('participant')
+            .leftJoinAndMapOne('participant.interview', AiAssessmentInterview, 'interview', 'interview.participant_id = participant.id');
 
         if (search) {
-            query.andWhere('(participant.name ILIKE :search OR participant.department ILIKE :search)', { search: `%${search}%` });
+            query.where('(participant.name ILIKE :search OR participant.department ILIKE :search)', { search: `%${search}%` });
         }
 
         const [items, total] = await query
-            .orderBy('interview.createdAt', 'DESC')
+            .orderBy('participant.createdAt', 'DESC')
             .skip((page - 1) * limit)
             .take(limit)
             .getManyAndCount();
 
         return {
-            items: items.map(i => ({
-                id: i.participant_id, // Usando ID do participante para o link de resumo
-                interviewId: i.id,    // ID da entrevista para visualização do chat bruto
-                participantName: i.participant?.name || 'Anônimo',
-                area: i.participant?.department || 'N/A',
-                date: i.createdAt,
-                role: i.participant?.role || 'N/A'
-            })),
+            items: items.map((p: any) => {
+                const interview = p.interview;
+                return {
+                    id: p.id,
+                    interviewId: interview?.id || p.id,
+                    participantName: p.name || 'Anônimo',
+                    area: p.department || 'N/A',
+                    date: interview?.createdAt || p.createdAt,
+                    role: p.role || 'N/A',
+                    status: interview?.status || 'in_progress'
+                };
+            }),
             total,
             pages: Math.ceil(total / limit)
         };
     }
 
-    async getInterviewMessages(interviewId: string) {
-        const interview = await this.interviewRepository.findOne({ where: { id: interviewId } });
-        if (!interview) throw new Error('Entrevista não encontrada');
+    async getInterviewMessages(id: string) {
+        const interview = await this.interviewRepository.findOne({ where: { id } });
+        const participantId = interview ? interview.participant_id : id;
 
         return this.messageRepository.find({
-            where: { participantId: interview.participant_id },
+            where: { participantId },
             order: { createdAt: 'ASC' }
         });
     }
@@ -202,8 +208,15 @@ export class AiAssessmentAnalyticsService {
         const maturityPercent = Math.round(avgMaturityScore * 10);
         const maturityStage = getMaturityStage(maturityPercent);
 
+        const totalStartedInterviews = await this.participantRepository.count();
+        const totalCompletedInterviews = await this.interviewRepository.createQueryBuilder('interview')
+            .where('interview.status IN (:...statuses)', { statuses: ['completed', 'analyzed'] })
+            .getCount();
+
         return {
             totalInterviews: interviewCount,
+            totalCompletedInterviews,
+            totalStartedInterviews,
             totalAreas: areas.length,
             totalPains: painsCount,
             totalOpportunities: oppsCount,
@@ -372,6 +385,8 @@ export class AiAssessmentAnalyticsService {
         return {
             kpis: {
                 totalInterviews: 0,
+                totalCompletedInterviews: 0,
+                totalStartedInterviews: 0,
                 totalAreas: 0,
                 totalPains: 0,
                 totalOpportunities: 0,

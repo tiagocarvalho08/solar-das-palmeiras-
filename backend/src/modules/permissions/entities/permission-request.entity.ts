@@ -31,7 +31,7 @@ export class PermissionRequest extends BaseEntity {
         enum: PermissionRequestStatus,
         default: PermissionRequestStatus.PENDING,
     })
-    status: PermissionRequestStatus;
+    status: string;
 
     @CreateDateColumn({ name: 'requested_at' })
     requestedAt: Date;
