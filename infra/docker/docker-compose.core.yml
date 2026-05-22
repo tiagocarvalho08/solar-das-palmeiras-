@@ -23,7 +23,7 @@ services:
       - ../../.env
     volumes:
       - ../../infra/nginx/nginx-proxy-v2.conf:/etc/nginx/conf.d/nginx-proxy.conf.template:ro
-      - ../../frontend/ssl:/etc/nginx/ssl:ro
+      - ../../frontend/ssl:/etc/nginx/ssl
       - /etc/letsencrypt:/etc/letsencrypt:ro
       - /var/www/certbot:/var/www/certbot:ro
 
