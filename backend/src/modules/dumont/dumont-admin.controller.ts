@@ -6,6 +6,8 @@ import { DumontWorkflow } from './entities/dumont-workflow.entity';
 import { DumontStepExecution } from './entities/dumont-step-execution.entity';
 import { Repository, MoreThan } from 'typeorm';
 import { DumontOrchestratorService } from './dumont.orchestrator.service';
+import * as fs from 'fs';
+import * as path from 'path';
 
 @ApiTags('Dumont Admin')
 @Controller('dumont/admin')
@@ -25,6 +27,34 @@ export class DumontAdminController {
     @ApiOperation({ summary: 'Lista todas as definições de steps' })
     async listSteps() {
         return this.stepRepo.find({ order: { order: 'ASC' } });
+    }
+
+    @Get('prompts')
+    @ApiOperation({ summary: 'Lista os arquivos de prompt do Dumont' })
+    async listPrompts() {
+        let promptsDir = path.join(__dirname, 'prompts');
+        if (!fs.existsSync(promptsDir)) {
+            const srcPath = path.join(process.cwd(), 'src', 'modules', 'dumont', 'prompts');
+            if (fs.existsSync(srcPath)) {
+                promptsDir = srcPath;
+            }
+        }
+
+        if (!fs.existsSync(promptsDir)) {
+            return [];
+        }
+
+        try {
+            const files = fs.readdirSync(promptsDir);
+            return files
+                .filter(file => file.endsWith('.md'))
+                .map(file => ({
+                    filename: file,
+                    name: file.replace('.md', '').split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' '),
+                }));
+        } catch (error) {
+            return [];
+        }
     }
 
     @Post('steps/reorder')

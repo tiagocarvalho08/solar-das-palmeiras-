@@ -1,0 +1,151 @@
+import { Injectable, Logger } from '@nestjs/common';
+import { IDumontStep, StepResult } from './step.interface';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { DumontStep } from '../entities/dumont-step.entity';
+import { DumontWorkflow } from '../entities/dumont-workflow.entity';
+import { DumontChatMessage } from '../entities/dumont-chat-message.entity';
+import { ConfigurationService } from '../../configuration/configuration.service';
+import * as fs from 'fs';
+import * as path from 'path';
+
+@Injectable()
+export class AIStep implements IDumontStep {
+    private readonly logger = new Logger(AIStep.name);
+
+    constructor(
+        @InjectRepository(DumontStep)
+        private stepRepo: Repository<DumontStep>,
+        @InjectRepository(DumontWorkflow)
+        private workflowRepo: Repository<DumontWorkflow>,
+        @InjectRepository(DumontChatMessage)
+        private chatRepo: Repository<DumontChatMessage>,
+        private configService: ConfigurationService,
+    ) {}
+
+    async execute(workflowId: string, inputData: any): Promise<StepResult> {
+        this.logger.log(`Iniciando execução do AIStep para o workflow ${workflowId}`);
+
+        try {
+            // 1. Obter o workflow e seu estado atual
+            const workflow = await this.workflowRepo.findOne({ where: { id: workflowId } });
+            if (!workflow) {
+                throw new Error(`Workflow ${workflowId} não encontrado.`);
+            }
+
+            const stepId = workflow.current_step_id;
+            if (!stepId) {
+                throw new Error(`Nenhum step atual associado ao workflow ${workflowId}.`);
+            }
+
+            // 2. Obter a definição do step
+            const step = await this.stepRepo.findOne({ where: { id: stepId } });
+            if (!step) {
+                throw new Error(`Definição do step ${stepId} não encontrada.`);
+            }
+
+            // 3. Resolver a pasta de prompts e ler o arquivo correspondente de manual_md
+            const promptFilename = step.manual_md || 'entendendo_demanda.md';
+            let promptsDir = path.join(__dirname, '..', 'prompts');
+            
+            if (!fs.existsSync(promptsDir)) {
+                // Tentar encontrar na pasta src em desenvolvimento
+                const srcPath = path.join(process.cwd(), 'src', 'modules', 'dumont', 'prompts');
+                if (fs.existsSync(srcPath)) {
+                    promptsDir = srcPath;
+                }
+            }
+
+            const promptFilePath = path.join(promptsDir, promptFilename);
+            let systemPrompt = '';
+
+            if (fs.existsSync(promptFilePath)) {
+                systemPrompt = fs.readFileSync(promptFilePath, 'utf8');
+                this.logger.log(`Prompt carregado com sucesso do arquivo: ${promptFilename}`);
+            } else {
+                this.logger.warn(`Arquivo de prompt ${promptFilename} não encontrado em ${promptsDir}. Utilizando prompt padrão.`);
+                systemPrompt = `Você é o Dumont, um assistente virtual experiente de orquestração técnica. 
+                Por favor, atenda à demanda do usuário com profissionalismo.`;
+            }
+
+            // 4. Consolidar o histórico cronológico de conversas
+            const messages = await this.chatRepo.find({
+                where: { workflow_id: workflowId },
+                order: { created_at: 'ASC' },
+            });
+
+            const chatHistory = messages
+                .map(msg => `${msg.sender === 'user' ? 'Usuário' : 'Dumont'}: ${msg.content}`)
+                .join('\n');
+
+            // 5. Configurar chaves e parâmetros da API OpenAI
+            const apiKey = await this.configService.getValue('salespilot', 'openai_api_key');
+            const finalApiKey = apiKey || await this.configService.getValue('kanban', 'openai_api_key') || process.env.OPENAI_API_KEY;
+            const baseUrl = await this.configService.getValue('kanban', 'openai_base_url') || 'https://api.openai.com/v1';
+            const model = await this.configService.getValue('kanban', 'openai_model') || 'gpt-4o';
+
+            if (!finalApiKey) {
+                this.logger.error('Chave de API OpenAI não encontrada no banco ou nas variáveis de ambiente.');
+                throw new Error('Chave da OpenAI não configurada no painel administrativo do sistema.');
+            }
+
+            // 6. Preparar o prompt final e chamar a OpenAI
+            this.logger.log(`Chamando OpenAI (${model}) para processar etapa do Dumont...`);
+            
+            const response = await fetch(`${baseUrl}/chat/completions`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${finalApiKey}`,
+                },
+                body: JSON.stringify({
+                    model: model,
+                    messages: [
+                        { role: 'system', content: systemPrompt },
+                        { 
+                            role: 'user', 
+                            content: `Aqui está o histórico completo do atendimento:\n\n${chatHistory}\n\nPor favor, responda à última interação do usuário com base no histórico acima e nas instruções da etapa.` 
+                        }
+                    ],
+                    temperature: 0.7,
+                }),
+            });
+
+            if (!response.ok) {
+                const errText = await response.text();
+                throw new Error(`Erro na chamada da OpenAI: ${response.status} - ${errText}`);
+            }
+
+            const data = await response.json();
+            const aiResponse = data.choices?.[0]?.message?.content || '';
+
+            if (!aiResponse) {
+                throw new Error('Retorno vazio recebido da API da OpenAI.');
+            }
+
+            // 7. Salvar a resposta gerada como bot no chat
+            const botMessage = this.chatRepo.create({
+                workflow_id: workflowId,
+                sender: 'bot',
+                content: aiResponse,
+            });
+            await this.chatRepo.save(botMessage);
+            this.logger.log(`Resposta da OpenAI salva no chat com sucesso.`);
+
+            // 8. Retornar resultado da execução
+            return {
+                success: true,
+                outputData: {
+                    [step.key || `step_${step.id}`]: aiResponse,
+                },
+            };
+
+        } catch (error) {
+            this.logger.error(`Falha técnica na execução do AIStep: ${error.message}`);
+            return {
+                success: false,
+                message: `[Erro na IA]: ${error.message}`,
+            };
+        }
+    }
+}

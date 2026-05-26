@@ -53,6 +53,7 @@ const AdminStepsPage: React.FC = () => {
     const [activeWorkflows, setActiveWorkflows] = useState<WorkflowExecution[]>([]);
     const [saving, setSaving] = useState(false);
     const [editingStep, setEditingStep] = useState<StepDefinition>(EMPTY_STEP);
+    const [prompts, setPrompts] = useState<{ filename: string; name: string }[]>([]);
 
     // Modal de intervenção Pro
     const [isInterveneOpen, setIsInterveneOpen] = useState(false);
@@ -87,6 +88,15 @@ const AdminStepsPage: React.FC = () => {
         }
     }, []);
 
+    const loadPrompts = useCallback(async () => {
+        try {
+            const res = await apiClient.get('/dumont/admin/prompts');
+            setPrompts(res.data);
+        } catch (error) {
+            console.error('Failed to load prompts', error);
+        }
+    }, []);
+
     const loadActiveWorkflows = useCallback(async () => {
         try {
             const res = await apiClient.get('/dumont/admin/workflows/active');
@@ -110,10 +120,11 @@ const AdminStepsPage: React.FC = () => {
     useEffect(() => {
         loadSteps();
         loadActiveWorkflows();
+        loadPrompts();
         if (activeTab === 'config') {
             loadGithubConfig();
         }
-    }, [loadSteps, loadActiveWorkflows, loadGithubConfig, activeTab]);
+    }, [loadSteps, loadActiveWorkflows, loadPrompts, loadGithubConfig, activeTab]);
 
     const handleOpenNew = () => {
         setEditingStep(EMPTY_STEP);
@@ -165,12 +176,16 @@ const AdminStepsPage: React.FC = () => {
         setSaving(true);
         try {
             const isEdit = !!editingStep.id;
+            let finalStep = { ...editingStep };
+            if (finalStep.executor_class === 'AIStep' && !finalStep.manual_md && prompts.length > 0) {
+                finalStep.manual_md = prompts[0].filename;
+            }
 
             if (isEdit) {
-                await apiClient.put(`/dumont/admin/steps/${editingStep.id}`, editingStep);
+                await apiClient.put(`/dumont/admin/steps/${editingStep.id}`, finalStep);
             } else {
                 await apiClient.post('/dumont/admin/steps', {
-                    ...editingStep,
+                    ...finalStep,
                     order: steps.length * 10
                 });
             }
@@ -620,12 +635,26 @@ const AdminStepsPage: React.FC = () => {
                         </div>
                     </div>
 
-                    <TextArea 
-                        label={t('dumont:manual_md')} 
-                        placeholder="Instruções para o Arquiteto..."
-                        value={editingStep.manual_md || ''}
-                        onChange={(e: any) => setEditingStep(prev => ({ ...prev, manual_md: e.target.value }))}
-                    />
+                    {editingStep.executor_class === 'AIStep' ? (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                            <label style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-main)' }}>
+                                Selecionar Prompt (dumont/prompts/)
+                            </label>
+                            <Select
+                                options={prompts.map(p => ({ value: p.filename, label: p.name }))}
+                                value={editingStep.manual_md || (prompts[0]?.filename || '')}
+                                onChange={(e: any) => setEditingStep(prev => ({ ...prev, manual_md: e.target.value }))}
+                                placeholder="Selecione o prompt..."
+                            />
+                        </div>
+                    ) : (
+                        <TextArea 
+                            label={t('dumont:manual_md')} 
+                            placeholder="Instruções para o Arquiteto..."
+                            value={editingStep.manual_md || ''}
+                            onChange={(e: any) => setEditingStep(prev => ({ ...prev, manual_md: e.target.value }))}
+                        />
+                    )}
                     <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end', marginTop: '1rem' }}>
                         <Button variant="ghost" onClick={() => setIsModalOpen(false)}>{t('core:cancel')}</Button>
                         <Button variant="primary" onClick={handleSave} disabled={saving || !editingStep.title.trim()}>
