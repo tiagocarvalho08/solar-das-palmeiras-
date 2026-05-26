@@ -23,8 +23,8 @@ const DumontPage: React.FC = () => {
     const loadSteps = useCallback(async () => {
         try {
             const data = await DumontService.getAdminSteps();
-            // O backend já retorna os steps ordenados pelo campo 'order'
-            setStepDefinitions(data);
+            // O backend já retorna os steps ordenados pelo campo 'order'. Filtramos apenas os ativos.
+            setStepDefinitions(data.filter((s: any) => s.is_active));
         } catch (error) {
             console.error('Failed to load step definitions', error);
         }
