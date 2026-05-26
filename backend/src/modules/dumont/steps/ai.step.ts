@@ -91,6 +91,8 @@ export class AIStep implements IDumontStep {
 
             // 6. Preparar o prompt final e chamar a OpenAI
             this.logger.log(`Chamando OpenAI (${model}) para processar etapa do Dumont...`);
+            this.logger.debug(`[AI Request] System Prompt: ${systemPrompt}`);
+            this.logger.debug(`[AI Request] Chat History:\n${chatHistory}`);
             
             const response = await fetch(`${baseUrl}/chat/completions`, {
                 method: 'POST',
@@ -113,6 +115,7 @@ export class AIStep implements IDumontStep {
 
             if (!response.ok) {
                 const errText = await response.text();
+                this.logger.error(`Erro na chamada da OpenAI: ${errText}`);
                 throw new Error(`Erro na chamada da OpenAI: ${response.status} - ${errText}`);
             }
 
@@ -123,21 +126,55 @@ export class AIStep implements IDumontStep {
                 throw new Error('Retorno vazio recebido da API da OpenAI.');
             }
 
-            // 7. Salvar a resposta gerada como bot no chat
-            const botMessage = this.chatRepo.create({
-                workflow_id: workflowId,
-                sender: 'bot',
-                content: aiResponse,
-            });
-            await this.chatRepo.save(botMessage);
-            this.logger.log(`Resposta da OpenAI salva no chat com sucesso.`);
+            this.logger.debug(`[AI Response] Raw Content:\n${aiResponse}`);
 
-            // 8. Retornar resultado da execução
+            // 7. Parse da resposta para tentar extrair JSON
+            let parsedResponse: any = null;
+            try {
+                // Tentar limpar blocos markdown do retorno se a IA colocar
+                const cleanJson = aiResponse.replace(/```json\\n/g, '').replace(/```/g, '').trim();
+                parsedResponse = JSON.parse(cleanJson);
+                this.logger.log(`Resposta da IA parseada como JSON com sucesso.`);
+            } catch (e) {
+                this.logger.warn(`Resposta da IA não é um JSON válido. Tratando como texto livre.`);
+            }
+
+            // 8. Processar os artefatos se existirem
+            if (parsedResponse && parsedResponse.artifacts && Array.isArray(parsedResponse.artifacts)) {
+                for (const artifact of parsedResponse.artifacts) {
+                    const botMessage = this.chatRepo.create({
+                        workflow_id: workflowId,
+                        sender: 'bot',
+                        content: artifact.content,
+                        metadata: { type: artifact.type }
+                    });
+                    await this.chatRepo.save(botMessage);
+                }
+            } else {
+                // Se não for JSON, salva como texto puro
+                const botMessage = this.chatRepo.create({
+                    workflow_id: workflowId,
+                    sender: 'bot',
+                    content: aiResponse,
+                });
+                await this.chatRepo.save(botMessage);
+            }
+
+            // 9. Verificar flag stayInStep para determinar conclusão do step
+            if (parsedResponse && parsedResponse.stayInStep) {
+                this.logger.log(`A IA solicitou wait (stayInStep = true). Pausando o fluxo.`);
+                return {
+                    success: false,
+                    waitReason: 'USER_INPUT',
+                    status: 'SUSPENDED' as any, // Sinaliza para o orquestrador que deve liberar o chat
+                    outputData: parsedResponse
+                };
+            }
+
+            // 10. Retornar resultado da execução com sucesso
             return {
                 success: true,
-                outputData: {
-                    [step.key || `step_${step.id}`]: aiResponse,
-                },
+                outputData: parsedResponse || { [step.key || `step_${step.id}`]: aiResponse },
             };
 
         } catch (error) {

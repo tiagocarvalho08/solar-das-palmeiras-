@@ -151,7 +151,7 @@ export class DumontOrchestratorService {
             } else if (result.waitReason) {
                 // Step em espera por input ou intervenção
                 await this.executionRepo.update(savedExecution.id, {
-                    status: StepExecutionStatus.PENDING,
+                    status: result.status || StepExecutionStatus.PENDING,
                 });
                 if (result.message) {
                     await this.sendSystemMessage(workflowId, result.message);
