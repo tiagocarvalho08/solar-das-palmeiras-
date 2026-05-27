@@ -64,5 +64,23 @@ export const aiAssessmentApi = {
     exportInterviews: async () => {
         const response = await apiClient.get('/ai-assessment/admin/export-interviews');
         return response.data;
+    },
+    exportJson: async () => {
+        const response = await apiClient.get('/ai-assessment/admin/export-interviews-json');
+        return response.data;
+    },
+    exportPdfReport: async () => {
+        const response = await apiClient.get('/ai-assessment/admin/export-report-pdf', { responseType: 'blob' });
+        return response.data;
+    },
+    importChats: async (file: File) => {
+        const formData = new FormData();
+        formData.append('file', file);
+        const response = await apiClient.post('/ai-assessment/admin/import-chats', formData, {
+            headers: {
+                'Content-Type': 'multipart/form-data'
+            }
+        });
+        return response.data;
     }
 };

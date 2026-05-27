@@ -147,3 +147,9 @@ export default defineConfig([
 - **Backend:** Throttle e backoff exponencial inseridos no handler antispam (SendCampaignImportEmailsHandler) para evitar bloqueios do Google Workspace.
 - **Frontend:** Parametrização em GoalImportModal max='9999' para datas. Inserção de seleção de Grupo de Permissão base no modal importador.
 
+
+ # #   [ v 1 . 2 . 0 ]   A I   A s s e s s m e n t   I m p o r t / E x p o r t 
+ -   R e f a c t o r e d   A i A s s e s s m e n t A d m i n   c o m p o n e n t   t o   s u p p o r t   J S O N   i m p o r t   d r a g - a n d - d r o p . 
+ -   A d d e d   P D F ,   M D   a n d   J S O N   e x p o r t   a c t i o n s . 
+ -   U p d a t e d   a i A s s e s s m e n t A p i   w i t h   n e w   a d m i n   e n d p o i n t s .  
+ 

@@ -228,3 +228,9 @@ Nest is an MIT-licensed open source project. It can grow thanks to the sponsors 
 ## License
 
 Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+
+ # #   [ v 1 . 2 . 0 ]   A I   A s s e s s m e n t   I m p o r t / E x p o r t 
+ -   A d d e d   A i A s s e s s m e n t P d f S e r v i c e   f o r   P D F   g e n e r a t i o n . 
+ -   A d d e d   i m p o r t / e x p o r t   J S O N   e n d p o i n t s   i n   A i A s s e s s m e n t C o n t r o l l e r . 
+ -   U p d a t e d   A i A s s e s s m e n t S e r v i c e   t o   p r o c e s s   i m p o r t e d   c h a t s   a n d   g e n e r a t e   i n s i g h t s .  
+ 

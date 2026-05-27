@@ -1,11 +1,13 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { aiAssessmentApi } from '../../api/aiAssessmentApi';
 import { toast } from 'react-toastify';
 
 export const AiAssessmentAdmin: React.FC = () => {
     const [downloading, setDownloading] = useState(false);
+    const [importing, setImporting] = useState(false);
+    const fileInputRef = useRef<HTMLInputElement>(null);
 
-    const handleDownload = async () => {
+    const handleDownloadMd = async () => {
         try {
             setDownloading(true);
             const data = await aiAssessmentApi.exportInterviews();
@@ -21,12 +23,89 @@ export const AiAssessmentAdmin: React.FC = () => {
             window.URL.revokeObjectURL(url);
             document.body.removeChild(a);
 
-            toast.success('Download iniciado com sucesso!');
+            toast.success('Download (.MD) concluído com sucesso!');
         } catch (error) {
             console.error(error);
-            toast.error('Erro ao exportar base de dados.');
+            toast.error('Erro ao exportar base MD.');
         } finally {
             setDownloading(false);
+        }
+    };
+
+    const handleDownloadJson = async () => {
+        try {
+            setDownloading(true);
+            const data = await aiAssessmentApi.exportJson();
+            const jsonContent = JSON.stringify(data, null, 2);
+
+            const blob = new Blob([jsonContent], { type: 'application/json;charset=utf-8;' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Backup_AI_Assessment_${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+
+            toast.success('Backup (.JSON) salvo com sucesso!');
+        } catch (error) {
+            console.error(error);
+            toast.error('Erro ao exportar backup JSON.');
+        } finally {
+            setDownloading(false);
+        }
+    };
+
+    const handleDownloadPdf = async () => {
+        try {
+            setDownloading(true);
+            toast.info('Gerando relatório PDF, isso pode levar alguns segundos...', { autoClose: 3000 });
+            const blob = await aiAssessmentApi.exportPdfReport();
+            
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Relatorio_Executivo_AI_Assessment_${new Date().toISOString().split('T')[0]}.pdf`;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+
+            toast.success('Relatório (.PDF) gerado com sucesso!');
+        } catch (error) {
+            console.error(error);
+            toast.error('Erro ao gerar relatório PDF.');
+        } finally {
+            setDownloading(false);
+        }
+    };
+
+    const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+
+        if (!file.name.endsWith('.json')) {
+            toast.error('Apenas arquivos .JSON são aceitos.');
+            return;
+        }
+
+        try {
+            setImporting(true);
+            toast.info('Importando chats e reprocessando os insights, aguarde...', { autoClose: false, toastId: 'import-toast' });
+            
+            const response = await aiAssessmentApi.importChats(file);
+            
+            toast.dismiss('import-toast');
+            toast.success(response.message || 'Importação realizada com sucesso!');
+            
+            if (fileInputRef.current) fileInputRef.current.value = '';
+        } catch (error) {
+            console.error(error);
+            toast.dismiss('import-toast');
+            toast.error('Erro ao importar arquivo. Verifique se o formato está correto.');
+        } finally {
+            setImporting(false);
         }
     };
 
@@ -40,6 +119,15 @@ export const AiAssessmentAdmin: React.FC = () => {
                     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
                 }
                 .glass-card:hover { border-color: #6366f1; transform: translateY(-4px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2); }
+                .file-drop-area {
+                    border: 2px dashed #334155;
+                    background: rgba(15, 23, 42, 0.5);
+                    transition: all 0.2s ease;
+                }
+                .file-drop-area:hover, .file-drop-area.dragover {
+                    border-color: #8b5cf6;
+                    background: rgba(139, 92, 246, 0.05);
+                }
             `}</style>
             <div className="flex-grow overflow-y-auto p-10 relative">
                 <div className="max-w-[1000px] mx-auto space-y-10">
@@ -48,25 +136,83 @@ export const AiAssessmentAdmin: React.FC = () => {
                             <span className="px-3 py-1 bg-indigo-500/10 text-indigo-400 text-[10px] font-bold rounded-full border border-indigo-500/20 uppercase tracking-widest">Admin View</span>
                         </div>
                         <h1 className="text-4xl font-bold font-outfit text-white tracking-tight">Administração AI Assessment</h1>
-                        <p className="text-slate-400 mt-2">Gerencie e exporte os dados consolidados das entrevistas.</p>
+                        <p className="text-slate-400 mt-2">Gerencie, importe e exporte os dados consolidados das entrevistas.</p>
                     </header>
 
-                    <div className="glass-card p-10 flex flex-col items-center justify-center text-center mt-12">
-                        <div className="w-20 h-20 bg-indigo-500/10 border border-indigo-500/20 rounded-full flex items-center justify-center text-indigo-400 text-3xl mb-6">
-                            <i className="fa-solid fa-file-arrow-down"></i>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-12">
+                        
+                        {/* IMPORT CARD */}
+                        <div className="glass-card p-10 flex flex-col items-center text-center">
+                            <div className="w-16 h-16 bg-purple-500/10 border border-purple-500/20 rounded-full flex items-center justify-center text-purple-400 text-2xl mb-6">
+                                <i className="fa-solid fa-file-import"></i>
+                            </div>
+                            <h2 className="text-2xl font-bold font-outfit text-white mb-2">Importar Chats</h2>
+                            <p className="text-slate-400 text-sm max-w-sm mb-6">
+                                Faça o upload de um arquivo de chats para recriar as entrevistas na base de dados (novos tokens serão gerados).
+                            </p>
+                            
+                            <div 
+                                className={`w-full file-drop-area rounded-xl p-6 mb-6 cursor-pointer flex flex-col items-center justify-center ${importing ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                onClick={() => !importing && fileInputRef.current?.click()}
+                            >
+                                <i className={`fa-solid ${importing ? 'fa-spinner fa-spin' : 'fa-cloud-arrow-up'} text-3xl text-slate-500 mb-2`}></i>
+                                <span className="text-sm text-slate-400">{importing ? 'Importando...' : 'Arraste o arquivo ou clique para selecionar (Apenas .JSON)'}</span>
+                                <input 
+                                    type="file" 
+                                    className="hidden" 
+                                    accept=".json" 
+                                    ref={fileInputRef}
+                                    onChange={handleFileChange}
+                                    disabled={importing}
+                                />
+                            </div>
+
+                            <button 
+                                disabled={importing}
+                                onClick={() => fileInputRef.current?.click()}
+                                className={`w-full px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl transition-all shadow-lg shadow-purple-600/20 flex items-center justify-center gap-2 uppercase tracking-wide text-sm ${importing ? 'opacity-50 cursor-not-allowed' : ''}`}
+                            >
+                                <i className="fa-solid fa-upload"></i> Selecionar Arquivo
+                            </button>
                         </div>
-                        <h2 className="text-2xl font-bold font-outfit text-white mb-2">Exportar Base Completa</h2>
-                        <p className="text-slate-400 text-sm max-w-md mb-8">
-                            Faça o download de um arquivo Markdown (.md) contendo todas as entrevistas realizadas, com nome, área, e-mail e o chat completo de cada participante.
-                        </p>
-                        <button 
-                            disabled={downloading}
-                            onClick={handleDownload} 
-                            className={`px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition-all shadow-lg shadow-indigo-600/20 flex items-center gap-2 uppercase tracking-wide text-sm ${downloading ? 'opacity-50 cursor-not-allowed' : ''}`}
-                        >
-                            <i className={`fa-solid ${downloading ? 'fa-spinner fa-spin' : 'fa-download'}`}></i>
-                            {downloading ? 'Processando...' : 'Baixar Relatório (.md)'}
-                        </button>
+
+                        {/* EXPORT CARD */}
+                        <div className="glass-card p-10 flex flex-col items-center text-center">
+                            <div className="w-16 h-16 bg-indigo-500/10 border border-indigo-500/20 rounded-full flex items-center justify-center text-indigo-400 text-2xl mb-6">
+                                <i className="fa-solid fa-file-export"></i>
+                            </div>
+                            <h2 className="text-2xl font-bold font-outfit text-white mb-2">Exportar Relatórios</h2>
+                            <p className="text-slate-400 text-sm max-w-sm mb-8">
+                                Exporte a base de dados em formato bruto ou baixe um relatório executivo formatado com dores, oportunidades e matriz.
+                            </p>
+                            
+                            <div className="flex flex-col w-full gap-4 mt-auto">
+                                <button 
+                                    disabled={downloading}
+                                    onClick={handleDownloadJson}
+                                    className={`w-full px-6 py-3 bg-slate-800 border border-slate-700 hover:bg-slate-700 hover:border-slate-600 text-white font-bold rounded-xl transition-all shadow-lg flex items-center justify-center gap-2 uppercase tracking-wide text-sm ${downloading ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                >
+                                    <i className="fa-solid fa-file-code text-indigo-400"></i> Backup Estruturado (.JSON)
+                                </button>
+                                
+                                <button 
+                                    disabled={downloading}
+                                    onClick={handleDownloadMd}
+                                    className={`w-full px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition-all shadow-lg shadow-indigo-600/20 flex items-center justify-center gap-2 uppercase tracking-wide text-sm ${downloading ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                >
+                                    <i className="fa-solid fa-download"></i> Base Manual (.MD)
+                                </button>
+                                
+                                <button 
+                                    disabled={downloading}
+                                    onClick={handleDownloadPdf}
+                                    className={`w-full px-6 py-3 bg-slate-800 border border-slate-700 hover:bg-slate-700 hover:border-slate-600 text-white font-bold rounded-xl transition-all shadow-lg flex items-center justify-center gap-2 uppercase tracking-wide text-sm ${downloading ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                >
+                                    <i className="fa-solid fa-file-pdf text-red-400"></i> Relatório Executivo (.PDF)
+                                </button>
+                            </div>
+                        </div>
+
                     </div>
                 </div>
             </div>

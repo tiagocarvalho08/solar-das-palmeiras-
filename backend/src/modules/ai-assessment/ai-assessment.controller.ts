@@ -1,4 +1,4 @@
-import { Controller, Post, Get, Put, Body, Query, Param, HttpException, HttpStatus, UseInterceptors, UploadedFile } from '@nestjs/common';
+import { Controller, Post, Get, Put, Body, Query, Param, HttpException, HttpStatus, UseInterceptors, UploadedFile, Res } from '@nestjs/common';
 import { AiAssessmentService } from './ai-assessment.service';
 import { RegisterParticipantDto } from './dto/register-participant.dto';
 import { Public } from '../auth/public.decorator';
@@ -7,13 +7,15 @@ import { AiAssessmentAnalyticsService } from './ai-assessment-analytics.service'
 import { DashboardDataDto } from './dto/dashboard-data.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { AiAssessmentAudioService } from './ai-assessment-audio.service';
+import { AiAssessmentPdfService } from './ai-assessment-pdf.service';
 
 @Controller('ai-assessment')
 export class AiAssessmentController {
     constructor(
         private readonly aiAssessmentService: AiAssessmentService,
         private readonly analyticsService: AiAssessmentAnalyticsService,
-        private readonly audioService: AiAssessmentAudioService
+        private readonly audioService: AiAssessmentAudioService,
+        private readonly pdfService: AiAssessmentPdfService
     ) { }
 
     @Public()
@@ -127,5 +129,36 @@ export class AiAssessmentController {
     async exportInterviews() {
         const md = await this.aiAssessmentService.exportInterviewsMd();
         return { content: md };
+    }
+
+    @RequirePermissions('ai_assessment.executive_view')
+    @Get('admin/export-interviews-json')
+    async exportInterviewsJson() {
+        const data = await this.aiAssessmentService.exportInterviewsJson();
+        return data;
+    }
+
+    @RequirePermissions('ai_assessment.executive_view')
+    @Post('admin/import-chats')
+    @UseInterceptors(FileInterceptor('file'))
+    async importChats(@UploadedFile() file: Express.Multer.File) {
+        if (!file) throw new HttpException('Arquivo é obrigatório', HttpStatus.BAD_REQUEST);
+        return this.aiAssessmentService.importInterviews(file.buffer);
+    }
+
+    @RequirePermissions('ai_assessment.executive_view')
+    @Get('admin/export-report-pdf')
+    async exportPdf(@Res() res: any) {
+        try {
+            const buffer = await this.pdfService.generateExecutiveReportPdf();
+            res.set({
+                'Content-Type': 'application/pdf',
+                'Content-Disposition': 'attachment; filename="Relatorio_Executivo_AI_Assessment.pdf"',
+                'Content-Length': buffer.length,
+            });
+            res.end(buffer);
+        } catch (e) {
+            throw new HttpException('Erro ao gerar PDF', HttpStatus.INTERNAL_SERVER_ERROR);
+        }
     }
 }

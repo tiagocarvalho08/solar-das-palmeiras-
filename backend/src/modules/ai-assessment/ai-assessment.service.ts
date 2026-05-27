@@ -551,4 +551,95 @@ export class AiAssessmentService {
 
         return mdContent;
     }
+
+    async exportInterviewsJson() {
+        const interviews = await this.interviewRepository.find({ where: { status: 'completed' } });
+        const analyzed = await this.interviewRepository.find({ where: { status: 'analyzed' } });
+        const allInterviews = [...interviews, ...analyzed].filter((v, i, a) => a.findIndex(t => (t.id === v.id)) === i);
+
+        const data: any[] = [];
+        for (const interview of allInterviews) {
+            const participant = await this.participantRepository.findOne({ where: { id: interview.participant_id } });
+            if (!participant) continue;
+
+            const history = await this.messageRepository.find({
+                where: { participantId: participant.id },
+                order: { createdAt: 'ASC' }
+            });
+
+            data.push({
+                participant: {
+                    name: participant.name,
+                    email: participant.email,
+                    department: participant.department,
+                    role: participant.role
+                },
+                history: history.map(h => ({
+                    role: h.role,
+                    content: h.content,
+                    createdAt: h.createdAt
+                }))
+            });
+        }
+        return data;
+    }
+
+    async importInterviews(fileBuffer: Buffer) {
+        let items: any[];
+        try {
+            const fileStr = fileBuffer.toString('utf-8');
+            items = JSON.parse(fileStr);
+            if (!Array.isArray(items)) throw new Error('Root is not an array');
+        } catch (e) {
+            throw new Error('Arquivo JSON inválido.');
+        }
+
+        let importedCount = 0;
+        for (const item of items) {
+            if (!item.participant || !item.history) continue;
+
+            const token = uuidv4();
+            const participant = this.participantRepository.create({
+                name: item.participant.name,
+                email: item.participant.email,
+                department: item.participant.department,
+                role: item.participant.role,
+                token
+            });
+            await this.participantRepository.save(participant);
+
+            for (const msg of item.history) {
+                const message = this.messageRepository.create({
+                    participantId: participant.id,
+                    role: msg.role,
+                    content: msg.content,
+                    createdAt: new Date(msg.createdAt || Date.now())
+                });
+                await this.messageRepository.save(message);
+            }
+
+            const interview = this.interviewRepository.create({
+                participant_id: participant.id,
+                started_at: new Date(),
+                finished_at: new Date(),
+                interviewee_name: participant.name,
+                role: participant.role,
+                department: participant.department,
+                status: 'completed'
+            });
+            await this.interviewRepository.save(interview);
+            
+            this.extractStructuredData(participant.id).catch(e => this.logger.error('Erro extraindo dados pós importação', e));
+            
+            importedCount++;
+        }
+
+        await this.auditService.registerEvent({
+            operation: 'IMPORT_CHATS_AI_ASSESSMENT',
+            moduleName: 'ai-assessment',
+            detail: { importedCount }
+        });
+
+        return { success: true, message: `${importedCount} entrevistas importadas com sucesso.` };
+    }
 }
