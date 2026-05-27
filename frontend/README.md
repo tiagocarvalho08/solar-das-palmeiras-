@@ -2,6 +2,11 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
+### 🔄 Changelog Recente (2026-05-27)
+* **AI Assessment:** Inclusão de botões rápidos para deleção de entrevistas e reenvio de convite com ícones na tela de dashboard administrativo.
+* **AI Assessment:** Criação do modal bloqueante com contagem regressiva de segurança para exclusão permanente de participante.
+* **AI Assessment Admin:** Nova tela isolada com glassmorphism para exportação do backup completo de conversas em `.md`.
+
 ### 🔄 Changelog Recente (2026-05-14)
 * **AI Assessment:** Implementada personalização de contexto no chat de entrevista. O assistente agora saúda o usuário pelo nome e demonstra conhecimento prévio de seu cargo e área, proporcionando uma experiência de discovery mais profissional e fluida.
 

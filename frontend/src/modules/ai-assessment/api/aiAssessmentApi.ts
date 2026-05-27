@@ -52,5 +52,17 @@ export const aiAssessmentApi = {
     reprocessInterview: async (id: string) => {
         const response = await apiClient.post(`/ai-assessment/analytics/interview/${id}/reprocess`);
         return response.data;
+    },
+    deleteInterview: async (id: string) => {
+        const response = await apiClient.post(`/ai-assessment/analytics/interview/${id}/delete`);
+        return response.data;
+    },
+    resendInvite: async (id: string) => {
+        const response = await apiClient.post(`/ai-assessment/analytics/interview/${id}/resend-invite`);
+        return response.data;
+    },
+    exportInterviews: async () => {
+        const response = await apiClient.get('/ai-assessment/admin/export-interviews');
+        return response.data;
     }
 };

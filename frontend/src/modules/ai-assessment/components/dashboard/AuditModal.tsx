@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { aiAssessmentApi } from '../../api/aiAssessmentApi';
 import { useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
 
 interface AuditModalProps {
     isOpen: boolean;
@@ -16,6 +17,8 @@ export const AuditModal: React.FC<AuditModalProps> = ({ isOpen, title, onClose }
     const [viewMessages, setViewMessages] = useState<{ open: boolean, data: any[] }>({ open: false, data: [] });
     const [viewSummary, setViewSummary] = useState<{ open: boolean; loading: boolean; data: any }>({ open: false, loading: false, data: null });
     const [reprocessing, setReprocessing] = useState(false);
+    const [deleteCountdown, setDeleteCountdown] = useState<{ open: boolean; participantId: string; time: number; participantName: string } | null>(null);
+    const [resendingId, setResendingId] = useState<string | null>(null);
     const navigate = useNavigate();
 
     const handleViewSummary = async (participantId: string) => {
@@ -42,6 +45,41 @@ export const AuditModal: React.FC<AuditModalProps> = ({ isOpen, title, onClose }
             setReprocessing(false);
         }
     };
+
+    const handleResendInvite = async (participantId: string) => {
+        try {
+            setResendingId(participantId);
+            await aiAssessmentApi.resendInvite(participantId);
+            toast.success('Convite reenviado com sucesso!');
+        } catch (error) {
+            toast.error('Erro ao reenviar convite.');
+        } finally {
+            setResendingId(null);
+        }
+    };
+
+    const executeDelete = async (participantId: string) => {
+        try {
+            setDeleteCountdown(null);
+            await aiAssessmentApi.deleteInterview(participantId);
+            toast.success('Entrevista deletada com sucesso!');
+            loadAuditData();
+        } catch (error) {
+            toast.error('Erro ao deletar entrevista.');
+        }
+    };
+
+    useEffect(() => {
+        let timer: any;
+        if (deleteCountdown && deleteCountdown.open && deleteCountdown.time > 0) {
+            timer = setTimeout(() => {
+                setDeleteCountdown({ ...deleteCountdown, time: deleteCountdown.time - 1 });
+            }, 1000);
+        } else if (deleteCountdown && deleteCountdown.open && deleteCountdown.time === 0) {
+            executeDelete(deleteCountdown.participantId);
+        }
+        return () => clearTimeout(timer);
+    }, [deleteCountdown]);
 
     useEffect(() => {
         if (isOpen) {
@@ -136,6 +174,28 @@ export const AuditModal: React.FC<AuditModalProps> = ({ isOpen, title, onClose }
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-3">
+                                    <button 
+                                        disabled={resendingId === item.id}
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            handleResendInvite(item.id);
+                                        }}
+                                        className="w-9 h-9 flex items-center justify-center bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white rounded-lg transition-all border border-slate-700"
+                                        title="Reenviar Convite"
+                                    >
+                                        <i className={`fa-solid ${resendingId === item.id ? 'fa-spinner fa-spin' : 'fa-paper-plane'} text-[12px]`}></i>
+                                    </button>
+                                    <button 
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            setDeleteCountdown({ open: true, participantId: item.id, time: 20, participantName: item.participantName });
+                                        }}
+                                        className="w-9 h-9 flex items-center justify-center bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 rounded-lg transition-all border border-rose-500/20"
+                                        title="Deletar Entrevista"
+                                    >
+                                        <i className="fa-solid fa-trash-can text-[12px]"></i>
+                                    </button>
+                                    <div className="w-px h-6 bg-slate-800 mx-1"></div>
                                     <button 
                                         onClick={(e) => {
                                             e.stopPropagation();
@@ -484,6 +544,38 @@ export const AuditModal: React.FC<AuditModalProps> = ({ isOpen, title, onClose }
                                 </div>
                             </div>
                         )}
+                    </div>
+                )}
+
+                {/* Delete Countdown Modal */}
+                {deleteCountdown?.open && (
+                    <div className="absolute inset-0 bg-[#0f172a]/90 backdrop-blur-md z-[130] flex flex-col items-center justify-center animate-in zoom-in duration-300">
+                        <div className="bg-slate-900 border border-rose-500/30 rounded-2xl p-8 max-w-sm w-full text-center shadow-2xl shadow-rose-500/10">
+                            <div className="w-20 h-20 mx-auto bg-rose-500/10 border border-rose-500/20 rounded-full flex items-center justify-center text-rose-500 text-3xl mb-6">
+                                <i className="fa-solid fa-triangle-exclamation animate-pulse"></i>
+                            </div>
+                            <h3 className="text-xl font-bold font-outfit text-white mb-2">Deletar Entrevista?</h3>
+                            <p className="text-sm text-slate-400 mb-6">Você está prestes a excluir permanentemente os dados de <strong className="text-white">{deleteCountdown.participantName}</strong>.</p>
+                            
+                            <div className="text-4xl font-bold font-outfit text-rose-500 mb-8">
+                                {deleteCountdown.time}s
+                            </div>
+
+                            <div className="flex gap-3 justify-center">
+                                <button 
+                                    onClick={() => setDeleteCountdown(null)}
+                                    className="flex-1 py-3 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl transition-all text-sm uppercase tracking-wide"
+                                >
+                                    Cancelar
+                                </button>
+                                <button 
+                                    onClick={() => executeDelete(deleteCountdown.participantId)}
+                                    className="flex-1 py-3 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl transition-all shadow-lg shadow-rose-600/20 text-sm uppercase tracking-wide"
+                                >
+                                    Deletar Agora
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 )}
             </div>

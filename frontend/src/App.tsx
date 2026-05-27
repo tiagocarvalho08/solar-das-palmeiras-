@@ -19,6 +19,7 @@ import modulesConfig from './modules.config.json';
 import { InterviewChat } from './modules/ai-assessment/components/InterviewChat';
 import { InterviewSummary } from './modules/ai-assessment/components/InterviewSummary';
 import { AiAssessmentDashboard } from './modules/ai-assessment/components/AiAssessmentDashboard';
+import { AiAssessmentAdmin } from './modules/ai-assessment/components/admin/AiAssessmentAdmin';
 import LearningPage from './modules/learning/pages/LearningPage';
 
 
@@ -80,6 +81,7 @@ function App() {
                         {clientRoutes}
                       </Route>
                       <Route path="/assessment/dashboard" element={<ProtectedRoute><AiAssessmentDashboard /></ProtectedRoute>} />
+                      <Route path="/assessment/admin" element={<ProtectedRoute><AiAssessmentAdmin /></ProtectedRoute>} />
                       {/* Rota Full-Screen (Sem Layout Padrão) */}
                       {modulesConfig.modules.DumontModule && (
                         <Route path="/dumont" element={<ProtectedRoute><DumontPage /></ProtectedRoute>} />

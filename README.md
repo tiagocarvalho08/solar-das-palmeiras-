@@ -285,6 +285,11 @@ Se preferir rodar os serviços individualmente:
 
 
 ## 🔄 Changelog Recente (2026-05-27)
+* **AI Assessment:** Inclusão de botões rápidos para deleção permanente de entrevistas (com contagem regressiva de segurança) e reenvio de convite, diretamente na tela de listagem administrativa.
+* **AI Assessment:** Nova funcionalidade de auditoria que grava 100% da conversa com o usuário no log do sistema antes de confirmar a exclusão.
+* **AI Assessment:** Criação da tela administrativa de Exportação, permitindo download em bloco de todas as entrevistas consolidadas em formato `.md`.
+
+## 🔄 Changelog Recente (2026-05-27)
 * **Dumont AI:** Suporte nativo a envio de múltiplos arquivos (imagens) no DumontChat via Drag & Drop, colar da área de transferência (Paste) ou seleção manual. As imagens são integradas de forma transparente ao prompt do OpenAI (GPT-4 Vision).
 * **Dumont AI:** Otimização arquitetural: O orquestrador agora executa o processamento do LLM em background (Fire-and-Forget), eliminando latência na interface do chat ao enviar mensagens.
 * **Dumont AI:** Implementado registro automático no AuditService para falhas de comunicação com LLM, apresentando mensagens amigáveis ao usuário final. Configuração de modo `debug` para logs adicionada globalmente.

@@ -17,6 +17,7 @@ import { AiAssessmentInsight } from './entities/ai-assessment-insight.entity';
 import { EmailModule } from '../email/email.module';
 import { ConfigurationModule } from '../configuration/configuration.module';
 import { ConfigurationService } from '../configuration/configuration.service';
+import { AuditModule } from '../audit/audit.module';
 
 import { AiAssessmentAudioService } from './ai-assessment-audio.service';
 
@@ -36,7 +37,8 @@ import { AiAssessmentAudioService } from './ai-assessment-audio.service';
             AiAssessmentInsight
         ]),
         EmailModule,
-        ConfigurationModule
+        ConfigurationModule,
+        AuditModule
     ],
     controllers: [AiAssessmentController],
     providers: [AiAssessmentService, AiAssessmentAnalyticsService, AiAssessmentAudioService],
