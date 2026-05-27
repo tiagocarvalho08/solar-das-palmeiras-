@@ -20,6 +20,7 @@ import { ConfigurationService } from '../configuration/configuration.service';
 import { AuditModule } from '../audit/audit.module';
 
 import { AiAssessmentAudioService } from './ai-assessment-audio.service';
+import { AiAssessmentPdfService } from './ai-assessment-pdf.service';
 
 @Module({
     imports: [
@@ -41,8 +42,8 @@ import { AiAssessmentAudioService } from './ai-assessment-audio.service';
         AuditModule
     ],
     controllers: [AiAssessmentController],
-    providers: [AiAssessmentService, AiAssessmentAnalyticsService, AiAssessmentAudioService],
-    exports: [AiAssessmentService, AiAssessmentAnalyticsService, AiAssessmentAudioService]
+    providers: [AiAssessmentService, AiAssessmentAnalyticsService, AiAssessmentAudioService, AiAssessmentPdfService],
+    exports: [AiAssessmentService, AiAssessmentAnalyticsService, AiAssessmentAudioService, AiAssessmentPdfService]
 })
 export class AiAssessmentModule implements OnModuleInit {
     constructor(private readonly configService: ConfigurationService) { }

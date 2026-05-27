@@ -13,6 +13,7 @@ import { Badge } from './Badge';
 import { Tabs } from './Tabs';
 import { TextArea } from './TextArea';
 import { AsyncSelect } from './AsyncSelect';
+import { TimerConfirmModal } from './TimerConfirmModal';
 import { MultiSelect } from './MultiSelect';
 import { Modal } from './Modal';
 import { useToast } from './toast';
@@ -26,5 +27,5 @@ import { RenderHtml } from './RenderHtml';
 import { MarkdownViewer } from './MarkdownViewer';
 import { AudioRecorder } from './AudioRecorder';
 
-export { Button, Input, Select, Section, IconSelector, PageHeader, Card, ColorPicker, DatePicker, DataTable, SortableDataTable, Badge, Tabs, TextArea, AsyncSelect, MultiSelect, Modal, useToast, Checkbox, Sidebar, ConfirmDialog, FontSelector, FileAttachment, Slider, RenderHtml, MarkdownViewer, AudioRecorder };
+export { Button, Input, Select, Section, IconSelector, PageHeader, Card, ColorPicker, DatePicker, DataTable, SortableDataTable, Badge, Tabs, TextArea, AsyncSelect, TimerConfirmModal, MultiSelect, Modal, useToast, Checkbox, Sidebar, ConfirmDialog, FontSelector, FileAttachment, Slider, RenderHtml, MarkdownViewer, AudioRecorder };
 

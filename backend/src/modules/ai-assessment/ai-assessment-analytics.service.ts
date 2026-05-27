@@ -130,6 +130,15 @@ export class AiAssessmentAnalyticsService {
         };
     }
 
+    async getAllCompletedInterviews() {
+        return this.interviewRepository.find({
+            where: [
+                { status: 'analyzed' },
+                { status: 'completed' }
+            ]
+        });
+    }
+
     async getAuditInterviews(search?: string, page: number = 1, limit: number = 10) {
         const query = this.participantRepository.createQueryBuilder('participant')
             .leftJoinAndMapOne('participant.interview', AiAssessmentInterview, 'interview', 'interview.participant_id = participant.id');

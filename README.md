@@ -285,6 +285,9 @@ Se preferir rodar os serviços individualmente:
 
 
 ## 🔄 Changelog Recente (2026-05-27)
+* **AI Assessment (v1.3.0):** Implementação de operações em lote no painel administrativo (Apagar Todos os Resumos e Reprocessar Entrevistas) com modal de segurança e bloqueio temporizado de 20 segundos. Inclusão dos resumos executivos de todas as entrevistas ao final da exportação do relatório consolidado em PDF.
+
+## 🔄 Changelog Recente (2026-05-27)
 * **AI Assessment:** Inclusão de botões rápidos para deleção permanente de entrevistas (com contagem regressiva de segurança) e reenvio de convite, diretamente na tela de listagem administrativa.
 * **AI Assessment:** Nova funcionalidade de auditoria que grava 100% da conversa com o usuário no log do sistema antes de confirmar a exclusão.
 * **AI Assessment:** Criação da tela administrativa de Exportação, permitindo download em bloco de todas as entrevistas consolidadas em formato `.md`.
@@ -870,3 +873,9 @@ Cada módulo **backend** DEVE possuir um arquivo `module.json` na sua raiz (`src
     ```tsx
     { icon: 'Box', label: 'Products', path: '/products' },
     ```
+
+ # #   [ v 1 . 2 . 0 ]   A I   A s s e s s m e n t   I m p o r t / E x p o r t 
+ -   [ B a c k e n d ]   P D F   g e n e r a t i o n   s e r v i c e   f o r   e x e c u t i v e   r e p o r t s   u s i n g   p d f k i t . 
+ -   [ B a c k e n d ]   E n d p o i n t s   a n d   l o g i c   f o r   s t r u c t u r e d   J S O N   i m p o r t / e x p o r t   o f   i n t e r v i e w s . 
+ -   [ F r o n t e n d ]   A d m i n   d a s h b o a r d   i n t e g r a t i o n   f o r   B a c k u p   J S O N   a n d   P D F   e x p o r t s .  
+ 
