@@ -1,8 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, RefreshCw, CheckCircle2, Circle, AlertCircle } from 'lucide-react';
+import { Send, RefreshCw, CheckCircle2, Circle, AlertCircle, Paperclip, X, Image as ImageIcon, File as FileIcon, UploadCloud } from 'lucide-react';
 import type { Workflow } from '../types';
 import { clsx } from 'clsx';
 import { DumontService } from '../services/DumontService';
+import { AudioRecorder } from '../../../core/ui';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 
 interface DumontChatProps {
     workflow: Workflow;
@@ -14,6 +17,9 @@ const DumontChat: React.FC<DumontChatProps> = ({ workflow, onPreview, onWorkflow
     const [inputValue, setInputValue] = useState('');
     const [sending, setSending] = useState(false);
     const scrollRef = useRef<HTMLDivElement>(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const [selectedFiles, setSelectedFiles] = useState<{file: File, url: string}[]>([]);
+    const [isDragging, setIsDragging] = useState(false);
 
     const messages = workflow.messages || [];
     const stepExecutions = workflow.step_executions || [];
@@ -50,18 +56,97 @@ const DumontChat: React.FC<DumontChatProps> = ({ workflow, onPreview, onWorkflow
         };
     }, [workflow.id, workflow.status, messages.length, onWorkflowUpdated]);
 
-    const handleSend = async () => {
-        if (!inputValue.trim() || sending) return;
+    const handleDragOver = (e: React.DragEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsDragging(true);
+    };
+
+    const handleDragLeave = (e: React.DragEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+        // Evita piscar se o mouse for para um elemento filho
+        if (e.currentTarget.contains(e.relatedTarget as Node)) return;
+        setIsDragging(false);
+    };
+
+    const handleDrop = (e: React.DragEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsDragging(false);
+        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+            handleFileSelect(e.dataTransfer.files);
+        }
+    };
+
+    const handlePaste = (e: React.ClipboardEvent) => {
+        const items = e.clipboardData.items;
+        const files: File[] = [];
+        for (let i = 0; i < items.length; i++) {
+            if (items[i].kind === 'file') {
+                const file = items[i].getAsFile();
+                if (file) files.push(file);
+            }
+        }
+        if (files.length > 0) {
+            handleFileSelect(files);
+            e.preventDefault();
+        }
+    };
+
+    const handleFileSelect = (newFiles: FileList | File[]) => {
+        const imageFiles = Array.from(newFiles).filter(f => f.type.startsWith('image/'));
+        if (imageFiles.length === 0) return; // Ignora se não for imagem
+        
+        setSelectedFiles(prev => {
+            const availableSlots = 5 - prev.length;
+            if (availableSlots <= 0) return prev;
+            
+            const filesToAdd = imageFiles.slice(0, availableSlots);
+            const newEntries = filesToAdd.map(f => ({
+                file: f,
+                url: URL.createObjectURL(f)
+            }));
+            
+            return [...prev, ...newEntries];
+        });
+        if (fileInputRef.current) fileInputRef.current.value = '';
+    };
+
+    const handleRemoveFile = (index: number) => {
+        setSelectedFiles(prev => {
+            const newFiles = [...prev];
+            URL.revokeObjectURL(newFiles[index].url);
+            newFiles.splice(index, 1);
+            return newFiles;
+        });
+    };
+
+    const clearFiles = () => {
+        selectedFiles.forEach(f => URL.revokeObjectURL(f.url));
+        setSelectedFiles([]);
+        if (fileInputRef.current) fileInputRef.current.value = '';
+    };
+
+    const handleSend = async (textOverride?: string) => {
+        const text = typeof textOverride === 'string' ? textOverride : inputValue;
+        if ((!text.trim() && selectedFiles.length === 0) || sending) return;
+        
+        // Guardar estado local antes de limpar
+        const filesToSend = selectedFiles.map(f => f.file);
         
         setSending(true);
+        setInputValue('');
+        clearFiles();
+
         try {
-            await DumontService.sendMessage(workflow.id, inputValue.trim());
-            setInputValue('');
+            await DumontService.sendMessage(workflow.id, text.trim(), filesToSend);
             // Refresh workflow immediately
             const updated = await DumontService.getWorkflow(workflow.id);
             onWorkflowUpdated?.(updated);
         } catch (error) {
             console.error('Failed to send message', error);
+            // Em caso de erro, ideal seria voltar o texto/anexos, mas no momento só logamos.
         } finally {
             setSending(false);
         }
@@ -101,7 +186,7 @@ const DumontChat: React.FC<DumontChatProps> = ({ workflow, onPreview, onWorkflow
         }
     };
 
-    const renderMessageContent = (content: string, type?: string) => {
+    const renderMessageContent = (content: string, type?: string, metadata?: any) => {
         if (type === 'plan' || type === 'prototype') return null;
 
         let processedContent = content;
@@ -109,25 +194,35 @@ const DumontChat: React.FC<DumontChatProps> = ({ workflow, onPreview, onWorkflow
             processedContent = content.split('\n').filter(l => !l.trim().startsWith('#')).join('\n').trim();
         }
 
-        // Regex simples para detectar URLs
-        const urlRegex = /(https?:\/\/[^\s]+)/g;
-        const parts = processedContent.split(urlRegex);
-
         return (
-            <div className="whitespace-pre-wrap font-medium" style={{ color: '#ffffff' }}>
-                {parts.map((part, i) => (
-                    urlRegex.test(part) ? (
-                        <a key={i} href={part} target="_blank" rel="noopener noreferrer" className="text-indigo-400 hover:underline break-all">
-                            {part}
-                        </a>
-                    ) : part
-                ))}
+            <div className="font-medium chat-markdown-content" style={{ color: '#ffffff' }}>
+                {metadata?.attachments && metadata.attachments.length > 0 && (
+                    <div className="mb-3 flex flex-wrap gap-2">
+                        {metadata.attachments.map((att: any, idx: number) => (
+                            <img key={idx} src={att.data} alt="anexo" className="max-w-[150px] max-h-40 rounded-lg object-cover border border-white/20" />
+                        ))}
+                    </div>
+                )}
+                <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                    {processedContent}
+                </ReactMarkdown>
             </div>
         );
     };
 
     return (
-        <div className="dumont-chat-root flex flex-col h-full bg-transparent">
+        <div 
+            className="dumont-chat-root flex flex-col h-full bg-transparent relative"
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+        >
+            {isDragging && (
+                <div className="absolute inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex flex-col items-center justify-center border-2 border-indigo-500 border-dashed rounded-xl m-2 pointer-events-none transition-all">
+                    <UploadCloud size={64} className="text-indigo-500 mb-4 animate-bounce" />
+                    <p className="text-xl font-semibold text-indigo-400">Solte o arquivo para anexar</p>
+                </div>
+            )}
             {/* Área de Mensagens */}
             <div 
                 ref={scrollRef}
@@ -182,7 +277,7 @@ const DumontChat: React.FC<DumontChatProps> = ({ workflow, onPreview, onWorkflow
                                 </a>
                             ) : (
                                 <>
-                                    {renderMessageContent(msg.content, msg.metadata?.type)}
+                                    {renderMessageContent(msg.content, msg.metadata?.type, msg.metadata)}
 
                                     {msg.metadata?.type === 'question' && (() => {
                                         const msgIndex = messages.indexOf(msg);
@@ -243,9 +338,44 @@ const DumontChat: React.FC<DumontChatProps> = ({ workflow, onPreview, onWorkflow
                 )}
             </div>
 
-            <div className="p-4 border-t border-white/5 bg-black/20 backdrop-blur-md relative z-10">
-                <div className="flex gap-3 items-end">
-                    <div className="flex-1 relative group">
+            <div className="p-4 border-t border-white/5 bg-black/20 backdrop-blur-md relative z-10 flex flex-col gap-3">
+                {selectedFiles.length > 0 && (
+                    <div className="flex items-center gap-3 px-3 py-2 bg-white/5 border border-white/10 rounded-xl w-fit flex-wrap">
+                        {selectedFiles.map((item, idx) => (
+                            <div key={idx} className="relative group/att rounded-md border border-white/20 overflow-hidden w-12 h-12">
+                                <img src={item.url} alt="preview" className="w-full h-full object-cover" />
+                                <button 
+                                    onClick={() => handleRemoveFile(idx)} 
+                                    className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover/att:opacity-100 transition-opacity text-white"
+                                >
+                                    <X size={14} />
+                                </button>
+                            </div>
+                        ))}
+                        {selectedFiles.length < 5 && (
+                            <span className="text-[10px] text-white/40 ml-2 uppercase tracking-widest">{selectedFiles.length}/5 imagens permitidas</span>
+                        )}
+                    </div>
+                )}
+                <div className="flex gap-3 items-start">
+                    <div className="flex-1 relative group flex bg-white/5 border border-white/10 rounded-2xl transition-all focus-within:border-indigo-500/50">
+                        <button 
+                            className="p-3 text-white/40 hover:text-white transition-colors flex items-center justify-center"
+                            onClick={() => fileInputRef.current?.click()}
+                            title="Anexar imagens"
+                            disabled={selectedFiles.length >= 5}
+                            style={{ opacity: selectedFiles.length >= 5 ? 0.3 : 1 }}
+                        >
+                            <Paperclip size={18} />
+                        </button>
+                        <input 
+                            type="file" 
+                            multiple
+                            accept="image/*"
+                            className="hidden" 
+                            ref={fileInputRef} 
+                            onChange={(e) => e.target.files && handleFileSelect(e.target.files)} 
+                        />
                         <textarea 
                             rows={1}
                             value={inputValue}
@@ -256,23 +386,41 @@ const DumontChat: React.FC<DumontChatProps> = ({ workflow, onPreview, onWorkflow
                                     handleSend();
                                 }
                             }}
-                            placeholder={((workflow.status === 'RUNNING' && !hasSuspendedStep) || hasPendingStep || messages[messages.length-1]?.metadata?.type === 'question') ? "Aguarde a conclusão do orquestrador..." : "Responda à solicitação do Dumont..."}
-                            disabled={sending || (workflow.status === 'RUNNING' && !hasSuspendedStep) || hasPendingStep || messages[messages.length-1]?.metadata?.type === 'question'}
-                            className="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-3.5 pr-12 text-sm text-white focus:outline-none focus:border-indigo-500/50 transition-all resize-none custom-scrollbar min-h-[52px] max-h-[150px] placeholder:text-white/20 disabled:opacity-50"
+                            onPaste={handlePaste}
+                            placeholder={((workflow.status === 'RUNNING' && !hasSuspendedStep) || hasPendingStep) ? "Aguarde a conclusão..." : "Responda ou cole um arquivo..."}
+                            disabled={sending || (workflow.status === 'RUNNING' && !hasSuspendedStep) || hasPendingStep}
+                            className="w-full bg-transparent px-2 py-3.5 pr-4 text-sm text-white focus:outline-none resize-none custom-scrollbar min-h-[52px] max-h-[150px] placeholder:text-white/20 disabled:opacity-50"
                         />
                     </div>
-                    <button 
-                        onClick={handleSend}
-                        disabled={!inputValue.trim() || sending || (workflow.status === 'RUNNING' && !hasSuspendedStep) || hasPendingStep || messages[messages.length-1]?.metadata?.type === 'question'}
-                        className={clsx(
-                            "p-2.5 rounded-xl transition-all shadow-lg flex items-center justify-center",
-                            inputValue.trim() && !sending && !((workflow.status === 'RUNNING' && !hasSuspendedStep) || hasPendingStep || messages[messages.length-1]?.metadata?.type === 'question')
-                                ? (hasSuspendedStep ? "bg-gradient-to-br from-indigo-500 to-purple-600 text-white hover:scale-105" : "bg-gradient-to-br from-indigo-500 to-purple-600 text-white hover:scale-105") 
-                                : "bg-white/5 text-white/10 cursor-not-allowed"
-                        )}
-                    >
-                        {sending ? <RefreshCw size={18} className="animate-spin" /> : <Send size={18} />}
-                    </button>
+                    <div className="flex gap-2 items-center mt-[6px]">
+                        <AudioRecorder 
+                            uploadEndpoint="/api/v1/ai-assessment/audio-to-text"
+                            stopLabel="Enviar"
+                            stopIcon={<Send size={14} />}
+                            theme="dark"
+                            onTranscriptionComplete={(text) => {
+                                if (!text || !text.trim()) return;
+                                const blacklisted = ['amara.org', 'legendas pela comunidade', 'subtitles by the amara.org'];
+                                if (blacklisted.some(b => text.toLowerCase().includes(b))) {
+                                    console.warn('Transcrição ignorada (artefato Whisper):', text);
+                                    return;
+                                }
+                                handleSend(text);
+                            }}
+                        />
+                        <button 
+                            onClick={() => handleSend()}
+                            disabled={(!inputValue.trim() && selectedFiles.length === 0) || sending || (workflow.status === 'RUNNING' && !hasSuspendedStep) || hasPendingStep}
+                            className={clsx(
+                                "p-2.5 rounded-xl transition-all shadow-lg flex items-center justify-center",
+                                (inputValue.trim() || selectedFiles.length > 0) && !sending && !((workflow.status === 'RUNNING' && !hasSuspendedStep) || hasPendingStep)
+                                    ? "bg-gradient-to-br from-indigo-500 to-purple-600 text-white hover:scale-105" 
+                                    : "bg-white/5 text-white/10 cursor-not-allowed"
+                            )}
+                        >
+                            {sending ? <RefreshCw size={18} className="animate-spin" /> : <Send size={18} />}
+                        </button>
+                    </div>
                 </div>
                 <p className="text-[9px] text-center text-white/40 mt-3 uppercase tracking-widest font-medium">
                    {workflow.status === 'RUNNING' && !hasPendingStep && !hasSuspendedStep ? 'Aguarder a conclusão do orquestrador...' : 'Pressione Enter para enviar • Shift + Enter para nova linha'}
@@ -306,8 +454,15 @@ const DumontChat: React.FC<DumontChatProps> = ({ workflow, onPreview, onWorkflow
                 .dumont-chat-root .text-indigo-400 { color: #818cf8 !important; }
                 .dumont-chat-root .text-indigo-300 { color: #a5b4fc !important; }
                 .dumont-chat-root .text-purple-400 { color: #c084fc !important; }
-                .dumont-chat-root .text-white\\/10 { color: rgba(255,255,255,0.1) !important; }
+                .dumont-chat-root .text-white\/10 { color: rgba(255,255,255,0.1) !important; }
                 .dumont-chat-root .cursor-not-allowed { color: rgba(255,255,255,0.1) !important; }
+
+                /* Formatacao Markdown no chat */
+                .chat-markdown-content strong { font-weight: 800; color: #e0e7ff !important; }
+                .chat-markdown-content p { margin-bottom: 0.5rem; }
+                .chat-markdown-content p:last-child { margin-bottom: 0; }
+                .chat-markdown-content ul { list-style-type: disc; margin-left: 1rem; margin-bottom: 0.5rem; }
+                .chat-markdown-content ol { list-style-type: decimal; margin-left: 1rem; margin-bottom: 0.5rem; }
             `}</style>
         </div>
     );

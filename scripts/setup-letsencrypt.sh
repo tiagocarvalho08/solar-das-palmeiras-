@@ -103,7 +103,7 @@ if [ -f "\$ENV_FILE" ]; then
     done < "\$ENV_FILE"
 fi
 
-docker stop nginx-proxy || true
+# Executa a renovacao com o Nginx rodando (necessario para a validacao do desafio webroot na porta 80)
 certbot renew --quiet
 
 NGINX_SSL_DIR="/opt/eixo-core/frontend/ssl"
@@ -120,7 +120,8 @@ for DOMAIN in "\${DOMAINS[@]}"; do
     fi
 done
 
-docker start nginx-proxy
+# Recarrega o Nginx para ler os novos certificados com Zero Downtime
+docker exec nginx-proxy nginx -s reload || docker restart nginx-proxy
 EOF
 sudo chmod +x /opt/eixo-core/scripts/renew-certs.sh
 

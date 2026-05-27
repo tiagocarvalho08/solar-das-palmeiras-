@@ -21,6 +21,7 @@ import { AiAssessmentInsight } from './entities/ai-assessment-insight.entity';
 import { RegisterParticipantDto } from './dto/register-participant.dto';
 import { EmailService } from '../email/email.service';
 import { ConfigurationService } from '../configuration/configuration.service';
+import { AuditService } from '../audit/audit.service';
 
 @Injectable()
 export class AiAssessmentService {
@@ -51,6 +52,7 @@ export class AiAssessmentService {
         private readonly insightRepository: Repository<AiAssessmentInsight>,
         private readonly emailService: EmailService,
         private readonly configService: ConfigurationService,
+        private readonly auditService: AuditService,
     ) { }
 
     async registerParticipant(dto: RegisterParticipantDto) {
@@ -432,5 +434,121 @@ export class AiAssessmentService {
         await this.extractStructuredData(participantId);
 
         return { success: true, message: 'Entrevista reprocessada e insights atualizados com sucesso.' };
+    }
+
+    async deleteInterview(participantId: string) {
+        this.logger.log(`Excluindo entrevista completa do participante ${participantId}`);
+        const participant = await this.participantRepository.findOne({ where: { id: participantId } });
+        if (!participant) throw new NotFoundException('Participante não encontrado.');
+
+        const interview = await this.interviewRepository.findOne({ where: { participant_id: participantId } });
+        
+        // Registrar log de auditoria com o chat
+        const history = await this.messageRepository.find({
+            where: { participantId },
+            order: { createdAt: 'ASC' }
+        });
+        const transcript = history.map(m => `${m.role.toUpperCase()}: ${m.content}`).join('\n\n');
+
+        await this.auditService.registerEvent({
+            operation: 'DELETE_AI_ASSESSMENT_INTERVIEW',
+            moduleName: 'ai-assessment',
+            detail: {
+                participantName: participant.name,
+                participantEmail: participant.email,
+                transcript: transcript
+            }
+        });
+
+        if (interview) {
+            // Excluir dados vinculados ao interview_id
+            await this.processRepository.delete({ interview_id: interview.id });
+            await this.painRepository.delete({ interview_id: interview.id });
+            await this.frictionRepository.delete({ interview_id: interview.id });
+            await this.systemRepository.delete({ interview_id: interview.id });
+            await this.activityRepository.delete({ interview_id: interview.id });
+            await this.opportunityRepository.delete({ interview_id: interview.id });
+            await this.maturityRepository.delete({ interview_id: interview.id });
+            await this.insightRepository.delete({ interview_id: interview.id });
+            
+            // Excluir a entrevista
+            await this.interviewRepository.delete({ id: interview.id });
+        }
+
+        // Excluir mensagens do participante
+        await this.messageRepository.delete({ participantId });
+        
+        // Excluir participante
+        await this.participantRepository.delete({ id: participantId });
+
+        return { success: true, message: 'Entrevista excluída com sucesso.' };
+    }
+
+    async resendInvite(participantId: string) {
+        const participant = await this.participantRepository.findOne({ where: { id: participantId } });
+        if (!participant) throw new NotFoundException('Participante não encontrado.');
+
+        const assessmentUrl = `${process.env.FRONTEND_URL || 'http://localhost:3001'}/assessment/interview?token=${participant.token}`;
+        
+        const bodyText = `Olá ${participant.name},<br><br>Conforme solicitado, estamos reenviando o seu acesso para a Entrevista de Avaliação (AI Assessment).<br><br><a href="${assessmentUrl}">Clique aqui para acessar sua entrevista</a><br><br>Boa sorte!`;
+        
+        await this.emailService.sendEmail(
+            participant.email,
+            'Reenvio de Acesso: AI Assessment',
+            'ai_assessment_access',
+            { body: bodyText, name: participant.name, url: assessmentUrl }
+        ).catch(err => {
+            this.logger.error(`Erro ao reenviar e-mail para ${participant.email}: ${err.message}`);
+            throw new Error('Falha ao reenviar e-mail');
+        });
+
+        return { success: true, message: 'Convite reenviado com sucesso.' };
+    }
+
+    async exportInterviewsMd() {
+        const interviews = await this.interviewRepository.find({ where: { status: 'completed' } });
+        // Também traz as analisadas
+        const analyzed = await this.interviewRepository.find({ where: { status: 'analyzed' } });
+        const allInterviews = [...interviews, ...analyzed].filter((v, i, a) => a.findIndex(t => (t.id === v.id)) === i); // unique
+
+        let mdContent = `# Relatório Geral de Entrevistas - AI Assessment\n\n`;
+
+        for (const interview of allInterviews) {
+            const participant = await this.participantRepository.findOne({ where: { id: interview.participant_id } });
+            if (!participant) continue;
+
+            const history = await this.messageRepository.find({
+                where: { participantId: participant.id },
+                order: { createdAt: 'ASC' }
+            });
+
+            mdContent += `## Participante: ${participant.name}\n`;
+            mdContent += `- **Área/Departamento**: ${participant.department || 'Não informado'}\n`;
+            mdContent += `- **Cargo**: ${participant.role || 'Não informado'}\n`;
+            mdContent += `- **E-mail**: ${participant.email}\n`;
+            mdContent += `- **Data de Início**: ${interview.started_at ? new Date(interview.started_at).toLocaleString('pt-BR') : 'N/A'}\n`;
+            mdContent += `- **Data de Término**: ${interview.finished_at ? new Date(interview.finished_at).toLocaleString('pt-BR') : 'N/A'}\n\n`;
+            mdContent += `### Transcrição Completa\n\n`;
+
+            if (history.length === 0) {
+                mdContent += `*Nenhuma interação registrada.*\n\n`;
+            } else {
+                for (const msg of history) {
+                    let displayContent = msg.content;
+                    if (msg.role === 'ai') {
+                        try {
+                            const parsed = JSON.parse(msg.content);
+                            displayContent = parsed.message || msg.content;
+                        } catch (e) {
+                            displayContent = msg.content;
+                        }
+                    }
+                    mdContent += `**${msg.role === 'ai' ? 'IA' : 'USER'}**: ${displayContent}\n\n`;
+                }
+            }
+            mdContent += `---\n\n`;
+        }
+
+        return mdContent;
     }
 }

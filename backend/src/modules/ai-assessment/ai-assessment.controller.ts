@@ -108,4 +108,24 @@ export class AiAssessmentController {
     async reprocess(@Param('id') id: string) {
         return this.aiAssessmentService.reprocessInterview(id);
     }
+
+    @RequirePermissions('ai_assessment.executive_view')
+    @Post('analytics/interview/:id/resend-invite')
+    async resendInvite(@Param('id') id: string) {
+        return this.aiAssessmentService.resendInvite(id);
+    }
+
+    @RequirePermissions('ai_assessment.executive_view')
+    @Post('analytics/interview/:id/delete')
+    async deleteInterview(@Param('id') id: string) {
+        // Usando POST com /delete pois a exclusão tem regras de negócio (e não um DELETE REST puro simples)
+        return this.aiAssessmentService.deleteInterview(id);
+    }
+
+    @RequirePermissions('ai_assessment.executive_view')
+    @Get('admin/export-interviews')
+    async exportInterviews() {
+        const md = await this.aiAssessmentService.exportInterviewsMd();
+        return { content: md };
+    }
 }

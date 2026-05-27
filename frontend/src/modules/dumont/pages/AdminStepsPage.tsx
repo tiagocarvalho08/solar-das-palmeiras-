@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Section, PageHeader, Card, Button, DataTable, SortableDataTable, Modal, Input, TextArea, Checkbox, ConfirmDialog, Select, Badge } from '../../../core/ui';
+import { Toggle } from '../../../core/ui/Toggle';
 import { apiClient } from '../../../core/api/apiClient';
 import { Edit2, Trash2 } from 'lucide-react';
 
@@ -53,6 +54,7 @@ const AdminStepsPage: React.FC = () => {
     const [activeWorkflows, setActiveWorkflows] = useState<WorkflowExecution[]>([]);
     const [saving, setSaving] = useState(false);
     const [editingStep, setEditingStep] = useState<StepDefinition>(EMPTY_STEP);
+    const [prompts, setPrompts] = useState<{ filename: string; name: string }[]>([]);
 
     // Modal de intervenção Pro
     const [isInterveneOpen, setIsInterveneOpen] = useState(false);
@@ -87,6 +89,15 @@ const AdminStepsPage: React.FC = () => {
         }
     }, []);
 
+    const loadPrompts = useCallback(async () => {
+        try {
+            const res = await apiClient.get('/dumont/admin/prompts');
+            setPrompts(res.data);
+        } catch (error) {
+            console.error('Failed to load prompts', error);
+        }
+    }, []);
+
     const loadActiveWorkflows = useCallback(async () => {
         try {
             const res = await apiClient.get('/dumont/admin/workflows/active');
@@ -110,10 +121,11 @@ const AdminStepsPage: React.FC = () => {
     useEffect(() => {
         loadSteps();
         loadActiveWorkflows();
+        loadPrompts();
         if (activeTab === 'config') {
             loadGithubConfig();
         }
-    }, [loadSteps, loadActiveWorkflows, loadGithubConfig, activeTab]);
+    }, [loadSteps, loadActiveWorkflows, loadPrompts, loadGithubConfig, activeTab]);
 
     const handleOpenNew = () => {
         setEditingStep(EMPTY_STEP);
@@ -159,18 +171,32 @@ const AdminStepsPage: React.FC = () => {
         }
     };
 
+    const handleToggleActive = async (step: StepDefinition, newActiveState: boolean) => {
+        try {
+            await apiClient.put(`/dumont/admin/steps/${step.id}`, { ...step, is_active: newActiveState });
+            setSteps(prev => prev.map(s => s.id === step.id ? { ...s, is_active: newActiveState } : s));
+        } catch (error) {
+            console.error('Failed to toggle step active status', error);
+            alert('Erro ao alterar status do step');
+        }
+    };
+
     const handleSave = async () => {
         if (!editingStep.title.trim() || !editingStep.key.trim()) return;
 
         setSaving(true);
         try {
             const isEdit = !!editingStep.id;
+            let finalStep = { ...editingStep };
+            if (finalStep.executor_class === 'AIStep' && !finalStep.manual_md && prompts.length > 0) {
+                finalStep.manual_md = prompts[0].filename;
+            }
 
             if (isEdit) {
-                await apiClient.put(`/dumont/admin/steps/${editingStep.id}`, editingStep);
+                await apiClient.put(`/dumont/admin/steps/${editingStep.id}`, finalStep);
             } else {
                 await apiClient.post('/dumont/admin/steps', {
-                    ...editingStep,
+                    ...finalStep,
                     order: steps.length * 10
                 });
             }
@@ -406,6 +432,17 @@ const AdminStepsPage: React.FC = () => {
                                 )
                             },
                             { 
+                                header: 'Status', 
+                                cell: (s) => (
+                                    <div onClick={(e) => e.stopPropagation()}>
+                                        <Toggle 
+                                            checked={s.is_active} 
+                                            onChange={(checked) => handleToggleActive(s, checked)} 
+                                        />
+                                    </div>
+                                )
+                            },
+                            { 
                                 header: 'Ações', 
                                 cell: (s) => (
                                     <div className="flex gap-1 justify-end">
@@ -605,27 +642,48 @@ const AdminStepsPage: React.FC = () => {
                     </div>
                     
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '1rem' }}>
-                        <Input 
-                            label={t('dumont:executor_class')} 
-                            placeholder="Ex: GenericStep"
-                            value={editingStep.executor_class}
-                            onChange={(e: any) => setEditingStep(prev => ({ ...prev, executor_class: e.target.value }))}
-                        />
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                            <label style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-main)' }}>
+                                {t('dumont:executor_class')}
+                            </label>
+                            <Select 
+                                options={[
+                                    { value: 'GenericStep', label: 'GenericStep' },
+                                    { value: 'AIStep', label: 'AIStep' }
+                                ]}
+                                value={editingStep.executor_class || 'GenericStep'}
+                                onChange={(e: any) => setEditingStep(prev => ({ ...prev, executor_class: e.target.value }))}
+                            />
+                        </div>
                         <div style={{ alignSelf: 'center', marginTop: '1.5rem' }}>
-                            <Checkbox 
+                            <Toggle 
                                 label="Ativo"
                                 checked={editingStep.is_active}
-                                onChange={(e: any) => setEditingStep(prev => ({ ...prev, is_active: e.target.checked }))}
+                                onChange={(checked: boolean) => setEditingStep(prev => ({ ...prev, is_active: checked }))}
                             />
                         </div>
                     </div>
 
-                    <TextArea 
-                        label={t('dumont:manual_md')} 
-                        placeholder="Instruções para o Arquiteto..."
-                        value={editingStep.manual_md || ''}
-                        onChange={(e: any) => setEditingStep(prev => ({ ...prev, manual_md: e.target.value }))}
-                    />
+                    {editingStep.executor_class === 'AIStep' ? (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                            <label style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-main)' }}>
+                                Selecionar Prompt (dumont/prompts/)
+                            </label>
+                            <Select
+                                options={prompts.map(p => ({ value: p.filename, label: p.name }))}
+                                value={editingStep.manual_md || (prompts[0]?.filename || '')}
+                                onChange={(e: any) => setEditingStep(prev => ({ ...prev, manual_md: e.target.value }))}
+                                placeholder="Selecione o prompt..."
+                            />
+                        </div>
+                    ) : (
+                        <TextArea 
+                            label={t('dumont:manual_md')} 
+                            placeholder="Instruções para o Arquiteto..."
+                            value={editingStep.manual_md || ''}
+                            onChange={(e: any) => setEditingStep(prev => ({ ...prev, manual_md: e.target.value }))}
+                        />
+                    )}
                     <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end', marginTop: '1rem' }}>
                         <Button variant="ghost" onClick={() => setIsModalOpen(false)}>{t('core:cancel')}</Button>
                         <Button variant="primary" onClick={handleSave} disabled={saving || !editingStep.title.trim()}>

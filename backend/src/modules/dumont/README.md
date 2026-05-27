@@ -6,6 +6,8 @@ O Dumont opera baseado em um **Orquestrador** (`DumontOrchestratorService`) que 
 
 - **Workflows**: Sessão de atendimento completa. Estados: `PENDING`, `RUNNING`, `COMPLETED`, `CANCELLED` ou `SUSPENDED`.
 - **Steps**: Definições dinâmicas gerenciadas via Banco de Dados. Possuem `key` única, `order` numérica e flag `is_active`.
+  - **GenericStep**: Executa lógicas ou pausas genéricas de orquestração.
+  - **AIStep**: Processa o histórico da conversa e o prompt (`manual_md`) interagindo com a IA da OpenAI de forma autônoma.
 - **Step Executions**: A instância de execução de um step em um workflow específico.
 
 ### ⛓️ Lógica de Sequenciamento

@@ -1,5 +1,6 @@
-import { Controller, Post, Get, Body, Param, UseGuards } from '@nestjs/common';
+import { Controller, Post, Get, Body, Param, UseGuards, UseInterceptors, UploadedFiles } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
+import { FilesInterceptor } from '@nestjs/platform-express';
 import { DumontOrchestratorService } from './dumont.orchestrator.service';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DumontWorkflow, WorkflowStatus } from './entities/dumont-workflow.entity';
@@ -56,12 +57,14 @@ export class DumontController {
     }
 
     @Post('message/:workflowId')
+    @UseInterceptors(FilesInterceptor('files', 5))
     @ApiOperation({ summary: 'Envia uma mensagem para um workflow em andamento' })
     async sendMessage(
         @Param('workflowId') workflowId: string,
         @Body() body: { content: string },
+        @UploadedFiles() files?: Express.Multer.File[],
     ) {
-        await this.orchestrator.handleUserInput(workflowId, body.content);
+        await this.orchestrator.handleUserInput(workflowId, body.content, files);
         // Retornar workflow atualizado com todas as relations
         return this.workflowRepo.findOne({
             where: { id: workflowId },
