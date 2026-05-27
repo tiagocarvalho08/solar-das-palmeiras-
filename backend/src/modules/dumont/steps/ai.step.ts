@@ -110,6 +110,7 @@ export class AIStep implements IDumontStep {
                         }
                     ],
                     temperature: 0.7,
+                    response_format: { type: 'json_object' }
                 }),
             });
 
@@ -132,7 +133,7 @@ export class AIStep implements IDumontStep {
             let parsedResponse: any = null;
             try {
                 // Tentar limpar blocos markdown do retorno se a IA colocar
-                const cleanJson = aiResponse.replace(/```json\\n/g, '').replace(/```/g, '').trim();
+                const cleanJson = aiResponse.replace(/```json/gi, '').replace(/```/g, '').trim();
                 parsedResponse = JSON.parse(cleanJson);
                 this.logger.log(`Resposta da IA parseada como JSON com sucesso.`);
             } catch (e) {

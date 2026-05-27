@@ -10,6 +10,7 @@ interface AudioRecorderProps {
     uploadEndpoint: string;
     stopLabel?: string;
     stopIcon?: React.ReactNode;
+    theme?: 'light' | 'dark';
 }
 
 export const AudioRecorder: React.FC<AudioRecorderProps> = ({
@@ -17,7 +18,8 @@ export const AudioRecorder: React.FC<AudioRecorderProps> = ({
     onStart,
     uploadEndpoint,
     stopLabel = 'Parar',
-    stopIcon = <Square size={14} fill="currentColor" />
+    stopIcon = <Square size={14} fill="currentColor" />,
+    theme = 'light'
 }) => {
     const {
         isRecording,
@@ -94,7 +96,10 @@ export const AudioRecorder: React.FC<AudioRecorderProps> = ({
                 <div className="flex items-center gap-2">
                     <button 
                         onClick={cancelRecording}
-                        className="text-xs text-gray-500 hover:text-gray-700 font-medium transition-colors"
+                        className={twMerge(
+                            "text-xs font-medium transition-colors",
+                            theme === 'dark' ? "text-white/50 hover:text-white" : "text-gray-500 hover:text-gray-700"
+                        )}
                     >
                         Cancelar
                     </button>
@@ -103,6 +108,7 @@ export const AudioRecorder: React.FC<AudioRecorderProps> = ({
                         variant={stopLabel === 'Enviar' ? 'primary' : 'danger'}
                         onClick={stopRecording}
                         icon={stopIcon}
+                        className={theme === 'dark' ? "bg-gradient-to-br from-indigo-500 to-purple-600 border-0 text-white shadow-lg" : ""}
                     >
                         {stopLabel}
                     </Button>
@@ -127,7 +133,9 @@ export const AudioRecorder: React.FC<AudioRecorderProps> = ({
             disabled={isUploading}
             className={twMerge(
                 "w-10 h-10 flex items-center justify-center rounded-xl transition-all duration-200",
-                "bg-gray-100 hover:bg-gray-200 text-gray-600 hover:text-gray-900",
+                theme === 'dark' 
+                    ? "bg-white/5 hover:bg-white/10 text-white/60 hover:text-white border border-white/10"
+                    : "bg-gray-100 hover:bg-gray-200 text-gray-600 hover:text-gray-900",
                 "disabled:opacity-50 disabled:cursor-not-allowed",
                 isUploading && "animate-pulse"
             )}

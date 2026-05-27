@@ -221,16 +221,26 @@ export class DumontOrchestratorService {
         // Se existe uma execução PENDING ou SUSPENDED, salvar no contexto
         const activeExec = executions.find(e => e.status === StepExecutionStatus.PENDING || e.status === StepExecutionStatus.SUSPENDED);
         if (activeExec) {
-            // Se estava SUSPENDED (aguardando cliente), volta para PENDING para notificar o admin que houve resposta
-            if (activeExec.status === StepExecutionStatus.SUSPENDED) {
-                await this.executionRepo.update(activeExec.id, { status: StepExecutionStatus.PENDING });
-            }
-
-            // Atualizar contexto com a resposta do usuário para que o admin veja
+            // Atualizar contexto com a resposta do usuário
             await this.workflowRepo.update(workflowId, {
                 context: { ...workflow.context, [`step_${activeExec.step_id}_response`]: input },
             });
             
+            // Verificar se o step atual é um AIStep. Se for, re-executar automaticamente
+            const activeStepDef = await this.stepRepo.findOne({ where: { id: activeExec.step_id } });
+            if (activeStepDef && activeStepDef.executor_class === 'AIStep') {
+                // Finaliza a execução atual que estava aguardando
+                await this.executionRepo.update(activeExec.id, { status: StepExecutionStatus.COMPLETED });
+                // Re-executa o step para a IA processar a nova mensagem
+                await this.executeStep(workflowId, activeStepDef.id);
+                return;
+            }
+
+            // Se for GenericStep (admin humano)
+            // Se estava SUSPENDED (aguardando cliente), volta para PENDING para notificar o admin que houve resposta
+            if (activeExec.status === StepExecutionStatus.SUSPENDED) {
+                await this.executionRepo.update(activeExec.id, { status: StepExecutionStatus.PENDING });
+            }
             // NÃO avançamos automaticamente. O admin decidirá via painel.
             return;
         }

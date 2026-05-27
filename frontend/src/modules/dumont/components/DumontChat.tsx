@@ -3,6 +3,9 @@ import { Send, RefreshCw, CheckCircle2, Circle, AlertCircle } from 'lucide-react
 import type { Workflow } from '../types';
 import { clsx } from 'clsx';
 import { DumontService } from '../services/DumontService';
+import { AudioRecorder } from '../../../core/ui';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 
 interface DumontChatProps {
     workflow: Workflow;
@@ -50,12 +53,13 @@ const DumontChat: React.FC<DumontChatProps> = ({ workflow, onPreview, onWorkflow
         };
     }, [workflow.id, workflow.status, messages.length, onWorkflowUpdated]);
 
-    const handleSend = async () => {
-        if (!inputValue.trim() || sending) return;
+    const handleSend = async (textOverride?: string) => {
+        const text = typeof textOverride === 'string' ? textOverride : inputValue;
+        if (!text.trim() || sending) return;
         
         setSending(true);
         try {
-            await DumontService.sendMessage(workflow.id, inputValue.trim());
+            await DumontService.sendMessage(workflow.id, text.trim());
             setInputValue('');
             // Refresh workflow immediately
             const updated = await DumontService.getWorkflow(workflow.id);
@@ -109,19 +113,11 @@ const DumontChat: React.FC<DumontChatProps> = ({ workflow, onPreview, onWorkflow
             processedContent = content.split('\n').filter(l => !l.trim().startsWith('#')).join('\n').trim();
         }
 
-        // Regex simples para detectar URLs
-        const urlRegex = /(https?:\/\/[^\s]+)/g;
-        const parts = processedContent.split(urlRegex);
-
         return (
-            <div className="whitespace-pre-wrap font-medium" style={{ color: '#ffffff' }}>
-                {parts.map((part, i) => (
-                    urlRegex.test(part) ? (
-                        <a key={i} href={part} target="_blank" rel="noopener noreferrer" className="text-indigo-400 hover:underline break-all">
-                            {part}
-                        </a>
-                    ) : part
-                ))}
+            <div className="font-medium chat-markdown-content" style={{ color: '#ffffff' }}>
+                <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                    {processedContent}
+                </ReactMarkdown>
             </div>
         );
     };
@@ -244,7 +240,7 @@ const DumontChat: React.FC<DumontChatProps> = ({ workflow, onPreview, onWorkflow
             </div>
 
             <div className="p-4 border-t border-white/5 bg-black/20 backdrop-blur-md relative z-10">
-                <div className="flex gap-3 items-end">
+                <div className="flex gap-3 items-start">
                     <div className="flex-1 relative group">
                         <textarea 
                             rows={1}
@@ -256,23 +252,40 @@ const DumontChat: React.FC<DumontChatProps> = ({ workflow, onPreview, onWorkflow
                                     handleSend();
                                 }
                             }}
-                            placeholder={((workflow.status === 'RUNNING' && !hasSuspendedStep) || hasPendingStep || messages[messages.length-1]?.metadata?.type === 'question') ? "Aguarde a conclusão do orquestrador..." : "Responda à solicitação do Dumont..."}
-                            disabled={sending || (workflow.status === 'RUNNING' && !hasSuspendedStep) || hasPendingStep || messages[messages.length-1]?.metadata?.type === 'question'}
+                            placeholder={((workflow.status === 'RUNNING' && !hasSuspendedStep) || hasPendingStep) ? "Aguarde a conclusão do orquestrador..." : "Responda à solicitação do Dumont..."}
+                            disabled={sending || (workflow.status === 'RUNNING' && !hasSuspendedStep) || hasPendingStep}
                             className="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-3.5 pr-12 text-sm text-white focus:outline-none focus:border-indigo-500/50 transition-all resize-none custom-scrollbar min-h-[52px] max-h-[150px] placeholder:text-white/20 disabled:opacity-50"
                         />
                     </div>
-                    <button 
-                        onClick={handleSend}
-                        disabled={!inputValue.trim() || sending || (workflow.status === 'RUNNING' && !hasSuspendedStep) || hasPendingStep || messages[messages.length-1]?.metadata?.type === 'question'}
-                        className={clsx(
-                            "p-2.5 rounded-xl transition-all shadow-lg flex items-center justify-center",
-                            inputValue.trim() && !sending && !((workflow.status === 'RUNNING' && !hasSuspendedStep) || hasPendingStep || messages[messages.length-1]?.metadata?.type === 'question')
-                                ? (hasSuspendedStep ? "bg-gradient-to-br from-indigo-500 to-purple-600 text-white hover:scale-105" : "bg-gradient-to-br from-indigo-500 to-purple-600 text-white hover:scale-105") 
-                                : "bg-white/5 text-white/10 cursor-not-allowed"
-                        )}
-                    >
-                        {sending ? <RefreshCw size={18} className="animate-spin" /> : <Send size={18} />}
-                    </button>
+                    <div className="flex gap-2 items-center mt-[6px]">
+                        <AudioRecorder 
+                            uploadEndpoint="/api/v1/ai-assessment/audio-to-text"
+                            stopLabel="Enviar"
+                            stopIcon={<Send size={14} />}
+                            theme="dark"
+                            onTranscriptionComplete={(text) => {
+                                if (!text || !text.trim()) return;
+                                const blacklisted = ['amara.org', 'legendas pela comunidade', 'subtitles by the amara.org'];
+                                if (blacklisted.some(b => text.toLowerCase().includes(b))) {
+                                    console.warn('Transcrição ignorada (artefato Whisper):', text);
+                                    return;
+                                }
+                                handleSend(text);
+                            }}
+                        />
+                        <button 
+                            onClick={() => handleSend()}
+                            disabled={!inputValue.trim() || sending || (workflow.status === 'RUNNING' && !hasSuspendedStep) || hasPendingStep}
+                            className={clsx(
+                                "p-2.5 rounded-xl transition-all shadow-lg flex items-center justify-center",
+                                inputValue.trim() && !sending && !((workflow.status === 'RUNNING' && !hasSuspendedStep) || hasPendingStep)
+                                    ? (hasSuspendedStep ? "bg-gradient-to-br from-indigo-500 to-purple-600 text-white hover:scale-105" : "bg-gradient-to-br from-indigo-500 to-purple-600 text-white hover:scale-105") 
+                                    : "bg-white/5 text-white/10 cursor-not-allowed"
+                            )}
+                        >
+                            {sending ? <RefreshCw size={18} className="animate-spin" /> : <Send size={18} />}
+                        </button>
+                    </div>
                 </div>
                 <p className="text-[9px] text-center text-white/40 mt-3 uppercase tracking-widest font-medium">
                    {workflow.status === 'RUNNING' && !hasPendingStep && !hasSuspendedStep ? 'Aguarder a conclusão do orquestrador...' : 'Pressione Enter para enviar • Shift + Enter para nova linha'}
@@ -306,8 +319,15 @@ const DumontChat: React.FC<DumontChatProps> = ({ workflow, onPreview, onWorkflow
                 .dumont-chat-root .text-indigo-400 { color: #818cf8 !important; }
                 .dumont-chat-root .text-indigo-300 { color: #a5b4fc !important; }
                 .dumont-chat-root .text-purple-400 { color: #c084fc !important; }
-                .dumont-chat-root .text-white\\/10 { color: rgba(255,255,255,0.1) !important; }
+                .dumont-chat-root .text-white\/10 { color: rgba(255,255,255,0.1) !important; }
                 .dumont-chat-root .cursor-not-allowed { color: rgba(255,255,255,0.1) !important; }
+
+                /* Formatacao Markdown no chat */
+                .chat-markdown-content strong { font-weight: 800; color: #e0e7ff !important; }
+                .chat-markdown-content p { margin-bottom: 0.5rem; }
+                .chat-markdown-content p:last-child { margin-bottom: 0; }
+                .chat-markdown-content ul { list-style-type: disc; margin-left: 1rem; margin-bottom: 0.5rem; }
+                .chat-markdown-content ol { list-style-type: decimal; margin-left: 1rem; margin-bottom: 0.5rem; }
             `}</style>
         </div>
     );
