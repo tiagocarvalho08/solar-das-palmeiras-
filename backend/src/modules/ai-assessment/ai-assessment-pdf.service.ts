@@ -16,7 +16,7 @@ export class AiAssessmentPdfService {
         const painsData = await this.analyticsService.getAuditPains(undefined, 1, 20); // Top 20 dores
         const oppsData = await this.analyticsService.getAuditOpportunities(undefined, 1, 20); // Top 20 oportunidades
 
-        return new Promise((resolve, reject) => {
+        return new Promise(async (resolve, reject) => {
             try {
                 // Configuração do PDFKit: Folha A4 com margens de 2cm (aprox 56.69 pts)
                 const doc = new PDFDocument({ size: 'A4', margin: 50, bufferPages: true });
@@ -146,11 +146,34 @@ export class AiAssessmentPdfService {
                     rowY += 25;
                 });
 
+                // --- RESUMO DAS ENTREVISTAS ---
+                const allInterviews = await this.analyticsService.getAllCompletedInterviews();
+                if (allInterviews && allInterviews.length > 0) {
+                    doc.addPage();
+                    doc.fontSize(16).fillColor(primaryColor).font('Helvetica-Bold').text('Resumo das Entrevistas');
+                    doc.moveDown(0.5);
+                    doc.moveTo(50, doc.y).lineTo(545, doc.y).lineWidth(2).strokeColor(primaryColor).stroke();
+                    doc.moveDown(1);
+
+                    for (const inv of allInterviews) {
+                        if (doc.y > 700) doc.addPage();
+                        
+                        doc.fontSize(12).fillColor('#1e293b').font('Helvetica-Bold').text(inv.interviewee_name || 'Entrevistado Anônimo', { continued: true });
+                        doc.fontSize(10).fillColor('#64748b').font('Helvetica').text(` | ${inv.department || 'Área não informada'} | ${inv.role || 'Cargo não informado'}`);
+                        doc.moveDown(0.5);
+
+                        doc.fontSize(10).fillColor(textColor).font('Helvetica').text(inv.executive_summary || 'Resumo não disponível para esta entrevista.', { width: 495, align: 'justify' });
+                        doc.moveDown(1);
+                        doc.moveTo(50, doc.y).lineTo(545, doc.y).lineWidth(1).strokeColor('#e2e8f0').stroke();
+                        doc.y += 15;
+                    }
+                }
+
                 // Footer for all pages
                 const pages = doc.bufferedPageRange();
                 for (let i = 0; i < pages.count; i++) {
                     doc.switchToPage(i);
-                    doc.fontSize(8).fillColor('#94a3b8').text('Confidencial - Uso Interno Apenas', 50, 800);
+                    doc.fontSize(8).fillColor('#94a3b8').text('Confidencial - Uso Interno Apenas', 50, 780, { lineBreak: false });
                 }
                 
                 // Finaliza

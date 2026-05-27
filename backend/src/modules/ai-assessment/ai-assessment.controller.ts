@@ -125,6 +125,18 @@ export class AiAssessmentController {
     }
 
     @RequirePermissions('ai_assessment.executive_view')
+    @Post('admin/clear-all-data')
+    async clearAllData() {
+        return this.aiAssessmentService.clearAllDataExceptInterviews();
+    }
+
+    @RequirePermissions('ai_assessment.executive_view')
+    @Post('admin/reprocess-all')
+    async reprocessAll() {
+        return this.aiAssessmentService.reprocessAllInterviews();
+    }
+
+    @RequirePermissions('ai_assessment.executive_view')
     @Get('admin/export-interviews')
     async exportInterviews() {
         const md = await this.aiAssessmentService.exportInterviewsMd();

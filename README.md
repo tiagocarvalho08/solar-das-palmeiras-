@@ -285,6 +285,9 @@ Se preferir rodar os serviços individualmente:
 
 
 ## 🔄 Changelog Recente (2026-05-27)
+* **AI Assessment (v1.3.0):** Implementação de operações em lote no painel administrativo (Apagar Todos os Resumos e Reprocessar Entrevistas) com modal de segurança e bloqueio temporizado de 20 segundos. Inclusão dos resumos executivos de todas as entrevistas ao final da exportação do relatório consolidado em PDF.
+
+## 🔄 Changelog Recente (2026-05-27)
 * **AI Assessment:** Inclusão de botões rápidos para deleção permanente de entrevistas (com contagem regressiva de segurança) e reenvio de convite, diretamente na tela de listagem administrativa.
 * **AI Assessment:** Nova funcionalidade de auditoria que grava 100% da conversa com o usuário no log do sistema antes de confirmar a exclusão.
 * **AI Assessment:** Criação da tela administrativa de Exportação, permitindo download em bloco de todas as entrevistas consolidadas em formato `.md`.

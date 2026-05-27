@@ -436,6 +436,67 @@ export class AiAssessmentService {
         return { success: true, message: 'Entrevista reprocessada e insights atualizados com sucesso.' };
     }
 
+    async clearAllDataExceptInterviews() {
+        this.logger.log(`Limpando todos os dados de resumos, mantendo entrevistas brutas.`);
+        const interviews = await this.interviewRepository.find();
+        
+        for (const interview of interviews) {
+            await this.processRepository.delete({ interview_id: interview.id });
+            await this.painRepository.delete({ interview_id: interview.id });
+            await this.frictionRepository.delete({ interview_id: interview.id });
+            await this.systemRepository.delete({ interview_id: interview.id });
+            await this.activityRepository.delete({ interview_id: interview.id });
+            await this.opportunityRepository.delete({ interview_id: interview.id });
+            await this.maturityRepository.delete({ interview_id: interview.id });
+            await this.insightRepository.delete({ interview_id: interview.id });
+            
+            interview.executive_summary = null as any;
+            interview.general_sentiment = null as any;
+            interview.overload_index = null as any;
+            interview.rework_index = null as any;
+            interview.dependency_index = null as any;
+            interview.ai_maturity_index = null as any;
+            if (interview.status === 'analyzed') {
+                interview.status = 'completed';
+            }
+            await this.interviewRepository.save(interview);
+        }
+
+        await this.auditService.registerEvent({
+            operation: 'CLEAR_ALL_AI_ASSESSMENT_DATA',
+            moduleName: 'ai-assessment',
+            detail: { clearedCount: interviews.length }
+        });
+
+        return { success: true, message: `Dados de ${interviews.length} entrevistas foram limpos.` };
+    }
+
+    async reprocessAllInterviews() {
+        this.logger.log(`Iniciando reprocessamento em lote das entrevistas...`);
+        const interviews = await this.interviewRepository.find();
+        
+        const toReprocess = interviews.filter(i => i.status === 'completed' || i.status === 'analyzed');
+
+        await this.auditService.registerEvent({
+            operation: 'REPROCESS_ALL_AI_ASSESSMENT',
+            moduleName: 'ai-assessment',
+            detail: { totalToReprocess: toReprocess.length }
+        });
+
+        // Executar extração de forma assíncrona (background)
+        setImmediate(async () => {
+            for (const interview of toReprocess) {
+                try {
+                    await this.extractStructuredData(interview.participant_id);
+                } catch (e) {
+                    this.logger.error(`Falha no reprocessamento da entrevista ${interview.id}`, e.message);
+                }
+            }
+        });
+
+        return { success: true, message: `O reprocessamento de ${toReprocess.length} entrevistas foi iniciado em background.` };
+    }
+
     async deleteInterview(participantId: string) {
         this.logger.log(`Excluindo entrevista completa do participante ${participantId}`);
         const participant = await this.participantRepository.findOne({ where: { id: participantId } });

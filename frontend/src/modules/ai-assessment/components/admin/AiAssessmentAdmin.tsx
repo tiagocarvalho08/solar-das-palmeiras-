@@ -1,11 +1,45 @@
 import React, { useState, useRef } from 'react';
 import { aiAssessmentApi } from '../../api/aiAssessmentApi';
 import { toast } from 'react-toastify';
+import { TimerConfirmModal } from '../../../../core/ui';
 
 export const AiAssessmentAdmin: React.FC = () => {
     const [downloading, setDownloading] = useState(false);
     const [importing, setImporting] = useState(false);
+    const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
+    const [confirmModalAction, setConfirmModalAction] = useState<'clear' | 'reprocess'>('clear');
     const fileInputRef = useRef<HTMLInputElement>(null);
+
+    const handleOpenConfirm = (action: 'clear' | 'reprocess') => {
+        setConfirmModalAction(action);
+        setIsConfirmModalOpen(true);
+    };
+
+    const handleConfirmAction = async () => {
+        if (confirmModalAction === 'clear') {
+            try {
+                toast.info('Limpando dados em lote...', { autoClose: false, toastId: 'clear-toast' });
+                const response = await aiAssessmentApi.clearAllData();
+                toast.dismiss('clear-toast');
+                toast.success(response.message || 'Dados limpos com sucesso.');
+            } catch (error) {
+                console.error(error);
+                toast.dismiss('clear-toast');
+                toast.error('Erro ao limpar dados.');
+            }
+        } else {
+            try {
+                toast.info('Iniciando reprocessamento em lote...', { autoClose: false, toastId: 'reprocess-toast' });
+                const response = await aiAssessmentApi.reprocessAllInterviews();
+                toast.dismiss('reprocess-toast');
+                toast.success(response.message || 'Reprocessamento iniciado.');
+            } catch (error) {
+                console.error(error);
+                toast.dismiss('reprocess-toast');
+                toast.error('Erro ao iniciar reprocessamento.');
+            }
+        }
+    };
 
     const handleDownloadMd = async () => {
         try {
@@ -213,9 +247,48 @@ export const AiAssessmentAdmin: React.FC = () => {
                             </div>
                         </div>
 
+                        {/* BATCH CARD */}
+                        <div className="glass-card p-10 flex flex-col items-center text-center md:col-span-2">
+                            <div className="w-16 h-16 bg-red-500/10 border border-red-500/20 rounded-full flex items-center justify-center text-red-400 text-2xl mb-6">
+                                <i className="fa-solid fa-triangle-exclamation"></i>
+                            </div>
+                            <h2 className="text-2xl font-bold font-outfit text-white mb-2">Operações em Lote</h2>
+                            <p className="text-slate-400 text-sm max-w-lg mb-8">
+                                Apague todos os resumos e dados processados mantendo apenas o histórico bruto, ou reprocesse todas as entrevistas. Ações irreversíveis.
+                            </p>
+                            
+                            <div className="flex flex-row w-full gap-4 mt-auto">
+                                <button 
+                                    onClick={() => handleOpenConfirm('clear')}
+                                    className="w-full px-6 py-3 bg-red-600/10 hover:bg-red-600/20 text-red-500 border border-red-500/30 font-bold rounded-xl transition-all flex items-center justify-center gap-2 uppercase tracking-wide text-sm"
+                                >
+                                    <i className="fa-solid fa-trash-can"></i> Apagar Resumos
+                                </button>
+                                
+                                <button 
+                                    onClick={() => handleOpenConfirm('reprocess')}
+                                    className="w-full px-6 py-3 bg-amber-600/10 hover:bg-amber-600/20 text-amber-500 border border-amber-500/30 font-bold rounded-xl transition-all flex items-center justify-center gap-2 uppercase tracking-wide text-sm"
+                                >
+                                    <i className="fa-solid fa-rotate-right"></i> Reprocessar Entrevistas
+                                </button>
+                            </div>
+                        </div>
+
                     </div>
                 </div>
             </div>
+
+            <TimerConfirmModal
+                isOpen={isConfirmModalOpen}
+                title={confirmModalAction === 'clear' ? 'Apagar Todos os Resumos?' : 'Reprocessar Entrevistas?'}
+                description={confirmModalAction === 'clear' 
+                    ? 'Você está prestes a apagar todos os dados estruturados extraídos pela IA, mantendo apenas os históricos brutos de chat. Esta ação afeta todos os relatórios.'
+                    : 'Você enviará todas as entrevistas para a IA novamente. Esta ação consome tokens e pode demorar vários minutos.'}
+                actionType={confirmModalAction === 'clear' ? 'danger' : 'warning'}
+                seconds={20}
+                onConfirm={handleConfirmAction}
+                onCancel={() => setIsConfirmModalOpen(false)}
+            />
         </div>
     );
 };
