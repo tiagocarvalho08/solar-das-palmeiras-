@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Section, PageHeader, Card, Button, DataTable, SortableDataTable, Modal, Input, TextArea, Checkbox, ConfirmDialog, Select, Badge } from '../../../core/ui';
+import { Section, PageHeader, Card, Button, DataTable, SortableDataTable, Modal, Input, TextArea, ConfirmDialog, Select, Badge } from '../../../core/ui';
 import { Toggle } from '../../../core/ui/Toggle';
 import { apiClient } from '../../../core/api/apiClient';
 import { Edit2, Trash2 } from 'lucide-react';

@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, RefreshCw, CheckCircle2, Circle, AlertCircle, Paperclip, X, Image as ImageIcon, File as FileIcon, UploadCloud } from 'lucide-react';
+import { Send, RefreshCw, CheckCircle2, Circle, AlertCircle, Paperclip, X, UploadCloud } from 'lucide-react';
 import type { Workflow } from '../types';
 import { clsx } from 'clsx';
 import { DumontService } from '../services/DumontService';
