@@ -79,10 +79,12 @@ export class AIStep implements IDumontStep {
                 .join('\n');
 
             // 5. Configurar chaves e parâmetros da API OpenAI
-            const apiKey = await this.configService.getValue('salespilot', 'openai_api_key');
+            let apiKey = await this.configService.getValue('dumont', 'openai_api_key');
+            if (!apiKey) apiKey = await this.configService.getValue('salespilot', 'openai_api_key');
+            
             const finalApiKey = apiKey || await this.configService.getValue('kanban', 'openai_api_key') || process.env.OPENAI_API_KEY;
-            const baseUrl = await this.configService.getValue('kanban', 'openai_base_url') || 'https://api.openai.com/v1';
-            const model = await this.configService.getValue('kanban', 'openai_model') || 'gpt-4o';
+            const baseUrl = await this.configService.getValue('dumont', 'openai_base_url') || await this.configService.getValue('kanban', 'openai_base_url') || 'https://api.openai.com/v1';
+            const model = await this.configService.getValue('dumont', 'openai_model') || await this.configService.getValue('kanban', 'openai_model') || 'gpt-4o-mini';
 
             if (!finalApiKey) {
                 this.logger.error('Chave de API OpenAI não encontrada no banco ou nas variáveis de ambiente.');

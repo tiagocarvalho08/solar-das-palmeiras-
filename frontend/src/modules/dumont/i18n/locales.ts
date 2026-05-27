@@ -25,6 +25,13 @@ export const dumontEn = {
     step_understanding_demand: 'Understanding demand',
     step_creating_plan: 'Creating service plan',
     step_creating_prototypes: 'Creating prototypes',
+    config: {
+        module_label: 'Dumont AI',
+        openai_api_key: 'OpenAI API Key',
+        openai_api_key_desc: 'Secret key for OpenAI communication (falls back to Kanban/Salespilot if empty).',
+        openai_model: 'OpenAI Model',
+        openai_base_url: 'Base URL (API)',
+    },
 };
 
 export const dumontPt = {
@@ -54,4 +61,11 @@ export const dumontPt = {
     step_understanding_demand: 'Entendendo demanda',
     step_creating_plan: 'Criando plano de atendimento',
     step_creating_prototypes: 'Criando protótipos',
+    config: {
+        module_label: 'Configurações Dumont AI',
+        openai_api_key: 'Chave de API OpenAI',
+        openai_api_key_desc: 'Chave secreta para comunicação com a OpenAI (herda de Kanban ou Salespilot se vazio).',
+        openai_model: 'Modelo OpenAI',
+        openai_base_url: 'Base URL (API)',
+    },
 };
