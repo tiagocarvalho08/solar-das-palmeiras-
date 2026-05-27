@@ -75,6 +75,13 @@ export class DumontModule implements OnModuleInit {
                     labelI18nKey: 'dumont:config.openai_base_url',
                     defaultValue: 'https://api.openai.com/v1',
                     scope: 'GLOBAL',
+                },
+                {
+                    key: 'openai_debug_enabled',
+                    type: 'boolean',
+                    labelI18nKey: 'dumont:config.openai_debug_enabled',
+                    defaultValue: 'false',
+                    scope: 'GLOBAL',
                 }
             ]
         });

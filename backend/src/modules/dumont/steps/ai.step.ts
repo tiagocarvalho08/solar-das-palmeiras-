@@ -6,6 +6,7 @@ import { DumontStep } from '../entities/dumont-step.entity';
 import { DumontWorkflow } from '../entities/dumont-workflow.entity';
 import { DumontChatMessage } from '../entities/dumont-chat-message.entity';
 import { ConfigurationService } from '../../configuration/configuration.service';
+import { AuditService } from '../../audit/audit.service';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -21,6 +22,7 @@ export class AIStep implements IDumontStep {
         @InjectRepository(DumontChatMessage)
         private chatRepo: Repository<DumontChatMessage>,
         private configService: ConfigurationService,
+        private auditService: AuditService,
     ) {}
 
     async execute(workflowId: string, inputData: any): Promise<StepResult> {
@@ -93,9 +95,42 @@ export class AIStep implements IDumontStep {
 
             // 6. Preparar o prompt final e chamar a OpenAI
             this.logger.log(`Chamando OpenAI (${model}) para processar etapa do Dumont...`);
-            this.logger.debug(`[AI Request] System Prompt: ${systemPrompt}`);
-            this.logger.debug(`[AI Request] Chat History:\n${chatHistory}`);
+            const debugEnabledStr = await this.configService.getValue('dumont', 'openai_debug_enabled');
+            const debugEnabled = debugEnabledStr === 'true';
+
+            if (debugEnabled) {
+                this.logger.debug(`[AI Request] System Prompt: ${systemPrompt}`);
+                this.logger.debug(`[AI Request] Chat History:\n${chatHistory}`);
+            }
             
+            const visionInstruction = "\n\nIMPORTANTE: Você POSSUI suporte nativo a visão computacional. As imagens enviadas pelo usuário foram convertidas e anexadas no final desta mensagem. Você DEVE analisá-las detalhadamente (ler textos, descrever telas, etc.) e nunca dizer que não pode ver imagens.";
+
+            const finalUserContent: any[] = [
+                {
+                    type: 'text',
+                    text: `Aqui está o histórico completo do atendimento:\n\n${chatHistory}\n\nPor favor, responda à última interação do usuário com base no histórico acima e nas instruções da etapa.${visionInstruction}`
+                }
+            ];
+
+            messages.forEach(msg => {
+                if (msg.metadata?.attachments && Array.isArray(msg.metadata.attachments)) {
+                    msg.metadata.attachments.forEach((att: any) => {
+                        if (att.mime?.startsWith('image/')) {
+                            finalUserContent.push({
+                                type: 'image_url',
+                                image_url: { url: att.data }
+                            });
+                        }
+                    });
+                } else if (msg.metadata?.attachment?.mime?.startsWith('image/')) {
+                    // Mantém compatibilidade com mensagens anteriores (legacy)
+                    finalUserContent.push({
+                        type: 'image_url',
+                        image_url: { url: msg.metadata.attachment.data }
+                    });
+                }
+            });
+
             const response = await fetch(`${baseUrl}/chat/completions`, {
                 method: 'POST',
                 headers: {
@@ -106,10 +141,7 @@ export class AIStep implements IDumontStep {
                     model: model,
                     messages: [
                         { role: 'system', content: systemPrompt },
-                        { 
-                            role: 'user', 
-                            content: `Aqui está o histórico completo do atendimento:\n\n${chatHistory}\n\nPor favor, responda à última interação do usuário com base no histórico acima e nas instruções da etapa.` 
-                        }
+                        { role: 'user', content: finalUserContent }
                     ],
                     temperature: 0.7,
                     response_format: { type: 'json_object' }
@@ -182,9 +214,23 @@ export class AIStep implements IDumontStep {
 
         } catch (error) {
             this.logger.error(`Falha técnica na execução do AIStep: ${error.message}`);
+            
+            // Auditar erro técnico
+            if (this.auditService) {
+                await this.auditService.registerEvent({
+                    operation: 'DUMONT_AI_ERROR',
+                    moduleName: 'Dumont',
+                    correlationId: workflowId,
+                    detail: {
+                        error: error.message,
+                        stack: error.stack,
+                    }
+                }).catch(e => this.logger.error('Falha ao registrar audit do erro AI', e));
+            }
+
             return {
                 success: false,
-                message: `[Erro na IA]: ${error.message}`,
+                message: `[Aviso do Sistema] Ocorreu uma interrupção técnica ao consultar a Inteligência Artificial (ex: limite de uso atingido ou indisponibilidade). O erro técnico foi registrado para nossa equipe de engenharia. Por favor, tente novamente em alguns instantes.`,
             };
         }
     }

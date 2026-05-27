@@ -185,15 +185,27 @@ export class DumontOrchestratorService {
         // TODO: Emitir via WebSocket para update em tempo real
     }
 
-    async handleUserInput(workflowId: string, input: string): Promise<void> {
+    async handleUserInput(workflowId: string, input: string, files?: Express.Multer.File[]): Promise<void> {
         const workflow = await this.workflowRepo.findOne({ where: { id: workflowId } });
         if (!workflow) throw new NotFoundException('Workflow não encontrado');
+
+        let metadata: any = null;
+        if (files && files.length > 0) {
+            metadata = {
+                attachments: files.map(f => ({
+                    name: f.originalname,
+                    mime: f.mimetype,
+                    data: `data:${f.mimetype};base64,${f.buffer.toString('base64')}`
+                }))
+            };
+        }
 
         // Salvar mensagem do usuário
         await this.chatRepo.save(this.chatRepo.create({
             workflow_id: workflowId,
             sender: 'user',
-            content: input,
+            content: input || 'Arquivos anexados.',
+            metadata: metadata,
         }));
 
         // Verificar se existem execuções ativas
@@ -213,7 +225,9 @@ export class DumontOrchestratorService {
                 order: { order: 'ASC' }
             });
             if (firstStep) {
-                await this.executeStep(workflowId, firstStep.id);
+                this.executeStep(workflowId, firstStep.id).catch(e => {
+                    this.logger.error(`Falha no processamento background do step inicial ${firstStep.id}`, e);
+                });
             }
             return;
         }
@@ -231,15 +245,18 @@ export class DumontOrchestratorService {
             if (activeStepDef && activeStepDef.executor_class === 'AIStep') {
                 // Finaliza a execução atual que estava aguardando
                 await this.executionRepo.update(activeExec.id, { status: StepExecutionStatus.COMPLETED });
-                // Re-executa o step para a IA processar a nova mensagem
-                await this.executeStep(workflowId, activeStepDef.id);
+                // Re-executa o step de forma assíncrona para a IA processar a nova mensagem
+                this.executeStep(workflowId, activeStepDef.id).catch(e => {
+                    this.logger.error(`Falha no processamento background do step ${activeStepDef.id}`, e);
+                });
                 return;
             }
 
-            // Se for GenericStep (admin humano)
-            // Se estava SUSPENDED (aguardando cliente), volta para PENDING para notificar o admin que houve resposta
+            // Se for GenericStep (admin humano) ou similar
             if (activeExec.status === StepExecutionStatus.SUSPENDED) {
-                await this.executionRepo.update(activeExec.id, { status: StepExecutionStatus.PENDING });
+                this.executionRepo.update(activeExec.id, { status: StepExecutionStatus.PENDING }).catch(e => {
+                    this.logger.error(`Falha ao atualizar status da execução em background ${activeExec.id}`, e);
+                });
             }
             // NÃO avançamos automaticamente. O admin decidirá via painel.
             return;

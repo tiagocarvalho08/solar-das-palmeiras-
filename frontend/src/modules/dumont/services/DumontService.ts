@@ -23,9 +23,21 @@ export const DumontService = {
         return response.data;
     },
 
-    async sendMessage(workflowId: string, content: string): Promise<ChatMessage> {
-        const response = await apiClient.post(`/dumont/message/${workflowId}`, { content });
-        return response.data;
+    async sendMessage(workflowId: string, content: string, files?: File[]): Promise<ChatMessage> {
+        if (files && files.length > 0) {
+            const formData = new FormData();
+            formData.append('content', content);
+            files.forEach(file => formData.append('files', file));
+            const response = await apiClient.post(`/dumont/message/${workflowId}`, formData, {
+                headers: {
+                    'Content-Type': 'multipart/form-data'
+                }
+            });
+            return response.data;
+        } else {
+            const response = await apiClient.post(`/dumont/message/${workflowId}`, { content });
+            return response.data;
+        }
     },
 
     async stopWorkflow(workflowId: string): Promise<void> {
