@@ -7,10 +7,10 @@ export const AiAssessmentAdmin: React.FC = () => {
     const [downloading, setDownloading] = useState(false);
     const [importing, setImporting] = useState(false);
     const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
-    const [confirmModalAction, setConfirmModalAction] = useState<'clear' | 'reprocess'>('clear');
+    const [confirmModalAction, setConfirmModalAction] = useState<'clear' | 'reprocess' | 'consolidate'>('clear');
     const fileInputRef = useRef<HTMLInputElement>(null);
 
-    const handleOpenConfirm = (action: 'clear' | 'reprocess') => {
+    const handleOpenConfirm = (action: 'clear' | 'reprocess' | 'consolidate') => {
         setConfirmModalAction(action);
         setIsConfirmModalOpen(true);
     };
@@ -27,7 +27,7 @@ export const AiAssessmentAdmin: React.FC = () => {
                 toast.dismiss('clear-toast');
                 toast.error('Erro ao limpar dados.');
             }
-        } else {
+        } else if (confirmModalAction === 'reprocess') {
             try {
                 toast.info('Iniciando reprocessamento em lote...', { autoClose: false, toastId: 'reprocess-toast' });
                 const response = await aiAssessmentApi.reprocessAllInterviews();
@@ -37,6 +37,17 @@ export const AiAssessmentAdmin: React.FC = () => {
                 console.error(error);
                 toast.dismiss('reprocess-toast');
                 toast.error('Erro ao iniciar reprocessamento.');
+            }
+        } else if (confirmModalAction === 'consolidate') {
+            try {
+                toast.info('Consolidando entrevistas na IA. Isso pode demorar vários minutos...', { autoClose: false, toastId: 'consolidate-toast' });
+                const response = await aiAssessmentApi.consolidateReports();
+                toast.dismiss('consolidate-toast');
+                toast.success('Relatório Consolidado gerado com sucesso!');
+            } catch (error) {
+                console.error(error);
+                toast.dismiss('consolidate-toast');
+                toast.error('Erro ao consolidar relatórios.');
             }
         }
     };
@@ -262,14 +273,21 @@ export const AiAssessmentAdmin: React.FC = () => {
                                     onClick={() => handleOpenConfirm('clear')}
                                     className="w-full px-6 py-3 bg-red-600/10 hover:bg-red-600/20 text-red-500 border border-red-500/30 font-bold rounded-xl transition-all flex items-center justify-center gap-2 uppercase tracking-wide text-sm"
                                 >
-                                    <i className="fa-solid fa-trash-can"></i> Apagar Resumos
+                                    <i className="fa-solid fa-trash-can"></i> Apagar
                                 </button>
                                 
                                 <button 
                                     onClick={() => handleOpenConfirm('reprocess')}
                                     className="w-full px-6 py-3 bg-amber-600/10 hover:bg-amber-600/20 text-amber-500 border border-amber-500/30 font-bold rounded-xl transition-all flex items-center justify-center gap-2 uppercase tracking-wide text-sm"
                                 >
-                                    <i className="fa-solid fa-rotate-right"></i> Reprocessar Entrevistas
+                                    <i className="fa-solid fa-rotate-right"></i> Reprocessar
+                                </button>
+
+                                <button 
+                                    onClick={() => handleOpenConfirm('consolidate')}
+                                    className="w-full px-6 py-3 bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-500 border border-emerald-500/30 font-bold rounded-xl transition-all flex items-center justify-center gap-2 uppercase tracking-wide text-sm shadow-lg shadow-emerald-500/20"
+                                >
+                                    <i className="fa-solid fa-wand-magic-sparkles"></i> Gerar Consolidado
                                 </button>
                             </div>
                         </div>
@@ -280,12 +298,14 @@ export const AiAssessmentAdmin: React.FC = () => {
 
             <TimerConfirmModal
                 isOpen={isConfirmModalOpen}
-                title={confirmModalAction === 'clear' ? 'Apagar Todos os Resumos?' : 'Reprocessar Entrevistas?'}
+                title={confirmModalAction === 'clear' ? 'Apagar Todos os Resumos?' : confirmModalAction === 'reprocess' ? 'Reprocessar Entrevistas?' : 'Gerar Relatório Consolidado?'}
                 description={confirmModalAction === 'clear' 
                     ? 'Você está prestes a apagar todos os dados estruturados extraídos pela IA, mantendo apenas os históricos brutos de chat. Esta ação afeta todos os relatórios.'
-                    : 'Você enviará todas as entrevistas para a IA novamente. Esta ação consome tokens e pode demorar vários minutos.'}
-                actionType={confirmModalAction === 'clear' ? 'danger' : 'warning'}
-                seconds={20}
+                    : confirmModalAction === 'reprocess' 
+                    ? 'Você enviará todas as entrevistas para a IA novamente. Esta ação consome tokens e pode demorar vários minutos.'
+                    : 'A IA irá cruzar e aglutinar todas as dores e oportunidades das entrevistas ativas, gerando o Relatório Consolidado final.'}
+                actionType={confirmModalAction === 'clear' ? 'danger' : confirmModalAction === 'reprocess' ? 'warning' : 'primary'}
+                seconds={confirmModalAction === 'consolidate' ? 5 : 10}
                 onConfirm={handleConfirmAction}
                 onCancel={() => setIsConfirmModalOpen(false)}
             />

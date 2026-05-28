@@ -336,6 +336,7 @@ export class AiAssessmentAnalyticsService {
             .select('f.origin_area', 'sourceArea')
             .addSelect('f.dependent_area', 'targetArea')
             .addSelect('AVG(f.operational_impact)', 'intensity')
+            .addSelect('MAX(f.dependency_reason)', 'description')
             .groupBy('f.origin_area')
             .addGroupBy('f.dependent_area')
             .getRawMany();
@@ -344,7 +345,8 @@ export class AiAssessmentAnalyticsService {
             sourceArea: f.sourceArea,
             targetArea: f.targetArea,
             intensity: parseFloat(f.intensity),
-            level: f.intensity > 7 ? 'CRITICAL' : f.intensity > 5 ? 'HIGH' : f.intensity > 3 ? 'MEDIUM' : 'LOW'
+            level: f.intensity > 7 ? 'CRITICAL' : f.intensity > 5 ? 'HIGH' : f.intensity > 3 ? 'MEDIUM' : 'LOW',
+            description: f.description
         }));
     }
 

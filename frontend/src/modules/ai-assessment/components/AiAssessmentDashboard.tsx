@@ -245,7 +245,7 @@ export const AiAssessmentDashboard: React.FC = () => {
 
                     <div className="grid grid-cols-12 gap-8">
                         {/* Friction */}
-                        <div className="glass-card col-span-12 lg:col-span-4 p-8 animate-slide-up" style={{ animationDelay: '0.4s' }}>
+                        <div className="glass-card col-span-12 p-8 animate-slide-up" style={{ animationDelay: '0.4s' }}>
                             <h3 className="text-xl font-bold font-outfit mb-6 text-white">Mapa de Fricção (Gargalos)</h3>
                             <div className="space-y-4 custom-scrollbar overflow-y-auto max-h-[350px] pr-2">
                                 {friction.map((f, idx) => (
@@ -257,13 +257,18 @@ export const AiAssessmentDashboard: React.FC = () => {
                                         <div className="h-1 w-full bg-slate-800 rounded-full overflow-hidden">
                                             <div className={`h-full ${f.level === 'CRITICAL' ? 'bg-rose-500' : 'bg-amber-500'}`} style={{ width: `${f.intensity * 10}%` }} />
                                         </div>
+                                        {f.description && (
+                                            <div className="mt-3 text-[11px] leading-relaxed text-slate-400 bg-white/[0.02] p-3 rounded-lg border-l-2 border-slate-700">
+                                                {f.description}
+                                            </div>
+                                        )}
                                     </div>
                                 ))}
                             </div>
                         </div>
 
                         {/* Journeys */}
-                        <div className="glass-card col-span-12 lg:col-span-8 p-8 animate-slide-up" style={{ animationDelay: '0.5s' }}>
+                        <div className="glass-card col-span-12 p-8 animate-slide-up" style={{ animationDelay: '0.5s' }}>
                             <h3 className="text-xl font-bold font-outfit mb-8 text-white">Jornadas Operacionais</h3>
                             <div className="space-y-12">
                                 {journeys.slice(0, 1).map((j, idx) => (

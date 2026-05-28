@@ -69,6 +69,10 @@ export const aiAssessmentApi = {
         const response = await apiClient.post('/ai-assessment/admin/reprocess-all');
         return response.data;
     },
+    consolidateReports: async () => {
+        const response = await apiClient.post('/ai-assessment/admin/consolidate');
+        return response.data;
+    },
     exportInterviews: async () => {
         const response = await apiClient.get('/ai-assessment/admin/export-interviews');
         return response.data;

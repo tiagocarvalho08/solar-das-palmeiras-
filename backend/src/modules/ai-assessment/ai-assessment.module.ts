@@ -2,6 +2,8 @@ import { Module, OnModuleInit } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AiAssessmentController } from './ai-assessment.controller';
 import { AiAssessmentService } from './ai-assessment.service';
+import { AiAssessmentConsolidationService } from './ai-assessment-consolidation.service';
+import { AiAssessmentOpportunityService } from './ai-assessment-opportunity.service';
 import { AiAssessmentAnalyticsService } from './ai-assessment-analytics.service';
 import { AiAssessmentParticipant } from './entities/ai-assessment-participant.entity';
 import { AiAssessmentMessage } from './entities/ai-assessment-message.entity';
@@ -14,6 +16,10 @@ import { AiAssessmentActivity } from './entities/ai-assessment-activity.entity';
 import { AiAssessmentAiOpportunity } from './entities/ai-assessment-opportunity.entity';
 import { AiAssessmentMaturity } from './entities/ai-assessment-maturity.entity';
 import { AiAssessmentInsight } from './entities/ai-assessment-insight.entity';
+import { AiAssessmentConsolidatedReport } from './entities/ai-assessment-consolidated-report.entity';
+import { AiAssessmentConsolidatedPain } from './entities/ai-assessment-consolidated-pain.entity';
+import { AiAssessmentConsolidatedOpportunity } from './entities/ai-assessment-consolidated-opportunity.entity';
+import { AiAssessmentOpportunityDetail } from './entities/ai-assessment-opportunity-detail.entity';
 import { EmailModule } from '../email/email.module';
 import { ConfigurationModule } from '../configuration/configuration.module';
 import { ConfigurationService } from '../configuration/configuration.service';
@@ -35,15 +41,33 @@ import { AiAssessmentPdfService } from './ai-assessment-pdf.service';
             AiAssessmentActivity,
             AiAssessmentAiOpportunity,
             AiAssessmentMaturity,
-            AiAssessmentInsight
+            AiAssessmentInsight,
+            AiAssessmentConsolidatedReport,
+            AiAssessmentConsolidatedPain,
+            AiAssessmentConsolidatedOpportunity,
+            AiAssessmentOpportunityDetail
         ]),
         EmailModule,
         ConfigurationModule,
         AuditModule
     ],
     controllers: [AiAssessmentController],
-    providers: [AiAssessmentService, AiAssessmentAnalyticsService, AiAssessmentAudioService, AiAssessmentPdfService],
-    exports: [AiAssessmentService, AiAssessmentAnalyticsService, AiAssessmentAudioService, AiAssessmentPdfService]
+    providers: [
+        AiAssessmentService, 
+        AiAssessmentConsolidationService, 
+        AiAssessmentAnalyticsService, 
+        AiAssessmentAudioService, 
+        AiAssessmentPdfService,
+        AiAssessmentOpportunityService
+    ],
+    exports: [
+        AiAssessmentService, 
+        AiAssessmentConsolidationService, 
+        AiAssessmentAnalyticsService, 
+        AiAssessmentAudioService, 
+        AiAssessmentPdfService,
+        AiAssessmentOpportunityService
+    ]
 })
 export class AiAssessmentModule implements OnModuleInit {
     constructor(private readonly configService: ConfigurationService) { }

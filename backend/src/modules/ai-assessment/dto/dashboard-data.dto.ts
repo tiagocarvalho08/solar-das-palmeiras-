@@ -73,6 +73,9 @@ export class AreaFrictionDto {
 
   @IsString()
   level: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
+
+  @IsString()
+  description?: string;
 }
 
 export class MaturityDimensionDto {

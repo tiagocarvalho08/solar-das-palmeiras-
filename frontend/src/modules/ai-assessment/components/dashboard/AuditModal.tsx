@@ -188,7 +188,7 @@ export const AuditModal: React.FC<AuditModalProps> = ({ isOpen, title, onClose }
                                     <button 
                                         onClick={(e) => {
                                             e.stopPropagation();
-                                            setDeleteCountdown({ open: true, participantId: item.id, time: 20, participantName: item.participantName });
+                                            setDeleteCountdown({ open: true, participantId: item.id, time: 10, participantName: item.participantName });
                                         }}
                                         className="w-9 h-9 flex items-center justify-center bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 rounded-lg transition-all border border-rose-500/20"
                                         title="Deletar Entrevista"

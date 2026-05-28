@@ -4,6 +4,8 @@ import { RegisterParticipantDto } from './dto/register-participant.dto';
 import { Public } from '../auth/public.decorator';
 import { RequirePermissions } from '../../common/decorators/require-permissions.decorator';
 import { AiAssessmentAnalyticsService } from './ai-assessment-analytics.service';
+import { AiAssessmentConsolidationService } from './ai-assessment-consolidation.service';
+import { AiAssessmentOpportunityService } from './ai-assessment-opportunity.service';
 import { DashboardDataDto } from './dto/dashboard-data.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { AiAssessmentAudioService } from './ai-assessment-audio.service';
@@ -15,7 +17,9 @@ export class AiAssessmentController {
         private readonly aiAssessmentService: AiAssessmentService,
         private readonly analyticsService: AiAssessmentAnalyticsService,
         private readonly audioService: AiAssessmentAudioService,
-        private readonly pdfService: AiAssessmentPdfService
+        private readonly pdfService: AiAssessmentPdfService,
+        private readonly consolidationService: AiAssessmentConsolidationService,
+        private readonly opportunityService: AiAssessmentOpportunityService
     ) { }
 
     @Public()
@@ -141,6 +145,19 @@ export class AiAssessmentController {
     async exportInterviews() {
         const md = await this.aiAssessmentService.exportInterviewsMd();
         return { content: md };
+    }
+
+    @RequirePermissions('ai_assessment.executive_view')
+    @Post('admin/consolidate')
+    async consolidateReports() {
+        const result = await this.consolidationService.runConsolidation();
+        return result;
+    }
+
+    @RequirePermissions('ai_assessment.executive_view')
+    @Post('admin/opportunities/:id/detail')
+    async generateOpportunityDetail(@Param('id') opportunityId: string) {
+        return this.opportunityService.generateOpportunityDetail(opportunityId);
     }
 
     @RequirePermissions('ai_assessment.executive_view')
