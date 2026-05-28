@@ -38,6 +38,62 @@ export class DashboardKpisDto {
   maturityStage: string;
 }
 
+export class OpportunityDetailDto {
+  @IsString()
+  problem_solved?: string;
+
+  @IsString()
+  how_it_works?: string;
+
+  @IsString()
+  core_value?: string;
+
+  @IsString()
+  mvp_description?: string;
+
+  @IsArray()
+  solution_flow?: any;
+
+  @IsArray()
+  modules?: any;
+
+  @IsArray()
+  prerequisites?: any;
+
+  @IsArray()
+  risks?: any;
+
+  @IsNumber()
+  estimate_mvp_weeks?: number;
+
+  @IsNumber()
+  estimate_total_weeks?: number;
+
+  @IsArray()
+  required_profiles?: any;
+
+  @IsArray()
+  development_cost_range?: any;
+
+  @IsNumber()
+  roi_12_months_percent?: number;
+
+  @IsNumber()
+  payback_months?: number;
+
+  @IsString()
+  estimate_technical_complexity?: string;
+
+  @IsString()
+  estimate_justification?: string;
+
+  @IsArray()
+  stage_gate?: any;
+
+  @IsArray()
+  next_steps?: any;
+}
+
 export class OpportunityMatrixItemDto {
   @IsString()
   id: string;
@@ -59,6 +115,9 @@ export class OpportunityMatrixItemDto {
 
   @IsString()
   quadrant: string;
+
+  @IsObject()
+  details?: OpportunityDetailDto;
 }
 
 export class AreaFrictionDto {

@@ -155,7 +155,7 @@ export const OpportunitiesModal: React.FC<OpportunitiesModalProps> = ({ isOpen, 
                 {/* Main Content Area (Two Columns) */}
                 <div className="flex-grow flex overflow-hidden px-8 pb-6 gap-6">
                     {/* Left Column - List */}
-                    <div className="w-[45%] flex flex-col bg-slate-950/40 rounded-2xl border border-slate-800/80 overflow-hidden">
+                    <div className="w-[45%] shrink-0 flex flex-col bg-slate-950/40 rounded-2xl border border-slate-800/80 overflow-hidden">
                         <div className="flex-grow overflow-y-auto p-4 space-y-2.5 custom-scrollbar">
                             {loading ? (
                                 <div className="flex justify-center p-12">
@@ -236,7 +236,7 @@ export const OpportunitiesModal: React.FC<OpportunitiesModalProps> = ({ isOpen, 
                     </div>
 
                     {/* Right Column - Detail */}
-                    <div className="flex-grow bg-slate-900/20 rounded-2xl border border-slate-800/80 flex flex-col overflow-hidden relative">
+                    <div className="flex-grow min-w-0 bg-slate-900/20 rounded-2xl border border-slate-800/80 flex flex-col overflow-hidden relative">
                         {selectedOpportunity ? (
                             <div className="flex-grow overflow-y-auto p-6 space-y-6 custom-scrollbar text-left">
                                 {/* Detail Header */}

@@ -340,8 +340,22 @@ export class AiAssessmentService {
             this.logger.warn('Aviso ao carregar organization_knowledge_base.md', e.message);
         }
 
+        // Carregar framework de maturidade
+        let aiMaturityFrameworks = '';
+        try {
+            const maturityPath = path.join(process.cwd(), 'dist', 'modules', 'ai-assessment', 'prompts', 'ai-maturity-frameworks.md');
+            const maturityFallbackPath = path.join(__dirname, 'prompts', 'ai-maturity-frameworks.md');
+            const maturityFinalPath = fs.existsSync(maturityPath) ? maturityPath : maturityFallbackPath;
+            if (fs.existsSync(maturityFinalPath)) {
+                aiMaturityFrameworks = fs.readFileSync(maturityFinalPath, 'utf-8');
+            }
+        } catch (e) {
+            this.logger.warn('Aviso ao carregar ai-maturity-frameworks.md', e.message);
+        }
+
         extractionPrompt = extractionPrompt
             .replace('{{KNOWLEDGE_BASE}}', knowledgeBase || 'Base de conhecimento não disponível')
+            .replace('{{AI_MATURITY_FRAMEWORKS}}', aiMaturityFrameworks || 'Frameworks de maturidade não disponíveis')
             .replace('{{INTERVIEW_TRANSCRIPT}}', transcript);
 
         try {

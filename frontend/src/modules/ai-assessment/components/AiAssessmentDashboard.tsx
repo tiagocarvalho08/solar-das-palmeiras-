@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { aiAssessmentApi } from '../api/aiAssessmentApi';
 import { toast } from 'react-toastify';
 import type { DashboardDataDto } from '../dto/dashboard-data.dto';
@@ -30,6 +30,43 @@ export const AiAssessmentDashboard: React.FC = () => {
     const [oppModal, setOppModal] = useState<{ open: boolean; opportunity: any }>({ open: false, opportunity: null });
     const [painsModalOpen, setPainsModalOpen] = useState(false);
     const [opportunitiesModalOpen, setOpportunitiesModalOpen] = useState(false);
+
+    // Resizable chat panel
+    const [chatWidth, setChatWidth] = useState(450);
+    const isResizing = useRef(false);
+    const startX = useRef(0);
+    const startWidth = useRef(450);
+
+    useEffect(() => {
+        const handleMouseMove = (e: MouseEvent) => {
+            if (!isResizing.current) return;
+            const delta = startX.current - e.clientX;
+            const newWidth = Math.min(900, Math.max(280, startWidth.current + delta));
+            setChatWidth(newWidth);
+        };
+        const handleMouseUp = () => {
+            if (isResizing.current) {
+                isResizing.current = false;
+                document.body.style.cursor = '';
+                document.body.style.userSelect = '';
+            }
+        };
+        window.addEventListener('mousemove', handleMouseMove);
+        window.addEventListener('mouseup', handleMouseUp);
+        return () => {
+            window.removeEventListener('mousemove', handleMouseMove);
+            window.removeEventListener('mouseup', handleMouseUp);
+        };
+    }, []);
+
+    const handleResizeStart = (e: React.MouseEvent) => {
+        isResizing.current = true;
+        startX.current = e.clientX;
+        startWidth.current = chatWidth;
+        document.body.style.cursor = 'col-resize';
+        document.body.style.userSelect = 'none';
+        e.preventDefault();
+    };
 
     useEffect(() => {
         loadDashboard();
@@ -298,9 +335,22 @@ export const AiAssessmentDashboard: React.FC = () => {
                 </div>
             </div>
 
-            {/* Strategic Chat - Right Column (Fixed) */}
-            <div className="w-[450px] border-l border-slate-800 flex-shrink-0 bg-[#0f172a] hidden lg:block">
-                <StrategicChat isFixed />
+            {/* Strategic Chat - Right Column (Resizable) */}
+            <div 
+                className="hidden lg:flex flex-shrink-0 relative"
+                style={{ width: chatWidth }}
+            >
+                {/* Resize Handle */}
+                <div 
+                    onMouseDown={handleResizeStart}
+                    className="absolute left-0 top-0 bottom-0 w-2 cursor-col-resize z-10 group flex items-center justify-center hover:bg-indigo-500/20 transition-colors"
+                    title="Arraste para redimensionar"
+                >
+                    <div className="w-[3px] h-10 bg-slate-700 rounded-full group-hover:bg-indigo-500 transition-colors" />
+                </div>
+                <div className="flex-1 border-l border-slate-800 bg-[#0f172a]">
+                    <StrategicChat isFixed />
+                </div>
             </div>
 
             {/* Modals */}

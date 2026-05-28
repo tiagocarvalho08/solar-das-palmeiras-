@@ -8,6 +8,8 @@ import * as path from 'path';
 import { AiAssessmentInterview } from './entities/ai-assessment-interview.entity';
 import { AiAssessmentAiOpportunity } from './entities/ai-assessment-opportunity.entity';
 import { AiAssessmentPain } from './entities/ai-assessment-pain.entity';
+import { AiAssessmentConsolidatedOpportunity } from './entities/ai-assessment-consolidated-opportunity.entity';
+import { AiAssessmentOpportunityDetail } from './entities/ai-assessment-opportunity-detail.entity';
 import { AiAssessmentAreaFriction } from './entities/ai-assessment-friction.entity';
 import { AiAssessmentMaturity } from './entities/ai-assessment-maturity.entity';
 import { AiAssessmentProcess } from './entities/ai-assessment-process.entity';
@@ -61,6 +63,10 @@ export class AiAssessmentAnalyticsService {
         private readonly interviewRepository: Repository<AiAssessmentInterview>,
         @InjectRepository(AiAssessmentAiOpportunity)
         private readonly opportunityRepository: Repository<AiAssessmentAiOpportunity>,
+        @InjectRepository(AiAssessmentConsolidatedOpportunity)
+        private readonly consolidatedOpportunityRepository: Repository<AiAssessmentConsolidatedOpportunity>,
+        @InjectRepository(AiAssessmentOpportunityDetail)
+        private readonly opportunityDetailRepository: Repository<AiAssessmentOpportunityDetail>,
         @InjectRepository(AiAssessmentPain)
         private readonly painRepository: Repository<AiAssessmentPain>,
         @InjectRepository(AiAssessmentAreaFriction)
@@ -312,6 +318,53 @@ export class AiAssessmentAnalyticsService {
     }
 
     private async generateOpportunityMatrix(): Promise<OpportunityMatrixItemDto[]> {
+        // Tentar obter as consolidadas primeiro
+        const consolidatedOpps = await this.consolidatedOpportunityRepository.find({
+            take: 50,
+            order: { impact_score: 'DESC' }
+        });
+
+        if (consolidatedOpps.length > 0) {
+            const details = await this.opportunityDetailRepository.find({
+                where: consolidatedOpps.map(o => ({ consolidated_opportunity_id: o.id }))
+            });
+
+            return consolidatedOpps.map(o => {
+                const detail = details.find(d => d.consolidated_opportunity_id === o.id);
+                const quadrant = o.matrix_quadrant || classifyQuadrant(o.impact_score, o.complexity_score);
+                return {
+                    id: o.id,
+                    title: o.title,
+                    area: 'Consolidado',
+                    potentialReturn: o.impact_score,
+                    complexity: o.complexity_score,
+                    impact: o.impact_level || 'MEDIUM',
+                    quadrant,
+                    details: detail ? {
+                        problem_solved: detail.problem_solved,
+                        how_it_works: detail.how_it_works,
+                        core_value: detail.core_value,
+                        mvp_description: detail.mvp_description,
+                        solution_flow: detail.solution_flow,
+                        modules: detail.modules,
+                        prerequisites: detail.prerequisites,
+                        risks: detail.risks,
+                        estimate_mvp_weeks: detail.estimate_mvp_weeks,
+                        estimate_total_weeks: detail.estimate_total_weeks,
+                        required_profiles: detail.required_profiles,
+                        development_cost_range: detail.development_cost_range,
+                        roi_12_months_percent: detail.roi_12_months_percent,
+                        payback_months: detail.payback_months,
+                        estimate_technical_complexity: detail.estimate_technical_complexity,
+                        estimate_justification: detail.estimate_justification,
+                        stage_gate: detail.stage_gate,
+                        next_steps: detail.next_steps
+                    } : undefined
+                };
+            });
+        }
+
+        // Fallback: usar as raw se não houver consolidado
         const opps = await this.opportunityRepository.find({
             relations: ['interview'],
             take: 50

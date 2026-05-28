@@ -11,6 +11,7 @@ import { AiAssessmentConsolidatedPain } from './entities/ai-assessment-consolida
 import { AiAssessmentConsolidatedOpportunity } from './entities/ai-assessment-consolidated-opportunity.entity';
 
 import { ConfigurationService } from '../configuration/configuration.service';
+import { AiAssessmentOpportunityService } from './ai-assessment-opportunity.service';
 
 @Injectable()
 export class AiAssessmentConsolidationService {
@@ -26,6 +27,7 @@ export class AiAssessmentConsolidationService {
         @InjectRepository(AiAssessmentConsolidatedOpportunity)
         private readonly opportunityRepository: Repository<AiAssessmentConsolidatedOpportunity>,
         private readonly configService: ConfigurationService,
+        private readonly opportunityService: AiAssessmentOpportunityService,
     ) { }
 
     async runConsolidation(companyId: string = 'default-company') {
@@ -156,7 +158,19 @@ export class AiAssessmentConsolidationService {
                 annual_financial_gain_brl: o.annual_financial_gain_brl || 0,
                 avg_ai_confidence: o.avg_ai_confidence || 0
             }));
-            await this.opportunityRepository.save(opportunities);
+            const savedOpportunities = await this.opportunityRepository.save(opportunities);
+
+            // Disparar processamento detalhado em background para todas as oportunidades criadas
+            setImmediate(async () => {
+                for (const opp of savedOpportunities) {
+                    try {
+                        this.logger.log(`Gerando detalhamento automático para oportunidade: ${opp.id}`);
+                        await this.opportunityService.generateOpportunityDetail(opp.id);
+                    } catch (err) {
+                        this.logger.error(`Erro ao gerar detalhamento automático para oportunidade ${opp.id}: ${err.message}`);
+                    }
+                }
+            });
         }
 
         this.logger.log(`Relatório consolidado salvo com sucesso! ID: ${savedReport.id}`);
