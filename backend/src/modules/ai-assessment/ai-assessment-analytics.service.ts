@@ -127,12 +127,16 @@ export class AiAssessmentAnalyticsService {
         const maturity = await this.generateMaturityDimensions();
         const journeys = await this.synthesizeJourneys();
 
+        const showMaturityVal = await this.configService.getValue('ai_assessment', 'show_maturity_in_ia');
+        const showMaturity = showMaturityVal === 'true';
+
         return {
             kpis,
             matrix,
             friction,
             maturity,
-            journeys
+            journeys,
+            showMaturity
         };
     }
 
@@ -537,7 +541,8 @@ export class AiAssessmentAnalyticsService {
             matrix: [],
             friction: [],
             maturity: [],
-            journeys: []
+            journeys: [],
+            showMaturity: false
         };
     }
 }

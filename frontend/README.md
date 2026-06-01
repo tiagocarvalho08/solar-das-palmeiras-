@@ -2,6 +2,9 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
+### 🔄 Changelog Recente (2026-06-01)
+* **AI Assessment (v2.2.0):** Inclusão de Toggle Switch corporativo nas Preferências Globais do Dashboard na tela de Administração de AI Assessment, permitindo ativar e desativar em tempo real a exibição da Maturidade em IA no Dashboard Executivo. Layout adaptado dinamicamente para expansão inteligente da Matriz de Priorização em largura completa (`col-span-12`). Remoção completa de cliques e cursores ponteiros nos KPIs de "Áreas" e "Quick Wins" tornando-os cards de exibição pura de dados.
+
 ### 🔄 Changelog Recente (2026-05-27)
 * **AI Assessment:** Inclusão de botões rápidos para deleção de entrevistas e reenvio de convite com ícones na tela de dashboard administrativo.
 * **AI Assessment:** Criação do modal bloqueante com contagem regressiva de segurança para exclusão permanente de participante.

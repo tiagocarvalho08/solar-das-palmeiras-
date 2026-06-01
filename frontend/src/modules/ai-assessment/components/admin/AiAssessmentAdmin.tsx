@@ -1,14 +1,43 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { aiAssessmentApi } from '../../api/aiAssessmentApi';
 import { toast } from 'react-toastify';
 import { TimerConfirmModal } from '../../../../core/ui';
+import { Toggle } from '../../../../core/ui/Toggle';
 
 export const AiAssessmentAdmin: React.FC = () => {
     const [downloading, setDownloading] = useState(false);
     const [importing, setImporting] = useState(false);
     const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
     const [confirmModalAction, setConfirmModalAction] = useState<'clear' | 'reprocess' | 'consolidate'>('clear');
+    const [showMaturity, setShowMaturity] = useState(false);
+    const [savingSettings, setSavingSettings] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
+
+    useEffect(() => {
+        loadSettings();
+    }, []);
+
+    const loadSettings = async () => {
+        try {
+            const settings = await aiAssessmentApi.getSettings();
+            setShowMaturity(settings.showMaturity);
+        } catch (error) {
+            console.error('Erro ao carregar configurações de maturidade:', error);
+        }
+    };
+
+    const handleToggleMaturity = async (checked: boolean) => {
+        try {
+            setSavingSettings(true);
+            await aiAssessmentApi.updateSettings(checked);
+            setShowMaturity(checked);
+            toast.success(checked ? 'Maturidade em IA ativada no Dashboard.' : 'Maturidade em IA oculta no Dashboard.');
+        } catch (error) {
+            toast.error('Erro ao salvar configuração do dashboard.');
+        } finally {
+            setSavingSettings(false);
+        }
+    };
 
     const handleOpenConfirm = (action: 'clear' | 'reprocess' | 'consolidate') => {
         setConfirmModalAction(action);
@@ -41,7 +70,7 @@ export const AiAssessmentAdmin: React.FC = () => {
         } else if (confirmModalAction === 'consolidate') {
             try {
                 toast.info('Consolidando entrevistas na IA. Isso pode demorar vários minutos...', { autoClose: false, toastId: 'consolidate-toast' });
-                const response = await aiAssessmentApi.consolidateReports();
+                await aiAssessmentApi.consolidateReports();
                 toast.dismiss('consolidate-toast');
                 toast.success('Relatório Consolidado gerado com sucesso!');
             } catch (error) {
@@ -173,6 +202,8 @@ export const AiAssessmentAdmin: React.FC = () => {
                     border-color: #8b5cf6;
                     background: rgba(139, 92, 246, 0.05);
                 }
+                .glass-card .text-gray-900 { color: #f8fafc !important; }
+                .glass-card .text-gray-500 { color: #94a3b8 !important; }
             `}</style>
             <div className="flex-grow overflow-y-auto p-10 relative">
                 <div className="max-w-[1000px] mx-auto space-y-10">
@@ -258,6 +289,27 @@ export const AiAssessmentAdmin: React.FC = () => {
                             </div>
                         </div>
 
+                        {/* PREFERENCES CONFIG CARD */}
+                        <div className="glass-card p-10 flex flex-col items-center text-center md:col-span-2" style={{ borderColor: 'rgba(99, 102, 241, 0.2)' }}>
+                            <div className="w-16 h-16 bg-indigo-500/10 border border-indigo-500/20 rounded-full flex items-center justify-center text-indigo-400 text-2xl mb-6">
+                                <i className="fa-solid fa-gear"></i>
+                            </div>
+                            <h2 className="text-2xl font-bold font-outfit text-white mb-2">Preferências Globais do Dashboard</h2>
+                            <p className="text-slate-400 text-sm max-w-lg mb-6">
+                                Ative ou oculte módulos do painel corporativo conforme a estratégia de liberação de dados das lideranças operacionais.
+                            </p>
+                            
+                            <div className="w-full max-w-lg bg-slate-900/50 border border-slate-800 p-6 rounded-2xl">
+                                <Toggle 
+                                    label="Exibir Maturidade em IA no Dashboard" 
+                                    description="Se desativado, o painel de maturidade em IA ficará oculto e a Matriz de Priorização se expandirá automaticamente."
+                                    checked={showMaturity} 
+                                    onChange={handleToggleMaturity}
+                                    disabled={savingSettings}
+                                />
+                            </div>
+                        </div>
+
                         {/* BATCH CARD */}
                         <div className="glass-card p-10 flex flex-col items-center text-center md:col-span-2">
                             <div className="w-16 h-16 bg-red-500/10 border border-red-500/20 rounded-full flex items-center justify-center text-red-400 text-2xl mb-6">
@@ -304,7 +356,7 @@ export const AiAssessmentAdmin: React.FC = () => {
                     : confirmModalAction === 'reprocess' 
                     ? 'Você enviará todas as entrevistas para a IA novamente. Esta ação consome tokens e pode demorar vários minutos.'
                     : 'A IA irá cruzar e aglutinar todas as dores e oportunidades das entrevistas ativas, gerando o Relatório Consolidado final.'}
-                actionType={confirmModalAction === 'clear' ? 'danger' : confirmModalAction === 'reprocess' ? 'warning' : 'primary'}
+                actionType={confirmModalAction === 'clear' ? 'danger' : confirmModalAction === 'reprocess' ? 'warning' : undefined}
                 seconds={confirmModalAction === 'consolidate' ? 5 : 10}
                 onConfirm={handleConfirmAction}
                 onCancel={() => setIsConfirmModalOpen(false)}

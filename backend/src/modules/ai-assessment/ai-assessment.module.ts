@@ -120,6 +120,14 @@ export class AiAssessmentModule implements OnModuleInit {
                     labelI18nKey: 'ai_assessment:config.openai_strategic_prompt',
                     descriptionI18nKey: 'ai_assessment:config.openai_strategic_prompt_desc',
                     scope: 'GLOBAL'
+                },
+                {
+                    key: 'show_maturity_in_ia',
+                    type: 'boolean',
+                    labelI18nKey: 'ai_assessment:config.show_maturity_in_ia',
+                    descriptionI18nKey: 'ai_assessment:config.show_maturity_in_ia_desc',
+                    defaultValue: 'false',
+                    scope: 'GLOBAL'
                 }
             ]
         });

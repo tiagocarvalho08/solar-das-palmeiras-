@@ -284,6 +284,9 @@ Se preferir rodar os serviços individualmente:
     ```
 
 
+## 🔄 Changelog Recente (2026-06-01)
+* **AI Assessment (v2.2.0):** Implementada a funcionalidade de alternar condicionalmente a exibição do módulo **Maturidade em IA** no Dashboard Executivo através das Preferências Globais do painel administrativo (Toggle Switch corporativo) integrando com o `ConfigurationService` de escopo global. Adaptado o grid responsivo de colunas no React para preenchimento harmônico automático da **Matriz de Priorização** em largura completa (`col-span-12`) quando a Maturidade estiver oculta. KPIs de "Áreas" e "Quick Wins" ajustados como componentes estáticos e sem comportamentos de clique (idênticos a "ROI Estimado").
+
 ## 🔄 Changelog Recente (2026-05-27)
 * **AI Assessment (v1.3.0):** Implementação de operações em lote no painel administrativo (Apagar Todos os Resumos e Reprocessar Entrevistas) com modal de segurança e bloqueio temporizado de 20 segundos. Inclusão dos resumos executivos de todas as entrevistas ao final da exportação do relatório consolidado em PDF.
 

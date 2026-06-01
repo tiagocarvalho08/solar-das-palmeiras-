@@ -1,4 +1,4 @@
-import { IsArray, IsBoolean, IsNumber, IsObject, IsString } from 'class-validator';
+import { IsArray, IsBoolean, IsNumber, IsObject, IsString, IsOptional } from 'class-validator';
 
 export class DashboardKpisDto {
   @IsNumber()
@@ -183,4 +183,8 @@ export class DashboardDataDto {
     processName: string;
     steps: OperationalJourneyStepDto[];
   }[];
+
+  @IsOptional()
+  @IsBoolean()
+  showMaturity?: boolean;
 }

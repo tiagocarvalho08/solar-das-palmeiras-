@@ -39,8 +39,15 @@ Como o módulo utiliza prompts extensos e manuais de referência (KPIs e Framewo
 ### 5. Personalização e Contexto
 O sistema agora injeta dinamicamente os dados do entrevistado (`{{name}}`, `{{role}}`, `{{department}}`) no prompt, instruindo a IA a realizar uma abordagem personalizada e evitar perguntas redundantes sobre a identidade do usuário.
 
+### 6. Preferências Globais do Painel (v2.2.0)
+Para controle refinado de dados por cliente, o sistema integra-se ao `ConfigurationService` global.
+* **Chave de Configuração:** `show_maturity_in_ia` (Booleano)
+* **Escopo:** `GLOBAL` (userId = null no banco de dados)
+* **Efeito:** Controla a visibilidade do módulo de maturidade no dashboard executivo e redimensiona dinamicamente a Matriz de Priorização no React.
+
 ---
 
 ## 🛠️ Manutenção e Evolução
 *   **Alteração de Pesos:** Deve ser feita no `AiAssessmentAnalyticsService.ts` e refletida no `kpi-manual.md`.
 *   **Novas Dimensões:** Devem ser adicionadas ao DTO, à entidade de Maturity e ao prompt de extração simultaneamente.
+*   **Alterações de Configuração:** Novas preferências do dashboard executivo devem ser registradas no construtor de `AiAssessmentModule` e mapeadas nos endpoints correspondentes do controller.

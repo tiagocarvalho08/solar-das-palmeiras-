@@ -183,17 +183,17 @@ export const AiAssessmentDashboard: React.FC = () => {
                     {/* KPIs */}
                     <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4 animate-slide-up" style={{ animationDelay: '0.1s' }}>
                         <KpiCard label="Entrevistas" value={`${kpis.totalCompletedInterviews}/${kpis.totalStartedInterviews}`} border="border-indigo-500" onClick={() => setAuditModal({ open: true, title: 'Entrevistas Realizadas' })} />
-                        <KpiCard label="Áreas" value={kpis.totalAreas} border="border-slate-600" onClick={() => setAuditModal({ open: true, title: 'Áreas Mapeadas' })} />
+                        <KpiCard label="Áreas" value={kpis.totalAreas} border="border-slate-600" />
                         <KpiCard label="Dores" value={kpis.totalPains} border="border-rose-500" onClick={() => setPainsModalOpen(true)} />
                         <KpiCard label="Oportunidades" value={kpis.totalOpportunities} border="border-emerald-500" onClick={() => setOpportunitiesModalOpen(true)} />
-                        <KpiCard label="Quick Wins" value={kpis.quickWins} border="border-amber-500" onClick={() => setAuditModal({ open: true, title: 'Quick Wins Identificados' })} />
+                        <KpiCard label="Quick Wins" value={kpis.quickWins} border="border-amber-500" />
                         <KpiCard label="ROI Estimado" value={formatCurrency(kpis.estimatedTotalROI)} border="border-purple-500" suffix="/ano" />
                         <KpiCard label="Horas Salvas" value={kpis.estimatedHoursSaved} border="border-cyan-500" suffix="h/mês" />
                     </div>
 
                     <div className="grid grid-cols-12 gap-8">
                         {/* Matrix with Quadrant Labels */}
-                        <div className="glass-card col-span-12 lg:col-span-8 p-8 animate-slide-up" style={{ animationDelay: '0.2s' }}>
+                        <div className={`glass-card col-span-12 ${data.showMaturity ? 'lg:col-span-8' : 'lg:col-span-12'} p-8 animate-slide-up`} style={{ animationDelay: '0.2s' }}>
                             <h3 className="text-xl font-bold font-outfit mb-6 text-white">Matriz de Priorização (Impacto × Viabilidade)</h3>
                             <div className="relative h-[400px] w-full bg-slate-900/40 rounded-2xl border border-slate-800 overflow-hidden">
                                 <div className="absolute inset-0 grid grid-cols-2 grid-rows-2">
@@ -245,39 +245,41 @@ export const AiAssessmentDashboard: React.FC = () => {
                         </div>
 
                         {/* Maturity — 7 Dimensions with Weights */}
-                        <div className="glass-card col-span-12 lg:col-span-4 p-8 animate-slide-up" style={{ animationDelay: '0.3s' }}>
-                            <div className="flex justify-between items-center mb-1">
-                                <h3 className="text-xl font-bold font-outfit text-white">Maturidade em IA</h3>
-                            </div>
-                            <p className="text-[10px] text-slate-500 mb-6">Modelo integrado 7 dimensões • Scoring ponderado</p>
-                            <div className="space-y-5">
-                                {maturity.map((dim, idx) => {
-                                    const barColor = dim.score >= 60 ? '#6366f1' : dim.score >= 30 ? '#f59e0b' : '#f43f5e';
-                                    return (
-                                        <div key={idx}>
-                                            <div className="flex justify-between items-center text-[10px] font-bold mb-2 uppercase tracking-widest">
-                                                <span className="text-white">{dim.dimension || 'Dimensão Indefinida'}</span>
-                                                <div className="flex gap-1.5 items-center">
-                                                    <span className="weight-tag">{Math.round(dim.weight * 100)}%</span>
-                                                    <span className="text-white">{dim.score}%</span>
+                        {data.showMaturity && (
+                            <div className="glass-card col-span-12 lg:col-span-4 p-8 animate-slide-up" style={{ animationDelay: '0.3s' }}>
+                                <div className="flex justify-between items-center mb-1">
+                                    <h3 className="text-xl font-bold font-outfit text-white">Maturidade em IA</h3>
+                                </div>
+                                <p className="text-[10px] text-slate-500 mb-6">Modelo integrado 7 dimensões • Scoring ponderado</p>
+                                <div className="space-y-5">
+                                    {maturity.map((dim, idx) => {
+                                        const barColor = dim.score >= 60 ? '#6366f1' : dim.score >= 30 ? '#f59e0b' : '#f43f5e';
+                                        return (
+                                            <div key={idx}>
+                                                <div className="flex justify-between items-center text-[10px] font-bold mb-2 uppercase tracking-widest">
+                                                    <span className="text-white">{dim.dimension || 'Dimensão Indefinida'}</span>
+                                                    <div className="flex gap-1.5 items-center">
+                                                        <span className="weight-tag">{Math.round(dim.weight * 100)}%</span>
+                                                        <span className="text-white">{dim.score}%</span>
+                                                    </div>
+                                                </div>
+                                                <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+                                                    <div 
+                                                        className="h-full rounded-full transition-all duration-1000" 
+                                                        style={{ width: `${dim.score}%`, backgroundColor: barColor, transitionDelay: `${idx * 0.1}s` }}
+                                                    />
                                                 </div>
                                             </div>
-                                            <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
-                                                <div 
-                                                    className="h-full rounded-full transition-all duration-1000" 
-                                                    style={{ width: `${dim.score}%`, backgroundColor: barColor, transitionDelay: `${idx * 0.1}s` }}
-                                                />
-                                            </div>
-                                        </div>
-                                    );
-                                })}
+                                        );
+                                    })}
+                                </div>
+                                {/* Weighted Score */}
+                                <div className="mt-6 p-4 bg-indigo-500/5 border border-indigo-500/20 rounded-2xl text-center">
+                                    <span className="text-[9px] text-indigo-400 font-bold uppercase tracking-widest block mb-1">Score Ponderado Global</span>
+                                    <span className="text-3xl font-bold font-outfit text-white">{Math.round(weightedScore)}<span className="text-sm text-slate-500 ml-0.5">%</span></span>
+                                </div>
                             </div>
-                            {/* Weighted Score */}
-                            <div className="mt-6 p-4 bg-indigo-500/5 border border-indigo-500/20 rounded-2xl text-center">
-                                <span className="text-[9px] text-indigo-400 font-bold uppercase tracking-widest block mb-1">Score Ponderado Global</span>
-                                <span className="text-3xl font-bold font-outfit text-white">{Math.round(weightedScore)}<span className="text-sm text-slate-500 ml-0.5">%</span></span>
-                            </div>
-                        </div>
+                        )}
                     </div>
 
                     <div className="grid grid-cols-12 gap-8">
