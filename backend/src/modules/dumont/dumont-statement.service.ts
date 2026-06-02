@@ -124,14 +124,25 @@ export class DumontStatementService {
         // Total Projetado (todos os lançamentos)
         const projectedTotalCredits = await this.getTotalCredits(accountId);
         
+        // Buscar a data do lançamento mais antigo
+        const oldestEntry = await this.statementRepository.createQueryBuilder('entry')
+            .where('entry.account_id = :accountId', { accountId })
+            .orderBy('entry.created_at', 'ASC')
+            .getOne();
+
+        let startDate = new Date(account.start_date);
+        if (oldestEntry && new Date(oldestEntry.created_at) < startDate) {
+            startDate = new Date(oldestEntry.created_at);
+        }
+
         // Calcular semanas decorridas
-        const startDate = new Date(account.start_date);
         const endDate = account.end_date ? new Date(account.end_date) : new Date();
         const diffTime = Math.max(0, endDate.getTime() - startDate.getTime());
-        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        const diffDays = diffTime / (1000 * 60 * 60 * 24);
         
         // Mínimo de 1 semana para evitar divisão por zero ou médias distorcidas no início
-        const weeks = Math.max(1, diffDays / 7);
+        // Arredonda para cima para considerar semanas parciais como 1 semana completa
+        const weeks = Math.max(1, Math.ceil(diffDays / 7));
         
         const averageWeeklyUsage = Math.round(totalCredits / weeks);
         const projectedAverageWeeklyUsage = Math.round(projectedTotalCredits / weeks);

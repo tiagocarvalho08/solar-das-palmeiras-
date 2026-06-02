@@ -44,7 +44,7 @@ export const Modal: React.FC<ModalProps> = ({
 
     // Close on click outside
     const handleBackdropClick = (e: React.MouseEvent) => {
-        if (modalRef.current && !modalRef.current.contains(e.target as Node)) {
+        if (e.target === e.currentTarget) {
             onClose();
         }
     };
