@@ -335,12 +335,14 @@ const DumontStatementPage: React.FC = () => {
                 action={
                     <div className="flex items-center gap-3">
                         {accounts.length > 0 && (
-                            <Select
-                                id="dumont-statement-account-select"
-                                value={activeAccountId}
-                                onChange={(e) => { setActiveAccountId(e.target.value); setPage(1); }}
-                                options={accountOptions}
-                            />
+                            <div className="w-80 flex-shrink-0">
+                                <Select
+                                    id="dumont-statement-account-select"
+                                    value={activeAccountId}
+                                    onChange={(e) => { setActiveAccountId(e.target.value); setPage(1); }}
+                                    options={accountOptions}
+                                />
+                            </div>
                         )}
                         <Button
                             id="dumont-create-statement-btn"

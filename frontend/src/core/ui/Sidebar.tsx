@@ -1,9 +1,12 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import * as Icons from 'lucide-react';
 import { clsx } from 'clsx';
 import { useTheme } from '../theme/ThemeContext';
 import modulesConfig from '../../modules.config.json';
+import { useAuth } from '../../modules/auth/context/AuthContext';
+import { menuApi } from '../../modules/permissions/api/menuApi';
+import type { MenuItem } from '../theme/ThemeContext';
 
 const modulePathMap: Record<string, string> = {
     '/admin/salespilot': 'SalesPilotModule',
@@ -21,6 +24,30 @@ interface SidebarProps {
 
 export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
     const { settings } = useTheme();
+    const { isAuthenticated } = useAuth();
+    const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
+
+    useEffect(() => {
+        const loadUserMenu = async () => {
+            try {
+                const data = await menuApi.getMyMenu();
+                if (data && data.length > 0) {
+                    setMenuItems(data as MenuItem[]);
+                } else {
+                    setMenuItems(settings.menuItems || []);
+                }
+            } catch (error) {
+                console.error('Failed to load personalized menu:', error);
+                setMenuItems(settings.menuItems || []);
+            }
+        };
+
+        if (isAuthenticated) {
+            loadUserMenu();
+        } else {
+            setMenuItems(settings.menuItems || []);
+        }
+    }, [isAuthenticated, settings.menuItems]);
 
     // Helper to dynamically get icon component
     const getIcon = (iconName: string) => {
@@ -47,7 +74,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
             )}
         >
             <nav className="p-4 space-y-2 text-sm"> {/* text-sm added for cleaner look with more items */}
-                {Array.isArray(settings?.menuItems) && settings.menuItems.filter(item => {
+                {Array.isArray(menuItems) && menuItems.filter(item => {
                     const moduleName = Object.entries(modulePathMap).find(([path]) => item.path.startsWith(path))?.[1];
                     if (moduleName && modulesConfig.modules[moduleName as keyof typeof modulesConfig.modules] === false) {
                         return false;

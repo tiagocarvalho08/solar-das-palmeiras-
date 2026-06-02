@@ -22,6 +22,7 @@
         "BlogModule": false,
         "DumontModule": true,
         "SalesPilotModule": true,
-        "LearningModule": true
+        "LearningModule": true,
+        "MenuModule": true
     }
 }

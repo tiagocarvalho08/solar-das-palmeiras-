@@ -285,6 +285,8 @@ Se preferir rodar os serviços individualmente:
 
 
 ## 🔄 Changelog Recente (2026-06-01)
+* **Gestão de Menus por Grupo de Acesso (v1.0.0):** Implementado módulo completo para configuração de menus dinâmicos e ordenáveis por perfil de acesso (grupos de permissões). Inclui nova tabela auditada `menu_group_items` no PostgreSQL, endpoints REST NestJS para gravação e ordenação baseada na posição do Drag & Drop, consolidação de múltiplos menus do usuário ativo com fallback automático para o padrão corporativo e interface interativa com Drag & Drop nativo via `@hello-pangea/dnd` sem colunas numéricas de ordem.
+* **Ajuste de Usabilidade Dumont & TopBar:** Aumentada a largura do combo box de contas ativas no extrato Dumont (usando `w-80 flex-shrink-0`) eliminando sobreposição com o botão de novo lançamento. Adicionada renderização condicional da barra de pesquisa global na `TopBar` baseada na permissão ativa `search_view`.
 * **AI Assessment (v2.2.0):** Implementada a funcionalidade de alternar condicionalmente a exibição do módulo **Maturidade em IA** no Dashboard Executivo através das Preferências Globais do painel administrativo (Toggle Switch corporativo) integrando com o `ConfigurationService` de escopo global. Adaptado o grid responsivo de colunas no React para preenchimento harmônico automático da **Matriz de Priorização** em largura completa (`col-span-12`) quando a Maturidade estiver oculta. KPIs de "Áreas" e "Quick Wins" ajustados como componentes estáticos e sem comportamentos de clique (idênticos a "ROI Estimado").
 
 ## 🔄 Changelog Recente (2026-05-27)
