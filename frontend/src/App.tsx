@@ -84,7 +84,7 @@ function App() {
                       <Route path="/assessment/admin" element={<ProtectedRoute><AiAssessmentAdmin /></ProtectedRoute>} />
                       {/* Rota Full-Screen (Sem Layout Padrão) */}
                       {modulesConfig.modules.DumontModule && (
-                        <Route path="/dumont" element={<ProtectedRoute><DumontPage /></ProtectedRoute>} />
+                        <Route path="/dumont/chat" element={<ProtectedRoute><DumontPage /></ProtectedRoute>} />
                       )}
                       {modulesConfig.modules.SalesPilotModule && (
                         <Route path="/admin/salespilot/*" element={<ProtectedRoute><SalesPilotModule /></ProtectedRoute>} />

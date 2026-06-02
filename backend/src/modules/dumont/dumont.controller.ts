@@ -1,4 +1,4 @@
-import { Controller, Post, Get, Body, Param, UseGuards, UseInterceptors, UploadedFiles } from '@nestjs/common';
+import { Controller, Post, Get, Body, Param, UseGuards, UseInterceptors, UploadedFiles, Req, Query } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { DumontOrchestratorService } from './dumont.orchestrator.service';
@@ -31,8 +31,9 @@ export class DumontController {
 
     @Post('start')
     @ApiOperation({ summary: 'Inicia um novo atendimento de demanda' })
-    async start(@Body() body: { title: string; userId: string }) {
-        const wf = await this.orchestrator.startWorkflow(body.title, body.userId);
+    async start(@Body() body: { title: string; userId: string; accountId?: string }, @Req() req?: any) {
+        const actualUserId = body.userId === 'current' ? req?.user?.id : body.userId;
+        const wf = await this.orchestrator.startWorkflow(body.title, actualUserId, body.accountId);
         // Recarregar com todas as relations para o frontend
         return this.workflowRepo.findOne({
             where: { id: wf.id },
@@ -44,13 +45,20 @@ export class DumontController {
     @ApiOperation({ summary: 'Retorna o histórico de atendimentos do usuário' })
     async getHistory(
         @Param('userId') userId: string,
-        @Param('deleted') deleted?: string
+        @Query('accountId') accountId?: string,
+        @Query('deleted') deleted?: string,
+        @Req() req?: any
     ) {
+        const actualUserId = userId === 'current' ? req?.user?.id : userId;
+        const whereClause: any = { 
+            user_id: actualUserId,
+            is_deleted: deleted === 'true'
+        };
+        if (accountId) {
+            whereClause.account_id = accountId;
+        }
         return this.workflowRepo.find({
-            where: { 
-                user_id: userId,
-                is_deleted: deleted === 'true'
-            },
+            where: whereClause,
             order: { created_at: 'DESC' },
             relations: ['messages', 'step_executions', 'step_executions.step'],
         });

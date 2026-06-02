@@ -5,32 +5,53 @@ import { DumontStep } from './entities/dumont-step.entity';
 import { DumontStepExecution } from './entities/dumont-step-execution.entity';
 import { DumontChatMessage } from './entities/dumont-chat-message.entity';
 import { DumontGithubConfig } from './entities/dumont-github-config.entity';
+import { DumontAccount } from './entities/dumont-account.entity';
+import { DumontStatementEntry } from './entities/dumont-statement-entry.entity';
 import { DumontOrchestratorService } from './dumont.orchestrator.service';
+import { DumontAccountService } from './dumont-account.service';
+import { DumontStatementService } from './dumont-statement.service';
 import { GenericStep } from './steps/generic.step';
 import { AIStep } from './steps/ai.step';
 import { DumontController } from './dumont.controller';
 import { DumontAdminController } from './dumont-admin.controller';
 import { DumontConfigController } from './dumont-config.controller';
 import { DumontExternalController } from './dumont-external.controller';
+import { DumontAccountController } from './dumont-account.controller';
+import { DumontStatementController } from './dumont-statement.controller';
 import { AuditModule } from '../audit/audit.module';
 import { ConfigurationModule } from '../configuration/configuration.module';
 import { ConfigurationService } from '../configuration/configuration.service';
+import { OrganizationalUnitModule } from '../organizational-unit/organizational-unit.module';
+import { UsersModule } from '../users/users.module';
 
 @Module({
     imports: [
         AuditModule,
         ConfigurationModule,
+        OrganizationalUnitModule,
+        UsersModule,
         TypeOrmModule.forFeature([
             DumontWorkflow,
             DumontStep,
             DumontStepExecution,
             DumontChatMessage,
             DumontGithubConfig,
+            DumontAccount,
+            DumontStatementEntry,
         ]),
     ],
-    controllers: [DumontController, DumontAdminController, DumontConfigController, DumontExternalController],
+    controllers: [
+        DumontAccountController,
+        DumontStatementController,
+        DumontAdminController,
+        DumontConfigController,
+        DumontExternalController,
+        DumontController,
+    ],
     providers: [
         DumontOrchestratorService,
+        DumontAccountService,
+        DumontStatementService,
         GenericStep,
         AIStep,
         // Registrar os executors pelo nome de classe para o ModuleRef encontrar
@@ -43,7 +64,7 @@ import { ConfigurationService } from '../configuration/configuration.service';
             useClass: AIStep,
         },
     ],
-    exports: [DumontOrchestratorService],
+    exports: [DumontOrchestratorService, DumontAccountService, DumontStatementService],
 })
 export class DumontModule implements OnModuleInit {
     constructor(private readonly configService: ConfigurationService) {}

@@ -1,15 +1,19 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import SidebarHistory from '../components/SidebarHistory';
 import DumontChat from '../components/DumontChat';
 import DeliverablePreview from '../components/DeliverablePreview';
-import type { Workflow } from '../types';
+import type { Workflow, DumontAccount } from '../types';
 import { Dialog, Transition } from '@headlessui/react';
 import { Bot, ChevronLeft, LayoutPanelLeft, Sparkles, MessageSquare, Plus, X, CheckCircle2, RefreshCw, Circle, StopCircle } from 'lucide-react';
 import { DumontService } from '../services/DumontService';
+import { DumontAccountService } from '../services/DumontAccountService';
 
 const DumontPage: React.FC = () => {
     const { t } = useTranslation(['dumont', 'common']);
+    const [searchParams] = useSearchParams();
+    const accountId = searchParams.get('accountId') || '';
     const [history, setHistory] = useState<Workflow[]>([]);
     const [selectedWorkflow, setSelectedWorkflow] = useState<Workflow | null>(null);
     const [previewContent, setPreviewContent] = useState<{ type: 'md' | 'html', content: string } | null>(null);
@@ -19,6 +23,7 @@ const DumontPage: React.FC = () => {
     const [newDemandaTitle, setNewDemandaTitle] = useState('');
     const [creating, setCreating] = useState(false);
     const [stepDefinitions, setStepDefinitions] = useState<any[]>([]);
+    const [account, setAccount] = useState<DumontAccount | null>(null);
 
     const loadSteps = useCallback(async () => {
         try {
@@ -33,19 +38,30 @@ const DumontPage: React.FC = () => {
     const loadHistory = useCallback(async (isDeleted = false) => {
         try {
             setLoading(true);
-            const data = await DumontService.getHistory(isDeleted);
+            const data = await DumontService.getHistory(isDeleted, accountId);
             setHistory(data);
         } catch (error) {
             console.error('Failed to load history', error);
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [accountId]);
+
+    const loadAccount = useCallback(async () => {
+        if (!accountId) return;
+        try {
+            const data = await DumontAccountService.findOne(accountId);
+            setAccount(data);
+        } catch (error) {
+            console.error('Failed to load account', error);
+        }
+    }, [accountId]);
 
     useEffect(() => {
         loadHistory(showDeleted);
         loadSteps();
-    }, [loadHistory, loadSteps, showDeleted]);
+        loadAccount();
+    }, [loadHistory, loadSteps, loadAccount, showDeleted]);
 
     // Atualizar preview quando o workflow selecionado muda
     useEffect(() => {
@@ -63,7 +79,7 @@ const DumontPage: React.FC = () => {
         if (!newDemandaTitle.trim() || creating) return;
         try {
             setCreating(true);
-            const created = await DumontService.startWorkflow(newDemandaTitle);
+            const created = await DumontService.startWorkflow(newDemandaTitle, accountId);
             const fullWf = await DumontService.getWorkflow(created.id);
             setSelectedWorkflow(fullWf);
             setIsModalOpen(false);
@@ -113,6 +129,14 @@ const DumontPage: React.FC = () => {
                             <p className="text-[10px] uppercase tracking-[0.2em] text-indigo-400 font-semibold">
                                 AI Orchestrator
                             </p>
+                            {account && (
+                                <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-500/10 border border-indigo-500/25 shadow-[0_0_12px_rgba(99,102,241,0.08)]">
+                                    <span className="w-1 h-1 rounded-full bg-indigo-400 animate-pulse" />
+                                    <span className="text-[9px] font-bold tracking-wider uppercase text-indigo-300">
+                                        {account.name}
+                                    </span>
+                                </div>
+                            )}
                         </div>
                     </div>
                 </div>
@@ -341,6 +365,14 @@ const DumontPage: React.FC = () => {
                             <h2 className="font-semibold text-gray-200">
                                 {selectedWorkflow ? selectedWorkflow.title : 'Orquestrador'}
                             </h2>
+                            {account && (
+                                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/[0.05] border border-white/10 shadow-[0_0_12px_rgba(255,255,255,0.02)]">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse" />
+                                    <span className="text-[9px] font-bold tracking-wider uppercase text-indigo-300">
+                                        {account.name}
+                                    </span>
+                                </div>
+                            )}
                         </div>
                         {selectedWorkflow && (
                             <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px] text-emerald-400 font-bold uppercase tracking-wider">

@@ -7,6 +7,7 @@ export interface Workflow {
     context: any;
     messages: ChatMessage[];
     step_executions: StepExecution[];
+    account_id: string | null;
     created_at: string;
 }
 
@@ -37,4 +38,40 @@ export interface StepExecution {
     started_at?: string;
     finished_at?: string;
     step: Step;
+}
+
+// --- Novos tipos para Contas e Extrato ---
+
+export interface DumontAccount {
+    id: string;
+    name: string;
+    organizational_unit_id: string;
+    organizational_unit?: {
+        id: string;
+        name: string;
+        code: string;
+        acronym: string;
+    };
+    start_date: string;
+    weekly_credits_limit: number;
+    end_date: string | null;
+    created_at: string;
+    updated_at: string;
+}
+
+export type StatementEntryStatus = 'DELIVERED' | 'NOT_DELIVERED';
+
+export interface DumontStatementEntry {
+    id: string;
+    account_id: string;
+    functionality_name: string;
+    status: string;
+    credits_consumed: number;
+    detailed_text: string;
+    delivery_summary: string | null;
+    credits_justification: string | null;
+    observations: string | null;
+    created_by_user_id: string;
+    created_at: string;
+    updated_at: string;
 }

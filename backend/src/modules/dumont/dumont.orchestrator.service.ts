@@ -1,10 +1,11 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource, IsNull, MoreThan, In } from 'typeorm';
 import { DumontWorkflow, WorkflowStatus } from './entities/dumont-workflow.entity';
 import { DumontStep } from './entities/dumont-step.entity';
 import { DumontStepExecution, StepExecutionStatus } from './entities/dumont-step-execution.entity';
 import { DumontChatMessage } from './entities/dumont-chat-message.entity';
+import { DumontAccount } from './entities/dumont-account.entity';
 import { ModuleRef } from '@nestjs/core';
 import { IDumontStep } from './steps/step.interface';
 
@@ -59,14 +60,24 @@ export class DumontOrchestratorService {
         private executionRepo: Repository<DumontStepExecution>,
         @InjectRepository(DumontChatMessage)
         private chatRepo: Repository<DumontChatMessage>,
+        @InjectRepository(DumontAccount)
+        private accountRepo: Repository<DumontAccount>,
         private moduleRef: ModuleRef,
         private dataSource: DataSource,
     ) {}
 
-    async startWorkflow(title: string, userId: string, initialContext: any = {}): Promise<DumontWorkflow> {
+    async startWorkflow(title: string, userId: string, accountId?: string, initialContext: any = {}): Promise<DumontWorkflow> {
+        if (accountId) {
+            const account = await this.accountRepo.findOne({ where: { id: accountId } });
+            if (account && account.end_date && new Date() >= new Date(account.end_date)) {
+                throw new ForbiddenException('Esta conta foi encerrada e não aceita a inicialização de novas demandas.');
+            }
+        }
+
         const workflow = this.workflowRepo.create({
             title,
             user_id: userId,
+            account_id: accountId || null,
             status: WorkflowStatus.RUNNING,
             context: initialContext,
         });
