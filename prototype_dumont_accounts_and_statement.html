@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Dumont - Contas e Extrato</title>
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --sidebar-bg: #111827;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --card-hover: rgba(30, 41, 59, 0.9);
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --accent: #10b981;
+            --accent-hover: #059669;
+            --danger: #ef4444;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.08);
+            --glass-blur: blur(16px);
+            --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* Lateral Sidebar */
+        .sidebar {
+            width: 260px;
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 24px;
+            z-index: 10;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 40px;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #a5b4fc, #6366f1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sidebar-brand svg {
+            width: 28px;
+            height: 28px;
+            stroke: #6366f1;
+            stroke-width: 2.5;
+            fill: none;
+        }
+
+        .menu-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .menu-item:hover, .menu-item.active {
+            color: var(--text-main);
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .menu-item.active {
+            border-left: 4px solid var(--primary);
+            background-color: rgba(99, 102, 241, 0.15);
+            padding-left: 12px;
+        }
+
+        .menu-item svg {
+            width: 20px;
+            height: 20px;
+            stroke: currentColor;
+            stroke-width: 2;
+            fill: none;
+        }
+
+        .sidebar-footer {
+            border-top: 1px solid var(--border);
+            padding-top: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1, #10b981);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+            color: white;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .user-role {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* Main Workspace Content */
+        .workspace {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: radial-gradient(circle at 70% 20%, rgba(99, 102, 241, 0.05) 0%, transparent 60%);
+        }
+
+        /* Top Header Control Area */
+        .header {
+            height: 70px;
+            border-bottom: 1px solid var(--border);
+            padding: 0 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: rgba(11, 15, 25, 0.6);
+            backdrop-filter: var(--glass-blur);
+            z-index: 5;
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .account-selector-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .account-selector-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .select-wrapper {
+            position: relative;
+        }
+
+        .account-select {
+            background-color: #1e293b;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 8px 36px 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            outline: none;
+            cursor: pointer;
+            appearance: none;
+            transition: border-color 0.2s;
+        }
+
+        .account-select:focus {
+            border-color: var(--primary);
+        }
+
+        .select-wrapper::after {
+            content: "";
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 0;
+            height: 0;
+            border-left: 5px solid transparent;
+            border-right: 5px solid transparent;
+            border-top: 5px solid var(--text-muted);
+            pointer-events: none;
+        }
+
+        /* View Containers */
+        .view-content {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .view-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- HOME VIEW --- */
+        .home-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-top: 24px;
+        }
+
+        .home-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 32px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .home-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), #818cf8);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .home-card:hover {
+            background-color: var(--card-hover);
+            transform: translateY(-4px);
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+
+        .home-card:hover::before {
+            opacity: 1;
+        }
+
+        .home-card-icon {
+            width: 48px;
+            height: 48px;
+            background-color: rgba(99, 102, 241, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+        }
+
+        .home-card-icon.accent {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--accent);
+        }
+
+        .home-card-icon svg {
+            width: 24px;
+            height: 24px;
+            stroke: currentColor;
+            stroke-width: 2;
+            fill: none;
+        }
+
+        .home-card-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .home-card-desc {
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* --- STATS BAR --- */
+        .stats-bar {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            flex: 1;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        /* --- EXTRATO VIEW --- */
+        .extrato-table-container {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .table-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .ledger-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .ledger-table th {
+            padding: 14px 24px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .ledger-table td {
+            padding: 16px 24px;
+            font-size: 14px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+
+        .row-main {
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .row-main:hover {
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge.delivered {
+            background-color: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .badge.not-delivered {
+            background-color: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .credits-indicator {
+            font-weight: 600;
+            color: #818cf8;
+        }
+
+        /* Acordeão detalhado (Accordion) */
+        .row-detail {
+            display: none;
+            background-color: rgba(0, 0, 0, 0.25);
+        }
+
+        .row-detail.active {
+            display: table-row;
+        }
+
+        .detail-container {
+            padding: 24px;
+            border-left: 4px solid var(--primary);
+            animation: slideDown 0.25s cubic-bezier(0, 1, 0, 1) forwards;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 16px;
+        }
+
+        .detail-block {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .detail-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .detail-value {
+            font-size: 13px;
+            line-height: 1.5;
+            color: #cbd5e1;
+        }
+
+        .detail-history {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .history-action {
+            font-weight: 500;
+            color: #e2e8f0;
+        }
+
+        .btn-toggle-detail {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: transform 0.2s, color 0.2s;
+        }
+
+        .btn-toggle-detail.rotated {
+            transform: rotate(180deg);
+            color: var(--primary);
+        }
+
+        .btn-toggle-detail svg {
+            width: 20px;
+            height: 20px;
+            stroke: currentColor;
+            stroke-width: 2;
+            fill: none;
+        }
+
+        /* --- ADMIN CONTAS VIEW --- */
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background-color 0.2s;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-primary svg {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            stroke-width: 2;
+            fill: none;
+        }
+
+        /* --- MODAL --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-box {
+            background-color: #1e293b;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            width: 500px;
+            max-width: 90%;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            animation: modalPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.95) translateY(12px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .modal-close svg {
+            width: 20px;
+            height: 20px;
+            stroke: currentColor;
+            stroke-width: 2;
+        }
+
+        .modal-body {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .form-input {
+            background-color: #0f172a;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus {
+            border-color: var(--primary);
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border);
+            background-color: rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .btn-secondary {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        /* --- CHAT SIMULATION --- */
+        .chat-layout {
+            display: flex;
+            height: 100%;
+            border: 1px solid var(--border);
+            background-color: rgba(15, 23, 42, 0.3);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .chat-sidebar {
+            width: 220px;
+            border-right: 1px solid var(--border);
+            background-color: rgba(15, 23, 42, 0.5);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-sidebar-header {
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .chat-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px;
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .chat-list-item {
+            padding: 10px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--text-muted);
+            transition: all 0.2s;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .chat-list-item:hover, .chat-list-item.active {
+            color: var(--text-main);
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .chat-list-item.active {
+            background-color: rgba(99, 102, 241, 0.1);
+            border-left: 3px solid var(--primary);
+        }
+
+        .chat-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            background-color: #0f172a;
+        }
+
+        .chat-main-header {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chat-main-title {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .message {
+            max-width: 75%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            line-height: 1.5;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .message.bot {
+            align-self: flex-start;
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-top-left-radius: 2px;
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, var(--primary), #4f46e5);
+            border-top-right-radius: 2px;
+        }
+
+        .chat-input-area {
+            padding: 16px;
+            border-top: 1px solid var(--border);
+            background-color: rgba(0, 0, 0, 0.2);
+            display: flex;
+            gap: 12px;
+        }
+
+        .chat-input {
+            flex: 1;
+            background-color: #1e293b;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .chat-input:focus {
+            border-color: var(--primary);
+        }
+
+        .toast-notification {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background-color: #10b981;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: var(--shadow-lg);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1000;
+        }
+
+        .toast-notification.active {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast-notification svg {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            stroke-width: 2.5;
+            fill: none;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                <path d="M2 12h20"></path>
+            </svg>
+            <span>Dumont AI</span>
+        </div>
+
+        <ul class="menu-list">
+            <a class="menu-item active" data-view="home">
+                <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                Página Inicial
+            </a>
+            <a class="menu-item" data-view="chat">
+                <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                Chat Inteligente
+            </a>
+            <a class="menu-item" data-view="extrato">
+                <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                Extrato de Créditos
+            </a>
+            <a class="menu-item" data-view="admin">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                Gestão de Contas
+            </a>
+        </ul>
+
+        <div class="sidebar-footer">
+            <div class="avatar">US</div>
+            <div class="user-info">
+                <span class="user-name">Ulisses Silva</span>
+                <span class="user-role">Administrador</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="workspace">
+        <!-- HEADER CONTROL -->
+        <header class="header">
+            <div class="header-title" id="view-title">Página Inicial</div>
+            
+            <div class="account-selector-container">
+                <span class="account-selector-label">Conta Ativa:</span>
+                <div class="select-wrapper">
+                    <select class="account-select" id="global-account-select">
+                        <!-- Dynamic accounts populated here -->
+                    </select>
+                </div>
+            </div>
+        </header>
+
+        <!-- --- HOME VIEW --- -->
+        <section class="view-content active" id="view-home">
+            <div class="stats-bar">
+                <div class="stat-card">
+                    <div class="home-card-icon">
+                        <svg viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                    </div>
+                    <div>
+                        <div class="stat-label">Unidade Organizacional</div>
+                        <div class="stat-value" id="home-uo-display">TI Core</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="home-card-icon accent">
+                        <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                    </div>
+                    <div>
+                        <div class="stat-label">Créditos Consumidos</div>
+                        <div class="stat-value" id="home-credits-display">1.450</div>
+                    </div>
+                </div>
+            </div>
+
+            <h2 style="font-size: 20px; font-weight: 600; margin-bottom: 8px;">Bem-vindo ao Dumont AI</h2>
+            <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 32px;">Selecione o serviço da conta ativa abaixo para iniciar suas atividades.</p>
+
+            <div class="home-grid">
+                <div class="home-card" onclick="switchView('chat')">
+                    <div class="home-card-icon">
+                        <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                    </div>
+                    <div class="home-card-title">Chat Conversacional</div>
+                    <div class="home-card-desc">Inicie ou continue interações inteligentes com o agente Dumont específico para esta conta corporativa, com isolamento total de histórico.</div>
+                    <div style="font-size: 12px; color: var(--primary); font-weight: 600; margin-top: auto; display: flex; align-items: center; gap: 4px;">
+                        Acessar Chat Inteligente →
+                    </div>
+                </div>
+
+                <div class="home-card" onclick="switchView('extrato')">
+                    <div class="home-card-icon accent">
+                        <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                    </div>
+                    <div class="home-card-title">Extrato da Conta</div>
+                    <div class="home-card-desc">Visualize de forma clara o consumo de créditos, acompanhe as funcionalidades solicitadas, status das entregas de software e auditoria em tempo real.</div>
+                    <div style="font-size: 12px; color: var(--accent); font-weight: 600; margin-top: auto; display: flex; align-items: center; gap: 4px;">
+                        Ver Extrato de Créditos →
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- --- CHAT VIEW --- -->
+        <section class="view-content" id="view-chat" style="height: calc(100% - 70px);">
+            <div class="chat-layout">
+                <!-- Chats vinculados a conta -->
+                <div class="chat-sidebar">
+                    <div class="chat-sidebar-header">Histórico da Conta</div>
+                    <ul class="chat-list" id="account-chat-list">
+                        <!-- Populated by JS -->
+                    </ul>
+                </div>
+                <!-- Chat Principal -->
+                <div class="chat-main">
+                    <div class="chat-main-header">
+                        <div class="chat-main-title" id="chat-active-title">Nova Conversa Inteligente</div>
+                        <span style="font-size: 11px; color: var(--accent); background-color: rgba(16, 185, 129, 0.1); padding: 2px 8px; border-radius: 12px; border: 1px solid rgba(16, 185, 129, 0.2);">Conexão Protegida</span>
+                    </div>
+                    
+                    <div class="chat-messages" id="chat-messages-area">
+                        <!-- Messages dynamically populated based on active chat and active account -->
+                    </div>
+
+                    <div class="chat-input-area">
+                        <input type="text" class="chat-input" id="chat-user-input" placeholder="Digite sua mensagem conversacional...">
+                        <button class="btn-primary" onclick="sendSimulatedMessage()">Enviar</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- --- EXTRATO VIEW --- -->
+        <section class="view-content" id="view-extrato">
+            <div class="extrato-table-container">
+                <div class="table-header">
+                    <div class="table-title">Histórico de Lançamentos do Extrato</div>
+                    <div style="display: flex; gap: 12px;">
+                        <button class="btn-secondary" style="padding: 8px 14px;" onclick="addSimulatedStatementEntry()">
+                            + Simular Novo Lançamento
+                        </button>
+                    </div>
+                </div>
+                
+                <table class="ledger-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 40px;"></th>
+                            <th>Funcionalidade</th>
+                            <th>Status de Entrega</th>
+                            <th style="text-align: right;">Créditos Consumidos</th>
+                            <th>Responsável</th>
+                            <th>Data</th>
+                        </tr>
+                    </thead>
+                    <tbody id="extrato-tbody">
+                        <!-- Dynamic items -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- --- ADMIN CONTAS VIEW --- -->
+        <section class="view-content" id="view-admin">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                <h2 style="font-size: 20px; font-weight: 600;">Gestão Corporativa de Contas</h2>
+                <button class="btn-primary" onclick="openModal('create-account-modal')">
+                    <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    Nova Conta
+                </button>
+            </div>
+
+            <div class="extrato-table-container">
+                <table class="ledger-table">
+                    <thead>
+                        <tr>
+                            <th>Nome da Conta</th>
+                            <th>Unidade Organizacional (UO)</th>
+                            <th>ID da Conta (UUID)</th>
+                            <th>Criado Em</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-accounts-tbody">
+                        <!-- Dynamic accounts -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- --- CREATE ACCOUNT MODAL --- -->
+    <div class="modal-overlay" id="create-account-modal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <span class="modal-title">Cadastrar Nova Conta Dumont</span>
+                <button class="modal-close" onclick="closeModal('create-account-modal')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Nome da Conta Corporativa</label>
+                    <input type="text" class="form-input" id="new-account-name" placeholder="Ex: Conta Enterprise - Filial Sul">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Unidade Organizacional (UO) Vinculada</label>
+                    <select class="form-input" id="new-account-uo">
+                        <option value="TI Core">TI Core (Matriz)</option>
+                        <option value="Diretoria de Inovação">Diretoria de Inovação</option>
+                        <option value="Filial São Paulo">Filial São Paulo (Sudeste)</option>
+                        <option value="Filial Sul">Filial Sul (Região Sul)</option>
+                    </select>
+                </div>
+                <p style="font-size: 11px; color: var(--text-muted); line-height: 1.4;">
+                    * O acesso a esta conta será concedido automaticamente a todos os usuários da UO vinculada e suas respectivas subunidades conforme a hierarquia da plataforma.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('create-account-modal')">Cancelar</button>
+                <button class="btn-primary" onclick="submitCreateAccount()">Salvar Conta</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div class="toast-notification" id="toast">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        <span id="toast-message">Operação realizada com sucesso!</span>
+    </div>
+
+    <!-- CORE JAVASCRIPT STATE & INTERACTIVITY -->
+    <script>
+        // MOCK STATE
+        let accounts = [
+            { id: "e10b1a23-3dbd-43cb-9fa3-e380e2270911", name: "Conta Alpha - TI", uo: "TI Core" },
+            { id: "28e7e1f4-ad7c-48be-9b3b-827c81a293a9", name: "Conta Beta - Inovação", uo: "Diretoria de Inovação" },
+            { id: "8f742da3-cbf1-49b8-b80c-e2f758416d21", name: "Conta Gama - Sul", uo: "Filial Sul" }
+        ];
+
+        let statementEntries = [
+            // Conta Alpha
+            { id: "s1", accountId: "e10b1a23-3dbd-43cb-9fa3-e380e2270911", functionality: "Mapeador de Relatórios", status: "DELIVERED", credits: 450, desc: "Análise inteligente e processamento automatizado de planilhas de faturamento.", summary: "Criação do parser JSON de alta eficiência.", justification: "Volume massivo de dados analisados (15.000 linhas por processamento).", obs: "Auditado pelo módulo Audit sem inconsistências.", responsible: "Ulisses Silva", date: "01/06/2026", history: ["Criado em 01/06/2026 por Ulisses Silva", "Status alterado para Entregue"] },
+            { id: "s2", accountId: "e10b1a23-3dbd-43cb-9fa3-e380e2270911", functionality: "Validador de Schemas XML", status: "NOT_DELIVERED", credits: 1000, desc: "API de validação de notas fiscais eletrônicas e esquemas tributários nacionais.", summary: "Revisão e bloqueio por inconsistência estrutural no XML.", justification: "Erro de processamento devido ao timeout da API do governo.", obs: "O valor em créditos foi retido temporariamente para nova análise.", responsible: "João Santos", date: "29/05/2026", history: ["Criado em 29/05/2026 por João Santos", "Status definido como Não Entregue"] },
+            
+            // Conta Beta
+            { id: "s3", accountId: "28e7e1f4-ad7c-48be-9b3b-827c81a293a9", functionality: "Gerador de Persona de Negócios", status: "DELIVERED", credits: 850, desc: "Motor de IA que gera personas baseadas no comportamento de compra regional.", summary: "Criação de 4 perfis dinâmicos de marketing.", justification: "Consumo otimizado na OpenAI API (Gpt-4o).", obs: "Visualização e aprovação pela equipe de Growth.", responsible: "Ulisses Silva", date: "27/05/2026", history: ["Criado em 27/05/2026 por Ulisses Silva", "Finalizado com sucesso"] },
+            
+            // Conta Gama
+            { id: "s4", accountId: "8f742da3-cbf1-49b8-b80c-e2f758416d21", functionality: "Módulo Logístico Integrado", status: "DELIVERED", credits: 2100, desc: "Orquestração automatizada e roteirização para frotas de entrega regionais.", summary: "Redução de 12% no custo de rotas simuladas.", justification: "Complexidade computacional do algoritmo de grafos.", obs: "Módulo homologado pela filial Sul.", responsible: "Carla Souza", date: "25/05/2026", history: ["Criado em 25/05/2026 por Carla Souza", "Homologado e entregue"] }
+        ];
+
+        let chats = {
+            "e10b1a23-3dbd-43cb-9fa3-e380e2270911": [
+                { id: "c1", title: "Configuração do Relatório TI", messages: [
+                    { role: "bot", content: "Olá! Como posso configurar o mapeamento de relatórios da equipe de TI Core?" },
+                    { role: "user", content: "Preciso mapear a coluna B para o ID da transação." },
+                    { role: "bot", content: "Entendido. Fiz a alteração de mapeamento do passo 'Relatório de TI'." }
+                ] },
+                { id: "c2", title: "Dúvidas de Banco de Dados", messages: [
+                    { role: "bot", content: "Olá! Como posso te ajudar na governança de banco de dados?" }
+                ] }
+            ],
+            "28e7e1f4-ad7c-48be-9b3b-827c81a293a9": [
+                { id: "c3", title: "Estudo de Mercado Persona", messages: [
+                    { role: "bot", content: "Vamos criar a persona de marketing para a Diretoria de Inovação?" },
+                    { role: "user", content: "Sim, com foco no Sul do país." }
+                ] }
+            ],
+            "8f742da3-cbf1-49b8-b80c-e2f758416d21": [
+                { id: "c4", title: "Roteamento de Frota RS", messages: [
+                    { role: "bot", content: "Iniciando orquestração logística da filial Sul." }
+                ] }
+            ]
+        };
+
+        let currentActiveView = "home";
+        let activeAccountId = accounts[0].id;
+        let activeChatId = "";
+
+        // INITIALIZATION
+        window.addEventListener("DOMContentLoaded", () => {
+            populateAccountSelectors();
+            renderAllData();
+            setupMenuListeners();
+        });
+
+        // POPULATORS
+        function populateAccountSelectors() {
+            const select = document.getElementById("global-account-select");
+            select.innerHTML = "";
+            accounts.forEach(acc => {
+                const opt = document.createElement("option");
+                opt.value = acc.id;
+                opt.textContent = `${acc.name} (${acc.uo})`;
+                select.appendChild(opt);
+            });
+
+            // Bind change listener
+            select.addEventListener("change", (e) => {
+                activeAccountId = e.target.value;
+                showToast(`Conta ativa alterada: ${accounts.find(a => a.id === activeAccountId).name}`);
+                renderAllData();
+            });
+        }
+
+        function renderAllData() {
+            const activeAcc = accounts.find(a => a.id === activeAccountId);
+            
+            // Update Top info
+            document.getElementById("home-uo-display").textContent = activeAcc.uo;
+            
+            // Calc credits consumed
+            const currentCredits = statementEntries
+                .filter(e => e.accountId === activeAccountId)
+                .reduce((acc, curr) => acc + curr.credits, 0);
+            document.getElementById("home-credits-display").textContent = currentCredits.toLocaleString("pt-BR");
+
+            // Render Extrato
+            const extratoTbody = document.getElementById("extrato-tbody");
+            extratoTbody.innerHTML = "";
+            const filteredEntries = statementEntries.filter(e => e.accountId === activeAccountId);
+            
+            if (filteredEntries.length === 0) {
+                extratoTbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 32px;">Nenhum lançamento registrado nesta conta.</td></tr>`;
+            } else {
+                filteredEntries.forEach(entry => {
+                    const rowMain = document.createElement("tr");
+                    rowMain.className = "row-main";
+                    rowMain.onclick = () => toggleAccordion(entry.id);
+                    
+                    const badgeClass = entry.status === "DELIVERED" ? "delivered" : "not-delivered";
+                    const badgeText = entry.status === "DELIVERED" ? "Entregue" : "Não Entregue";
+
+                    rowMain.innerHTML = `
+                        <td>
+                            <button class="btn-toggle-detail" id="btn-${entry.id}">
+                                <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                            </button>
+                        </td>
+                        <td style="font-weight: 600;">${entry.functionality}</td>
+                        <td><span class="badge ${badgeClass}">${badgeText}</span></td>
+                        <td style="text-align: right;" class="credits-indicator">${entry.credits} cr</td>
+                        <td>${entry.responsible}</td>
+                        <td>${entry.date}</td>
+                    `;
+
+                    const rowDetail = document.createElement("tr");
+                    rowDetail.className = "row-detail";
+                    rowDetail.id = `detail-${entry.id}`;
+
+                    rowDetail.innerHTML = `
+                        <td colspan="6">
+                            <div class="detail-container">
+                                <div class="detail-label">Descrição da Funcionalidade</div>
+                                <div class="detail-value" style="margin-bottom: 16px;">${entry.desc}</div>
+                                
+                                <div class="detail-grid">
+                                    <div class="detail-block">
+                                        <span class="detail-label">Resumo da Entrega</span>
+                                        <span class="detail-value">${entry.summary}</span>
+                                    </div>
+                                    <div class="detail-block">
+                                        <span class="detail-label">Justificativa de Créditos</span>
+                                        <span class="detail-value">${entry.justification}</span>
+                                    </div>
+                                </div>
+
+                                <div class="detail-grid" style="margin-top: 16px;">
+                                    <div class="detail-block">
+                                        <span class="detail-label">Observações</span>
+                                        <span class="detail-value">${entry.obs}</span>
+                                    </div>
+                                    <div class="detail-block">
+                                        <span class="detail-label">Auditoria e Rastreabilidade</span>
+                                        <div class="detail-value" style="font-size: 11px; color: var(--text-muted);">
+                                            UUID do Lançamento: ${entry.id}<br>
+                                            Chave da Conta Vinculada: ${entry.accountId}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="detail-history">
+                                    <span class="detail-label">Histórico de Alterações</span>
+                                    ${entry.history.map(h => `<div class="history-item"><span class="history-action">${h}</span><span>01/06/2026 14:00</span></div>`).join("")}
+                                </div>
+                            </div>
+                        </td>
+                    `;
+
+                    extratoTbody.appendChild(rowMain);
+                    extratoTbody.appendChild(rowDetail);
+                });
+            }
+
+            // Render Admin Accounts
+            const adminTbody = document.getElementById("admin-accounts-tbody");
+            adminTbody.innerHTML = "";
+            accounts.forEach(acc => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td style="font-weight: 600;">${acc.name}</td>
+                    <td><span class="badge delivered" style="background-color: rgba(99, 102, 241, 0.15); color: #a5b4fc; border: 1px solid rgba(99, 102, 241, 0.2);">${acc.uo}</span></td>
+                    <td style="font-family: monospace; font-size: 12px; color: var(--text-muted);">${acc.id}</td>
+                    <td style="color: var(--text-muted);">01/06/2026</td>
+                `;
+                adminTbody.appendChild(tr);
+            });
+
+            // Render Chats
+            const chatList = document.getElementById("account-chat-list");
+            chatList.innerHTML = "";
+            const accountChats = chats[activeAccountId] || [];
+            
+            if (accountChats.length === 0) {
+                chatList.innerHTML = `<li style="font-size: 12px; color: var(--text-muted); padding: 12px; text-align: center;">Nenhum chat nesta conta.</li>`;
+                activeChatId = "";
+                renderActiveChatMessages();
+            } else {
+                accountChats.forEach((c, idx) => {
+                    const li = document.createElement("li");
+                    li.className = `chat-list-item ${idx === 0 ? "active" : ""}`;
+                    li.textContent = c.title;
+                    li.onclick = () => selectChat(c.id);
+                    chatList.appendChild(li);
+                    
+                    if (idx === 0) {
+                        activeChatId = c.id;
+                    }
+                });
+                renderActiveChatMessages();
+            }
+        }
+
+        // ACCORDION
+        function toggleAccordion(id) {
+            const detailRow = document.getElementById(`detail-${id}`);
+            const btn = document.getElementById(`btn-${id}`);
+            
+            if (detailRow.classList.contains("active")) {
+                detailRow.classList.remove("active");
+                btn.classList.remove("rotated");
+            } else {
+                detailRow.classList.add("active");
+                btn.classList.add("rotated");
+            }
+        }
+
+        // NAVIGATION
+        function setupMenuListeners() {
+            document.querySelectorAll(".menu-item").forEach(item => {
+                item.addEventListener("click", () => {
+                    const targetView = item.getAttribute("data-view");
+                    switchView(targetView);
+                });
+            });
+        }
+
+        function switchView(viewName) {
+            currentActiveView = viewName;
+            
+            // Sidebar Active State
+            document.querySelectorAll(".menu-item").forEach(item => {
+                if (item.getAttribute("data-view") === viewName) {
+                    item.classList.add("active");
+                } else {
+                    item.classList.remove("active");
+                }
+            });
+
+            // Page Active State
+            document.querySelectorAll(".view-content").forEach(view => {
+                view.classList.remove("active");
+            });
+
+            const activeView = document.getElementById(`view-${viewName}`);
+            activeView.classList.add("active");
+
+            // Header Title Update
+            const titles = {
+                "home": "Página Inicial",
+                "chat": "Experiência Conversacional",
+                "extrato": "Extrato de Créditos da Conta",
+                "admin": "Painel de Administração de Contas"
+            };
+            document.getElementById("view-title").textContent = titles[viewName];
+
+            renderAllData();
+        }
+
+        // CHAT BEHAVIOR
+        function selectChat(chatId) {
+            activeChatId = chatId;
+            document.querySelectorAll(".chat-list-item").forEach(li => {
+                if (li.textContent === chats[activeAccountId].find(c => c.id === chatId).title) {
+                    li.classList.add("active");
+                } else {
+                    li.classList.remove("active");
+                }
+            });
+            renderActiveChatMessages();
+        }
+
+        function renderActiveChatMessages() {
+            const messagesArea = document.getElementById("chat-messages-area");
+            messagesArea.innerHTML = "";
+
+            if (!activeChatId) {
+                messagesArea.innerHTML = `<div style="flex:1; display:flex; align-items:center; justify-content:center; color: var(--text-muted); font-size:13px;">Crie um novo chat para iniciar sua conversação nesta conta.</div>`;
+                document.getElementById("chat-active-title").textContent = "Nenhum chat selecionado";
+                return;
+            }
+
+            const activeChat = chats[activeAccountId].find(c => c.id === activeChatId);
+            document.getElementById("chat-active-title").textContent = activeChat.title;
+
+            activeChat.messages.forEach(msg => {
+                const div = document.createElement("div");
+                div.className = `message ${msg.role}`;
+                div.innerHTML = `<div>${msg.content}</div>`;
+                messagesArea.appendChild(div);
+            });
+            
+            messagesArea.scrollTop = messagesArea.scrollHeight;
+        }
+
+        function sendSimulatedMessage() {
+            const input = document.getElementById("chat-user-input");
+            const text = input.value.trim();
+            if (!text || !activeChatId) return;
+
+            // Add user message
+            const activeChat = chats[activeAccountId].find(c => c.id === activeChatId);
+            activeChat.messages.push({ role: "user", content: text });
+            input.value = "";
+            renderActiveChatMessages();
+
+            // Simulate Bot Response
+            setTimeout(() => {
+                activeChat.messages.push({ role: "bot", content: `Entendido. Registrei sua mensagem para a conta ${accounts.find(a => a.id === activeAccountId).name}. Processando resposta estruturada...` });
+                renderActiveChatMessages();
+            }, 1000);
+        }
+
+        // STATEMENT SIMULATOR
+        function addSimulatedStatementEntry() {
+            const index = statementEntries.length + 1;
+            const newEntry = {
+                id: `sim-${index}`,
+                accountId: activeAccountId,
+                functionality: `Funcionalidade Inteligente V${index}`,
+                status: "DELIVERED",
+                credits: 600,
+                desc: "Análise gerada em tempo real por meio da chamada do Worker Inteligente do módulo Dumont.",
+                summary: "Artefatos compilados e disponibilizados para download de forma segura.",
+                justification: "Uso computacional estruturado.",
+                obs: "Simulado localmente com sucesso.",
+                responsible: "Ulisses Silva",
+                date: "01/06/2026",
+                history: ["Criado em 01/06/2026 por Ulisses Silva", "Finalizado com sucesso"]
+            };
+
+            statementEntries.unshift(newEntry);
+            showToast("Lançamento de Extrato Simulado com Sucesso!");
+            renderAllData();
+        }
+
+        // ACCOUNTS ADMIN
+        function openModal(id) {
+            document.getElementById(id).classList.add("active");
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove("active");
+        }
+
+        function submitCreateAccount() {
+            const nameInput = document.getElementById("new-account-name");
+            const uoSelect = document.getElementById("new-account-uo");
+            
+            const name = nameInput.value.trim();
+            const uo = uoSelect.value;
+
+            if (!name) {
+                alert("Por favor, preencha o nome da conta!");
+                return;
+            }
+
+            // Generate UUID mock
+            const uuid = crypto.randomUUID ? crypto.randomUUID() : "e42938a1-bdfc-49aa-ae84-" + Math.floor(100000000000 + Math.random() * 900000000000);
+            
+            const newAccount = { id: uuid, name, uo };
+            accounts.push(newAccount);
+            chats[uuid] = [
+                { id: `c-new-${uuid}`, title: "Chat Inicial de Boas-Vindas", messages: [
+                    { role: "bot", content: `Olá! Bem-vindo ao canal conversacional da nova conta ${name}.` }
+                ] }
+            ];
+
+            // Reset Form and UI
+            nameInput.value = "";
+            closeModal("create-account-modal");
+            populateAccountSelectors();
+            
+            // Auto Select new account
+            activeAccountId = uuid;
+            document.getElementById("global-account-select").value = uuid;
+
+            showToast("Nova conta corporativa criada e ativada com sucesso!");
+            renderAllData();
+        }
+
+        // TOAST
+        function showToast(message) {
+            const toast = document.getElementById("toast");
+            document.getElementById("toast-message").textContent = message;
+            toast.classList.add("active");
+            
+            setTimeout(() => {
+                toast.classList.remove("active");
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

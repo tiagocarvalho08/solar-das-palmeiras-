@@ -2,6 +2,11 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
+### 🔄 Changelog Recente (2026-06-01)
+* **Gestão de Menus por Perfil de Acesso (v1.0.0):** Implementada a interface de edição e ordenação de itens de menu via Drag & Drop (`@hello-pangea/dnd`) na página de grupos de permissões (`PermissionGroupsPage.tsx`). Sidebar dinâmica adaptada para consumir dinamicamente a rota consolidada `/api/v1/menu/my-menu` sob autenticação, com tratamento automático de fallbacks.
+* **Ajuste de Usabilidade Dumont & TopBar:** Combo box de seleção de contas no extrato Dumont redimensionada (com `w-80 flex-shrink-0`) para evitar sobreposições e estrangulamento. Barra de pesquisa da `TopBar.tsx` agora é renderizada sob demanda apenas se o usuário tiver a permissão `search_view`.
+* **AI Assessment (v2.2.0):** Inclusão de Toggle Switch corporativo nas Preferências Globais do Dashboard na tela de Administração de AI Assessment, permitindo ativar e desativar em tempo real a exibição da Maturidade em IA no Dashboard Executivo. Layout adaptado dinamicamente para expansão inteligente da Matriz de Priorização em largura completa (`col-span-12`). Remoção completa de cliques e cursores ponteiros nos KPIs de "Áreas" e "Quick Wins" tornando-os cards de exibição pura de dados.
+
 ### 🔄 Changelog Recente (2026-05-27)
 * **AI Assessment:** Inclusão de botões rápidos para deleção de entrevistas e reenvio de convite com ícones na tela de dashboard administrativo.
 * **AI Assessment:** Criação do modal bloqueante com contagem regressiva de segurança para exclusão permanente de participante.

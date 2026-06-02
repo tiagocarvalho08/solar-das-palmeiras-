@@ -1,7 +1,8 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, ManyToOne, JoinColumn } from 'typeorm';
 import { ApiProperty } from '@nestjs/swagger';
 import { DumontChatMessage } from './dumont-chat-message.entity';
 import { DumontStepExecution } from './dumont-step-execution.entity';
+import { DumontAccount } from './dumont-account.entity';
 
 export enum WorkflowStatus {
     PENDING = 'PENDING',
@@ -45,6 +46,14 @@ export class DumontWorkflow {
     @ApiProperty()
     @Column({ type: 'boolean', default: false })
     is_deleted: boolean;
+
+    @ApiProperty({ description: 'ID da conta vinculada ao workflow', required: false })
+    @Column({ type: 'uuid', nullable: true, name: 'account_id' })
+    account_id: string | null;
+
+    @ManyToOne(() => DumontAccount, (account) => account.workflows)
+    @JoinColumn({ name: 'account_id' })
+    account: DumontAccount;
 
     @OneToMany(() => DumontChatMessage, (message) => message.workflow)
     messages: DumontChatMessage[];

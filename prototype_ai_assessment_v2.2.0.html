@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Protótipo de Alta Fidelidade - AI Assessment v2.2.0</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.15);
+            --bg-main: #020617;
+            --bg-card: #0f172a;
+            --bg-card-hover: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #1e293b;
+            --border-highlight: #334155;
+            --accent-green: #10b981;
+            --accent-red: #f43f5e;
+            --accent-yellow: #f59e0b;
+            --glass: rgba(255, 255, 255, 0.02);
+            --glass-border: rgba(255, 255, 255, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 10% 10%, rgba(99, 102, 241, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 90% 90%, rgba(79, 70, 229, 0.08) 0%, transparent 40%);
+            background-attachment: fixed;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, h5 {
+            font-family: 'Outfit', sans-serif;
+            letter-spacing: -0.02em;
+        }
+
+        .layout-wrapper {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+        }
+
+        /* Sidebar Navegável */
+        .sidebar {
+            width: 260px;
+            background-color: #0b0f19;
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 3rem;
+            padding-left: 0.5rem;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary), #818cf8);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
+        }
+
+        .logo-icon i {
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .logo-text {
+            font-size: 1.15rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.85rem 1rem;
+            border-radius: 12px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-item:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .nav-item.active {
+            color: white;
+            background: rgba(99, 102, 241, 0.1);
+            border-left: 3px solid var(--primary);
+            padding-left: calc(1rem - 3px);
+        }
+
+        .nav-item i {
+            font-size: 1.1rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Área de Conteúdo Principal */
+        .content-area {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 2.5rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .content-page {
+            display: none;
+            width: 100%;
+            max-width: 1300px;
+            margin: 0 auto;
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        .content-page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cabeçalho da Página */
+        .page-header {
+            margin-bottom: 2.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1.5rem;
+        }
+
+        .page-header-info h1 {
+            font-size: 2.25rem;
+            background: linear-gradient(135deg, #ffffff 0%, #94a3b8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+        }
+
+        .page-header-info p {
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+        }
+
+        .tag-row {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .badge-tag {
+            padding: 0.25rem 0.75rem;
+            background: rgba(99, 102, 241, 0.08);
+            border: 1px solid rgba(99, 102, 241, 0.15);
+            color: #818cf8;
+            font-size: 0.65rem;
+            font-weight: 700;
+            border-radius: 99px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .badge-tag.accent {
+            background: rgba(16, 185, 129, 0.08);
+            border-color: rgba(16, 185, 129, 0.15);
+            color: var(--accent-green);
+        }
+
+        /* Grid do Dashboard */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .kpi-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.25rem;
+            border-bottom: 4px solid var(--border);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .kpi-card.clickable {
+            cursor: pointer;
+        }
+
+        .kpi-card.clickable:hover {
+            border-color: var(--primary) !important;
+            transform: translateY(-4px);
+            box-shadow: 0 12px 20px -5px rgba(0, 0, 0, 0.3);
+            background: rgba(255, 255, 255, 0.01);
+        }
+
+        .kpi-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .kpi-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .kpi-suffix {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-left: 0.1rem;
+            font-weight: 500;
+        }
+
+        /* Layout de Componentes Principais */
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 1.5rem;
+        }
+
+        .glass-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Animações e Col-span Fluido */
+        .matrix-panel {
+            grid-column: span 8;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .matrix-panel.expanded {
+            grid-column: span 12;
+        }
+
+        .maturity-panel {
+            grid-column: span 4;
+            display: block;
+            opacity: 1;
+            transform: scale(1);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .maturity-panel.hidden {
+            display: none;
+            opacity: 0;
+            transform: scale(0.95);
+        }
+
+        /* Gráfico Matriz Priorização */
+        .matrix-chart-wrapper {
+            position: relative;
+            height: 380px;
+            background: rgba(2, 6, 23, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .matrix-grid {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+        }
+
+        .quadrant {
+            border: 1px dashed rgba(71, 85, 105, 0.15);
+            position: relative;
+        }
+
+        .quadrant-label {
+            position: absolute;
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            opacity: 0.45;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .q-top-left { bottom: 8px; right: 8px; color: var(--accent-yellow); }
+        .q-top-right { bottom: 8px; left: 8px; color: var(--accent-green); background: rgba(16, 185, 129, 0.02); width: 100%; height: 100%; display: flex; align-items: flex-end; }
+        .q-bottom-left { top: 8px; right: 8px; color: var(--accent-red); background: rgba(244, 63, 94, 0.02); width: 100%; height: 100%; }
+        .q-bottom-right { top: 8px; left: 8px; color: var(--text-muted); }
+
+        .matrix-axis-y {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%) rotate(-90deg);
+            font-size: 0.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--text-muted);
+            opacity: 0.4;
+        }
+
+        .matrix-axis-x {
+            position: absolute;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--text-muted);
+            opacity: 0.4;
+        }
+
+        /* Bolinhas da Matriz */
+        .matrix-dot {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            border: 2.5px solid white;
+            cursor: pointer;
+            z-index: 10;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .matrix-dot:hover {
+            transform: scale(1.5);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.6);
+        }
+
+        /* Lista de Maturidade */
+        .maturity-bars-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        .maturity-bar-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .maturity-bar-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 0.4rem;
+        }
+
+        .maturity-bar-meta .dim-name { color: white; }
+        .maturity-bar-meta .dim-pct { color: white; }
+        .maturity-bar-meta .dim-weight {
+            font-size: 0.6rem;
+            color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+            padding: 1px 5px;
+            border-radius: 4px;
+            margin-right: 0.5rem;
+        }
+
+        .maturity-bar-track {
+            height: 6px;
+            background: #1e293b;
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .maturity-bar-fill {
+            height: 100%;
+            border-radius: 99px;
+            width: 0%; /* animado em JS */
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .score-box {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: rgba(99, 102, 241, 0.04);
+            border: 1px solid rgba(99, 102, 241, 0.15);
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .score-box-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #818cf8;
+            font-weight: 700;
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .score-box-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            font-family: 'Outfit', sans-serif;
+            color: white;
+        }
+
+        /* Página de Admin */
+        .admin-cards-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+
+        .admin-card-wide {
+            grid-column: span 2;
+        }
+
+        .admin-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .admin-card-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .icon-purple { background: rgba(139, 92, 246, 0.08); border: 1px solid rgba(139, 92, 246, 0.15); color: #a78bfa; }
+        .icon-blue { background: rgba(99, 102, 241, 0.08); border: 1px solid rgba(99, 102, 241, 0.15); color: #818cf8; }
+        .icon-red { background: rgba(244, 63, 94, 0.08); border: 1px solid rgba(244, 63, 94, 0.15); color: #f43f5e; }
+
+        .admin-card h2 {
+            font-size: 1.35rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 0.5rem;
+        }
+
+        .admin-card p {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            max-width: 320px;
+            margin-bottom: 1.5rem;
+        }
+
+        .toggle-switch-wrapper {
+            width: 100%;
+            max-width: 350px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            padding: 1rem;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+        }
+
+        .toggle-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: white;
+            text-align: left;
+        }
+
+        .toggle-desc {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.1rem;
+        }
+
+        /* Toggle Button */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #334155;
+            transition: .3s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--primary);
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(20px);
+        }
+
+        /* Botão Toast Simulado */
+        .toast-simulate {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: #0f172a;
+            border: 1px solid #10b981;
+            border-left: 4px solid #10b981;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            transform: translateY(150%);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .toast-simulate.show {
+            transform: translateY(0);
+        }
+
+        /* Estilo dos Modais */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.8);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-container {
+            background: #0f172a;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 500px;
+            padding: 2rem;
+            transform: scale(0.95);
+            transition: transform 0.2s ease;
+        }
+
+        .modal-overlay.open .modal-container {
+            transform: scale(1);
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .modal-body {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+        }
+
+        .btn-modal {
+            padding: 0.5rem 1.25rem;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: #4f46e5; }
+        .btn-secondary { background: #1e293b; color: var(--text-muted); }
+        .btn-secondary:hover { background: #334155; color: white; }
+    </style>
+</head>
+<body>
+
+    <div class="layout-wrapper">
+        
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <div class="logo-icon"><i class="fa-solid fa-brain"></i></div>
+                <span class="logo-text">SquadForge IA</span>
+            </div>
+            
+            <nav class="nav-menu">
+                <div class="nav-item active" onclick="switchPage('dashboard', this)">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Dashboard Executivo</span>
+                </div>
+                <div class="nav-item" onclick="switchPage('admin', this)">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>Configurações Admin</span>
+                </div>
+            </nav>
+            
+            <div style="margin-top: auto; padding: 0.5rem; border-top: 1px solid var(--border); font-size: 0.7rem; color: var(--text-muted); text-align: center; font-weight: 600; letter-spacing: 0.05em;">
+                PROTÓTIPO V2.2.0 • SÊNIOR
+            </div>
+        </aside>
+        
+        <!-- Conteúdo Principal -->
+        <main class="content-area">
+            
+            <!-- ABA: DASHBOARD EXECUTIVO -->
+            <div id="page-dashboard" class="content-page active">
+                <div class="page-header">
+                    <div class="page-header-info">
+                        <div class="tag-row">
+                            <span class="badge-tag">Executive View</span>
+                            <span class="badge-tag accent"><i class="fa-solid fa-signal mr-1.5"></i>Active (Gartner)</span>
+                        </div>
+                        <h1>AI Assessment Dashboard</h1>
+                        <p>Visão estratégica consolidada baseada em frameworks McKinsey, Gartner e Deloitte.</p>
+                    </div>
+                </div>
+                
+                <!-- KPIs -->
+                <div class="kpi-grid">
+                    <div class="kpi-card clickable" onclick="openModal('Entrevistas Realizadas', 'Simulando listagem detalhada de 5 entrevistas realizadas e finalizadas pelas lideranças operacionais.')" style="border-bottom-color: var(--primary);">
+                        <p class="kpi-label">Entrevistas</p>
+                        <div class="kpi-value">5/5</div>
+                    </div>
+                    
+                    <!-- KPI ÁREAS - SEM COMPORTAMENTO DE CLIQUE -->
+                    <div class="kpi-card" style="border-bottom-color: #64748b;" id="kpi-areas">
+                        <p class="kpi-label">Áreas</p>
+                        <div class="kpi-value">5</div>
+                    </div>
+                    
+                    <div class="kpi-card clickable" onclick="openModal('Dores Mapeadas', 'Exibindo mapa de dores críticas identificadas nos processos de faturamento e compras.')" style="border-bottom-color: var(--accent-red);">
+                        <p class="kpi-label">Dores</p>
+                        <div class="kpi-value">13</div>
+                    </div>
+                    
+                    <div class="kpi-card clickable" onclick="openModal('Oportunidades de IA', 'Exibindo portfólio completo de 15 oportunidades baseadas em IA Generativa e Clássica.')" style="border-bottom-color: var(--accent-green);">
+                        <p class="kpi-label">Oportunidades</p>
+                        <div class="kpi-value">15</div>
+                    </div>
+                    
+                    <!-- KPI QUICK WINS - SEM COMPORTAMENTO DE CLIQUE -->
+                    <div class="kpi-card" style="border-bottom-color: var(--accent-yellow);" id="kpi-quickwins">
+                        <p class="kpi-label">Quick Wins</p>
+                        <div class="kpi-value">12</div>
+                    </div>
+                    
+                    <!-- ROI Estimado sem clique -->
+                    <div class="kpi-card" style="border-bottom-color: #a855f7;">
+                        <p class="kpi-label">ROI Estimado</p>
+                        <div class="kpi-value">R$78K<span class="kpi-suffix">/ano</span></div>
+                    </div>
+                    
+                    <!-- Horas Salvas sem clique -->
+                    <div class="kpi-card" style="border-bottom-color: #06b6d4;">
+                        <p class="kpi-label">Horas Salvas</p>
+                        <div class="kpi-value">751<span class="kpi-suffix">h/mês</span></div>
+                    </div>
+                </div>
+                
+                <!-- Layout das Seções -->
+                <div class="dashboard-layout">
+                    <!-- Matriz de Priorização (se expande para col-span-12 se a maturidade estiver oculta) -->
+                    <section class="glass-card matrix-panel" id="matrix-section">
+                        <h3>Matriz de Priorização (Impacto × Viabilidade)</h3>
+                        <div class="matrix-chart-wrapper">
+                            <div class="matrix-grid">
+                                <div class="quadrant border-r border-b">
+                                    <span class="quadrant-label q-top-left"><i class="fa-solid fa-flask"></i> Apostas Estratégicas</span>
+                                </div>
+                                <div class="quadrant border-b">
+                                    <span class="quadrant-label q-top-right"><i class="fa-solid fa-bolt"></i> Quick Wins</span>
+                                </div>
+                                <div class="quadrant border-r">
+                                    <span class="quadrant-label q-bottom-left"><i class="fa-solid fa-ban"></i> Baixa Prioridade</span>
+                                </div>
+                                <div class="quadrant">
+                                    <span class="quadrant-label q-bottom-right"><i class="fa-solid fa-layer-group"></i> Incrementais</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Oportunidades Plotadas -->
+                            <div class="matrix-dot" style="background: var(--accent-green); bottom: 75%; left: 75%;" title="OCR Inteligente de Notas (Quick Win)" onclick="openModal('OCR de Notas', 'Viabilidade: Alta | Impacto: Alto | ROI Estimado: 6.8x')"></div>
+                            <div class="matrix-dot" style="background: var(--accent-green); bottom: 65%; left: 80%;" title="Copiloto Financeiro (Quick Win)" onclick="openModal('Copiloto Financeiro', 'Viabilidade: Alta | Impacto: Alto | ROI Estimado: 4.2x')"></div>
+                            <div class="matrix-dot" style="background: var(--accent-yellow); bottom: 80%; left: 35%;" title="Previsão de Demanda (Aposta Estratégica)" onclick="openModal('Previsão de Demanda', 'Viabilidade: Baixa | Impacto: Alto | ROI Estimado: 2.1x')"></div>
+                            <div class="matrix-dot" style="background: var(--accent-red); bottom: 25%; left: 25%;" title="Validação de Cadastro Histórico" onclick="openModal('Validação Histórica', 'Viabilidade: Baixa | Impacto: Baixo | ROI Estimado: 1.1x')"></div>
+                            
+                            <div class="matrix-axis-x">Viabilidade ➔</div>
+                            <div class="matrix-axis-y">Impacto ➔</div>
+                        </div>
+                    </section>
+                    
+                    <!-- Maturidade em IA (oculta em tempo real pelo toggle switch do Admin) -->
+                    <section class="glass-card maturity-panel" id="maturity-section">
+                        <h3>Maturidade em IA</h3>
+                        <p style="color: var(--text-muted); font-size: 0.75rem; margin-top: -1rem; margin-bottom: 1.5rem;">Modelo integrado 7 dimensões • Scoring ponderado</p>
+                        
+                        <div class="maturity-bars-list">
+                            <div class="maturity-bar-item">
+                                <div class="maturity-bar-meta">
+                                    <span class="dim-name">Estratégia & Liderança</span>
+                                    <div>
+                                        <span class="dim-weight">20%</span>
+                                        <span class="dim-pct">28%</span>
+                                    </div>
+                                </div>
+                                <div class="maturity-bar-track"><div class="maturity-bar-fill" style="background: #f43f5e;" data-pct="28"></div></div>
+                            </div>
+                            <div class="maturity-bar-item">
+                                <div class="maturity-bar-meta">
+                                    <span class="dim-name">Dados</span>
+                                    <div>
+                                        <span class="dim-weight">20%</span>
+                                        <span class="dim-pct">20%</span>
+                                    </div>
+                                </div>
+                                <div class="maturity-bar-track"><div class="maturity-bar-fill" style="background: #f43f5e;" data-pct="20"></div></div>
+                            </div>
+                            <div class="maturity-bar-item">
+                                <div class="maturity-bar-meta">
+                                    <span class="dim-name">Tecnologia & Plataforma</span>
+                                    <div>
+                                        <span class="dim-weight">15%</span>
+                                        <span class="dim-pct">21%</span>
+                                    </div>
+                                </div>
+                                <div class="maturity-bar-track"><div class="maturity-bar-fill" style="background: #f43f5e;" data-pct="21"></div></div>
+                            </div>
+                            <div class="maturity-bar-item">
+                                <div class="maturity-bar-meta">
+                                    <span class="dim-name">Pessoas & Cultura</span>
+                                    <div>
+                                        <span class="dim-weight">15%</span>
+                                        <span class="dim-pct">24%</span>
+                                    </div>
+                                </div>
+                                <div class="maturity-bar-track"><div class="maturity-bar-fill" style="background: #f43f5e;" data-pct="24"></div></div>
+                            </div>
+                            <div class="maturity-bar-item">
+                                <div class="maturity-bar-meta">
+                                    <span class="dim-name">Processos & Operações</span>
+                                    <div>
+                                        <span class="dim-weight">10%</span>
+                                        <span class="dim-pct">22%</span>
+                                    </div>
+                                </div>
+                                <div class="maturity-bar-track"><div class="maturity-bar-fill" style="background: #f43f5e;" data-pct="22"></div></div>
+                            </div>
+                        </div>
+                        
+                        <div class="score-box">
+                            <span class="score-box-label">Score Ponderado Global</span>
+                            <span class="score-box-value">22<span style="font-size: 0.9rem; color: var(--text-muted); margin-left: 2px;">%</span></span>
+                        </div>
+                    </section>
+                </div>
+            </div>
+            
+            <!-- ABA: CONFIGURAÇÕES DE ADMIN -->
+            <div id="page-admin" class="content-page">
+                <div class="page-header">
+                    <div class="page-header-info">
+                        <span class="badge-tag">Admin View</span>
+                        <h1>Administração AI Assessment</h1>
+                        <p>Gerencie as preferências visuais e lógicas de auditoria da inteligência de negócios.</p>
+                    </div>
+                </div>
+                
+                <div class="admin-cards-container">
+                    
+                    <!-- NOVO CARD: CONFIGURAÇÕES DO DASHBOARD -->
+                    <div class="admin-card admin-card-wide" style="border-color: rgba(99, 102, 241, 0.2); background: rgba(99, 102, 241, 0.01);">
+                        <div class="admin-card-icon icon-blue">
+                            <i class="fa-solid fa-gear"></i>
+                        </div>
+                        <h2>Preferências Globais do Dashboard</h2>
+                        <p>Ative ou oculte módulos do painel corporativo conforme a estratégia de liberação de dados.</p>
+                        
+                        <div class="toggle-switch-wrapper">
+                            <div class="toggle-label">
+                                Exibir Maturidade em IA no Dashboard
+                                <div class="toggle-desc">Se desativado, o painel de maturidade ficará oculto e a Matriz se expandirá.</div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="toggle-maturity" onchange="toggleMaturityConfig(this.checked)">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- IMPORT CARD -->
+                    <div class="admin-card">
+                        <div class="admin-card-icon icon-purple">
+                            <i class="fa-solid fa-file-import"></i>
+                        </div>
+                        <h2>Importar Chats</h2>
+                        <p>Suba backups estruturados de entrevistas e conversações nos formatos recomendados.</p>
+                        <button class="btn-modal btn-primary" onclick="showToast('Importação de dados simulada com sucesso!')">Upload JSON</button>
+                    </div>
+                    
+                    <!-- BATCH CARD -->
+                    <div class="admin-card">
+                        <div class="admin-card-icon icon-red">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <h2>Operações em Lote</h2>
+                        <p>Apague bases e reprocessamento sob demanda no módulo de auditoria central.</p>
+                        <button class="btn-modal btn-secondary" onclick="openModal('Limpar Banco de Dados', 'Você tem certeza que deseja restaurar a base e reprocessar todos os embeddings corporativos? Esta ação é irreversível.')">Reprocessar Base</button>
+                    </div>
+                    
+                </div>
+            </div>
+            
+        </main>
+    </div>
+
+    <!-- Modal Comum Simulado -->
+    <div class="modal-overlay" id="common-modal">
+        <div class="modal-container">
+            <div class="modal-title" id="modal-title-el"><i class="fa-solid fa-circle-info text-indigo-400"></i> Informação</div>
+            <div class="modal-body" id="modal-body-el">Conteúdo do modal...</div>
+            <div class="modal-actions">
+                <button class="btn-modal btn-secondary" onclick="closeModal()">Fechar</button>
+                <button class="btn-modal btn-primary" onclick="closeModal()">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Simulado -->
+    <div class="toast-simulate" id="toast-el">
+        <i class="fa-solid fa-circle-check" style="font-size: 1.25rem;"></i>
+        <span id="toast-text-el">Sucesso!</span>
+    </div>
+
+    <script>
+        // Variável de configuração global em memória (simulando backend)
+        let showMaturityInIa = false;
+
+        function switchPage(pageId, navEl) {
+            // Alterar navegação ativa
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            navEl.classList.add('active');
+            
+            // Alterar aba ativa
+            document.querySelectorAll('.content-page').forEach(page => page.classList.remove('active'));
+            document.getElementById('page-' + pageId).classList.add('active');
+
+            // Se for dashboard, revalidar a visibilidade e animar
+            if (pageId === 'dashboard') {
+                applyMaturityVisibility();
+            }
+        }
+
+        function toggleMaturityConfig(isChecked) {
+            showMaturityInIa = isChecked;
+            showToast(isChecked ? 'Maturidade em IA ativada no Dashboard!' : 'Maturidade em IA oculta no Dashboard!');
+        }
+
+        function applyMaturityVisibility() {
+            const matrixSec = document.getElementById('matrix-section');
+            const maturitySec = document.getElementById('maturity-section');
+            
+            if (showMaturityInIa) {
+                matrixSec.classList.remove('expanded');
+                maturitySec.classList.remove('hidden');
+                
+                // Animar as barras
+                setTimeout(() => {
+                    document.querySelectorAll('.maturity-bar-fill').forEach(fill => {
+                        const pct = fill.getAttribute('data-pct');
+                        fill.style.width = pct + '%';
+                    });
+                }, 100);
+            } else {
+                matrixSec.classList.add('expanded');
+                maturitySec.classList.add('hidden');
+                
+                // Zerar barras para reanimação posterior
+                document.querySelectorAll('.maturity-bar-fill').forEach(fill => {
+                    fill.style.width = '0%';
+                });
+            }
+        }
+
+        function openModal(title, text) {
+            document.getElementById('modal-title-el').innerHTML = `<i class="fa-solid fa-circle-info text-indigo-400"></i> ` + title;
+            document.getElementById('modal-body-el').innerText = text;
+            document.getElementById('common-modal').classList.add('open');
+        }
+
+        function closeModal() {
+            document.getElementById('common-modal').classList.remove('open');
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast-el');
+            document.getElementById('toast-text-el').innerText = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Aplicação inicial de visualização (hidden por padrão)
+        window.addEventListener('DOMContentLoaded', () => {
+            applyMaturityVisibility();
+        });
+    </script>
+</body>
+</html>

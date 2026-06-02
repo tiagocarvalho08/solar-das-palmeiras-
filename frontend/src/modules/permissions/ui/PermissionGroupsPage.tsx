@@ -3,8 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { PageHeader, Card, Button, DataTable, Modal, Input, TextArea, Badge, useToast, Select } from '../../../core/ui';
 import { permissionsApi } from '../api/permissionsApi';
 import type { Permission } from '../api/permissionsApi';
-import { Plus, Edit, Trash2, Shield } from 'lucide-react';
+import { Plus, Edit, Trash2, Shield, Menu } from 'lucide-react';
 import { extractErrorMessage } from '../../../core/utils/error';
+import { MenuGroupMenuModal } from './MenuGroupMenuModal';
 
 interface PermissionGroup {
     id: string;
@@ -27,6 +28,7 @@ export const PermissionGroupsPage: React.FC = () => {
     // Modals
     const [isFormModalOpen, setIsFormModalOpen] = useState(false);
     const [isPermModalOpen, setIsPermModalOpen] = useState(false);
+    const [isMenuModalOpen, setIsMenuModalOpen] = useState(false);
     const [selectedGroup, setSelectedGroup] = useState<PermissionGroup | null>(null);
 
     // Form State
@@ -100,6 +102,11 @@ export const PermissionGroupsPage: React.FC = () => {
         setIsPermModalOpen(true);
     };
 
+    const openMenuModal = (group: PermissionGroup) => {
+        setSelectedGroup(group);
+        setIsMenuModalOpen(true);
+    };
+
     const handleSavePermissions = async () => {
         if (!selectedGroup) return;
         try {
@@ -169,6 +176,9 @@ export const PermissionGroupsPage: React.FC = () => {
                                 <div className="flex gap-2">
                                     <Button size="sm" variant="secondary" onClick={() => openPermModal(row)} title={t('groups.permissions')}>
                                         <Shield size={16} />
+                                    </Button>
+                                    <Button size="sm" variant="secondary" onClick={() => openMenuModal(row)} title="Configurar Menu">
+                                        <Menu size={16} />
                                     </Button>
                                     <Button size="sm" variant="secondary" onClick={() => {
                                         setSelectedGroup(row);
@@ -287,6 +297,18 @@ export const PermissionGroupsPage: React.FC = () => {
                     </div>
                 </div>
             </Modal>
+
+            {isMenuModalOpen && selectedGroup && (
+                <MenuGroupMenuModal
+                    isOpen={isMenuModalOpen}
+                    onClose={() => {
+                        setIsMenuModalOpen(false);
+                        setSelectedGroup(null);
+                    }}
+                    groupId={selectedGroup.id}
+                    groupName={selectedGroup.name}
+                />
+            )}
         </div>
     );
 };

@@ -317,15 +317,46 @@ export class AiAssessmentService {
         
         if (!extractionPrompt) {
             try {
-                const promptPath = path.join(process.cwd(), 'dist', 'modules', 'ai-assessment', 'prompts', 'extraction-prompt.md');
-                const fallbackPath = path.join(__dirname, 'prompts', 'extraction-prompt.md');
+                const promptPath = path.join(process.cwd(), 'dist', 'modules', 'ai-assessment', 'prompts', 'resume-interview.md');
+                const fallbackPath = path.join(__dirname, 'prompts', 'resume-interview.md');
                 const finalPath = fs.existsSync(promptPath) ? promptPath : fallbackPath;
                 extractionPrompt = fs.readFileSync(finalPath, 'utf-8');
             } catch (e) {
-                this.logger.error('Erro ao ler extraction-prompt.md', e.message);
+                this.logger.error('Erro ao ler resume-interview.md', e.message);
                 return;
             }
         }
+
+        // Carregar knowledge base da empresa para a extração
+        let knowledgeBase = '';
+        try {
+            const kbPath = path.join(process.cwd(), 'dist', 'modules', 'ai-assessment', 'prompts', 'organization_knowledge_base.md');
+            const kbFallbackPath = path.join(__dirname, 'prompts', 'organization_knowledge_base.md');
+            const kbFinalPath = fs.existsSync(kbPath) ? kbPath : kbFallbackPath;
+            if (fs.existsSync(kbFinalPath)) {
+                knowledgeBase = fs.readFileSync(kbFinalPath, 'utf-8');
+            }
+        } catch (e) {
+            this.logger.warn('Aviso ao carregar organization_knowledge_base.md', e.message);
+        }
+
+        // Carregar framework de maturidade
+        let aiMaturityFrameworks = '';
+        try {
+            const maturityPath = path.join(process.cwd(), 'dist', 'modules', 'ai-assessment', 'prompts', 'ai-maturity-frameworks.md');
+            const maturityFallbackPath = path.join(__dirname, 'prompts', 'ai-maturity-frameworks.md');
+            const maturityFinalPath = fs.existsSync(maturityPath) ? maturityPath : maturityFallbackPath;
+            if (fs.existsSync(maturityFinalPath)) {
+                aiMaturityFrameworks = fs.readFileSync(maturityFinalPath, 'utf-8');
+            }
+        } catch (e) {
+            this.logger.warn('Aviso ao carregar ai-maturity-frameworks.md', e.message);
+        }
+
+        extractionPrompt = extractionPrompt
+            .replace('{{KNOWLEDGE_BASE}}', knowledgeBase || 'Base de conhecimento não disponível')
+            .replace('{{AI_MATURITY_FRAMEWORKS}}', aiMaturityFrameworks || 'Frameworks de maturidade não disponíveis')
+            .replace('{{INTERVIEW_TRANSCRIPT}}', transcript);
 
         try {
             const response = await axios.post(
@@ -333,8 +364,7 @@ export class AiAssessmentService {
                 {
                     model,
                     messages: [
-                        { role: 'system', content: extractionPrompt },
-                        { role: 'user', content: `Aqui está a transcrição da entrevista:\n\n${transcript}` }
+                        { role: 'system', content: extractionPrompt }
                     ],
                     response_format: { type: "json_object" }
                 },

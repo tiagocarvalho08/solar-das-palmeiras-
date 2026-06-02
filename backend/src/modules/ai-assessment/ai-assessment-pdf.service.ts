@@ -13,8 +13,8 @@ export class AiAssessmentPdfService {
         
         // Coleta de dados
         const dashboardData = await this.analyticsService.getDashboardData();
-        const painsData = await this.analyticsService.getAuditPains(undefined, 1, 20); // Top 20 dores
-        const oppsData = await this.analyticsService.getAuditOpportunities(undefined, 1, 20); // Top 20 oportunidades
+        const painsData = await this.analyticsService.getAuditPains(undefined, 1, 100); 
+        const oppsData = await this.analyticsService.getAuditOpportunities(undefined, 1, 100); 
 
         return new Promise(async (resolve, reject) => {
             try {
@@ -43,7 +43,7 @@ export class AiAssessmentPdfService {
                 doc.fontSize(12).fillColor('#64748b').text('Consolidação Estratégica', 50, headerY + 25);
                 
                 // Ajustar Y para o separador
-                doc.y = headerY + 45;
+                doc.y += 20; // Espaçamento pós linha
 
                 // Linha separadora
                 doc.moveTo(50, doc.y).lineTo(545, doc.y).lineWidth(2).strokeColor(primaryColor).stroke();
@@ -73,16 +73,36 @@ export class AiAssessmentPdfService {
                 doc.moveTo(50, doc.y).lineTo(545, doc.y).lineWidth(1).strokeColor('#e2e8f0').stroke();
                 doc.moveDown(0.5);
 
-                painsData.items.slice(0, 5).forEach(pain => { // Mostrar top 5 para caber bem
-                    if (doc.y > 720) doc.addPage();
-                    doc.rect(50, doc.y, 4, 30).fill(painColor); // Borda colorida
-                    doc.fillColor(lightGray).rect(54, doc.y, 491, 30).fill(); // Fundo
+                painsData.items.forEach(pain => { 
+                    const textContent = `${pain.category}: ${pain.description}`;
+                    const extraInfo1 = `Impacto: ${pain.impact}/5 | Freq: ${pain.frequency}/5 | Desperdício: ${pain.lostTimeHoursMonth}h/mês | Emoção: ${pain.detectedEmotion}`;
+                    const extraInfo2 = `Causa Raiz: ${pain.suspectedRootCause}`;
+                    
+                    doc.font('Helvetica-Bold').fontSize(10);
+                    // Vamos calcular altura separadamente para garantir
+                    let totalHeight = doc.font('Helvetica').fontSize(10).heightOfString(textContent, { width: 470 });
+                    totalHeight += doc.heightOfString(extraInfo1, { width: 470 }) + 10;
+                    totalHeight += doc.heightOfString(extraInfo2, { width: 470 }) + 10;
+                    
+                    const boxHeight = totalHeight + 16;
+
+                    if (doc.y + boxHeight > 750) doc.addPage();
+                    const currentY = doc.y;
+
+                    doc.rect(50, currentY, 4, boxHeight).fill(painColor); 
+                    doc.fillColor(lightGray).rect(54, currentY, 491, boxHeight).fill(); 
                     
                     doc.fillColor(textColor).fontSize(10);
-                    const yPos = doc.y + 8;
-                    doc.font('Helvetica-Bold').text(`${pain.category}: `, 65, yPos, { continued: true });
-                    doc.font('Helvetica').text(pain.description, { width: 470, height: 20 });
-                    doc.moveDown(1);
+                    doc.font('Helvetica-Bold').text(`${pain.category.replace(/_/g, ' ').toUpperCase()}: `, 65, currentY + 8, { continued: true });
+                    doc.font('Helvetica').text(pain.description, { width: 470 });
+                    
+                    doc.font('Helvetica-Bold').text('Métricas: ', 65, doc.y + 4, { continued: true });
+                    doc.font('Helvetica').text(extraInfo1, { width: 470 });
+                    
+                    doc.font('Helvetica-Bold').text('Causa Raiz: ', 65, doc.y + 4, { continued: true });
+                    doc.font('Helvetica').text(pain.suspectedRootCause, { width: 470 });
+                    
+                    doc.y = currentY + boxHeight + 15; 
                 });
                 
                 doc.moveDown(1);
@@ -93,58 +113,143 @@ export class AiAssessmentPdfService {
                 doc.moveTo(50, doc.y).lineTo(545, doc.y).lineWidth(1).strokeColor('#e2e8f0').stroke();
                 doc.moveDown(0.5);
 
-                oppsData.items.slice(0, 5).forEach(opp => {
-                    if (doc.y > 720) doc.addPage();
-                    doc.rect(50, doc.y, 4, 30).fill(oppColor); 
-                    doc.fillColor(lightGray).rect(54, doc.y, 491, 30).fill();
+                oppsData.items.forEach(opp => {
+                    const textContent = `${opp.title}: ${opp.description}`;
+                    const textHeight = doc.font('Helvetica').fontSize(10).heightOfString(textContent, { width: 470 });
+                    const boxHeight = textHeight + 16;
+
+                    if (doc.y + boxHeight > 750) doc.addPage();
+                    const currentY = doc.y;
+
+                    doc.rect(50, currentY, 4, boxHeight).fill(oppColor); 
+                    doc.fillColor(lightGray).rect(54, currentY, 491, boxHeight).fill();
                     
                     doc.fillColor(textColor).fontSize(10);
-                    const yPos = doc.y + 8;
-                    doc.font('Helvetica-Bold').text(`${opp.title}: `, 65, yPos, { continued: true });
-                    doc.font('Helvetica').text(opp.description, { width: 470, height: 20, ellipsis: true });
-                    doc.moveDown(1);
+                    doc.font('Helvetica-Bold').text(`${opp.title}: `, 65, currentY + 8, { continued: true });
+                    doc.font('Helvetica').text(opp.description, { width: 470 });
+                    doc.y = currentY + boxHeight + 15;
                 });
 
-                doc.moveDown(1);
-
-                // --- MATRIZ ---
-                if (doc.y > 600) doc.addPage();
-                doc.fontSize(14).fillColor(primaryColor).text('Matriz de Impacto vs. Esforço (Top 5 Quick Wins / Estratégicas)');
-                doc.moveDown(0.5);
-                doc.moveTo(50, doc.y).lineTo(545, doc.y).lineWidth(1).strokeColor('#e2e8f0').stroke();
-                doc.moveDown(0.5);
-
-                // Tabela header
-                const tableTop = doc.y;
-                doc.rect(50, tableTop, 495, 20).fillAndStroke(lightGray, '#cbd5e1');
-                doc.fillColor('#1e293b').font('Helvetica-Bold').fontSize(10);
-                doc.text('Iniciativa', 55, tableTop + 5, { width: 200 });
-                doc.text('Área', 260, tableTop + 5, { width: 100 });
-                doc.text('Impacto', 370, tableTop + 5, { width: 60 });
-                doc.text('Quadrante', 440, tableTop + 5, { width: 100 });
+                doc.y += 10;
                 
-                doc.font('Helvetica');
-                let rowY = tableTop + 20;
+                // --- FRICÇÕES INTERSETORIAIS ---
+                if (dashboardData.friction && dashboardData.friction.length > 0) {
+                    if (doc.y > 650) doc.addPage();
+                    doc.fontSize(14).fillColor('#f59e0b').text('Fricções e Gargalos Intersetoriais');
+                    doc.moveDown(0.5);
+                    doc.moveTo(50, doc.y).lineTo(545, doc.y).lineWidth(1).strokeColor('#e2e8f0').stroke();
+                    doc.moveDown(0.5);
 
-                const topMatrix = dashboardData.matrix.slice(0, 5);
-                topMatrix.forEach(item => {
-                    doc.rect(50, rowY, 495, 25).stroke('#cbd5e1');
-                    doc.fillColor(textColor).fontSize(9);
+                    dashboardData.friction.forEach(fric => {
+                        const titleText = `${fric.sourceArea} <-> ${fric.targetArea} (Nível: ${fric.level})`;
+                        const textContent = fric.description || 'Fricção operacional identificada entre as áreas.';
+                        const textHeight = doc.font('Helvetica').fontSize(10).heightOfString(textContent, { width: 470 });
+                        const boxHeight = textHeight + 25; // mais espaço pelo titulo e padding
+
+                        if (doc.y + boxHeight > 750) doc.addPage();
+                        const currentY = doc.y;
+
+                        doc.rect(50, currentY, 4, boxHeight).fill('#f59e0b'); 
+                        doc.fillColor(lightGray).rect(54, currentY, 491, boxHeight).fill();
+                        
+                        doc.fillColor(textColor).fontSize(10);
+                        doc.font('Helvetica-Bold').text(titleText, 65, currentY + 8);
+                        doc.font('Helvetica').text(textContent, 65, currentY + 22, { width: 470 });
+                        doc.y = currentY + boxHeight + 15;
+                    });
                     
-                    doc.text(item.title.substring(0, 45) + (item.title.length > 45 ? '...' : ''), 55, rowY + 7, { width: 200 });
-                    doc.text(item.area || 'N/A', 260, rowY + 7, { width: 100 });
-                    doc.text(item.potentialReturn.toString(), 370, rowY + 7, { width: 60 });
-                    
-                    // Definir cor do quadrante
-                    if (item.quadrant === 'quick_win') doc.fillColor(oppColor).font('Helvetica-Bold');
-                    else if (item.quadrant === 'aposta_estrategica') doc.fillColor('#eab308').font('Helvetica-Bold');
-                    else doc.fillColor(painColor).font('Helvetica-Bold');
-                    
-                    doc.text(item.quadrant.replace('_', ' ').toUpperCase(), 440, rowY + 7, { width: 100 });
-                    
-                    doc.font('Helvetica');
-                    rowY += 25;
-                });
+                    doc.y += 10;
+                }
+
+                // A tabela da Matriz foi removida a pedido do usuário.
+
+                // --- DETALHAMENTO DE OPORTUNIDADES CONSOLIDADAS ---
+                const allMatrix = dashboardData.matrix;
+                if (allMatrix.length > 0 && allMatrix.some(item => item.details)) {
+                    doc.addPage();
+                    doc.fontSize(16).fillColor(primaryColor).text('Detalhamento de Oportunidades Estratégicas');
+                    doc.moveDown(0.5);
+                    doc.moveTo(50, doc.y).lineTo(545, doc.y).lineWidth(1).strokeColor('#e2e8f0').stroke();
+                    doc.moveDown(1);
+
+                    allMatrix.filter(item => item.details).forEach(item => {
+                        if (doc.y > 650) doc.addPage();
+                        
+                        doc.fontSize(14).fillColor('#1e293b').font('Helvetica-Bold').text(item.title);
+                        doc.fontSize(10).fillColor('#64748b').font('Helvetica').text(`Quadrante: ${item.quadrant.replace('_', ' ').toUpperCase()} | Impacto: ${item.potentialReturn} | Complexidade: ${item.complexity}`);
+                        doc.moveDown(0.5);
+
+                        const d = item.details;
+                        if (!d) return;
+                        
+                        // KPIs rápidos
+                        doc.font('Helvetica-Bold').fillColor(primaryColor).text(`ROI (12m): `, { continued: true });
+                        doc.font('Helvetica').fillColor(textColor).text(`${d.roi_12_months_percent || 'N/A'}% | `, { continued: true });
+                        doc.font('Helvetica-Bold').fillColor(primaryColor).text(`Payback: `, { continued: true });
+                        doc.font('Helvetica').fillColor(textColor).text(`${d.payback_months || 'N/A'} meses | `, { continued: true });
+                        doc.font('Helvetica-Bold').fillColor(primaryColor).text(`Esforço MVP: `, { continued: true });
+                        doc.font('Helvetica').fillColor(textColor).text(`${d.estimate_mvp_weeks || 'N/A'} sem. | `, { continued: true });
+                        doc.font('Helvetica-Bold').fillColor(primaryColor).text(`Custo: `, { continued: true });
+                        doc.font('Helvetica').fillColor(textColor).text(d.development_cost_range && d.development_cost_range.length === 2 ? `R$ ${d.development_cost_range[0]}k - ${d.development_cost_range[1]}k` : 'N/A');
+                        
+                        doc.moveDown(0.5);
+
+                        if (d.problem_solved) {
+                            doc.font('Helvetica-Bold').fillColor('#1e293b').text('Problema Resolvido:');
+                            doc.font('Helvetica').fillColor(textColor).text(d.problem_solved, { width: 495, align: 'justify' });
+                            doc.moveDown(0.5);
+                        }
+                        
+                        if (d.core_value) {
+                            doc.font('Helvetica-Bold').fillColor('#1e293b').text('Solução e Valor Core:');
+                            doc.font('Helvetica').fillColor(textColor).text(d.core_value, { width: 495, align: 'justify' });
+                            doc.moveDown(0.5);
+                        }
+
+                        if (d.mvp_description) {
+                            doc.font('Helvetica-Bold').fillColor('#1e293b').text('MVP Proposto:');
+                            doc.font('Helvetica').fillColor(textColor).text(d.mvp_description, { width: 495, align: 'justify' });
+                            doc.moveDown(0.5);
+                        }
+
+                        if (d.prerequisites && Array.isArray(d.prerequisites) && d.prerequisites.length > 0) {
+                            doc.font('Helvetica-Bold').fillColor('#1e293b').text('Pré-requisitos Técnicos:');
+                            d.prerequisites.forEach((req: any) => {
+                                const text = typeof req === 'string' ? req : req.description || req.name || JSON.stringify(req);
+                                doc.font('Helvetica').fillColor(textColor).text(`• ${text}`, { width: 495, align: 'justify' });
+                            });
+                            doc.moveDown(0.5);
+                        }
+
+                        if (d.risks && Array.isArray(d.risks) && d.risks.length > 0) {
+                            doc.font('Helvetica-Bold').fillColor('#1e293b').text('Riscos Mapeados:');
+                            d.risks.forEach((risk: any) => {
+                                const text = typeof risk === 'string' ? risk : risk.description || risk.risk || JSON.stringify(risk);
+                                doc.font('Helvetica').fillColor(textColor).text(`• ${text}`, { width: 495, align: 'justify' });
+                            });
+                            doc.moveDown(0.5);
+                        }
+
+                        if (d.required_profiles && Array.isArray(d.required_profiles) && d.required_profiles.length > 0) {
+                            doc.font('Helvetica-Bold').fillColor('#1e293b').text('Perfis Necessários:');
+                            const profiles = d.required_profiles.map((prof: any) => {
+                                return typeof prof === 'string' ? prof : (prof.profile || prof.role || JSON.stringify(prof));
+                            }).join(', ');
+                            doc.font('Helvetica').fillColor(textColor).text(profiles, { width: 495, align: 'justify' });
+                            doc.moveDown(0.5);
+                        }
+
+                        if (d.estimate_justification) {
+                            doc.font('Helvetica-Bold').fillColor('#1e293b').text('Justificativa:');
+                            doc.font('Helvetica').fillColor(textColor).text(`"${d.estimate_justification}"`, { width: 495, align: 'justify' });
+                            doc.moveDown(0.5);
+                        }
+
+                        doc.moveDown(1);
+                        doc.moveTo(50, doc.y).lineTo(545, doc.y).lineWidth(1).strokeColor('#e2e8f0').stroke();
+                        doc.moveDown(1);
+                    });
+                }
 
                 // --- RESUMO DAS ENTREVISTAS ---
                 const allInterviews = await this.analyticsService.getAllCompletedInterviews();

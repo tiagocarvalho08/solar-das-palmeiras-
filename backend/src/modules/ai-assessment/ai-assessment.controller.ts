@@ -4,10 +4,13 @@ import { RegisterParticipantDto } from './dto/register-participant.dto';
 import { Public } from '../auth/public.decorator';
 import { RequirePermissions } from '../../common/decorators/require-permissions.decorator';
 import { AiAssessmentAnalyticsService } from './ai-assessment-analytics.service';
+import { AiAssessmentConsolidationService } from './ai-assessment-consolidation.service';
+import { AiAssessmentOpportunityService } from './ai-assessment-opportunity.service';
 import { DashboardDataDto } from './dto/dashboard-data.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { AiAssessmentAudioService } from './ai-assessment-audio.service';
 import { AiAssessmentPdfService } from './ai-assessment-pdf.service';
+import { ConfigurationService } from '../configuration/configuration.service';
 
 @Controller('ai-assessment')
 export class AiAssessmentController {
@@ -15,7 +18,10 @@ export class AiAssessmentController {
         private readonly aiAssessmentService: AiAssessmentService,
         private readonly analyticsService: AiAssessmentAnalyticsService,
         private readonly audioService: AiAssessmentAudioService,
-        private readonly pdfService: AiAssessmentPdfService
+        private readonly pdfService: AiAssessmentPdfService,
+        private readonly consolidationService: AiAssessmentConsolidationService,
+        private readonly opportunityService: AiAssessmentOpportunityService,
+        private readonly configService: ConfigurationService
     ) { }
 
     @Public()
@@ -144,6 +150,19 @@ export class AiAssessmentController {
     }
 
     @RequirePermissions('ai_assessment.executive_view')
+    @Post('admin/consolidate')
+    async consolidateReports() {
+        const result = await this.consolidationService.runConsolidation();
+        return result;
+    }
+
+    @RequirePermissions('ai_assessment.executive_view')
+    @Post('admin/opportunities/:id/detail')
+    async generateOpportunityDetail(@Param('id') opportunityId: string) {
+        return this.opportunityService.generateOpportunityDetail(opportunityId);
+    }
+
+    @RequirePermissions('ai_assessment.executive_view')
     @Get('admin/export-interviews-json')
     async exportInterviewsJson() {
         const data = await this.aiAssessmentService.exportInterviewsJson();
@@ -172,5 +191,23 @@ export class AiAssessmentController {
         } catch (e) {
             throw new HttpException('Erro ao gerar PDF', HttpStatus.INTERNAL_SERVER_ERROR);
         }
+    }
+
+    @RequirePermissions('ai_assessment.executive_view')
+    @Get('admin/settings')
+    async getSettings() {
+        const showMaturityVal = await this.configService.getValue('ai_assessment', 'show_maturity_in_ia');
+        return {
+            showMaturity: showMaturityVal === 'true'
+        };
+    }
+
+    @RequirePermissions('ai_assessment.executive_view')
+    @Post('admin/settings')
+    async updateSettings(@Body('showMaturity') showMaturity: boolean) {
+        await this.configService.saveConfig('ai_assessment', [
+            { settingKey: 'show_maturity_in_ia', value: showMaturity ? 'true' : 'false' }
+        ], '00000000-0000-0000-0000-000000000000');
+        return { success: true };
     }
 }

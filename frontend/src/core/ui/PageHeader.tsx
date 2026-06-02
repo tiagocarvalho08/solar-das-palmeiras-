@@ -2,7 +2,7 @@ import React from 'react';
 import { ChevronLeft } from 'lucide-react';
 
 interface PageHeaderProps {
-    title: string;
+    title: React.ReactNode;
     subtitle?: string;
     action?: React.ReactNode;
     onBack?: () => void;

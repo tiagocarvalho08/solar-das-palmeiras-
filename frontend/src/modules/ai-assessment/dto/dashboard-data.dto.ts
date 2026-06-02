@@ -28,6 +28,7 @@ export interface AreaFrictionDto {
   targetArea: string;
   intensity: number;
   level: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
+  description?: string;
 }
 
 export interface MaturityDimensionDto {
@@ -53,4 +54,5 @@ export interface DashboardDataDto {
     processName: string;
     steps: OperationalJourneyStepDto[];
   }[];
+  showMaturity?: boolean;
 }

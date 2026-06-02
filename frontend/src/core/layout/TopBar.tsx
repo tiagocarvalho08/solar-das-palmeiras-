@@ -9,6 +9,7 @@ import { useAuth } from '../../modules/auth/context/AuthContext';
 import { Modal, Button } from '../../core/ui';
 import { MfaSetupModal } from '../../modules/auth/ui/MfaSetupModal';
 import clsx from 'clsx';
+import { permissionsApi } from '../../modules/permissions/api/permissionsApi';
 
 interface TopBarProps {
     onMenuClick: () => void;
@@ -19,9 +20,10 @@ export const TopBar: React.FC<TopBarProps> = ({ onMenuClick }) => {
     const { settings } = useTheme();
     const { user, logout } = useAuth();
     const navigate = useNavigate();
-    const [searchTerm, setSearchTerm] = useState('');
+     const [searchTerm, setSearchTerm] = useState('');
     const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
     const [isMfaModalOpen, setIsMfaModalOpen] = useState(false);
+    const [hasSearchPermission, setHasSearchPermission] = useState(false);
 
     const handleSearch = (e: React.KeyboardEvent<HTMLInputElement>) => {
         if (e.key === 'Enter' && searchTerm.trim()) {
@@ -33,6 +35,21 @@ export const TopBar: React.FC<TopBarProps> = ({ onMenuClick }) => {
         if (user?.mfaPendingSetup) {
             setIsMfaModalOpen(true);
         }
+    }, [user]);
+
+    React.useEffect(() => {
+        const checkSearchPermission = async () => {
+            if (!user) return;
+            try {
+                const perms = await permissionsApi.getUserPermissions('current');
+                const hasPerm = perms.some((p: any) => p.permission?.name === 'search_view');
+                setHasSearchPermission(hasPerm);
+            } catch (err) {
+                console.error('Error fetching user permissions for search:', err);
+                setHasSearchPermission(false);
+            }
+        };
+        checkSearchPermission();
     }, [user]);
 
     const handleLogout = () => {
@@ -65,19 +82,21 @@ export const TopBar: React.FC<TopBarProps> = ({ onMenuClick }) => {
                 </div>
             </div>
 
-            <div className={`flex-1 max-w-xl mx-4 transition-all duration-300 ${settings.logoUrl ? 'hidden md:block' : 'hidden sm:block'}`}>
-                <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
-                    <input
-                        type="text"
-                        placeholder="Search..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        onKeyDown={handleSearch}
-                        className="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
-                    />
+            {hasSearchPermission && (
+                <div className={`flex-1 max-w-xl mx-4 transition-all duration-300 ${settings.logoUrl ? 'hidden md:block' : 'hidden sm:block'}`}>
+                    <div className="relative">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+                        <input
+                            type="text"
+                            placeholder="Search..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            onKeyDown={handleSearch}
+                            className="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
+                        />
+                    </div>
                 </div>
-            </div>
+            )}
 
             <div className="flex items-center gap-2">
                 <NotificationPopover />

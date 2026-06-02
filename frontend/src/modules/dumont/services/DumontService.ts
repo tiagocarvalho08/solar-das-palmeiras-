@@ -2,11 +2,11 @@ import { apiClient } from '../../../core/api/apiClient';
 import type { Workflow, ChatMessage } from '../types';
 
 export const DumontService = {
-    async getHistory(showDeleted = false): Promise<Workflow[]> {
+    async getHistory(showDeleted = false, accountId?: string): Promise<Workflow[]> {
         // TODO: obter userId do contexto de auth
         const userId = 'current';
         const response = await apiClient.get(`/dumont/history/${userId}`, {
-            params: { deleted: showDeleted }
+            params: { deleted: showDeleted, accountId }
         });
         return response.data;
     },
@@ -16,10 +16,10 @@ export const DumontService = {
         return response.data;
     },
 
-    async startWorkflow(title: string): Promise<Workflow> {
+    async startWorkflow(title: string, accountId?: string): Promise<Workflow> {
         // TODO: obter userId do contexto de auth
         const userId = 'current';
-        const response = await apiClient.post('/dumont/start', { title, userId });
+        const response = await apiClient.post('/dumont/start', { title, userId, accountId });
         return response.data;
     },
 

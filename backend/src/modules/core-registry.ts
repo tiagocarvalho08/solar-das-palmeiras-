@@ -77,6 +77,8 @@ import { AiAssessmentMaturity } from './ai-assessment/entities/ai-assessment-mat
 import { AiAssessmentInsight } from './ai-assessment/entities/ai-assessment-insight.entity';
 import { SftpImportModule } from './sftp-import/sftp-import.module';
 import { SftpImportFile } from './sftp-import/sftp-import-file.entity';
+import { MenuModule } from './menu/menu.module';
+import { MenuGroupItem } from './menu/entities/menu-group-item.entity';
 
 
 // Lógica de Orquestração Dinâmica
@@ -136,6 +138,7 @@ const ALL_CORE_MODULES: { name: string, module: any, entities: any[] }[] = [
         ] 
     },
     { name: 'SftpImportModule', module: SftpImportModule, entities: [SftpImportFile] },
+    { name: 'MenuModule', module: MenuModule, entities: [MenuGroupItem] },
 ];
 
 

@@ -27,6 +27,8 @@ interface DataTableProps<T> {
     pagination?: PaginationProps;
     containerStyle?: React.CSSProperties;
     onRowClick?: (item: T) => void;
+    renderRowDetails?: (item: T) => React.ReactNode;
+    expandedRowIds?: (string | number)[];
 }
 
 export function DataTable<T>({
@@ -37,7 +39,9 @@ export function DataTable<T>({
     emptyMessage,
     pagination,
     containerStyle,
-    onRowClick
+    onRowClick,
+    renderRowDetails,
+    expandedRowIds
 }: DataTableProps<T>) {
     const { t } = useTranslation();
 
@@ -104,31 +108,48 @@ export function DataTable<T>({
                                 </td>
                             </tr>
                         ) : (
-                            data.map((item, rowIdx) => (
-                                <tr
-                                    key={keyExtractor(item, rowIdx)}
-                                    className={`transition-colors hover:opacity-90 ${onRowClick ? 'cursor-pointer hover:bg-gray-50' : ''}`}
-                                    style={{ backgroundColor: 'var(--secondary-color)' }}
-                                    onClick={() => onRowClick && onRowClick(item)}
-                                >
-                                    {columns.map((col, colIdx) => {
-                                        const isSticky = col.stickyRight;
-                                        return (
-                                            <td
-                                                key={colIdx}
-                                                className={`px-6 py-4 whitespace-nowrap text-sm border-b ${col.className || ''} ${isSticky ? 'sticky right-0 border-l' : ''}`}
-                                                style={{
-                                                    borderColor: 'var(--tertiary-color, #e5e7eb)',
-                                                    color: 'var(--text-main, #111827)',
-                                                    ...(isSticky ? { backgroundColor: 'var(--secondary-color)' } : {})
-                                                }}
-                                            >
-                                                {renderCell(item, col, rowIdx)}
-                                            </td>
-                                        );
-                                    })}
-                                </tr>
-                            ))
+                            data.map((item, rowIdx) => {
+                                const itemId = keyExtractor(item, rowIdx);
+                                const isExpanded = renderRowDetails && expandedRowIds?.includes(itemId);
+
+                                return (
+                                    <React.Fragment key={itemId}>
+                                        <tr
+                                            className={`transition-colors hover:opacity-90 ${onRowClick ? 'cursor-pointer hover:bg-gray-50' : ''}`}
+                                            style={{ backgroundColor: 'var(--secondary-color)' }}
+                                            onClick={() => onRowClick && onRowClick(item)}
+                                        >
+                                            {columns.map((col, colIdx) => {
+                                                const isSticky = col.stickyRight;
+                                                return (
+                                                    <td
+                                                        key={colIdx}
+                                                        className={`px-6 py-4 whitespace-nowrap text-sm border-b ${col.className || ''} ${isSticky ? 'sticky right-0 border-l' : ''}`}
+                                                        style={{
+                                                            borderColor: 'var(--tertiary-color, #e5e7eb)',
+                                                            color: 'var(--text-main, #111827)',
+                                                            ...(isSticky ? { backgroundColor: 'var(--secondary-color)' } : {})
+                                                        }}
+                                                    >
+                                                        {renderCell(item, col, rowIdx)}
+                                                    </td>
+                                                );
+                                            })}
+                                        </tr>
+                                        {isExpanded && (
+                                            <tr style={{ backgroundColor: 'var(--secondary-color)' }}>
+                                                <td
+                                                    colSpan={columns.length}
+                                                    className="px-6 py-4 border-b"
+                                                    style={{ borderColor: 'var(--tertiary-color, #e5e7eb)' }}
+                                                >
+                                                    {renderRowDetails(item)}
+                                                </td>
+                                            </tr>
+                                        )}
+                                    </React.Fragment>
+                                );
+                            })
                         )}
                     </tbody>
                 </table>

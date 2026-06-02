@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { MarkdownViewer, RenderHtml } from '../../../core/ui';
-import { FileText, Code, RefreshCw } from 'lucide-react';
+import { FileText, Code, RefreshCw, Copy, Check } from 'lucide-react';
 
 interface DeliverablePreviewProps {
     type: 'md' | 'html';
@@ -8,6 +8,17 @@ interface DeliverablePreviewProps {
 }
 
 const DeliverablePreview: React.FC<DeliverablePreviewProps> = ({ type, content }) => {
+    const [copied, setCopied] = useState(false);
+
+    const handleCopy = async () => {
+        try {
+            await navigator.clipboard.writeText(content);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+        } catch (err) {
+            console.error('Falha ao copiar plano: ', err);
+        }
+    };
     return (
         <div className="w-full bg-white/[0.02] border border-white/5 rounded-3xl overflow-hidden shadow-2xl backdrop-blur-sm animate-in fade-in zoom-in-95 duration-700">
             {/* Toolbar interna do preview */}
@@ -23,6 +34,22 @@ const DeliverablePreview: React.FC<DeliverablePreviewProps> = ({ type, content }
                     </span>
                 </div>
                 <div className="flex items-center gap-4">
+                    {type === 'md' && (
+                        <button 
+                            onClick={handleCopy}
+                            className="text-[10px] font-bold uppercase tracking-widest text-indigo-400 hover:text-indigo-300 transition-colors flex items-center gap-1.5"
+                        >
+                            {copied ? (
+                                <>
+                                    <Check size={12} className="text-emerald-400 animate-bounce" /> <span className="text-emerald-400 font-bold">Copiado!</span>
+                                </>
+                            ) : (
+                                <>
+                                    <Copy size={12} /> Copiar Plano
+                                </>
+                            )}
+                        </button>
+                    )}
                     {type === 'html' && (
                         <button 
                             onClick={() => {

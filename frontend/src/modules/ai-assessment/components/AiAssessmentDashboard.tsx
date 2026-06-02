@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { aiAssessmentApi } from '../api/aiAssessmentApi';
 import { toast } from 'react-toastify';
 import type { DashboardDataDto } from '../dto/dashboard-data.dto';
@@ -30,6 +30,43 @@ export const AiAssessmentDashboard: React.FC = () => {
     const [oppModal, setOppModal] = useState<{ open: boolean; opportunity: any }>({ open: false, opportunity: null });
     const [painsModalOpen, setPainsModalOpen] = useState(false);
     const [opportunitiesModalOpen, setOpportunitiesModalOpen] = useState(false);
+
+    // Resizable chat panel
+    const [chatWidth, setChatWidth] = useState(450);
+    const isResizing = useRef(false);
+    const startX = useRef(0);
+    const startWidth = useRef(450);
+
+    useEffect(() => {
+        const handleMouseMove = (e: MouseEvent) => {
+            if (!isResizing.current) return;
+            const delta = startX.current - e.clientX;
+            const newWidth = Math.min(900, Math.max(280, startWidth.current + delta));
+            setChatWidth(newWidth);
+        };
+        const handleMouseUp = () => {
+            if (isResizing.current) {
+                isResizing.current = false;
+                document.body.style.cursor = '';
+                document.body.style.userSelect = '';
+            }
+        };
+        window.addEventListener('mousemove', handleMouseMove);
+        window.addEventListener('mouseup', handleMouseUp);
+        return () => {
+            window.removeEventListener('mousemove', handleMouseMove);
+            window.removeEventListener('mouseup', handleMouseUp);
+        };
+    }, []);
+
+    const handleResizeStart = (e: React.MouseEvent) => {
+        isResizing.current = true;
+        startX.current = e.clientX;
+        startWidth.current = chatWidth;
+        document.body.style.cursor = 'col-resize';
+        document.body.style.userSelect = 'none';
+        e.preventDefault();
+    };
 
     useEffect(() => {
         loadDashboard();
@@ -146,17 +183,17 @@ export const AiAssessmentDashboard: React.FC = () => {
                     {/* KPIs */}
                     <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4 animate-slide-up" style={{ animationDelay: '0.1s' }}>
                         <KpiCard label="Entrevistas" value={`${kpis.totalCompletedInterviews}/${kpis.totalStartedInterviews}`} border="border-indigo-500" onClick={() => setAuditModal({ open: true, title: 'Entrevistas Realizadas' })} />
-                        <KpiCard label="Áreas" value={kpis.totalAreas} border="border-slate-600" onClick={() => setAuditModal({ open: true, title: 'Áreas Mapeadas' })} />
+                        <KpiCard label="Áreas" value={kpis.totalAreas} border="border-slate-600" />
                         <KpiCard label="Dores" value={kpis.totalPains} border="border-rose-500" onClick={() => setPainsModalOpen(true)} />
                         <KpiCard label="Oportunidades" value={kpis.totalOpportunities} border="border-emerald-500" onClick={() => setOpportunitiesModalOpen(true)} />
-                        <KpiCard label="Quick Wins" value={kpis.quickWins} border="border-amber-500" onClick={() => setAuditModal({ open: true, title: 'Quick Wins Identificados' })} />
+                        <KpiCard label="Quick Wins" value={kpis.quickWins} border="border-amber-500" />
                         <KpiCard label="ROI Estimado" value={formatCurrency(kpis.estimatedTotalROI)} border="border-purple-500" suffix="/ano" />
                         <KpiCard label="Horas Salvas" value={kpis.estimatedHoursSaved} border="border-cyan-500" suffix="h/mês" />
                     </div>
 
                     <div className="grid grid-cols-12 gap-8">
                         {/* Matrix with Quadrant Labels */}
-                        <div className="glass-card col-span-12 lg:col-span-8 p-8 animate-slide-up" style={{ animationDelay: '0.2s' }}>
+                        <div className={`glass-card col-span-12 ${data.showMaturity ? 'lg:col-span-8' : 'lg:col-span-12'} p-8 animate-slide-up`} style={{ animationDelay: '0.2s' }}>
                             <h3 className="text-xl font-bold font-outfit mb-6 text-white">Matriz de Priorização (Impacto × Viabilidade)</h3>
                             <div className="relative h-[400px] w-full bg-slate-900/40 rounded-2xl border border-slate-800 overflow-hidden">
                                 <div className="absolute inset-0 grid grid-cols-2 grid-rows-2">
@@ -208,44 +245,46 @@ export const AiAssessmentDashboard: React.FC = () => {
                         </div>
 
                         {/* Maturity — 7 Dimensions with Weights */}
-                        <div className="glass-card col-span-12 lg:col-span-4 p-8 animate-slide-up" style={{ animationDelay: '0.3s' }}>
-                            <div className="flex justify-between items-center mb-1">
-                                <h3 className="text-xl font-bold font-outfit text-white">Maturidade em IA</h3>
-                            </div>
-                            <p className="text-[10px] text-slate-500 mb-6">Modelo integrado 7 dimensões • Scoring ponderado</p>
-                            <div className="space-y-5">
-                                {maturity.map((dim, idx) => {
-                                    const barColor = dim.score >= 60 ? '#6366f1' : dim.score >= 30 ? '#f59e0b' : '#f43f5e';
-                                    return (
-                                        <div key={idx}>
-                                            <div className="flex justify-between items-center text-[10px] font-bold mb-2 uppercase tracking-widest">
-                                                <span className="text-white">{dim.dimension || 'Dimensão Indefinida'}</span>
-                                                <div className="flex gap-1.5 items-center">
-                                                    <span className="weight-tag">{Math.round(dim.weight * 100)}%</span>
-                                                    <span className="text-white">{dim.score}%</span>
+                        {data.showMaturity && (
+                            <div className="glass-card col-span-12 lg:col-span-4 p-8 animate-slide-up" style={{ animationDelay: '0.3s' }}>
+                                <div className="flex justify-between items-center mb-1">
+                                    <h3 className="text-xl font-bold font-outfit text-white">Maturidade em IA</h3>
+                                </div>
+                                <p className="text-[10px] text-slate-500 mb-6">Modelo integrado 7 dimensões • Scoring ponderado</p>
+                                <div className="space-y-5">
+                                    {maturity.map((dim, idx) => {
+                                        const barColor = dim.score >= 60 ? '#6366f1' : dim.score >= 30 ? '#f59e0b' : '#f43f5e';
+                                        return (
+                                            <div key={idx}>
+                                                <div className="flex justify-between items-center text-[10px] font-bold mb-2 uppercase tracking-widest">
+                                                    <span className="text-white">{dim.dimension || 'Dimensão Indefinida'}</span>
+                                                    <div className="flex gap-1.5 items-center">
+                                                        <span className="weight-tag">{Math.round(dim.weight * 100)}%</span>
+                                                        <span className="text-white">{dim.score}%</span>
+                                                    </div>
+                                                </div>
+                                                <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+                                                    <div 
+                                                        className="h-full rounded-full transition-all duration-1000" 
+                                                        style={{ width: `${dim.score}%`, backgroundColor: barColor, transitionDelay: `${idx * 0.1}s` }}
+                                                    />
                                                 </div>
                                             </div>
-                                            <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
-                                                <div 
-                                                    className="h-full rounded-full transition-all duration-1000" 
-                                                    style={{ width: `${dim.score}%`, backgroundColor: barColor, transitionDelay: `${idx * 0.1}s` }}
-                                                />
-                                            </div>
-                                        </div>
-                                    );
-                                })}
+                                        );
+                                    })}
+                                </div>
+                                {/* Weighted Score */}
+                                <div className="mt-6 p-4 bg-indigo-500/5 border border-indigo-500/20 rounded-2xl text-center">
+                                    <span className="text-[9px] text-indigo-400 font-bold uppercase tracking-widest block mb-1">Score Ponderado Global</span>
+                                    <span className="text-3xl font-bold font-outfit text-white">{Math.round(weightedScore)}<span className="text-sm text-slate-500 ml-0.5">%</span></span>
+                                </div>
                             </div>
-                            {/* Weighted Score */}
-                            <div className="mt-6 p-4 bg-indigo-500/5 border border-indigo-500/20 rounded-2xl text-center">
-                                <span className="text-[9px] text-indigo-400 font-bold uppercase tracking-widest block mb-1">Score Ponderado Global</span>
-                                <span className="text-3xl font-bold font-outfit text-white">{Math.round(weightedScore)}<span className="text-sm text-slate-500 ml-0.5">%</span></span>
-                            </div>
-                        </div>
+                        )}
                     </div>
 
                     <div className="grid grid-cols-12 gap-8">
                         {/* Friction */}
-                        <div className="glass-card col-span-12 lg:col-span-4 p-8 animate-slide-up" style={{ animationDelay: '0.4s' }}>
+                        <div className="glass-card col-span-12 p-8 animate-slide-up" style={{ animationDelay: '0.4s' }}>
                             <h3 className="text-xl font-bold font-outfit mb-6 text-white">Mapa de Fricção (Gargalos)</h3>
                             <div className="space-y-4 custom-scrollbar overflow-y-auto max-h-[350px] pr-2">
                                 {friction.map((f, idx) => (
@@ -257,13 +296,18 @@ export const AiAssessmentDashboard: React.FC = () => {
                                         <div className="h-1 w-full bg-slate-800 rounded-full overflow-hidden">
                                             <div className={`h-full ${f.level === 'CRITICAL' ? 'bg-rose-500' : 'bg-amber-500'}`} style={{ width: `${f.intensity * 10}%` }} />
                                         </div>
+                                        {f.description && (
+                                            <div className="mt-3 text-[11px] leading-relaxed text-slate-400 bg-white/[0.02] p-3 rounded-lg border-l-2 border-slate-700">
+                                                {f.description}
+                                            </div>
+                                        )}
                                     </div>
                                 ))}
                             </div>
                         </div>
 
                         {/* Journeys */}
-                        <div className="glass-card col-span-12 lg:col-span-8 p-8 animate-slide-up" style={{ animationDelay: '0.5s' }}>
+                        <div className="glass-card col-span-12 p-8 animate-slide-up" style={{ animationDelay: '0.5s' }}>
                             <h3 className="text-xl font-bold font-outfit mb-8 text-white">Jornadas Operacionais</h3>
                             <div className="space-y-12">
                                 {journeys.slice(0, 1).map((j, idx) => (
@@ -293,9 +337,22 @@ export const AiAssessmentDashboard: React.FC = () => {
                 </div>
             </div>
 
-            {/* Strategic Chat - Right Column (Fixed) */}
-            <div className="w-[450px] border-l border-slate-800 flex-shrink-0 bg-[#0f172a] hidden lg:block">
-                <StrategicChat isFixed />
+            {/* Strategic Chat - Right Column (Resizable) */}
+            <div 
+                className="hidden lg:flex flex-shrink-0 relative"
+                style={{ width: chatWidth }}
+            >
+                {/* Resize Handle */}
+                <div 
+                    onMouseDown={handleResizeStart}
+                    className="absolute left-0 top-0 bottom-0 w-2 cursor-col-resize z-10 group flex items-center justify-center hover:bg-indigo-500/20 transition-colors"
+                    title="Arraste para redimensionar"
+                >
+                    <div className="w-[3px] h-10 bg-slate-700 rounded-full group-hover:bg-indigo-500 transition-colors" />
+                </div>
+                <div className="flex-1 border-l border-slate-800 bg-[#0f172a]">
+                    <StrategicChat isFixed />
+                </div>
             </div>
 
             {/* Modals */}
