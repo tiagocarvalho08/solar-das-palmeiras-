@@ -284,6 +284,9 @@ Se preferir rodar os serviços individualmente:
     ```
 
 
+## 🔄 Changelog Recente (2026-06-02)
+* **AI Assessment (v2.2.1):** Desmembramento da permissão corporativa em `executive_view` (visualização) e `executive_admin` (operações críticas como exclusão e reprocessamento), incluindo correções no manifesto `module.json` para descoberta automática de permissões.
+
 ## 🔄 Changelog Recente (2026-06-01)
 * **Gestão de Menus por Grupo de Acesso (v1.0.0):** Implementado módulo completo para configuração de menus dinâmicos e ordenáveis por perfil de acesso (grupos de permissões). Inclui nova tabela auditada `menu_group_items` no PostgreSQL, endpoints REST NestJS para gravação e ordenação baseada na posição do Drag & Drop, consolidação de múltiplos menus do usuário ativo com fallback automático para o padrão corporativo e interface interativa com Drag & Drop nativo via `@hello-pangea/dnd` sem colunas numéricas de ordem.
 * **Ajuste de Usabilidade Dumont & TopBar:** Aumentada a largura do combo box de contas ativas no extrato Dumont (usando `w-80 flex-shrink-0`) eliminando sobreposição com o botão de novo lançamento. Adicionada renderização condicional da barra de pesquisa global na `TopBar` baseada na permissão ativa `search_view`.

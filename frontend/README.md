@@ -2,6 +2,9 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
+### 🔄 Changelog Recente (2026-06-02)
+* **AI Assessment (v2.2.1):** Desmembramento da permissão corporativa em `executive_view` (visualização) e `executive_admin` (operações críticas como exclusão e reprocessamento), incluindo correções no manifesto `module.json` para descoberta automática de permissões.
+
 ### 🔄 Changelog Recente (2026-06-01)
 * **Gestão de Menus por Perfil de Acesso (v1.0.0):** Implementada a interface de edição e ordenação de itens de menu via Drag & Drop (`@hello-pangea/dnd`) na página de grupos de permissões (`PermissionGroupsPage.tsx`). Sidebar dinâmica adaptada para consumir dinamicamente a rota consolidada `/api/v1/menu/my-menu` sob autenticação, com tratamento automático de fallbacks.
 * **Ajuste de Usabilidade Dumont & TopBar:** Combo box de seleção de contas no extrato Dumont redimensionada (com `w-80 flex-shrink-0`) para evitar sobreposições e estrangulamento. Barra de pesquisa da `TopBar.tsx` agora é renderizada sob demanda apenas se o usuário tiver a permissão `search_view`.

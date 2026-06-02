@@ -123,33 +123,33 @@ export class AiAssessmentController {
         return this.aiAssessmentService.resendInvite(id);
     }
 
-    @RequirePermissions('ai_assessment.executive_view')
+    @RequirePermissions('ai_assessment.executive_admin')
     @Post('analytics/interview/:id/delete')
     async deleteInterview(@Param('id') id: string) {
         // Usando POST com /delete pois a exclusão tem regras de negócio (e não um DELETE REST puro simples)
         return this.aiAssessmentService.deleteInterview(id);
     }
 
-    @RequirePermissions('ai_assessment.executive_view')
+    @RequirePermissions('ai_assessment.executive_admin')
     @Post('admin/clear-all-data')
     async clearAllData() {
         return this.aiAssessmentService.clearAllDataExceptInterviews();
     }
 
-    @RequirePermissions('ai_assessment.executive_view')
+    @RequirePermissions('ai_assessment.executive_admin')
     @Post('admin/reprocess-all')
     async reprocessAll() {
         return this.aiAssessmentService.reprocessAllInterviews();
     }
 
-    @RequirePermissions('ai_assessment.executive_view')
+    @RequirePermissions('ai_assessment.executive_admin')
     @Get('admin/export-interviews')
     async exportInterviews() {
         const md = await this.aiAssessmentService.exportInterviewsMd();
         return { content: md };
     }
 
-    @RequirePermissions('ai_assessment.executive_view')
+    @RequirePermissions('ai_assessment.executive_admin')
     @Post('admin/consolidate')
     async consolidateReports() {
         const result = await this.consolidationService.runConsolidation();
@@ -162,14 +162,14 @@ export class AiAssessmentController {
         return this.opportunityService.generateOpportunityDetail(opportunityId);
     }
 
-    @RequirePermissions('ai_assessment.executive_view')
+    @RequirePermissions('ai_assessment.executive_admin')
     @Get('admin/export-interviews-json')
     async exportInterviewsJson() {
         const data = await this.aiAssessmentService.exportInterviewsJson();
         return data;
     }
 
-    @RequirePermissions('ai_assessment.executive_view')
+    @RequirePermissions('ai_assessment.executive_admin')
     @Post('admin/import-chats')
     @UseInterceptors(FileInterceptor('file'))
     async importChats(@UploadedFile() file: Express.Multer.File) {
@@ -177,7 +177,7 @@ export class AiAssessmentController {
         return this.aiAssessmentService.importInterviews(file.buffer);
     }
 
-    @RequirePermissions('ai_assessment.executive_view')
+    @RequirePermissions('ai_assessment.executive_admin')
     @Get('admin/export-report-pdf')
     async exportPdf(@Res() res: any) {
         try {
@@ -193,7 +193,7 @@ export class AiAssessmentController {
         }
     }
 
-    @RequirePermissions('ai_assessment.executive_view')
+    @RequirePermissions('ai_assessment.executive_admin')
     @Get('admin/settings')
     async getSettings() {
         const showMaturityVal = await this.configService.getValue('ai_assessment', 'show_maturity_in_ia');
@@ -202,7 +202,7 @@ export class AiAssessmentController {
         };
     }
 
-    @RequirePermissions('ai_assessment.executive_view')
+    @RequirePermissions('ai_assessment.executive_admin')
     @Post('admin/settings')
     async updateSettings(@Body('showMaturity') showMaturity: boolean) {
         await this.configService.saveConfig('ai_assessment', [

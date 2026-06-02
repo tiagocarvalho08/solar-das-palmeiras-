@@ -4,7 +4,30 @@
     "version": "1.0.0",
     "name": "AI Assessment",
     "description": "Módulo de entrevista técnica automatizada utilizando Inteligência Artificial.",
-    "menuItems": [],
+    "menuItems": [
+        {
+            "id": "b2c3d4e5-f6a7-4890-abcd-ef1234567891",
+            "title": "AI Assessment Dashboard",
+            "icon": "LineChart",
+            "route": "/assessment/dashboard",
+            "permissions": {
+                "GET": "ai_assessment.executive_view",
+                "description": "Visualização do painel analítico e estratégico do AI Assessment."
+            },
+            "key": "ai-assessment-dashboard"
+        },
+        {
+            "id": "b2c3d4e5-f6a7-4890-abcd-ef1234567892",
+            "title": "AI Assessment Admin",
+            "icon": "Sliders",
+            "route": "/assessment/admin",
+            "permissions": {
+                "GET": "ai_assessment.executive_admin",
+                "description": "Gestão e parametrização administrativa do AI Assessment."
+            },
+            "key": "ai-assessment-admin"
+        }
+    ],
     "apis": [
         {
             "name": "AI Assessment Public API",
@@ -16,6 +39,36 @@
             "status": "ativa",
             "permissions": {
                 "description": "Endpoints públicos para a condução de entrevistas."
+            }
+        },
+        {
+            "name": "AI Assessment Analytics API",
+            "description": "API para visualização e análise estratégica das entrevistas do AI Assessment.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/ai-assessment/analytics",
+            "status": "ativa",
+            "permissions": {
+                "GET": "ai_assessment.executive_view",
+                "POST": "ai_assessment.executive_view",
+                "description": "Permite visualizar dashboards analíticos e interagir com o chat estratégico."
+            }
+        },
+        {
+            "name": "AI Assessment Administrative API",
+            "description": "API para parametrização, exportações, exclusões e consolidação do AI Assessment.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/ai-assessment/admin",
+            "status": "ativa",
+            "permissions": {
+                "GET": "ai_assessment.executive_admin",
+                "POST": "ai_assessment.executive_admin",
+                "PUT": "ai_assessment.executive_admin",
+                "DELETE": "ai_assessment.executive_admin",
+                "description": "Permite parametrizar, reprocessar, consolidar, exportar e excluir dados de entrevistas no AI Assessment."
             }
         }
     ],

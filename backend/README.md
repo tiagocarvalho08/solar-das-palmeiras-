@@ -25,6 +25,9 @@
 
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
+### 🔄 Changelog Recente (2026-06-02)
+* **AI Assessment (v2.2.1):** Desmembramento da permissão corporativa em `executive_view` (visualização) e `executive_admin` (operações críticas como exclusão e reprocessamento), incluindo correções no manifesto `module.json` para descoberta automática de permissões.
+
 ### 🔄 Changelog Recente (2026-06-01)
 * **Gestão de Menus por Grupo de Acesso (v1.0.0):** Implementada a estrutura de banco de dados (`menu_group_items`) e endpoints NestJS de gerenciamento, ordenação implícita e consolidação inteligente (com fallback automático para tema do Customization) dos itens de menu por grupo de acesso (perfis de usuário). Registrada integração com o `AuditService` sob o tipo de evento `MENU_GROUP_UPDATED`.
 
