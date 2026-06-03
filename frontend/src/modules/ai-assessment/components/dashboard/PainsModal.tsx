@@ -5,9 +5,10 @@ interface PainsModalProps {
     isOpen: boolean;
     title: string;
     onClose: () => void;
+    showFinancialNumbers?: boolean;
 }
 
-export const PainsModal: React.FC<PainsModalProps> = ({ isOpen, title, onClose }) => {
+export const PainsModal: React.FC<PainsModalProps> = ({ isOpen, title, onClose, showFinancialNumbers = true }) => {
     const [search, setSearch] = useState('');
     const [page, setPage] = useState(1);
     const [data, setData] = useState<{ items: any[], total: number, pages: number }>({ items: [], total: 0, pages: 0 });
@@ -179,7 +180,7 @@ export const PainsModal: React.FC<PainsModalProps> = ({ isOpen, title, onClose }
                                                     ></div>
                                                 </div>
                                             </div>
-                                            {item.lostTimeHoursMonth > 0 && (
+                                            {showFinancialNumbers && item.lostTimeHoursMonth > 0 && (
                                                 <span className="text-[10px] font-bold text-amber-400 flex items-center gap-1">
                                                     <i className="fa-solid fa-clock text-[9px]"></i>
                                                     {item.lostTimeHoursMonth}h/mês
@@ -260,18 +261,20 @@ export const PainsModal: React.FC<PainsModalProps> = ({ isOpen, title, onClose }
                                     </div>
 
                                     {/* Right metrics */}
-                                    {selectedPain.lostTimeHoursMonth > 0 ? (
-                                        <div className="p-4 bg-amber-500/5 rounded-xl border border-amber-500/20 flex flex-col justify-center items-center">
-                                            <span className="text-[9px] text-amber-500/80 font-bold uppercase tracking-widest mb-1.5">Desperdício Estimado</span>
-                                            <span className="text-2xl font-bold text-amber-400 font-outfit flex items-center gap-1.5">
-                                                <i className="fa-solid fa-hourglass-half text-lg animate-pulse"></i>
-                                                {selectedPain.lostTimeHoursMonth}h <span className="text-xs text-slate-500">/ mês</span>
-                                            </span>
-                                        </div>
-                                    ) : (
-                                        <div className="p-4 bg-slate-950/20 rounded-xl border border-slate-800/40 flex flex-col justify-center items-center text-slate-500 italic text-[11px]">
-                                            Desperdício de horas não mensurado
-                                        </div>
+                                    {showFinancialNumbers && (
+                                        selectedPain.lostTimeHoursMonth > 0 ? (
+                                            <div className="p-4 bg-amber-500/5 rounded-xl border border-amber-500/20 flex flex-col justify-center items-center">
+                                                <span className="text-[9px] text-amber-500/80 font-bold uppercase tracking-widest mb-1.5">Desperdício Estimado</span>
+                                                <span className="text-2xl font-bold text-amber-400 font-outfit flex items-center gap-1.5">
+                                                    <i className="fa-solid fa-hourglass-half text-lg animate-pulse"></i>
+                                                    {selectedPain.lostTimeHoursMonth}h <span className="text-xs text-slate-500">/ mês</span>
+                                                </span>
+                                            </div>
+                                        ) : (
+                                            <div className="p-4 bg-slate-950/20 rounded-xl border border-slate-800/40 flex flex-col justify-center items-center text-slate-500 italic text-[11px]">
+                                                Desperdício de horas não mensurado
+                                            </div>
+                                        )
                                     )}
                                 </div>
 
@@ -287,6 +290,19 @@ export const PainsModal: React.FC<PainsModalProps> = ({ isOpen, title, onClose }
                                     </p>
                                 </div>
 
+                                {/* Evidence Quote */}
+                                {selectedPain.evidenceQuote && (
+                                <div className="p-5 bg-slate-900/60 rounded-2xl border border-slate-800/80 relative overflow-hidden group">
+                                    <div className="text-[10px] text-indigo-400 font-bold uppercase tracking-widest mb-2 flex items-center gap-1.5">
+                                        <i className="fa-solid fa-quote-left text-xs"></i>
+                                        Evidência na Transcrição:
+                                    </div>
+                                    <p className="text-sm text-slate-300 italic leading-relaxed">
+                                        "{selectedPain.evidenceQuote}"
+                                    </p>
+                                </div>
+                                )}
+
                                 {/* Metadata Pillbox */}
                                 <div className="flex gap-4">
                                     <div className="flex-1 p-3 bg-slate-950/20 rounded-xl border border-slate-800/30 text-center">
@@ -301,6 +317,14 @@ export const PainsModal: React.FC<PainsModalProps> = ({ isOpen, title, onClose }
                                             {selectedPain.involvesOtherAreas ? '⚠️ Envolve Outras Áreas' : 'Apenas Interno'}
                                         </span>
                                     </div>
+                                    {selectedPain.canonicalPainId && (
+                                    <div className="flex-1 p-3 bg-slate-950/20 rounded-xl border border-slate-800/30 text-center">
+                                        <div className="text-[9px] text-slate-500 font-bold uppercase tracking-widest mb-1">ID Canônico</div>
+                                        <span className="text-xs font-bold text-slate-300">
+                                            {selectedPain.canonicalPainId}
+                                        </span>
+                                    </div>
+                                    )}
                                 </div>
                             </div>
                         ) : (

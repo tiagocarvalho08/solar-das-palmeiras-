@@ -64,4 +64,7 @@ export class AiAssessmentOpportunityDetail extends BaseEntity {
 
     @Column({ type: 'json', nullable: true })
     next_steps: any;
+
+    @Column({ type: 'text', nullable: true })
+    annual_financial_gain_brl_note: string;
 }

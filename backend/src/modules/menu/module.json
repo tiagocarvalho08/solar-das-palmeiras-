@@ -6,7 +6,11 @@
     "description": "Configuração de itens de menu personalizados por perfil/grupo de acesso.",
     "menuItems": [],
     "dependencies": [
-        "permissions"
+        {
+            "id": "a1f9e8d7-c6b5-4a43-9210-8f7e6d5c4b3a",
+            "key": "permissions",
+            "name": "Gestão de Permissões"
+        }
     ],
     "apis": [
         {

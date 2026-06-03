@@ -99,8 +99,8 @@ export const aiAssessmentApi = {
         const response = await apiClient.get('/ai-assessment/admin/settings');
         return response.data;
     },
-    updateSettings: async (showMaturity: boolean) => {
-        const response = await apiClient.post('/ai-assessment/admin/settings', { showMaturity });
+    updateSettings: async (settings: any) => {
+        const response = await apiClient.post('/ai-assessment/admin/settings', settings);
         return response.data;
     }
 };

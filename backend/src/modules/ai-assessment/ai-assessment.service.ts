@@ -1,6 +1,6 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, DataSource } from 'typeorm';
 import { v4 as uuidv4 } from 'uuid';
 import axios from 'axios';
 import * as fs from 'fs';
@@ -53,6 +53,7 @@ export class AiAssessmentService {
         private readonly emailService: EmailService,
         private readonly configService: ConfigurationService,
         private readonly auditService: AuditService,
+        private readonly dataSource: DataSource,
     ) { }
 
     async registerParticipant(dto: RegisterParticipantDto) {
@@ -491,6 +492,12 @@ export class AiAssessmentService {
             }
             await this.interviewRepository.save(interview);
         }
+
+        // Limpar também os dados consolidados gerados posteriormente
+        await this.dataSource.query('DELETE FROM ai_assessment_opportunity_details');
+        await this.dataSource.query('DELETE FROM ai_assessment_consolidated_opportunities');
+        await this.dataSource.query('DELETE FROM ai_assessment_consolidated_pains');
+        await this.dataSource.query('DELETE FROM ai_assessment_consolidated_reports');
 
         await this.auditService.registerEvent({
             operation: 'CLEAR_ALL_AI_ASSESSMENT_DATA',

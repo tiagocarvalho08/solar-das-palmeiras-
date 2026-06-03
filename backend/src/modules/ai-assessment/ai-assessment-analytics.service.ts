@@ -116,9 +116,36 @@ export class AiAssessmentAnalyticsService {
 
         const kpis = await this.calculateKpis(count);
 
+        // Fetch display settings first so they apply even when dashboard is empty
+        const showMaturityVal = await this.configService.getValue('ai_assessment', 'show_maturity_in_ia');
+        const showJourneysVal = await this.configService.getValue('ai_assessment', 'show_journeys_in_ia');
+        
+        const showKpiInterviews = await this.configService.getValue('ai_assessment', 'show_kpi_interviews');
+        const showKpiAreas = await this.configService.getValue('ai_assessment', 'show_kpi_areas');
+        const showKpiPains = await this.configService.getValue('ai_assessment', 'show_kpi_pains');
+        const showKpiOpportunities = await this.configService.getValue('ai_assessment', 'show_kpi_opportunities');
+        const showKpiQuickWins = await this.configService.getValue('ai_assessment', 'show_kpi_quick_wins');
+        const showKpiRoi = await this.configService.getValue('ai_assessment', 'show_kpi_roi');
+        const showKpiHoursSaved = await this.configService.getValue('ai_assessment', 'show_kpi_hours_saved');
+        const showFinancialNumbers = await this.configService.getValue('ai_assessment', 'show_financial_numbers');
+
+        const displaySettings = {
+            showMaturity: showMaturityVal === 'true',
+            showJourneys: showJourneysVal !== 'false',
+            showKpiInterviews: showKpiInterviews !== 'false',
+            showKpiAreas: showKpiAreas !== 'false',
+            showKpiPains: showKpiPains !== 'false',
+            showKpiOpportunities: showKpiOpportunities !== 'false',
+            showKpiQuickWins: showKpiQuickWins !== 'false',
+            showKpiRoi: showKpiRoi !== 'false',
+            showKpiHoursSaved: showKpiHoursSaved !== 'false',
+            showFinancialNumbers: showFinancialNumbers !== 'false'
+        };
+
         if (count === 0) {
             const empty = this.getEmptyDashboard();
             empty.kpis = kpis;
+            Object.assign(empty, displaySettings);
             return empty;
         }
 
@@ -127,16 +154,13 @@ export class AiAssessmentAnalyticsService {
         const maturity = await this.generateMaturityDimensions();
         const journeys = await this.synthesizeJourneys();
 
-        const showMaturityVal = await this.configService.getValue('ai_assessment', 'show_maturity_in_ia');
-        const showMaturity = showMaturityVal === 'true';
-
         return {
             kpis,
             matrix,
             friction,
-            maturity,
             journeys,
-            showMaturity
+            maturity,
+            ...displaySettings
         };
     }
 
@@ -206,6 +230,8 @@ export class AiAssessmentAnalyticsService {
                 lostTimeHoursMonth: p.lost_time_hours_month,
                 detectedEmotion: p.detected_emotion || 'Neutra',
                 suspectedRootCause: p.suspected_root_cause || 'Não identificada',
+                canonicalPainId: p.canonical_pain_id,
+                evidenceQuote: p.evidence_quote,
                 involvesOtherAreas: p.involves_other_areas,
                 participantName: p.interview?.participant?.name || 'Anônimo',
                 area: p.interview?.participant?.department || 'N/A',

@@ -185,6 +185,41 @@ export class DashboardDataDto {
   }[];
 
   @IsOptional()
-  @IsBoolean()
   showMaturity?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  showJourneys?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  showKpiInterviews?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  showKpiAreas?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  showKpiPains?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  showKpiOpportunities?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  showKpiQuickWins?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  showKpiRoi?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  showKpiHoursSaved?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  showFinancialNumbers?: boolean;
 }

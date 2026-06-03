@@ -75,14 +75,18 @@ export class AiAssessmentPdfService {
 
                 painsData.items.forEach(pain => { 
                     const textContent = `${pain.category}: ${pain.description}`;
-                    const extraInfo1 = `Impacto: ${pain.impact}/5 | Freq: ${pain.frequency}/5 | Desperdício: ${pain.lostTimeHoursMonth}h/mês | Emoção: ${pain.detectedEmotion}`;
-                    const extraInfo2 = `Causa Raiz: ${pain.suspectedRootCause}`;
+                    const extraInfo1 = `Impacto: ${pain.impact}/5 | Freq: ${pain.frequency}/5 | Desperdício: ${pain.lostTimeHoursMonth}h/mês | Emoção: ${pain.detectedEmotion} | Outras áreas: ${pain.involvesOtherAreas ? 'Sim' : 'Não'}`;
+                    const extraInfo2 = `Causa Raiz: ${pain.suspectedRootCause} | ID Canônico: ${pain.canonicalPainId || 'N/A'}`;
+                    const evidenceInfo = `Citação: "${pain.evidenceQuote || 'N/A'}"`;
+                    const reporterInfo = `Relatado por: ${pain.participantName} (${pain.area}) - ${pain.role}`;
                     
                     doc.font('Helvetica-Bold').fontSize(10);
                     // Vamos calcular altura separadamente para garantir
                     let totalHeight = doc.font('Helvetica').fontSize(10).heightOfString(textContent, { width: 470 });
                     totalHeight += doc.heightOfString(extraInfo1, { width: 470 }) + 10;
                     totalHeight += doc.heightOfString(extraInfo2, { width: 470 }) + 10;
+                    totalHeight += doc.heightOfString(evidenceInfo, { width: 470 }) + 10;
+                    totalHeight += doc.heightOfString(reporterInfo, { width: 470 }) + 10;
                     
                     const boxHeight = totalHeight + 16;
 
@@ -102,6 +106,13 @@ export class AiAssessmentPdfService {
                     doc.font('Helvetica-Bold').text('Causa Raiz: ', 65, doc.y + 4, { continued: true });
                     doc.font('Helvetica').text(pain.suspectedRootCause, { width: 470 });
                     
+                    doc.font('Helvetica-Bold').text('Evidência: ', 65, doc.y + 4, { continued: true });
+                    doc.font('Helvetica').text(pain.evidenceQuote || 'N/A', { width: 470 });
+                    
+                    doc.fillColor('#64748b').fontSize(8);
+                    doc.font('Helvetica-Bold').text('Relatado por: ', 65, doc.y + 4, { continued: true });
+                    doc.font('Helvetica').text(`${pain.participantName} (${pain.area}) - ${pain.role}`, { width: 470 });
+                    
                     doc.y = currentY + boxHeight + 15; 
                 });
                 
@@ -115,8 +126,19 @@ export class AiAssessmentPdfService {
 
                 oppsData.items.forEach(opp => {
                     const textContent = `${opp.title}: ${opp.description}`;
-                    const textHeight = doc.font('Helvetica').fontSize(10).heightOfString(textContent, { width: 470 });
-                    const boxHeight = textHeight + 16;
+                    const metrics1 = `Tipo IA: ${opp.aiType} | Impacto: ${opp.estimatedImpact}/5 | Complexidade: ${opp.executionComplexity}/5 | Viabilidade: ${opp.viability}`;
+                    const metrics2 = `Economia: ${opp.monthlyHoursSaving}h/mês | Ganho (R$): ${opp.estimatedFinancialGain} | Prioridade: ${opp.priority} | Confiança IA: ${opp.aiConfidence}%`;
+                    const recommendation = `Recomendação: ${opp.implementationRecommendation}`;
+                    const reporterInfo = `Relacionado a: ${opp.participantName} (${opp.area}) - ${opp.role}`;
+                    
+                    doc.font('Helvetica-Bold').fontSize(10);
+                    let totalHeight = doc.font('Helvetica').fontSize(10).heightOfString(textContent, { width: 470 });
+                    totalHeight += doc.heightOfString(metrics1, { width: 470 }) + 10;
+                    totalHeight += doc.heightOfString(metrics2, { width: 470 }) + 10;
+                    totalHeight += doc.heightOfString(recommendation, { width: 470 }) + 10;
+                    totalHeight += doc.heightOfString(reporterInfo, { width: 470 }) + 10;
+                    
+                    const boxHeight = totalHeight + 16;
 
                     if (doc.y + boxHeight > 750) doc.addPage();
                     const currentY = doc.y;
@@ -127,6 +149,20 @@ export class AiAssessmentPdfService {
                     doc.fillColor(textColor).fontSize(10);
                     doc.font('Helvetica-Bold').text(`${opp.title}: `, 65, currentY + 8, { continued: true });
                     doc.font('Helvetica').text(opp.description, { width: 470 });
+                    
+                    doc.font('Helvetica-Bold').text('Métricas 1: ', 65, doc.y + 4, { continued: true });
+                    doc.font('Helvetica').text(metrics1, { width: 470 });
+                    
+                    doc.font('Helvetica-Bold').text('Métricas 2: ', 65, doc.y + 4, { continued: true });
+                    doc.font('Helvetica').text(metrics2, { width: 470 });
+
+                    doc.font('Helvetica-Bold').text('Recomendação: ', 65, doc.y + 4, { continued: true });
+                    doc.font('Helvetica').text(opp.implementationRecommendation, { width: 470 });
+
+                    doc.fillColor('#64748b').fontSize(8);
+                    doc.font('Helvetica-Bold').text('Relacionado a: ', 65, doc.y + 4, { continued: true });
+                    doc.font('Helvetica').text(`${opp.participantName} (${opp.area}) - ${opp.role}`, { width: 470 });
+                    
                     doc.y = currentY + boxHeight + 15;
                 });
 
@@ -261,13 +297,25 @@ export class AiAssessmentPdfService {
                     doc.moveDown(1);
 
                     for (const inv of allInterviews) {
-                        if (doc.y > 700) doc.addPage();
+                        const summaryText = inv.executive_summary || 'Resumo não disponível para esta entrevista.';
+                        let boxHeight = 40 + doc.font('Helvetica').fontSize(10).heightOfString(summaryText, { width: 495 });
+                        boxHeight += 40; 
+                        
+                        if (doc.y + boxHeight > 750) doc.addPage();
                         
                         doc.fontSize(12).fillColor('#1e293b').font('Helvetica-Bold').text(inv.interviewee_name || 'Entrevistado Anônimo', { continued: true });
                         doc.fontSize(10).fillColor('#64748b').font('Helvetica').text(` | ${inv.department || 'Área não informada'} | ${inv.role || 'Cargo não informado'}`);
                         doc.moveDown(0.5);
 
-                        doc.fontSize(10).fillColor(textColor).font('Helvetica').text(inv.executive_summary || 'Resumo não disponível para esta entrevista.', { width: 495, align: 'justify' });
+                        doc.fontSize(10).fillColor(textColor).font('Helvetica').text(summaryText, { width: 495, align: 'justify' });
+                        doc.moveDown(0.5);
+                        
+                        const metricsLine1 = `Sentimento Geral: ${inv.general_sentiment || 'N/A'} | Duração: ${inv.interview_duration_min || 0} min | Índice Sobrecarga: ${inv.overload_index || 0}/10`;
+                        const metricsLine2 = `Índice Retrabalho: ${inv.rework_index || 0}/10 | Índice Dependência: ${inv.dependency_index || 0}/10 | Índice Maturidade IA: ${inv.ai_maturity_index || 0}/10`;
+                        
+                        doc.fontSize(9).fillColor(primaryColor).font('Helvetica-Bold').text(metricsLine1);
+                        doc.text(metricsLine2);
+                        
                         doc.moveDown(1);
                         doc.moveTo(50, doc.y).lineTo(545, doc.y).lineWidth(1).strokeColor('#e2e8f0').stroke();
                         doc.y += 15;

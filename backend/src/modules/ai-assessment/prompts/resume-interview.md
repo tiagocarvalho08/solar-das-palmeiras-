@@ -75,8 +75,10 @@ Gere um JSON seguindo estritamente esta estrutura. Todos os campos de texto deve
       "impact": "int 1-5",
       "frequency": "int 1-5",
       "lost_time_hours_month": "number",
+      "evidence_quote": "string — citação literal da transcrição que ancora esta dor. Máx 2 frases. Se não houver citação direta, use a frase mais próxima e marque ai_confidence ≤ 0.4.",
       "detected_emotion": "string",
-      "suspected_root_cause": "string — deve responder 'por que estruturalmente isso acontece?' em 2 frases. Aponte o sistema ausente, a decisão arquitetural, o processo inexistente ou a dependência não resolvida que está na origem. PROIBIDO: repetir a description com outras palavras. PROIBIDO: causas vagas como 'falta de automação' ou 'sistema desatualizado' sem especificar qual sistema, qual decisão e qual ausência.",
+      "suspected_root_cause": "string — deve responder 'por que estruturalmente isso acontece?' em 2 frases.. Aponte o sistema ausente, a decisão arquitetural, o processo inexistente ou a dependência não resolvida que está na origem. PROIBIDO: repetir a description com outras palavras. PROIBIDO: causas vagas como 'falta de automação' ou 'sistema desatualizado' sem especificar qual sistema, qual decisão e qual ausência.",
+      "canonical_pain_id": "string — identificador semântico da causa raiz estrutural desta dor (ex: 'cadastro_descentralizado', 'integracao_hubspot_erp', 'emissor_notas_legado'). Use o mesmo id em entrevistas diferentes quando a causa raiz for idêntica. Este campo será usado para deduplicação na consolidação.",
       "involves_other_areas": "boolean"
     }
   ],
@@ -114,7 +116,18 @@ Gere um JSON seguindo estritamente esta estrutura. Todos os campos de texto deve
     {
       "title": "string",
       "description": "string",
-      "ai_type": "chatbot|copilot|flow_automation|classification|summarization|integration|document_analysis|recommendation|monitoring|prediction|agentic_ai",
+      "ai_type": "string — escolha exatamente um dos valores abaixo com base no critério entre parênteses:
+        chatbot (interface conversacional que responde perguntas de usuários humanos),
+        copilot (assistente que sugere ações mas o humano decide e executa),
+        flow_automation (sequência determinística de passos sem decisão autônoma),
+        classification (categoriza um input em classes pré-definidas),
+        summarization (condensa texto ou dados em versão reduzida),
+        integration (sincroniza dados entre sistemas sem lógica de IA),
+        document_analysis (extrai estrutura ou informação de documentos não estruturados),
+        recommendation (sugere opções ranqueadas com base em dados históricos),
+        monitoring (observa métricas e dispara alertas quando condições são atingidas),
+        prediction (estima valor futuro com base em padrões passados),
+        agentic_ai (encadeia múltiplas decisões e ações autônomas para atingir um objetivo)",
       "estimated_impact": "int 1-5 (eixo Y: potencial de retorno)",
       "execution_complexity": "int 1-5 (eixo X: esforço e complexidade, 1=fácil, 5=muito complexo)",
       "viability": "int 1-5",

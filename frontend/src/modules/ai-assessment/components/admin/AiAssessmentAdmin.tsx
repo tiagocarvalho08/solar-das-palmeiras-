@@ -9,7 +9,21 @@ export const AiAssessmentAdmin: React.FC = () => {
     const [importing, setImporting] = useState(false);
     const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
     const [confirmModalAction, setConfirmModalAction] = useState<'clear' | 'reprocess' | 'consolidate'>('clear');
-    const [showMaturity, setShowMaturity] = useState(false);
+    
+    // Toggles state
+    const [settings, setSettings] = useState({
+        showMaturity: false,
+        showJourneys: true,
+        showKpiInterviews: true,
+        showKpiAreas: true,
+        showKpiPains: true,
+        showKpiOpportunities: true,
+        showKpiQuickWins: true,
+        showKpiRoi: true,
+        showKpiHoursSaved: true,
+        showFinancialNumbers: true
+    });
+    
     const [savingSettings, setSavingSettings] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -19,19 +33,31 @@ export const AiAssessmentAdmin: React.FC = () => {
 
     const loadSettings = async () => {
         try {
-            const settings = await aiAssessmentApi.getSettings();
-            setShowMaturity(settings.showMaturity);
+            const data = await aiAssessmentApi.getSettings();
+            setSettings({
+                showMaturity: data.showMaturity,
+                showJourneys: data.showJourneys !== false,
+                showKpiInterviews: data.showKpiInterviews !== false,
+                showKpiAreas: data.showKpiAreas !== false,
+                showKpiPains: data.showKpiPains !== false,
+                showKpiOpportunities: data.showKpiOpportunities !== false,
+                showKpiQuickWins: data.showKpiQuickWins !== false,
+                showKpiRoi: data.showKpiRoi !== false,
+                showKpiHoursSaved: data.showKpiHoursSaved !== false,
+                showFinancialNumbers: data.showFinancialNumbers !== false
+            });
         } catch (error) {
-            console.error('Erro ao carregar configurações de maturidade:', error);
+            console.error('Erro ao carregar configurações:', error);
         }
     };
 
-    const handleToggleMaturity = async (checked: boolean) => {
+    const handleToggleSetting = async (key: string, checked: boolean) => {
         try {
             setSavingSettings(true);
-            await aiAssessmentApi.updateSettings(checked);
-            setShowMaturity(checked);
-            toast.success(checked ? 'Maturidade em IA ativada no Dashboard.' : 'Maturidade em IA oculta no Dashboard.');
+            const newSettings = { ...settings, [key]: checked };
+            await aiAssessmentApi.updateSettings(newSettings);
+            setSettings(newSettings);
+            toast.success('Configuração atualizada com sucesso no Dashboard.');
         } catch (error) {
             toast.error('Erro ao salvar configuração do dashboard.');
         } finally {
@@ -299,14 +325,42 @@ export const AiAssessmentAdmin: React.FC = () => {
                                 Ative ou oculte módulos do painel corporativo conforme a estratégia de liberação de dados das lideranças operacionais.
                             </p>
                             
-                            <div className="w-full max-w-lg bg-slate-900/50 border border-slate-800 p-6 rounded-2xl">
+                            <div className="w-full max-w-lg bg-slate-900/50 border border-slate-800 p-6 rounded-2xl space-y-4">
                                 <Toggle 
                                     label="Exibir Maturidade em IA no Dashboard" 
-                                    description="Se desativado, o painel de maturidade em IA ficará oculto e a Matriz de Priorização se expandirá automaticamente."
-                                    checked={showMaturity} 
-                                    onChange={handleToggleMaturity}
+                                    description="Se desativado, o painel de maturidade em IA ficará oculto."
+                                    checked={settings.showMaturity} 
+                                    onChange={(checked) => handleToggleSetting('showMaturity', checked)}
                                     disabled={savingSettings}
                                 />
+                                <Toggle 
+                                    label="Exibir Jornadas Operacionais" 
+                                    description="Se desativado, a seção de jornadas operacionais não será mostrada no dashboard."
+                                    checked={settings.showJourneys} 
+                                    onChange={(checked) => handleToggleSetting('showJourneys', checked)}
+                                    disabled={savingSettings}
+                                />
+                                
+                                <Toggle 
+                                    label="Exibir Dados Financeiros e Métricas" 
+                                    description="Se desativado, oculta cálculos de ROI, Payback, Horas e Custos das Oportunidades."
+                                    checked={settings.showFinancialNumbers} 
+                                    onChange={(checked) => handleToggleSetting('showFinancialNumbers', checked)}
+                                    disabled={savingSettings}
+                                />
+                                
+                                <div className="pt-4 mt-4 border-t border-slate-800">
+                                    <h4 className="text-sm font-bold text-slate-300 mb-3">Visibilidade dos KPIs</h4>
+                                    <div className="space-y-3">
+                                        <Toggle label="Indicador: Entrevistas" checked={settings.showKpiInterviews} onChange={(c) => handleToggleSetting('showKpiInterviews', c)} disabled={savingSettings} />
+                                        <Toggle label="Indicador: Áreas" checked={settings.showKpiAreas} onChange={(c) => handleToggleSetting('showKpiAreas', c)} disabled={savingSettings} />
+                                        <Toggle label="Indicador: Dores" checked={settings.showKpiPains} onChange={(c) => handleToggleSetting('showKpiPains', c)} disabled={savingSettings} />
+                                        <Toggle label="Indicador: Oportunidades" checked={settings.showKpiOpportunities} onChange={(c) => handleToggleSetting('showKpiOpportunities', c)} disabled={savingSettings} />
+                                        <Toggle label="Indicador: Quick Wins" checked={settings.showKpiQuickWins} onChange={(c) => handleToggleSetting('showKpiQuickWins', c)} disabled={savingSettings} />
+                                        <Toggle label="Indicador: ROI Estimado" checked={settings.showKpiRoi} onChange={(c) => handleToggleSetting('showKpiRoi', c)} disabled={savingSettings} />
+                                        <Toggle label="Indicador: Horas Salvas" checked={settings.showKpiHoursSaved} onChange={(c) => handleToggleSetting('showKpiHoursSaved', c)} disabled={savingSettings} />
+                                    </div>
+                                </div>
                             </div>
                         </div>
 

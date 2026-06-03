@@ -37,4 +37,7 @@ export class AiAssessmentConsolidatedPain extends BaseEntity {
 
     @Column({ type: 'text', nullable: true })
     consolidated_root_cause: string;
+
+    @Column({ nullable: true })
+    canonical_pain_id: string;
 }

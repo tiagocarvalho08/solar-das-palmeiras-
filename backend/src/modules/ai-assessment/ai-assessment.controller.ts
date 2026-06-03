@@ -197,16 +197,45 @@ export class AiAssessmentController {
     @Get('admin/settings')
     async getSettings() {
         const showMaturityVal = await this.configService.getValue('ai_assessment', 'show_maturity_in_ia');
+        const showJourneysVal = await this.configService.getValue('ai_assessment', 'show_journeys_in_ia');
+        
+        const showKpiInterviews = await this.configService.getValue('ai_assessment', 'show_kpi_interviews');
+        const showKpiAreas = await this.configService.getValue('ai_assessment', 'show_kpi_areas');
+        const showKpiPains = await this.configService.getValue('ai_assessment', 'show_kpi_pains');
+        const showKpiOpportunities = await this.configService.getValue('ai_assessment', 'show_kpi_opportunities');
+        const showKpiQuickWins = await this.configService.getValue('ai_assessment', 'show_kpi_quick_wins');
+        const showKpiRoi = await this.configService.getValue('ai_assessment', 'show_kpi_roi');
+        const showKpiHoursSaved = await this.configService.getValue('ai_assessment', 'show_kpi_hours_saved');
+        const showFinancialNumbers = await this.configService.getValue('ai_assessment', 'show_financial_numbers');
+
         return {
-            showMaturity: showMaturityVal === 'true'
+            showMaturity: showMaturityVal === 'true',
+            showJourneys: showJourneysVal !== 'false',
+            showKpiInterviews: showKpiInterviews !== 'false',
+            showKpiAreas: showKpiAreas !== 'false',
+            showKpiPains: showKpiPains !== 'false',
+            showKpiOpportunities: showKpiOpportunities !== 'false',
+            showKpiQuickWins: showKpiQuickWins !== 'false',
+            showKpiRoi: showKpiRoi !== 'false',
+            showKpiHoursSaved: showKpiHoursSaved !== 'false',
+            showFinancialNumbers: showFinancialNumbers !== 'false',
         };
     }
 
     @RequirePermissions('ai_assessment.executive_admin')
     @Post('admin/settings')
-    async updateSettings(@Body('showMaturity') showMaturity: boolean) {
+    async updateSettings(@Body() settings: any) {
         await this.configService.saveConfig('ai_assessment', [
-            { settingKey: 'show_maturity_in_ia', value: showMaturity ? 'true' : 'false' }
+            { settingKey: 'show_maturity_in_ia', value: settings.showMaturity ? 'true' : 'false' },
+            { settingKey: 'show_journeys_in_ia', value: settings.showJourneys !== undefined ? (settings.showJourneys ? 'true' : 'false') : 'true' },
+            { settingKey: 'show_kpi_interviews', value: settings.showKpiInterviews !== undefined ? (settings.showKpiInterviews ? 'true' : 'false') : 'true' },
+            { settingKey: 'show_kpi_areas', value: settings.showKpiAreas !== undefined ? (settings.showKpiAreas ? 'true' : 'false') : 'true' },
+            { settingKey: 'show_kpi_pains', value: settings.showKpiPains !== undefined ? (settings.showKpiPains ? 'true' : 'false') : 'true' },
+            { settingKey: 'show_kpi_opportunities', value: settings.showKpiOpportunities !== undefined ? (settings.showKpiOpportunities ? 'true' : 'false') : 'true' },
+            { settingKey: 'show_kpi_quick_wins', value: settings.showKpiQuickWins !== undefined ? (settings.showKpiQuickWins ? 'true' : 'false') : 'true' },
+            { settingKey: 'show_kpi_roi', value: settings.showKpiRoi !== undefined ? (settings.showKpiRoi ? 'true' : 'false') : 'true' },
+            { settingKey: 'show_kpi_hours_saved', value: settings.showKpiHoursSaved !== undefined ? (settings.showKpiHoursSaved ? 'true' : 'false') : 'true' },
+            { settingKey: 'show_financial_numbers', value: settings.showFinancialNumbers !== undefined ? (settings.showFinancialNumbers ? 'true' : 'false') : 'true' }
         ], '00000000-0000-0000-0000-000000000000');
         return { success: true };
     }

@@ -181,15 +181,36 @@ export const AiAssessmentDashboard: React.FC = () => {
                     </header>
 
                     {/* KPIs */}
-                    <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4 animate-slide-up" style={{ animationDelay: '0.1s' }}>
-                        <KpiCard label="Entrevistas" value={`${kpis.totalCompletedInterviews}/${kpis.totalStartedInterviews}`} border="border-indigo-500" onClick={() => setAuditModal({ open: true, title: 'Entrevistas Realizadas' })} />
-                        <KpiCard label="Áreas" value={kpis.totalAreas} border="border-slate-600" />
-                        <KpiCard label="Dores" value={kpis.totalPains} border="border-rose-500" onClick={() => setPainsModalOpen(true)} />
-                        <KpiCard label="Oportunidades" value={kpis.totalOpportunities} border="border-emerald-500" onClick={() => setOpportunitiesModalOpen(true)} />
-                        <KpiCard label="Quick Wins" value={kpis.quickWins} border="border-amber-500" />
-                        <KpiCard label="ROI Estimado" value={formatCurrency(kpis.estimatedTotalROI)} border="border-purple-500" suffix="/ano" />
-                        <KpiCard label="Horas Salvas" value={kpis.estimatedHoursSaved} border="border-cyan-500" suffix="h/mês" />
-                    </div>
+                    {(() => {
+                        const activeKpis = [
+                            data.showKpiInterviews !== false && <KpiCard key="interviews" label="Entrevistas" value={`${kpis.totalCompletedInterviews}/${kpis.totalStartedInterviews}`} border="border-indigo-500" onClick={() => setAuditModal({ open: true, title: 'Entrevistas Realizadas' })} />,
+                            data.showKpiAreas !== false && <KpiCard key="areas" label="Áreas" value={kpis.totalAreas} border="border-slate-600" />,
+                            data.showKpiPains !== false && <KpiCard key="pains" label="Dores" value={kpis.totalPains} border="border-rose-500" onClick={() => setPainsModalOpen(true)} />,
+                            data.showKpiOpportunities !== false && <KpiCard key="opportunities" label="Oportunidades" value={kpis.totalOpportunities} border="border-emerald-500" onClick={() => setOpportunitiesModalOpen(true)} />,
+                            data.showKpiQuickWins !== false && <KpiCard key="quickwins" label="Quick Wins" value={kpis.quickWins} border="border-amber-500" />,
+                            data.showKpiRoi !== false && <KpiCard key="roi" label="ROI Estimado" value={formatCurrency(kpis.estimatedTotalROI)} border="border-purple-500" suffix="/ano" />,
+                            data.showKpiHoursSaved !== false && <KpiCard key="hourssaved" label="Horas Salvas" value={kpis.estimatedHoursSaved} border="border-cyan-500" suffix="h/mês" />
+                        ].filter(Boolean);
+                        
+                        if (activeKpis.length === 0) return null;
+
+                        const colMaps: Record<number, string> = {
+                            1: 'lg:grid-cols-1',
+                            2: 'lg:grid-cols-2',
+                            3: 'lg:grid-cols-3',
+                            4: 'lg:grid-cols-4',
+                            5: 'lg:grid-cols-5',
+                            6: 'lg:grid-cols-6',
+                            7: 'lg:grid-cols-7',
+                        };
+                        const colsClass = colMaps[activeKpis.length] || 'lg:grid-cols-7';
+
+                        return (
+                            <div className={`grid grid-cols-2 md:grid-cols-4 ${colsClass} gap-4 animate-slide-up`} style={{ animationDelay: '0.1s' }}>
+                                {activeKpis}
+                            </div>
+                        );
+                    })()}
 
                     <div className="grid grid-cols-12 gap-8">
                         {/* Matrix with Quadrant Labels */}
@@ -288,16 +309,21 @@ export const AiAssessmentDashboard: React.FC = () => {
                             <h3 className="text-xl font-bold font-outfit mb-6 text-white">Mapa de Fricção (Gargalos)</h3>
                             <div className="space-y-4 custom-scrollbar overflow-y-auto max-h-[350px] pr-2">
                                 {friction.map((f, idx) => (
-                                    <div key={idx} className="p-4 bg-slate-900/50 rounded-xl border border-slate-800">
-                                        <div className="flex justify-between items-center mb-3 text-[10px] font-bold uppercase">
-                                            <span className="text-slate-400">{f.sourceArea} ➔ {f.targetArea}</span>
-                                            <span className={f.level === 'CRITICAL' ? 'text-rose-500' : 'text-amber-500'}>{f.level}</span>
+                                    <div key={idx} className="p-5 bg-slate-900 border border-slate-800 rounded-xl shadow-sm hover:border-slate-700 transition-colors">
+                                        <div className="flex justify-between items-center mb-4 text-xs font-bold uppercase tracking-widest">
+                                            <span className="text-slate-200 flex items-center gap-2">
+                                                <i className="fa-solid fa-arrow-right-arrow-left text-slate-500"></i>
+                                                {f.sourceArea} <span className="text-slate-500">➔</span> {f.targetArea}
+                                            </span>
+                                            <span className={`px-2 py-1 rounded-md ${f.level === 'CRITICAL' ? 'bg-rose-500/10 text-rose-400 border border-rose-500/20' : 'bg-amber-500/10 text-amber-400 border border-amber-500/20'}`}>
+                                                {f.level}
+                                            </span>
                                         </div>
-                                        <div className="h-1 w-full bg-slate-800 rounded-full overflow-hidden">
-                                            <div className={`h-full ${f.level === 'CRITICAL' ? 'bg-rose-500' : 'bg-amber-500'}`} style={{ width: `${f.intensity * 10}%` }} />
+                                        <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden mb-4">
+                                            <div className={`h-full rounded-full shadow-[0_0_10px_rgba(0,0,0,0.5)] ${f.level === 'CRITICAL' ? 'bg-rose-500 shadow-rose-500/50' : 'bg-amber-500 shadow-amber-500/50'}`} style={{ width: `${f.intensity * 10}%` }} />
                                         </div>
                                         {f.description && (
-                                            <div className="mt-3 text-[11px] leading-relaxed text-slate-400 bg-white/[0.02] p-3 rounded-lg border-l-2 border-slate-700">
+                                            <div className="mt-2 text-sm leading-relaxed text-slate-300 bg-slate-800/40 p-4 rounded-lg border-l-4 border-slate-700">
                                                 {f.description}
                                             </div>
                                         )}
@@ -307,6 +333,7 @@ export const AiAssessmentDashboard: React.FC = () => {
                         </div>
 
                         {/* Journeys */}
+                        {data.showJourneys !== false && (
                         <div className="glass-card col-span-12 p-8 animate-slide-up" style={{ animationDelay: '0.5s' }}>
                             <h3 className="text-xl font-bold font-outfit mb-8 text-white">Jornadas Operacionais</h3>
                             <div className="space-y-12">
@@ -333,6 +360,7 @@ export const AiAssessmentDashboard: React.FC = () => {
                                 ))}
                             </div>
                         </div>
+                        )}
                     </div>
                 </div>
             </div>
@@ -365,16 +393,19 @@ export const AiAssessmentDashboard: React.FC = () => {
                 isOpen={oppModal.open} 
                 opportunity={oppModal.opportunity} 
                 onClose={() => setOppModal({ ...oppModal, open: false })} 
+                showFinancialNumbers={data.showFinancialNumbers !== false}
             />
             <PainsModal 
                 isOpen={painsModalOpen} 
                 title="Dores & Gargalos Mapeados" 
                 onClose={() => setPainsModalOpen(false)} 
+                showFinancialNumbers={data.showFinancialNumbers !== false}
             />
             <OpportunitiesModal 
                 isOpen={opportunitiesModalOpen} 
                 title="Oportunidades de IA Mapeadas" 
                 onClose={() => setOpportunitiesModalOpen(false)} 
+                showFinancialNumbers={data.showFinancialNumbers !== false}
             />
         </div>
     );

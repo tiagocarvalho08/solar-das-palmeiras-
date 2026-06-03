@@ -5,9 +5,10 @@ interface OpportunityModalProps {
     isOpen: boolean;
     opportunity: any;
     onClose: () => void;
+    showFinancialNumbers?: boolean;
 }
 
-export const OpportunityModal: React.FC<OpportunityModalProps> = ({ isOpen, opportunity, onClose }) => {
+export const OpportunityModal: React.FC<OpportunityModalProps> = ({ isOpen, opportunity, onClose, showFinancialNumbers = true }) => {
     const [isLoading, setIsLoading] = useState(false);
 
     if (!isOpen || !opportunity) return null;
@@ -60,6 +61,7 @@ export const OpportunityModal: React.FC<OpportunityModalProps> = ({ isOpen, oppo
                 </div>
 
                 {/* KPIs GRID */}
+                {showFinancialNumbers && (
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
                     <div className="p-4 bg-slate-900 rounded-2xl border border-slate-800 text-center">
                         <span className="text-[10px] text-slate-500 uppercase block mb-1 font-bold tracking-widest">ROI (12m)</span>
@@ -88,6 +90,7 @@ export const OpportunityModal: React.FC<OpportunityModalProps> = ({ isOpen, oppo
                         </span>
                     </div>
                 </div>
+                )}
 
                 {/* MAIN CONTENT BLOCKS */}
                 {hasDetailedData ? (
@@ -115,9 +118,9 @@ export const OpportunityModal: React.FC<OpportunityModalProps> = ({ isOpen, oppo
                             <div className="p-5 bg-slate-900/50 border border-slate-800 rounded-2xl">
                                 <h5 className="text-slate-200 font-bold mb-3 uppercase text-[10px] tracking-widest border-l-4 border-emerald-500 pl-3">Pré-requisitos Técnicos</h5>
                                 {Array.isArray(details.prerequisites) && details.prerequisites.filter((r: any) => r && (typeof r === 'string' ? r.trim() !== '' : Object.keys(r).length > 0)).length > 0 ? (
-                                    <ul className="text-sm text-slate-400 space-y-2 list-disc pl-4 marker:text-slate-600">
+                                    <ul className="text-sm text-slate-200 space-y-2 list-disc pl-4 marker:text-slate-500">
                                         {details.prerequisites.filter((r: any) => r && (typeof r === 'string' ? r.trim() !== '' : Object.keys(r).length > 0)).map((req: any, idx: number) => (
-                                            <li key={idx}>{typeof req === 'string' ? req : req.description || req.name || JSON.stringify(req)}</li>
+                                            <li key={idx} className="text-slate-200">{typeof req === 'string' ? req : req.description || req.name || JSON.stringify(req)}</li>
                                         ))}
                                     </ul>
                                 ) : <p className="text-sm text-slate-500 italic">Não especificados</p>}
@@ -125,9 +128,9 @@ export const OpportunityModal: React.FC<OpportunityModalProps> = ({ isOpen, oppo
                             <div className="p-5 bg-slate-900/50 border border-slate-800 rounded-2xl">
                                 <h5 className="text-slate-200 font-bold mb-3 uppercase text-[10px] tracking-widest border-l-4 border-rose-500 pl-3">Riscos Mapeados</h5>
                                 {Array.isArray(details.risks) && details.risks.filter((r: any) => r && (typeof r === 'string' ? r.trim() !== '' : Object.keys(r).length > 0)).length > 0 ? (
-                                    <ul className="text-sm text-slate-400 space-y-2 list-disc pl-4 marker:text-slate-600">
+                                    <ul className="text-sm text-slate-200 space-y-2 list-disc pl-4 marker:text-slate-500">
                                         {details.risks.filter((r: any) => r && (typeof r === 'string' ? r.trim() !== '' : Object.keys(r).length > 0)).map((risk: any, idx: number) => (
-                                            <li key={idx}>{typeof risk === 'string' ? risk : risk.description || risk.risk || JSON.stringify(risk)}</li>
+                                            <li key={idx} className="text-slate-200">{typeof risk === 'string' ? risk : risk.description || risk.risk || JSON.stringify(risk)}</li>
                                         ))}
                                     </ul>
                                 ) : <p className="text-sm text-slate-500 italic">Nenhum risco mapeado</p>}
@@ -155,6 +158,14 @@ export const OpportunityModal: React.FC<OpportunityModalProps> = ({ isOpen, oppo
                                 <h5 className="text-slate-200 font-bold mb-3 uppercase text-[10px] tracking-widest border-l-4 border-indigo-500 pl-3">Justificativa da Estimativa</h5>
                                 <p className="text-sm text-slate-400 leading-relaxed italic">
                                     "{details.estimate_justification}"
+                                </p>
+                            </div>
+                        )}
+                        {details.annual_financial_gain_brl_note && (
+                            <div className="p-5 bg-slate-900/50 border border-slate-800 rounded-2xl">
+                                <h5 className="text-slate-200 font-bold mb-3 uppercase text-[10px] tracking-widest border-l-4 border-emerald-500 pl-3">Nota de Ganhos Financeiros</h5>
+                                <p className="text-sm text-slate-400 leading-relaxed italic">
+                                    "{details.annual_financial_gain_brl_note}"
                                 </p>
                             </div>
                         )}

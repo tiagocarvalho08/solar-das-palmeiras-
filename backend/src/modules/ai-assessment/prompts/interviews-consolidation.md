@@ -23,9 +23,17 @@ Custo horário de referência para cálculos de ROI: R$ 80/hora
 
 Antes de gerar o JSON, execute estes passos internamente:
 
-1. AGRUPE dores com a mesma causa raiz entre entrevistados — uma dor citada por 3 pessoas pesa mais do que citada por 1. Some os lost_time_hours_month apenas uma vez por causa raiz única (evite dupla contagem do mesmo problema operacional)
+1. AGRUPE dores usando o campo canonical_pain_id gerado no Prompt 1 — todas as dores com o mesmo canonical_pain_id representam o mesmo problema operacional visto por ângulos diferentes. Para cada grupo:
+   a. Use o lost_time_hours_month da entrevista com maior ai_confidence como valor base
+   b. Some apenas valores de áreas diferentes que representem custos realmente distintos (ex: 176h da Contábil + 48h da Legalização são somáveis se forem processos diferentes com a mesma causa raiz)
+   c. NUNCA some os valores de dois entrevistados da mesma área para a mesma causa raiz — isso é dupla contagem
+   d. Documente em consolidated_root_cause quais entrevistas confirmaram a mesma causa
 
-2. MESCLE oportunidades que endereçam o mesmo problema entre entrevistas — calcule médias ponderadas de estimated_impact, execution_complexity e viability usando ai_confidence como peso
+2. MESCLE oportunidades que endereçam o mesmo canonical_pain_id entre entrevistas — duas oportunidades são a mesma se tiverem o mesmo ai_type E endereçarem o mesmo canonical_pain_id. Para cada mescla:
+   a. impact_score = média ponderada por ai_confidence dos estimated_impact individuais
+   b. complexity_score = média ponderada por ai_confidence dos execution_complexity individuais
+   c. monthly_hours_saving = use o maior valor entre as entrevistas (não some — seria dupla contagem)
+   d. annual_financial_gain_brl = inclua APENAS ganhos que não são horas (multas evitadas, churn reduzido, receita protegida) — horas já estão capturadas em monthly_hours_saving
 
 3. DETECTE gaps hierárquicos — onde os scores de maturidade do C-level diferem significativamente (mais de 2 pontos) dos scores operacionais na mesma dimensão
 
@@ -88,6 +96,7 @@ Gere apenas JSON válido — sem markdown, sem texto fora do JSON.
   "consolidated_pains": [
     {
       "id": "string (P01, P02...)",
+      "canonical_pain_id": "string (mesmo valor do campo canonical_pain_id das entrevistas de origem)",
       "title": "string",
       "description": "string",
       "category": "string (do schema original)",

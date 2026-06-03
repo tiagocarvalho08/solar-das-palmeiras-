@@ -5,9 +5,10 @@ interface OpportunitiesModalProps {
     isOpen: boolean;
     title: string;
     onClose: () => void;
+    showFinancialNumbers?: boolean;
 }
 
-export const OpportunitiesModal: React.FC<OpportunitiesModalProps> = ({ isOpen, title, onClose }) => {
+export const OpportunitiesModal: React.FC<OpportunitiesModalProps> = ({ isOpen, title, onClose, showFinancialNumbers = true }) => {
     const [search, setSearch] = useState('');
     const [page, setPage] = useState(1);
     const [data, setData] = useState<{ items: any[], total: number, pages: number }>({ items: [], total: 0, pages: 0 });
@@ -199,7 +200,7 @@ export const OpportunitiesModal: React.FC<OpportunitiesModalProps> = ({ isOpen, 
                                                     ></div>
                                                 </div>
                                             </div>
-                                            {item.monthlyHoursSaving > 0 && (
+                                            {showFinancialNumbers && item.monthlyHoursSaving > 0 && (
                                                 <span className="text-[10px] font-bold text-emerald-400 flex items-center gap-1">
                                                     <i className="fa-solid fa-bolt text-[9px]"></i>
                                                     +{item.monthlyHoursSaving}h/mês
@@ -271,6 +272,7 @@ export const OpportunitiesModal: React.FC<OpportunitiesModalProps> = ({ isOpen, 
                                 </div>
 
                                 {/* ROI Glowing Panels (Split Cards) */}
+                                {showFinancialNumbers && (
                                 <div className="grid grid-cols-2 gap-4">
                                     {/* Monthly hours saved */}
                                     {selectedOpportunity.monthlyHoursSaving > 0 ? (
@@ -302,6 +304,7 @@ export const OpportunitiesModal: React.FC<OpportunitiesModalProps> = ({ isOpen, 
                                         </div>
                                     )}
                                 </div>
+                                )}
 
                                 {/* Matrix Scoring */}
                                 <div className="p-4 bg-slate-950/20 rounded-xl border border-slate-800/40 space-y-3">
@@ -332,6 +335,7 @@ export const OpportunitiesModal: React.FC<OpportunitiesModalProps> = ({ isOpen, 
                                 </div>
 
                                 {/* Confidence Score Pillbox */}
+                                {showFinancialNumbers && (
                                 <div className="p-4 bg-slate-950/30 rounded-xl border border-slate-800/40 flex justify-between items-center">
                                     <span className="text-[10px] text-slate-500 font-bold uppercase tracking-widest flex items-center gap-1.5">
                                         <i className="fa-solid fa-robot text-slate-400 text-xs"></i>
@@ -341,6 +345,7 @@ export const OpportunitiesModal: React.FC<OpportunitiesModalProps> = ({ isOpen, 
                                         {Math.round(selectedOpportunity.aiConfidence * 100)}% de viabilidade
                                     </span>
                                 </div>
+                                )}
                             </div>
                         ) : (
                             <div className="flex-grow flex flex-col items-center justify-center text-slate-500 py-12 px-6">

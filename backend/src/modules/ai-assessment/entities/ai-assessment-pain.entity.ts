@@ -37,4 +37,10 @@ export class AiAssessmentPain extends BaseEntity {
 
     @Column({ default: false })
     involves_other_areas: boolean;
+
+    @Column({ nullable: true })
+    canonical_pain_id: string;
+
+    @Column({ type: 'text', nullable: true })
+    evidence_quote: string;
 }

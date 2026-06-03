@@ -128,6 +128,69 @@ export class AiAssessmentModule implements OnModuleInit {
                     descriptionI18nKey: 'ai_assessment:config.show_maturity_in_ia_desc',
                     defaultValue: 'false',
                     scope: 'GLOBAL'
+                },
+                {
+                    key: 'show_journeys_in_ia',
+                    type: 'boolean',
+                    labelI18nKey: 'Exibir Jornadas Operacionais',
+                    defaultValue: 'true',
+                    scope: 'GLOBAL'
+                },
+                {
+                    key: 'show_kpi_interviews',
+                    type: 'boolean',
+                    labelI18nKey: 'Exibir KPI Entrevistas',
+                    defaultValue: 'true',
+                    scope: 'GLOBAL'
+                },
+                {
+                    key: 'show_kpi_areas',
+                    type: 'boolean',
+                    labelI18nKey: 'Exibir KPI Áreas',
+                    defaultValue: 'true',
+                    scope: 'GLOBAL'
+                },
+                {
+                    key: 'show_kpi_pains',
+                    type: 'boolean',
+                    labelI18nKey: 'Exibir KPI Dores',
+                    defaultValue: 'true',
+                    scope: 'GLOBAL'
+                },
+                {
+                    key: 'show_kpi_opportunities',
+                    type: 'boolean',
+                    labelI18nKey: 'Exibir KPI Oportunidades',
+                    defaultValue: 'true',
+                    scope: 'GLOBAL'
+                },
+                {
+                    key: 'show_kpi_quick_wins',
+                    type: 'boolean',
+                    labelI18nKey: 'Exibir KPI Quick Wins',
+                    defaultValue: 'true',
+                    scope: 'GLOBAL'
+                },
+                {
+                    key: 'show_kpi_roi',
+                    type: 'boolean',
+                    labelI18nKey: 'Exibir KPI ROI Estimado',
+                    defaultValue: 'true',
+                    scope: 'GLOBAL'
+                },
+                {
+                    key: 'show_kpi_hours_saved',
+                    type: 'boolean',
+                    labelI18nKey: 'Exibir KPI Horas Salvas',
+                    defaultValue: 'true',
+                    scope: 'GLOBAL'
+                },
+                {
+                    key: 'show_financial_numbers',
+                    type: 'boolean',
+                    labelI18nKey: 'Exibir Dados Financeiros e Métricas',
+                    defaultValue: 'true',
+                    scope: 'GLOBAL'
                 }
             ]
         });

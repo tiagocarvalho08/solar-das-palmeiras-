@@ -113,7 +113,8 @@ export class AiAssessmentOpportunityService {
                 estimate_technical_complexity: parsedData.estimate?.technical_complexity,
                 estimate_justification: parsedData.estimate?.estimate_justification,
                 stage_gate: parsedData.stage_gate,
-                next_steps: parsedData.next_steps
+                next_steps: parsedData.next_steps,
+                annual_financial_gain_brl_note: parsedData.estimate?.return?.annual_financial_gain_brl_note
             });
 
             const savedDetail = await this.detailRepository.save(detail);
