@@ -21,6 +21,7 @@ export interface OpportunityMatrixItemDto {
   complexity: number;
   impact: 'HIGH' | 'MEDIUM' | 'LOW';
   quadrant: string;
+  isConsolidated?: boolean;
 }
 
 export interface AreaFrictionDto {
@@ -55,4 +56,13 @@ export interface DashboardDataDto {
     steps: OperationalJourneyStepDto[];
   }[];
   showMaturity?: boolean;
+  showJourneys?: boolean;
+  showKpiInterviews?: boolean;
+  showKpiAreas?: boolean;
+  showKpiPains?: boolean;
+  showKpiOpportunities?: boolean;
+  showKpiQuickWins?: boolean;
+  showKpiRoi?: boolean;
+  showKpiHoursSaved?: boolean;
+  showFinancialNumbers?: boolean;
 }

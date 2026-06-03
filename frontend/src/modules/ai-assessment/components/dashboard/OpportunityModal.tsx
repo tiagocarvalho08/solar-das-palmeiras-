@@ -180,13 +180,21 @@ export const OpportunityModal: React.FC<OpportunityModalProps> = ({ isOpen, oppo
                         ) : (
                             <>
                                 <i className="fa-solid fa-robot text-4xl text-slate-600 mb-4"></i>
-                                <p className="text-slate-400 text-sm mb-6">O detalhamento aprofundado via IA ainda não foi gerado para esta oportunidade consolidada.</p>
-                                <button 
-                                    onClick={handleGenerateDetail}
-                                    className="px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl transition-all shadow-[0_0_15px_rgba(79,70,229,0.3)] text-xs uppercase tracking-widest"
-                                >
-                                    GERAR DETALHAMENTO COM IA
-                                </button>
+                                {opportunity.isConsolidated === false ? (
+                                    <p className="text-slate-400 text-sm mb-6">
+                                        Esta é uma oportunidade primária e ainda não foi consolidada. O detalhamento automático via IA só está disponível para oportunidades aglutinadas e consolidadas no dashboard executivo.
+                                    </p>
+                                ) : (
+                                    <>
+                                        <p className="text-slate-400 text-sm mb-6">O detalhamento aprofundado via IA ainda não foi gerado para esta oportunidade consolidada.</p>
+                                        <button 
+                                            onClick={handleGenerateDetail}
+                                            className="px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl transition-all shadow-[0_0_15px_rgba(79,70,229,0.3)] text-xs uppercase tracking-widest"
+                                        >
+                                            GERAR DETALHAMENTO COM IA
+                                        </button>
+                                    </>
+                                )}
                             </>
                         )}
                     </div>

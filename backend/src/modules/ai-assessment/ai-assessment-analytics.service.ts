@@ -389,7 +389,8 @@ export class AiAssessmentAnalyticsService {
                         estimate_justification: detail.estimate_justification,
                         stage_gate: detail.stage_gate,
                         next_steps: detail.next_steps
-                    } : undefined
+                    } : undefined,
+                    isConsolidated: true
                 };
             });
         }
@@ -410,6 +411,7 @@ export class AiAssessmentAnalyticsService {
                 complexity: o.execution_complexity,
                 impact: o.priority === 'alta' ? 'HIGH' : o.priority === 'media' ? 'MEDIUM' : 'LOW',
                 quadrant,
+                isConsolidated: false
             };
         });
     }
