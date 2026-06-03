@@ -65,7 +65,7 @@ export const AiAssessmentAdmin: React.FC = () => {
         }
     };
 
-    const handleOpenConfirm = (action: 'clear' | 'reprocess' | 'consolidate') => {
+    const handleOpenConfirm = (action: 'clear' | 'reprocess' | 'consolidate' | 'hardReset') => {
         setConfirmModalAction(action);
         setIsConfirmModalOpen(true);
     };
@@ -103,6 +103,17 @@ export const AiAssessmentAdmin: React.FC = () => {
                 console.error(error);
                 toast.dismiss('consolidate-toast');
                 toast.error('Erro ao consolidar relatórios.');
+            }
+        } else if (confirmModalAction === 'hardReset') {
+            try {
+                toast.info('Apagando todos os dados, entrevistas e conversas de forma definitiva...', { autoClose: false, toastId: 'hardreset-toast' });
+                const response = await aiAssessmentApi.hardReset();
+                toast.dismiss('hardreset-toast');
+                toast.success(response.message || 'Hard Reset concluído com sucesso.');
+            } catch (error) {
+                console.error(error);
+                toast.dismiss('hardreset-toast');
+                toast.error('Erro ao realizar o Hard Reset.');
             }
         }
     };
@@ -390,6 +401,13 @@ export const AiAssessmentAdmin: React.FC = () => {
                                 </button>
 
                                 <button 
+                                    onClick={() => handleOpenConfirm('hardReset')}
+                                    className="w-full px-6 py-3 bg-red-800/20 hover:bg-red-800/40 text-red-400 border border-red-800/50 font-bold rounded-xl transition-all flex items-center justify-center gap-2 uppercase tracking-wide text-sm shadow-lg shadow-red-900/20"
+                                >
+                                    <i className="fa-solid fa-skull-crossbones"></i> Apagar Tudo!
+                                </button>
+
+                                <button 
                                     onClick={() => handleOpenConfirm('consolidate')}
                                     className="w-full px-6 py-3 bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-500 border border-emerald-500/30 font-bold rounded-xl transition-all flex items-center justify-center gap-2 uppercase tracking-wide text-sm shadow-lg shadow-emerald-500/20"
                                 >
@@ -404,13 +422,15 @@ export const AiAssessmentAdmin: React.FC = () => {
 
             <TimerConfirmModal
                 isOpen={isConfirmModalOpen}
-                title={confirmModalAction === 'clear' ? 'Apagar Todos os Resumos?' : confirmModalAction === 'reprocess' ? 'Reprocessar Entrevistas?' : 'Gerar Relatório Consolidado?'}
+                title={confirmModalAction === 'clear' ? 'Apagar Todos os Resumos?' : confirmModalAction === 'reprocess' ? 'Reprocessar Entrevistas?' : confirmModalAction === 'hardReset' ? 'Hard Reset Definitivo?' : 'Gerar Relatório Consolidado?'}
                 description={confirmModalAction === 'clear' 
                     ? 'Você está prestes a apagar todos os dados estruturados extraídos pela IA, mantendo apenas os históricos brutos de chat. Esta ação afeta todos os relatórios.'
                     : confirmModalAction === 'reprocess' 
                     ? 'Você enviará todas as entrevistas para a IA novamente. Esta ação consome tokens e pode demorar vários minutos.'
+                    : confirmModalAction === 'hardReset'
+                    ? 'AVISO DE EMERGÊNCIA: Você está prestes a apagar ABSOLUTAMENTE TUDO. Isso inclui todos os chats, entrevistas, participantes, e-mails, consolidados e relatórios. O sistema voltará ao estado virgem inicial. NÃO HÁ VOLTA!'
                     : 'A IA irá cruzar e aglutinar todas as dores e oportunidades das entrevistas ativas, gerando o Relatório Consolidado final.'}
-                actionType={confirmModalAction === 'clear' ? 'danger' : confirmModalAction === 'reprocess' ? 'warning' : undefined}
+                actionType={confirmModalAction === 'clear' || confirmModalAction === 'hardReset' ? 'danger' : confirmModalAction === 'reprocess' ? 'warning' : undefined}
                 seconds={confirmModalAction === 'consolidate' ? 5 : 10}
                 onConfirm={handleConfirmAction}
                 onCancel={() => setIsConfirmModalOpen(false)}

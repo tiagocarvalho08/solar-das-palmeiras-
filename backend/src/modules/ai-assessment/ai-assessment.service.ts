@@ -508,6 +508,39 @@ export class AiAssessmentService {
         return { success: true, message: `Dados de ${interviews.length} entrevistas foram limpos.` };
     }
 
+    async hardResetEverything() {
+        this.logger.log(`APAGANDO TUDO: Reset completo do AI Assessment.`);
+        
+        // Tabelas de detalhamento e consolidados
+        await this.dataSource.query('DELETE FROM ai_assessment_opportunity_details');
+        await this.dataSource.query('DELETE FROM ai_assessment_consolidated_opportunities');
+        await this.dataSource.query('DELETE FROM ai_assessment_consolidated_pains');
+        await this.dataSource.query('DELETE FROM ai_assessment_consolidated_reports');
+        
+        // Tabelas de analise e insights
+        await this.dataSource.query('DELETE FROM ai_assessment_processes');
+        await this.dataSource.query('DELETE FROM ai_assessment_pains');
+        await this.dataSource.query('DELETE FROM ai_assessment_area_frictions');
+        await this.dataSource.query('DELETE FROM ai_assessment_systems');
+        await this.dataSource.query('DELETE FROM ai_assessment_activities');
+        await this.dataSource.query('DELETE FROM ai_assessment_ai_opportunities');
+        await this.dataSource.query('DELETE FROM ai_assessment_maturities');
+        await this.dataSource.query('DELETE FROM ai_assessment_insights');
+        
+        // Tabelas core: mensagens, entrevistas e participantes
+        await this.dataSource.query('DELETE FROM ai_assessment_messages');
+        await this.dataSource.query('DELETE FROM ai_assessment_interviews');
+        await this.dataSource.query('DELETE FROM ai_assessment_participants');
+        
+        await this.auditService.registerEvent({
+            operation: 'HARD_RESET_AI_ASSESSMENT',
+            moduleName: 'ai-assessment',
+            detail: { action: 'Todos os dados e chats apagados' }
+        });
+
+        return { success: true, message: 'Todos os dados, chats e entrevistas foram apagados com sucesso.' };
+    }
+
     async reprocessAllInterviews() {
         this.logger.log(`Iniciando reprocessamento em lote das entrevistas...`);
         const interviews = await this.interviewRepository.find();

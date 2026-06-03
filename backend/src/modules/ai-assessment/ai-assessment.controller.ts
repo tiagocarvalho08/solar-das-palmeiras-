@@ -137,6 +137,12 @@ export class AiAssessmentController {
     }
 
     @RequirePermissions('ai_assessment.executive_admin')
+    @Post('admin/hard-reset')
+    async hardReset() {
+        return this.aiAssessmentService.hardResetEverything();
+    }
+
+    @RequirePermissions('ai_assessment.executive_admin')
     @Post('admin/reprocess-all')
     async reprocessAll() {
         return this.aiAssessmentService.reprocessAllInterviews();

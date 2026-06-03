@@ -65,6 +65,10 @@ export const aiAssessmentApi = {
         const response = await apiClient.post('/ai-assessment/admin/clear-all-data');
         return response.data;
     },
+    hardReset: async () => {
+        const response = await apiClient.post('/ai-assessment/admin/hard-reset');
+        return response.data;
+    },
     reprocessAllInterviews: async () => {
         const response = await apiClient.post('/ai-assessment/admin/reprocess-all');
         return response.data;
