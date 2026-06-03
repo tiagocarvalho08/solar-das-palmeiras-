@@ -520,7 +520,7 @@ export class AiAssessmentService {
         // Tabelas de analise e insights
         await this.dataSource.query('DELETE FROM ai_assessment_processes');
         await this.dataSource.query('DELETE FROM ai_assessment_pains');
-        await this.dataSource.query('DELETE FROM ai_assessment_area_frictions');
+        await this.dataSource.query('DELETE FROM ai_assessment_frictions');
         await this.dataSource.query('DELETE FROM ai_assessment_systems');
         await this.dataSource.query('DELETE FROM ai_assessment_activities');
         await this.dataSource.query('DELETE FROM ai_assessment_ai_opportunities');
