@@ -12,10 +12,13 @@ export class EmailLog {
     subject: string;
 
     @Column()
-    status: string; // 'PENDING', 'SENT', 'ERROR'
+    status: string; // 'PENDING', 'SENT', 'ERROR', 'WAITING', 'DELIVERED', 'BOUNCED', 'COMPLAINED'
 
     @Column({ nullable: true })
     provider: string;
+
+    @Column({ name: 'provider_email_id', nullable: true })
+    providerEmailId: string;
 
     @Column({ type: 'text', nullable: true, name: 'error_message' })
     errorMessage: string;
@@ -28,6 +31,9 @@ export class EmailLog {
 
     @CreateDateColumn({ name: 'created_at' })
     createdAt: Date;
+
+    @Column({ name: 'updated_at', type: 'timestamp', default: () => 'CURRENT_TIMESTAMP', onUpdate: 'CURRENT_TIMESTAMP' })
+    updatedAt: Date;
 
     @Column({ name: 'sent_at', nullable: true })
     sentAt: Date;

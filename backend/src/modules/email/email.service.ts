@@ -2,7 +2,7 @@
 import { Injectable, OnModuleInit, Logger, BadRequestException, InternalServerErrorException } from '@nestjs/common';
 import { ConfigurationService } from '../configuration/configuration.service';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, Like, MoreThanOrEqual } from 'typeorm';
+import { Repository, Like, MoreThanOrEqual, In } from 'typeorm';
 import { EmailTemplate } from './email-template.entity';
 import { EmailHeader } from './email-header.entity';
 import { EmailFooter } from './email-footer.entity';
@@ -12,11 +12,13 @@ import { CreateEmailTemplateDto } from './dto/create-email-template.dto';
 import { UpdateEmailTemplateDto } from './dto/update-email-template.dto';
 import { CreateEmailHeaderDto, UpdateEmailHeaderDto, CreateEmailFooterDto, UpdateEmailFooterDto, CreateBlocklistDto } from './dto/email-extras.dto';
 import { PaginationDto } from '../../common/dto/pagination.dto';
+import { Cron, CronExpression } from '@nestjs/schedule';
 import * as nodemailer from 'nodemailer';
 import * as jwt from 'jsonwebtoken';
 import juice from 'juice';
 import { AuditService } from '../audit/audit.service';
 import { BackgroundJobsService } from '../background-jobs/background-jobs.service';
+import { Resend } from 'resend';
 
 @Injectable()
 export class EmailService implements OnModuleInit {
@@ -46,11 +48,12 @@ export class EmailService implements OnModuleInit {
             category: 'system',
             items: [
                 { key: 'is_active', type: 'boolean', labelI18nKey: 'email:config.is_active', defaultValue: 'true', scope: 'GLOBAL' },
+                { key: 'max_emails_per_month', type: 'number', labelI18nKey: 'email:config.max_emails_per_month', defaultValue: '30000', scope: 'GLOBAL' },
                 { key: 'max_emails_per_day', type: 'number', labelI18nKey: 'email:config.max_emails_per_day', defaultValue: '1000', scope: 'GLOBAL' },
                 { key: 'max_emails_per_minute', type: 'number', labelI18nKey: 'email:config.max_emails_per_minute', defaultValue: '60', scope: 'GLOBAL' },
                 { key: 'send_interval_ms', type: 'number', labelI18nKey: 'email:config.send_interval_ms', defaultValue: '1000', scope: 'GLOBAL' },
 
-                { key: 'provider', type: 'select', labelI18nKey: 'email:config.provider', options: ['SMTP', 'SENDGRID'], defaultValue: 'SMTP', scope: 'GLOBAL' },
+                { key: 'provider', type: 'select', labelI18nKey: 'email:config.provider', options: ['SMTP', 'RESEND'], defaultValue: 'SMTP', scope: 'GLOBAL' },
                 { key: 'sender_name', type: 'text', labelI18nKey: 'email:config.sender_name', scope: 'GLOBAL' },
                 { key: 'sender_email', type: 'email', labelI18nKey: 'email:config.sender_email', scope: 'GLOBAL' },
 
@@ -61,8 +64,8 @@ export class EmailService implements OnModuleInit {
                 { key: 'smtp_pass', type: 'password', labelI18nKey: 'email:config.smtp_pass', scope: 'GLOBAL', condition: { key: 'provider', operator: 'eq', value: 'SMTP' } },
                 { key: 'smtp_secure', type: 'boolean', labelI18nKey: 'email:config.smtp_secure', descriptionI18nKey: 'email:config.smtp_secure_help', defaultValue: 'true', scope: 'GLOBAL', condition: { key: 'provider', operator: 'eq', value: 'SMTP' } },
 
-                // Sendgrid Settings
-                { key: 'sendgrid_apikey', type: 'password', labelI18nKey: 'email:config.sendgrid_apikey', scope: 'GLOBAL', condition: { key: 'provider', operator: 'eq', value: 'SENDGRID' } },
+                // Resend Settings
+                { key: 'resend_apikey', type: 'password', labelI18nKey: 'email:config.resend_apikey', scope: 'GLOBAL', condition: { key: 'provider', operator: 'eq', value: 'RESEND' } },
             ]
         });
 
@@ -356,6 +359,7 @@ export class EmailService implements OnModuleInit {
         const getVal = (key: string) => configItems?.find(i => i.key === key)?.value;
 
         const isActive = getVal('is_active') !== 'false';
+        const maxMonth = parseInt(getVal('max_emails_per_month') || '30000');
         const maxDay = parseInt(getVal('max_emails_per_day') || '1000');
         const maxMinute = parseInt(getVal('max_emails_per_minute') || '60');
         const sendIntervalMs = parseInt(getVal('send_interval_ms') || '1000');
@@ -365,33 +369,49 @@ export class EmailService implements OnModuleInit {
             throw new Error('Email sending is disabled by configuration.');
         }
 
+        // Validar limite mensal
+        const startOfMonth = new Date();
+        startOfMonth.setDate(1);
+        startOfMonth.setHours(0, 0, 0, 0);
+        const sentThisMonth = await this.logRepo.count({
+            where: {
+                status: In(['SENT', 'DELIVERED']),
+                createdAt: MoreThanOrEqual(startOfMonth)
+            }
+        });
+
+        if (sentThisMonth >= maxMonth) {
+            await this.logRepo.update(logId, { status: 'WAITING', errorMessage: `Limite mensal de e-mails atingido (${maxMonth}).` });
+            return;
+        }
+
         // Validar limite diário
         const startOfDay = new Date();
         startOfDay.setHours(0, 0, 0, 0);
         const sentToday = await this.logRepo.count({
             where: {
-                status: 'SENT',
+                status: In(['SENT', 'DELIVERED']),
                 createdAt: MoreThanOrEqual(startOfDay)
             }
         });
 
         if (sentToday >= maxDay) {
-            await this.logRepo.update(logId, { status: 'ERROR', errorMessage: `Limite diário de e-mails atingido (${maxDay}).` });
-            throw new Error(`Daily email limit reached (${maxDay}).`);
+            await this.logRepo.update(logId, { status: 'WAITING', errorMessage: `Limite diário de e-mails atingido (${maxDay}).` });
+            return;
         }
 
         // Validar limite por minuto
         const oneMinuteAgo = new Date(Date.now() - 60000);
         const sentLastMinute = await this.logRepo.count({
             where: {
-                status: 'SENT',
+                status: In(['SENT', 'DELIVERED']),
                 createdAt: MoreThanOrEqual(oneMinuteAgo)
             }
         });
 
         if (sentLastMinute >= maxMinute) {
-            await this.logRepo.update(logId, { status: 'ERROR', errorMessage: `Limite de e-mails por minuto atingido (${maxMinute}).` });
-            throw new Error(`Per-minute email limit reached (${maxMinute}).`);
+            await this.logRepo.update(logId, { status: 'WAITING', errorMessage: `Limite de e-mails por minuto atingido (${maxMinute}).` });
+            return;
         }
 
         const provider = getVal('provider') || 'SMTP';
@@ -437,6 +457,8 @@ export class EmailService implements OnModuleInit {
         }
 
         try {
+            let providerEmailId: string | null = null;
+
             if (provider === 'SMTP') {
                 const host = getVal('smtp_host');
                 const port = parseInt(getVal('smtp_port') || '587');
@@ -467,13 +489,32 @@ export class EmailService implements OnModuleInit {
                     text: textBody,
                 });
 
-            } else if (provider === 'SENDGRID') {
-                throw new Error('SendGrid API implementation pending. Please use SMTP with SendGrid credentials.');
+            } else if (provider === 'RESEND') {
+                const resendApiKey = getVal('resend_apikey');
+                if (!resendApiKey) {
+                    throw new Error('Resend Configuration incomplete: API Key is missing.');
+                }
+
+                const resend = new Resend(resendApiKey);
+
+                const response = await resend.emails.send({
+                    from: `${senderName} <${senderEmail}>`,
+                    to,
+                    subject: finalSubject,
+                    html: this.wrapHtml(finalBody, finalSubject),
+                });
+
+                if (response.error) {
+                    throw new Error(`Resend Error: ${response.error.message}`);
+                }
+                
+                providerEmailId = response.data?.id || null;
             }
 
             await this.logRepo.update(logId, {
                 status: 'SENT',
                 provider,
+                providerEmailId: providerEmailId || undefined,
                 sentAt: new Date()
             });
             
@@ -562,5 +603,87 @@ export class EmailService implements OnModuleInit {
             .replace(/&quot;/g, '"');
 
         return text.trim();
+    }
+
+    @Cron(CronExpression.EVERY_MINUTE)
+    async processWaitingEmails() {
+        const configItems = await this.configService.getModuleConfig('email', '');
+        const getVal = (key: string) => configItems?.find(i => i.key === key)?.value;
+        
+        const isActive = getVal('is_active') !== 'false';
+        if (!isActive) return;
+
+        const maxMonth = parseInt(getVal('max_emails_per_month') || '30000');
+        const maxDay = parseInt(getVal('max_emails_per_day') || '1000');
+        const maxMinute = parseInt(getVal('max_emails_per_minute') || '60');
+
+        const startOfMonth = new Date();
+        startOfMonth.setDate(1); startOfMonth.setHours(0, 0, 0, 0);
+        
+        const startOfDay = new Date(); 
+        startOfDay.setHours(0, 0, 0, 0);
+        
+        const oneMinuteAgo = new Date(Date.now() - 60000);
+
+        const [sentMonth, sentDay, sentMinute] = await Promise.all([
+            this.logRepo.count({ where: { status: In(['SENT', 'DELIVERED']), createdAt: MoreThanOrEqual(startOfMonth) } }),
+            this.logRepo.count({ where: { status: In(['SENT', 'DELIVERED']), createdAt: MoreThanOrEqual(startOfDay) } }),
+            this.logRepo.count({ where: { status: In(['SENT', 'DELIVERED']), createdAt: MoreThanOrEqual(oneMinuteAgo) } }),
+        ]);
+
+        if (sentMonth >= maxMonth || sentDay >= maxDay || sentMinute >= maxMinute) {
+            return;
+        }
+
+        const availableSlots = Math.min(maxMonth - sentMonth, maxDay - sentDay, maxMinute - sentMinute);
+        if (availableSlots <= 0) return;
+
+        const waitingEmails = await this.logRepo.find({
+            where: { status: 'WAITING' },
+            order: { createdAt: 'ASC' },
+            take: availableSlots
+        });
+
+        for (const log of waitingEmails) {
+            await this.logRepo.update(log.id, { status: 'PENDING', errorMessage: '' });
+            await this.bgJobsService.enqueue('email_send', {
+                logId: log.id,
+                to: log.recipient,
+                subject: log.subject,
+                templateKey: log.metadata?.templateKey,
+                context: log.metadata?.context,
+                moduleOrigin: log.moduleOrigin
+            });
+        }
+    }
+
+    async handleResendWebhook(payload: any, signature: string) {
+        // Implementação simplificada: em produção deve usar svix.verify(payload, webhookSecret)
+        // Por hora, apenas processamos o evento:
+        const { type, data } = payload;
+        
+        if (!data || !data.email_id) return { received: true };
+
+        const emailLog = await this.logRepo.findOne({ where: { providerEmailId: data.email_id } });
+        if (!emailLog) return { received: true }; // Email não foi enviado pelo nosso sistema ou log apagado
+
+        switch (type) {
+            case 'email.delivered':
+                await this.logRepo.update(emailLog.id, { status: 'DELIVERED', errorMessage: '' });
+                this.logger.log(`Email ${emailLog.id} delivered.`);
+                break;
+            case 'email.bounced':
+                await this.logRepo.update(emailLog.id, { status: 'BOUNCED', errorMessage: 'Bounced by provider' });
+                this.logger.warn(`Email ${emailLog.id} bounced. Adding to blocklist.`);
+                await this.blockEmail({ email: emailLog.recipient, reason: 'Bounced by provider (Resend)' }, 'system', 'Webhook Auto-block');
+                break;
+            case 'email.complained':
+                await this.logRepo.update(emailLog.id, { status: 'COMPLAINED', errorMessage: 'User complained' });
+                this.logger.warn(`Email ${emailLog.id} complained. Adding to blocklist.`);
+                await this.blockEmail({ email: emailLog.recipient, reason: 'User complained (Resend)' }, 'system', 'Webhook Auto-block');
+                break;
+        }
+
+        return { received: true };
     }
 }

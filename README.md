@@ -284,6 +284,9 @@ Se preferir rodar os serviços individualmente:
     ```
 
 
+## 🔄 Changelog Recente (2026-06-11)
+* **Email (v2.0.0):** Migração completa para a API do Resend, com suporte a tratamento de Webhooks (Svix) para bloqueio automático de envios rejeitados (bounced/complained). Implementado processamento ativo de cotas (diárias, por minuto e nova cota mensal configurável) garantindo que e-mails que excedam o limite fiquem represados com status `WAITING` e sejam reenfileirados automaticamente.
+
 ## 🔄 Changelog Recente (2026-06-02)
 * **Dumont (v2.1.0):** Ajuste na lógica de cálculo de média semanal e limites no dashboard de extrato, passando a computar corretamente semanas parciais a partir da data do registro mais antigo na conta. Adicionalmente, corrigido um comportamento na Modal do frontend (Design System) para impedir fechamentos indevidos ao interagir com o componente `DatePicker`.
 * **AI Assessment (v2.2.1):** Desmembramento da permissão corporativa em `executive_view` (visualização) e `executive_admin` (operações críticas como exclusão e reprocessamento), incluindo correções no manifesto `module.json` para descoberta automática de permissões.

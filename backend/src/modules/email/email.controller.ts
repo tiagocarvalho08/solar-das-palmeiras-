@@ -146,4 +146,14 @@ export class EmailController {
         await this.emailService.sendEmail(email, 'Unsubscribe Request', '', { body: 'Click here to unsubscribe: {{unsubscribe_url}}' });
         return { message: 'If the email exists, an unsubscribe link has been sent.' };
     }
+
+    @Post('webhooks/resend')
+    @ApiOperation({ summary: 'Resend Webhook' })
+    async handleResendWebhook(@Request() req: any, @Body() body: any) {
+        const signature = req.headers['svix-signature'];
+        if (!signature) {
+            throw new BadRequestException('Missing svix signature');
+        }
+        return this.emailService.handleResendWebhook(body, signature);
+    }
 }

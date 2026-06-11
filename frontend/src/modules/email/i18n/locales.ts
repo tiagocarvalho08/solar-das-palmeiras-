@@ -8,6 +8,7 @@ export const emailLocales = {
 
         'config.title': 'Configurações de E-mail',
         'config.is_active': 'Envio de E-mails Ativo',
+        'config.max_emails_per_month': 'Qtd Máxima de E-mails por Mês',
         'config.max_emails_per_day': 'Qtd Máxima de E-mails por Dia',
         'config.max_emails_per_minute': 'Qtd Máxima de E-mails por Minuto',
         'config.send_interval_ms': 'Tempo de Envio entre cada E-mail (em ms)',
@@ -20,7 +21,7 @@ export const emailLocales = {
         'config.smtp_pass': 'Senha SMTP',
         'config.smtp_secure': 'Usar SSL/TLS (Secure)',
         'config.smtp_secure_help': 'Ao usar a porta 587, a conexão SMTP inicia sem criptografia e é elevada automaticamente via STARTTLS (Secure DESATIVADO). Na porta 465, a conexão exige SSL/TLS desde o início (Secure ATIVADO). Ambos são seguros.',
-        'config.sendgrid_apikey': 'Chave de API do SendGrid',
+        'config.resend_apikey': 'Chave de API do Resend',
 
         'templates.title': 'Modelos de E-mail',
         'templates.subtitle': 'Gerencie os templates HTML para seus envios.',
@@ -79,6 +80,7 @@ export const emailLocales = {
 
         'config.title': 'Email Configuration',
         'config.is_active': 'Email Sending Active',
+        'config.max_emails_per_month': 'Max Emails per Month',
         'config.max_emails_per_day': 'Max Emails per Day',
         'config.max_emails_per_minute': 'Max Emails per Minute',
         'config.send_interval_ms': 'Send Interval between Emails (in ms)',
@@ -91,7 +93,7 @@ export const emailLocales = {
         'config.smtp_pass': 'SMTP Password',
         'config.smtp_secure': 'Use SSL/TLS',
         'config.smtp_secure_help': 'Port 587 starts unencrypted and upgrades via STARTTLS (Secure OFF). Port 465 requires SSL/TLS from the start (Secure ON). Both are encrypted.',
-        'config.sendgrid_apikey': 'SendGrid API Key',
+        'config.resend_apikey': 'Resend API Key',
 
         'templates.title': 'Email Templates',
         'templates.subtitle': 'Manage HTML templates for your emails.',

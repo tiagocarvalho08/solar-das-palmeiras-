@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Protótipo PDF - AI Assessment</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Helvetica:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Helvetica', sans-serif; background-color: #334155; display: flex; justify-content: center; padding: 2rem; }
+        .page { background-color: white; width: 210mm; min-height: 297mm; padding: 20mm; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+        .pdf-title { color: #1e293b; font-size: 24px; font-weight: bold; }
+        .pdf-section { color: #4F46E5; font-size: 18px; font-weight: bold; border-bottom: 2px solid #e2e8f0; padding-bottom: 4px; margin-top: 24px; margin-bottom: 16px; }
+        .pain-section { color: #f43f5e; border-color: #e2e8f0; }
+        .opp-section { color: #10b981; border-color: #e2e8f0; }
+        
+        .box-item { display: flex; margin-bottom: 16px; background-color: #f1f5f9; }
+        .box-indicator-pain { width: 4px; background-color: #f43f5e; }
+        .box-indicator-opp { width: 4px; background-color: #10b981; }
+        .box-indicator-resume { width: 4px; background-color: #4F46E5; }
+        .box-content { padding: 12px; color: #334155; font-size: 12px; width: 100%; }
+        
+        .field-label { font-weight: bold; }
+        .grid-fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+        .grid-fields-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+    </style>
+</head>
+<body>
+
+<div class="page">
+    <div class="flex justify-between items-end mb-6">
+        <h1 class="pdf-title">Relatório Executivo AI Assessment</h1>
+        <span class="text-slate-500 text-sm">Gerado em: 03/06/2026</span>
+    </div>
+
+    <div class="w-full h-[2px] bg-indigo-600 mb-8"></div>
+
+    <!-- DORES -->
+    <h2 class="pdf-section pain-section">Principais Dores (Pains)</h2>
+    
+    <div class="box-item">
+        <div class="box-indicator-pain"></div>
+        <div class="box-content">
+            <div class="mb-2">
+                <span class="field-label">OPERAÇÕES:</span> 
+                <span>Processo manual de triagem leva muito tempo e causa gargalos.</span>
+            </div>
+            <div class="grid-fields">
+                <div><span class="field-label">Impacto:</span> 4/5</div>
+                <div><span class="field-label">Frequência:</span> 5/5</div>
+                <div><span class="field-label">Desperdício:</span> 40h/mês</div>
+                <div><span class="field-label">Emoção Detectada:</span> Frustração</div>
+                <div><span class="field-label">Envolve outras áreas?:</span> Sim</div>
+            </div>
+            <div class="mt-2">
+                <span class="field-label">Causa Raiz:</span> Sistema legado não possui integração via API.
+            </div>
+            <div class="mt-2 text-xs text-slate-500">
+                <span class="field-label">Relatado por:</span> João Silva (Operações) - Analista Sênior
+            </div>
+        </div>
+    </div>
+
+    <!-- OPORTUNIDADES -->
+    <h2 class="pdf-section opp-section">Oportunidades e Soluções Propostas</h2>
+
+    <div class="box-item">
+        <div class="box-indicator-opp"></div>
+        <div class="box-content">
+            <div class="mb-2">
+                <span class="field-label">Automação de Triagem:</span> 
+                <span>Implementar IA Generativa para classificar e-mails de entrada e rotear automaticamente.</span>
+            </div>
+            <div class="grid-fields">
+                <div><span class="field-label">Tipo IA:</span> Generativa (LLM)</div>
+                <div><span class="field-label">Impacto:</span> 5/5</div>
+                <div><span class="field-label">Complexidade:</span> 3/5</div>
+                <div><span class="field-label">Viabilidade:</span> Alta</div>
+                <div><span class="field-label">Economia de Horas:</span> 120h/mês</div>
+                <div><span class="field-label">Ganho Est. (R$):</span> 15.000,00</div>
+                <div><span class="field-label">Prioridade:</span> Alta</div>
+                <div><span class="field-label">Confiança IA:</span> 90%</div>
+            </div>
+            <div class="mt-2">
+                <span class="field-label">Recomendação:</span> Iniciar com MVP utilizando OpenAI API integrada ao Zendesk em 4 semanas.
+            </div>
+            <div class="mt-2 text-xs text-slate-500">
+                <span class="field-label">Relacionado a:</span> João Silva (Operações) - Analista Sênior
+            </div>
+        </div>
+    </div>
+
+    <!-- RESUMO ENTREVISTAS -->
+    <h2 class="pdf-section text-indigo-600 border-indigo-200">Resumo das Entrevistas</h2>
+
+    <div class="box-item">
+        <div class="box-indicator-resume"></div>
+        <div class="box-content">
+            <div class="mb-2">
+                <span class="field-label text-base text-slate-800">João Silva</span> 
+                <span class="text-slate-500">| Operações | Analista Sênior</span>
+            </div>
+            <div class="mb-3 text-justify">
+                João destacou que a maior dificuldade diária é o tempo gasto lendo e-mails não estruturados de clientes e repassando para os setores corretos. Ele vê muito potencial no uso de IA para automatizar este primeiro nível de contato.
+            </div>
+            <div class="grid-fields-2 bg-white p-2 rounded border border-slate-200">
+                <div><span class="field-label text-indigo-600">Sentimento Geral:</span> Otimista</div>
+                <div><span class="field-label text-indigo-600">Duração:</span> 45 min</div>
+                <div><span class="field-label text-indigo-600">Índice Sobrecarga:</span> 8.5/10</div>
+                <div><span class="field-label text-indigo-600">Índice Retrabalho:</span> 7.0/10</div>
+                <div><span class="field-label text-indigo-600">Índice Dependência:</span> 6.0/10</div>
+                <div><span class="field-label text-indigo-600">Índice Maturidade IA:</span> 4.5/10</div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>
