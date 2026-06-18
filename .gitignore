@@ -6,3 +6,4 @@ backend.log
 frontend/ssl/
 backups/
 postgres_data_v2/
+storage/
