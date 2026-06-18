@@ -17,7 +17,7 @@
         "EmailModule": true,
         "DriveModule": true,
         "KanbanModule": false,
-        "PortalModule": false,
+        "PortalModule": true,
         "BackgroundJobsModule": true,
         "BlogModule": false,
         "DumontModule": true,
