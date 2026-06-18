@@ -23,14 +23,18 @@ export class SftpImportService implements OnModuleInit {
     ) {}
 
     onModuleInit() {
+        const isLocalHost = process.env.DB_HOST === 'localhost' || process.env.DB_HOST === '127.0.0.1';
+        const defaultHost = isLocalHost ? 'localhost' : 'eixo_sftp';
+        const defaultPort = isLocalHost ? '2222' : '22';
+
         this.configService.registerModule({
             key: 'sftp-import',
             labelI18nKey: 'sftp:config.title',
             icon: 'DownloadCloud',
             category: 'system',
             items: [
-                { key: 'SFTP_HOST', type: 'text', labelI18nKey: 'sftp:config.host', defaultValue: 'eixo_sftp', scope: 'GLOBAL' },
-                { key: 'SFTP_PORT', type: 'number', labelI18nKey: 'sftp:config.port', defaultValue: '22', scope: 'GLOBAL' },
+                { key: 'SFTP_HOST', type: 'text', labelI18nKey: 'sftp:config.host', defaultValue: defaultHost, scope: 'GLOBAL' },
+                { key: 'SFTP_PORT', type: 'number', labelI18nKey: 'sftp:config.port', defaultValue: defaultPort, scope: 'GLOBAL' },
                 { key: 'SFTP_USER', type: 'text', labelI18nKey: 'sftp:config.user', defaultValue: 'client_user', scope: 'GLOBAL' },
                 { key: 'SFTP_PASS', type: 'password', labelI18nKey: 'sftp:config.pass', defaultValue: 'password', scope: 'GLOBAL' },
                 { key: 'SFTP_REMOTE_DIR', type: 'text', labelI18nKey: 'sftp:config.remote_dir', defaultValue: 'upload', scope: 'GLOBAL' },
