@@ -1,5 +1,14 @@
 export const sftpTranslations = {
     pt: {
+        config: {
+            title: 'Importação SFTP',
+            host: 'Endereço do Servidor SFTP (Host)',
+            port: 'Porta do Servidor SFTP',
+            user: 'Usuário de Conexão',
+            pass: 'Senha',
+            remote_dir: 'Diretório Remoto (Scanner)',
+            processed_dir: 'Diretório de Processados'
+        },
         dashboard: {
             title: 'Importação SFTP',
             description: 'Monitore e gerencie o recebimento de arquivos de clientes via servidor SFTP.'
