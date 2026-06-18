@@ -1,6 +1,8 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource } from 'typeorm';
+import * as fs from 'fs/promises';
+import * as path from 'path';
 import { PortalPage, PortalPageStatus } from './entities/portal-page.entity';
 import { PortalSession } from './entities/portal-session.entity';
 import { PortalField } from './entities/portal-field.entity';
@@ -109,6 +111,7 @@ export class PortalService {
 
     async update(id: string, dto: UpdatePortalPageDto, user: any): Promise<any> {
         const page = await this.findOne(id);
+        const oldSlug = page.slug;
         const queryRunner = this.dataSource.createQueryRunner();
 
         await queryRunner.connect();
@@ -192,6 +195,23 @@ export class PortalService {
 
             await queryRunner.commitTransaction();
 
+            // Cache invalidation/generation for static pages
+            if (oldSlug !== page.slug && oldSlug.startsWith('static-')) {
+                await this.deleteStaticHtmlFile(oldSlug);
+            }
+            if (page.slug.startsWith('static-')) {
+                const updatedPage = await this.findBySlug(page.slug, true);
+                const htmlSession = updatedPage.sessions?.find((s: any) => s.session_type === 'html');
+                const htmlField = htmlSession?.fields?.find((f: any) => f.field_key === 'html_content');
+                const htmlContent = htmlField?.text_value || '';
+                
+                if (htmlContent && page.status === PortalPageStatus.PUBLISHED) {
+                    await this.writeStaticHtmlFile(page.slug, htmlContent);
+                } else {
+                    await this.deleteStaticHtmlFile(page.slug);
+                }
+            }
+
             await this.auditService.registerEvent({
                 operation: 'PORTAL_PAGE_UPDATED',
                 moduleName: 'portal',
@@ -210,6 +230,9 @@ export class PortalService {
 
     async remove(id: string, user: any): Promise<void> {
         const page = await this.findOne(id);
+        if (page.slug.startsWith('static-')) {
+            await this.deleteStaticHtmlFile(page.slug);
+        }
         await this.pageRepo.remove(page);
 
         await this.auditService.registerEvent({
@@ -341,4 +364,71 @@ export class PortalService {
 
         return this.update(history.page_id, snapshot, user);
     }
+
+    private getPortalStaticFilePath(slug: string): string {
+        const storagePath = process.env.STORAGE_PATH || path.resolve(__dirname, '../../../../storage');
+        return path.join(storagePath, 'portal', `${slug}.html`);
+    }
+
+    async getOrGenerateStaticHtml(slug: string): Promise<string> {
+        const filePath = this.getPortalStaticFilePath(slug);
+        
+        // 1. Tentar ler do disco
+        try {
+            const html = await fs.readFile(filePath, 'utf-8');
+            return html;
+        } catch (e) {
+            // Arquivo não existe, vamos gerar a partir do banco
+        }
+
+        // 2. Buscar no banco
+        const page = await this.findBySlug(slug, true);
+        if (!page) {
+            throw new NotFoundException('portal:errors.pageNotFound');
+        }
+
+        if (page.status !== PortalPageStatus.PUBLISHED) {
+            throw new NotFoundException('portal:errors.pageNotFound');
+        }
+
+        const htmlSession = page.sessions?.find((s: any) => s.session_type === 'html');
+        const htmlField = htmlSession?.fields?.find((f: any) => f.field_key === 'html_content');
+        const htmlContent = htmlField?.text_value || '';
+
+        if (!htmlContent) {
+            throw new NotFoundException('portal:errors.pageNotFound');
+        }
+
+        // 3. Gravar no disco
+        try {
+            const dir = path.dirname(filePath);
+            await fs.mkdir(dir, { recursive: true });
+            await fs.writeFile(filePath, htmlContent, 'utf-8');
+        } catch (err) {
+            console.error('Falha ao gravar arquivo estático no disco:', err);
+        }
+
+        return htmlContent;
+    }
+
+    async deleteStaticHtmlFile(slug: string): Promise<void> {
+        const filePath = this.getPortalStaticFilePath(slug);
+        try {
+            await fs.unlink(filePath);
+        } catch (e) {
+            // Ignora se não existir
+        }
+    }
+
+    async writeStaticHtmlFile(slug: string, htmlContent: string): Promise<void> {
+        const filePath = this.getPortalStaticFilePath(slug);
+        try {
+            const dir = path.dirname(filePath);
+            await fs.mkdir(dir, { recursive: true });
+            await fs.writeFile(filePath, htmlContent, 'utf-8');
+        } catch (err) {
+            console.error('Falha ao gravar arquivo estático no disco:', err);
+        }
+    }
 }
+

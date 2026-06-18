@@ -16,7 +16,7 @@
         {
             "name": "Menu API",
             "description": "API para controle de menu consolidado do usuário e customização de menus por perfil.",
-            "type": "privada",
+            "type": "interna",
             "baseUrl": "http://localhost:3000/api",
             "swaggerUrl": "http://localhost:3000/docs-json",
             "contextPath": "/api/v1/menu",

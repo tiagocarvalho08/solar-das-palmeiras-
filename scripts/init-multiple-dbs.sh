@@ -1,4 +1,4 @@
-#!/bin/sh
+﻿#!/bin/sh
 
 # Script simplificado para criar múltiplos bancos de dados
 # Compatível com Alpine (usa /bin/sh)

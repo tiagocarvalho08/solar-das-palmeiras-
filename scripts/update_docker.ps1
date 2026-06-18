@@ -76,6 +76,28 @@ if ($DbName) {
     }
 }
 
+# Copia os arquivos do diretorio /client/ para o backend/frontend antes do build do Docker
+Write-Host ">>> Sincronizando arquivos locais do modulo client..." -ForegroundColor Magenta
+if (Test-Path "client/backend/modules") {
+    $modules = Get-ChildItem "client/backend/modules" -Directory
+    foreach ($module in $modules) {
+        $moduleName = $module.Name
+        New-Item -ItemType Directory -Path "backend/src/modules/client/$moduleName" -Force | Out-Null
+        Copy-Item -Path "client/backend/modules/$moduleName/*" -Destination "backend/src/modules/client/$moduleName" -Recurse -Force
+    }
+}
+if (Test-Path "client/frontend/modules") {
+    $modules = Get-ChildItem "client/frontend/modules" -Directory
+    foreach ($module in $modules) {
+        $moduleName = $module.Name
+        New-Item -ItemType Directory -Path "frontend/src/modules/client/$moduleName" -Force | Out-Null
+        Copy-Item -Path "client/frontend/modules/$moduleName/*" -Destination "frontend/src/modules/client/$moduleName" -Recurse -Force
+    }
+}
+if (Test-Path "client/frontend/public") {
+    Copy-Item -Path "client/frontend/public/*" -Destination "frontend/public" -Recurse -Force
+}
+
 # Executa o comando de atualização com o nome do projeto fixo para preservar volumes
 $ProjectName = "core2"
 Write-Host "Executando: docker-compose -p $ProjectName $($ComposeFiles -join ' ') up -d --build" -ForegroundColor Gray

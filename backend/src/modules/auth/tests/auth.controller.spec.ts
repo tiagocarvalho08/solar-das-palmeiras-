@@ -42,7 +42,7 @@ describe('AuthController', () => {
    * Resultado Esperado: Deve chamar o método getPublicConfig do AuthService e retornar o resultado.
    */
   it('getConfig deve retornar a configuração pública', async () => {
-    const mockConfig = { loginPageVersion: 'V2' };
+    const mockConfig = { loginPageVersion: 'V2', loginImagesDir: undefined };
     jest.spyOn(authService, 'getPublicConfig').mockResolvedValue(mockConfig);
 
     const result = await controller.getConfig();

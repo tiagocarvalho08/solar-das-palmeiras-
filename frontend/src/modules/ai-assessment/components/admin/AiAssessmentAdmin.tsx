@@ -8,7 +8,7 @@ export const AiAssessmentAdmin: React.FC = () => {
     const [downloading, setDownloading] = useState(false);
     const [importing, setImporting] = useState(false);
     const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
-    const [confirmModalAction, setConfirmModalAction] = useState<'clear' | 'reprocess' | 'consolidate'>('clear');
+    const [confirmModalAction, setConfirmModalAction] = useState<'clear' | 'reprocess' | 'consolidate' | 'hardReset'>('clear');
     
     // Toggles state
     const [settings, setSettings] = useState({

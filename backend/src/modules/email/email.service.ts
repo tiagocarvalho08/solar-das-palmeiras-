@@ -306,7 +306,7 @@ export class EmailService implements OnModuleInit {
 
     // --- Sending Logic ---
 
-    async sendEmail(to: string, subject: string, templateKey: string | undefined, context: any, moduleOrigin?: string) {
+    async sendEmail(to: string, subject: string, templateKey: string | undefined, context: any, moduleOrigin?: string, attachments?: any[]) {
         this.logger.log(`Attempting to send email to ${to} using template ${templateKey}`);
 
         // 1. Load Configuration
@@ -335,7 +335,7 @@ export class EmailService implements OnModuleInit {
             subject,
             status: 'PENDING',
             moduleOrigin,
-            metadata: { templateKey, context }
+            metadata: { templateKey, context, attachments }
         });
 
         await this.bgJobsService.enqueue('email_send', {
@@ -344,14 +344,15 @@ export class EmailService implements OnModuleInit {
             subject,
             templateKey,
             context,
-            moduleOrigin
+            moduleOrigin,
+            attachments
         });
 
         return log;
     }
 
     async processEmailJob(payload: any) {
-        const { logId, to, subject, templateKey, context, moduleOrigin } = payload;
+        const { logId, to, subject, templateKey, context, moduleOrigin, attachments } = payload;
         
         this.logger.log(`Processing background email job for ${to}`);
 
@@ -487,6 +488,10 @@ export class EmailService implements OnModuleInit {
                     subject: finalSubject,
                     html: inlinedHtml,
                     text: textBody,
+                    attachments: attachments?.map((a: any) => ({
+                        ...a,
+                        content: a.content?.type === 'Buffer' ? Buffer.from(a.content.data) : a.content
+                    }))
                 });
 
             } else if (provider === 'RESEND') {
@@ -652,7 +657,8 @@ export class EmailService implements OnModuleInit {
                 subject: log.subject,
                 templateKey: log.metadata?.templateKey,
                 context: log.metadata?.context,
-                moduleOrigin: log.moduleOrigin
+                moduleOrigin: log.moduleOrigin,
+                attachments: log.metadata?.attachments
             });
         }
     }

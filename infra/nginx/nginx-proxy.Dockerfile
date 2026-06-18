@@ -25,7 +25,7 @@ CMD ["/bin/sh", "-c", "\
       ln -sf /etc/nginx/ssl/nginx-selfsigned.key /etc/nginx/ssl/$DOMAIN/privkey.pem; \
     fi; \
   done && \
-  envsubst '${DOMAIN_ADMIN} ${DOMAIN_SANDBOX} ${DOMAIN_MAIN} ${DOMAIN_WWW}' \
+  (envsubst '${DOMAIN_ADMIN} ${DOMAIN_SANDBOX} ${DOMAIN_MAIN} ${DOMAIN_WWW}' \
     < /etc/nginx/conf.d/nginx-proxy.conf.template \
-    > /etc/nginx/conf.d/default.conf && \
+    > /etc/nginx/conf.d/default.conf 2>/dev/null || true) && \
   nginx -g 'daemon off;'"]

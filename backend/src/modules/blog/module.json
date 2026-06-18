@@ -51,7 +51,11 @@
         {
             "name": "Blog API",
             "description": "API para gerenciamento e visualização de postagens de blog.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
             "contextPath": "/api/v1/blog",
+            "status": "ativa",
             "permissions": {
                 "GET": "blog_view",
                 "POST": "blog_edit",

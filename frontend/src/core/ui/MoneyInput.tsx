@@ -17,24 +17,26 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(
         // Abordagem mais robusta para "Money" sem libs pesadas:
         // User digita apenas números, formatamos visualmente como BRL.
 
-        const formatCurrency = (val: string) => {
-            if (!val) return "";
-            const numberVal = Number(val.replace(/\D/g, "")) / 100;
+        const formatCurrency = (val: string | number | undefined) => {
+            if (val === undefined || val === null || val === "") return "";
+            const cleanVal = typeof val === "number" ? val : parseFloat(String(val).replace(/[^0-9.-]/g, ""));
+            if (isNaN(cleanVal)) return "";
             return new Intl.NumberFormat("pt-BR", {
                 style: "currency",
                 currency: "BRL",
-            }).format(numberVal);
-        }
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+            }).format(cleanVal);
+        };
 
         const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
             const rawValue = e.target.value.replace(/\D/g, "");
-            // Converte para formato decimal string "1234.56" para o backend
             const decimalValue = (Number(rawValue) / 100).toFixed(2);
             onChange(decimalValue);
         };
 
         // Valor de display
-        const displayValue = value ? formatCurrency(String(value)) : "";
+        const displayValue = value !== undefined && value !== null ? formatCurrency(value) : "";
 
         return (
             <div className="w-full">

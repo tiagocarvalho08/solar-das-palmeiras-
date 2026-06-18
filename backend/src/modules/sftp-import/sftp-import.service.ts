@@ -23,6 +23,21 @@ export class SftpImportService implements OnModuleInit {
     ) {}
 
     onModuleInit() {
+        this.configService.registerModule({
+            key: 'sftp-import',
+            labelI18nKey: 'sftp:config.title',
+            icon: 'DownloadCloud',
+            category: 'system',
+            items: [
+                { key: 'SFTP_HOST', type: 'text', labelI18nKey: 'sftp:config.host', defaultValue: 'eixo_sftp', scope: 'GLOBAL' },
+                { key: 'SFTP_PORT', type: 'number', labelI18nKey: 'sftp:config.port', defaultValue: '22', scope: 'GLOBAL' },
+                { key: 'SFTP_USER', type: 'text', labelI18nKey: 'sftp:config.user', defaultValue: 'client_user', scope: 'GLOBAL' },
+                { key: 'SFTP_PASS', type: 'password', labelI18nKey: 'sftp:config.pass', defaultValue: 'password', scope: 'GLOBAL' },
+                { key: 'SFTP_REMOTE_DIR', type: 'text', labelI18nKey: 'sftp:config.remote_dir', defaultValue: 'upload', scope: 'GLOBAL' },
+                { key: 'SFTP_PROCESSED_DIR', type: 'text', labelI18nKey: 'sftp:config.processed_dir', defaultValue: 'processed', scope: 'GLOBAL' },
+            ]
+        });
+
         this.backgroundJobs.registerHandler('SFTP_IMPORT', {
             handle: async (payload: any) => {
                 await this.sftpHandler.handle(payload);

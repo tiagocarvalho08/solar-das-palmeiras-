@@ -9,6 +9,14 @@ export default defineConfig({
       '/api': {
         target: 'http://localhost:3000',
         changeOrigin: true,
+      },
+      '/p/static-': {
+        target: 'http://localhost:3000',
+        changeOrigin: true,
+        rewrite: (path) => {
+          const slug = path.split('/').pop();
+          return `/api/v1/portal/serve-static/${slug}`;
+        }
       }
     }
   }

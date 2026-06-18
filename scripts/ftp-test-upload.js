@@ -15,7 +15,7 @@ async function uploadFile() {
   
   // Configurações
   const config = {
-    host: 'localhost',
+    host: process.env.SFTP_HOST || '3.133.83.57',
     port: parseInt(process.env.SFTP_PORT_EXTERNAL) || 2222, 
     username: process.env.SFTP_USER || 'client_user',
     password: process.env.SFTP_PASS || 'password',

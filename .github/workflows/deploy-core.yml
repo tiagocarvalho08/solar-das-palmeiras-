@@ -42,95 +42,88 @@ jobs:
             cd /opt/eixo-core
             # Refresh remote URL with current token (previous token expires after each workflow run)
             git remote set-url origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
-            git fetch origin
+            git fetch origin core
             git reset --hard origin/core
-            sudo git clean -fd
+            git clean -fd
           fi
-
-          # 2. ENSURE DATABASE EXISTS
-          echo "==== 2. ENSURE DATABASE EXISTS ===="
-          docker exec -u postgres eixo_postgres psql -U ${{ secrets.POSTGRES_USER }} -d template1 -c "SELECT 1 FROM pg_database WHERE datname = 'eixo_db'" | grep -q 1 || docker exec -u postgres eixo_postgres psql -U ${{ secrets.POSTGRES_USER }} -d template1 -c "CREATE DATABASE eixo_db;"
-
-          # 2.1. AUTOMATED BACKUP (Before update)
-          echo "==== 2.1. RUNNING PRE-DEPLOY BACKUP ===="
-          sudo mkdir -p /opt/eixo-core/backups
-          sudo chown ${{ secrets.USERNAME }}:${{ secrets.USERNAME }} /opt/eixo-core/backups
-          BACKUP_NAME="backup_$(date +'%Y%m%d_%H%M%S').sql"
-          docker exec -t eixo_postgres pg_dump -U ${{ secrets.POSTGRES_USER }} eixo_db > /opt/eixo-core/backups/$BACKUP_NAME
-          echo "Backup saved to /opt/eixo-core/backups/$BACKUP_NAME"
           
-          # Keep only last 10 backups to save space
-          (cd /opt/eixo-core/backups && ls -t | tail -n +11 | xargs rm -f || true)
+          # 1.5. DETECT DB_NAME FALLBACK
+          DB_NAME="${{ secrets.DB_NAME }}"
+          DB_NAME=${DB_NAME:-platform_db}
 
-          # 3. CREATE ENV FILE
-          # This file contains sensitive data and is not committed to git
-          cat <<'EOF' > .env
+          # 2. CREATE ENV FILE
+          # Must be created BEFORE any docker compose commands
+          cat <<EOF > .env
           NODE_ENV=production
           DB_HOST=eixo_postgres
           DB_PORT=5432
           DB_USER=${{ secrets.POSTGRES_USER }}
           DB_PASSWORD=${{ secrets.POSTGRES_PASSWORD }}
-          DB_NAME=eixo_db
+          DB_NAME=$DB_NAME
           JWT_SECRET=${{ secrets.JWT_SECRET }}
           ADMIN_EMAIL=${{ secrets.ADMIN_EMAIL }}
           ADMIN_PASSWORD=${{ secrets.ADMIN_PASSWORD }}
-          FRONTEND_URL=https://${{ secrets.DOMAIN_ADMIN }}
+          FRONTEND_URL=${{ secrets.FRONTEND_URL }}
           DOMAIN_ADMIN=${{ secrets.DOMAIN_ADMIN }}
-          DOMAIN_MAIN=${{ secrets.DOMAIN_MAIN }}
           DOMAIN_SANDBOX=${{ secrets.DOMAIN_SANDBOX }}
+          DOMAIN_MAIN=${{ secrets.DOMAIN_MAIN }}
           DOMAIN_WWW=${{ secrets.DOMAIN_WWW }}
           SFTP_HOST=${{ secrets.SFTP_HOST }}
           SFTP_PORT=${{ secrets.SFTP_PORT }}
           SFTP_USER=${{ secrets.SFTP_USER }}
           SFTP_PASS=${{ secrets.SFTP_PASS }}
           EOF
-          cp .env infra/docker/.env
-          
-          # 3. EXTRA PREPARATIONS
-          # Stop host nginx if running (to free up port 80/443 for Docker)
-          sudo systemctl stop nginx || true
-          
+
+          # 2. START DATABASE SERVICE FIRST (Needed for the checks below)
+          echo "==== 2. STARTING DATABASE SERVICE ===="
           # Create external network if it doesn't exist
           docker network create eixo-gateway || true
 
+          # Remove o container antigo se ele existir para evitar conflitos de "already in use"
+          docker rm -f eixo_postgres || true
+
+          # Sobe o banco usando o compose principal apontando explicitamente para o .env
+          docker compose -f infra/docker/docker-compose.core.yml --env-file .env up -d eixo_postgres
+          echo "Waiting for postgres to be ready (healthcheck)..."
+          sleep 20
+          # Mostra logs se o container não estiver rodando
+          docker ps -f name=eixo_postgres | grep -q eixo_postgres || (echo "❌ Postgres CRASHED! Logs:" && docker logs eixo_postgres && exit 1)
+
+          # 2.1. ENSURE DATABASE EXISTS
+          echo "==== 2.1. ENSURE DATABASE EXISTS ===="
+          # Usa o usuário admin definido nos secrets para criar o banco
+          docker exec -u postgres eixo_postgres psql -U ${{ secrets.POSTGRES_USER }} -d template1 -c "SELECT 1 FROM pg_database WHERE datname = '$DB_NAME'" | grep -q 1 || docker exec -u postgres eixo_postgres psql -U ${{ secrets.POSTGRES_USER }} -d template1 -c "CREATE DATABASE $DB_NAME;"
+
+          # 2.2. AUTOMATED BACKUP (Before update)
+          echo "==== 2.2. RUNNING PRE-DEPLOY BACKUP ===="
+          sudo mkdir -p /opt/eixo-core/backups
+          sudo chown ${{ secrets.USERNAME }}:${{ secrets.USERNAME }} /opt/eixo-core/backups
+          BACKUP_NAME="backup_$(date +'%Y%m%d_%H%M%S').sql"
+          # Só tenta o backup se o banco já existir (evita erro no primeiro deploy)
+          docker exec -t eixo_postgres pg_dump -U ${{ secrets.POSTGRES_USER }} $DB_NAME > /opt/eixo-core/backups/$BACKUP_NAME 2>/dev/null || echo "First deploy: skiping backup."
+          
+          # Keep only last 10 backups to save space
+          (cd /opt/eixo-core/backups && ls -t | tail -n +11 | xargs rm -f || true)
+
+          # 3. EXTRA PREPARATIONS
+          # Stop host nginx if running (to free up port 80/443 for Docker)
+          sudo systemctl stop nginx || true
+
           # 4. REBUILD & DEPLOY (one service at a time to save disk)
           echo "==== 4a. BUILD NGINX-PROXY ===="
-          docker compose -f infra/docker/docker-compose.core.yml build nginx-proxy
+          docker compose -f infra/docker/docker-compose.core.yml --env-file .env build nginx-proxy
           docker builder prune -af || true
           
           echo "==== 4b. BUILD BACKEND ===="
-          docker compose -f infra/docker/docker-compose.core.yml build eixo_backend
+          docker compose -f infra/docker/docker-compose.core.yml --env-file .env build eixo_backend
           docker builder prune -af || true
           
           echo "==== 4c. BUILD FRONTEND ===="
-          docker compose -f infra/docker/docker-compose.core.yml build eixo_frontend
+          docker compose -f infra/docker/docker-compose.core.yml --env-file .env build eixo_frontend
           docker builder prune -af || true
           
-          # 5. AUTOMATED SSL SYNC & STARTUP (Zero-Touch)
-          echo "==== 5a. AUTOMATED SSL SYNC (Pre-check) ===="
-          # Try issuing before build if Nginx is already running from previous deploy
-          sudo bash /opt/eixo-core/scripts/setup-letsencrypt.sh || true
-
-          echo "==== 5b. START ALL CONTAINERS ===="
-          docker compose -f infra/docker/docker-compose.core.yml up -d
+          echo "==== 4d. START ALL CONTAINERS ===="
+          docker compose -f infra/docker/docker-compose.core.yml --env-file .env up -d
           
-          echo "==== 5c. AUTOMATED SSL SYNC (Final-check with retry) ===="
-          # DNS of new domains might take a few minutes to propagate at first
-          # We'll try up to 3 times with 30s delay
-          for i in 1 2 3; do
-             echo "SSL issuance attempt $i..."
-             sudo bash /opt/eixo-core/scripts/setup-letsencrypt.sh && break || {
-                if [ $i -lt 3 ]; then
-                   echo "SSL failed, waiting 30s before retry..."
-                   sleep 30
-                else
-                   echo "⚠️  SSL auto-issue failed after 3 attempts. Nginx is using fallback (self-signed)."
-                fi
-             }
-          done
-          
-          # Reload nginx to pick up new certificates immediately
-          docker exec nginx-proxy nginx -s reload || true
-
           # Final cleanup
           docker system prune -f

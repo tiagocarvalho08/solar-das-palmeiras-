@@ -26,6 +26,7 @@ import { Slider } from './Slider';
 import { RenderHtml } from './RenderHtml';
 import { MarkdownViewer } from './MarkdownViewer';
 import { AudioRecorder } from './AudioRecorder';
+import { MoneyInput } from './MoneyInput';
 
-export { Button, Input, Select, Section, IconSelector, PageHeader, Card, ColorPicker, DatePicker, DataTable, SortableDataTable, Badge, Tabs, TextArea, AsyncSelect, TimerConfirmModal, MultiSelect, Modal, useToast, Checkbox, Sidebar, ConfirmDialog, FontSelector, FileAttachment, Slider, RenderHtml, MarkdownViewer, AudioRecorder };
+export { Button, Input, Select, Section, IconSelector, PageHeader, Card, ColorPicker, DatePicker, DataTable, SortableDataTable, Badge, Tabs, TextArea, AsyncSelect, TimerConfirmModal, MultiSelect, Modal, useToast, Checkbox, Sidebar, ConfirmDialog, FontSelector, FileAttachment, Slider, RenderHtml, MarkdownViewer, AudioRecorder, MoneyInput };
 

@@ -17,9 +17,13 @@ export class SftpClientService {
 
     private async createClient(): Promise<Client> {
         const client = new Client();
+        const isLocalHost = process.env.DB_HOST === 'localhost' || process.env.DB_HOST === '127.0.0.1';
+        const defaultHost = isLocalHost ? 'localhost' : 'eixo_sftp';
+        const defaultPort = isLocalHost ? '2222' : '22';
+
         const config = {
-            host: await this.getConfigValue('SFTP_HOST', process.env.SFTP_HOST || 'localhost'),
-            port: parseInt(await this.getConfigValue('SFTP_PORT', process.env.SFTP_PORT || '2222'), 10),
+            host: await this.getConfigValue('SFTP_HOST', process.env.SFTP_HOST || defaultHost),
+            port: parseInt(await this.getConfigValue('SFTP_PORT', process.env.SFTP_PORT || defaultPort), 10),
             username: await this.getConfigValue('SFTP_USER', process.env.SFTP_USER || 'client_user'),
             password: await this.getConfigValue('SFTP_PASS', process.env.SFTP_PASS || 'password'),
         };

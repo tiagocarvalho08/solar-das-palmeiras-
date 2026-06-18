@@ -91,7 +91,13 @@ export const DatePicker: React.FC<DatePickerProps> = ({
     };
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const val = e.target.value;
+        let val = e.target.value.replace(/\D/g, '');
+        if (val.length > 8) val = val.slice(0, 8);
+        if (val.length > 4) {
+            val = val.slice(0, 2) + '/' + val.slice(2, 4) + '/' + val.slice(4);
+        } else if (val.length > 2) {
+            val = val.slice(0, 2) + '/' + val.slice(2);
+        }
         setInputValue(val);
 
         // Try to parse manually entered date

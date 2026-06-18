@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards, Req } from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards, Req, Res } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { PortalService } from './portal.service';
 import { PortalAiService } from './portal-ai.service';
@@ -125,5 +125,14 @@ export class PortalController {
     @Permissions('PORTAL_PAGE_EDIT')
     async generateAiUpdate(@Param('id') id: string, @Body() body: { instruction: string; currentSessions: any[] }) {
         return this.aiService.generatePageUpdate(body.currentSessions, body.instruction);
+    }
+
+    @Public()
+    @Get('serve-static/:slug')
+    @ApiOperation({ summary: 'Serve portal page as static raw HTML' })
+    async serveStatic(@Param('slug') slug: string, @Res() res: any) {
+        const html = await this.portalService.getOrGenerateStaticHtml(slug);
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        return res.send(html);
     }
 }
