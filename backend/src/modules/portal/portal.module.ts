@@ -10,13 +10,15 @@ import { PermissionsModule } from '../permissions/permissions.module';
 import { AuditModule } from '../audit/audit.module';
 import { ConfigurationModule } from '../configuration/configuration.module';
 import { PortalAiService } from './portal-ai.service';
+import { DriveModule } from '../drive/drive.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([PortalPage, PortalSession, PortalField, PortalHistory]),
     AuditModule,
     PermissionsModule,
-    ConfigurationModule
+    ConfigurationModule,
+    DriveModule
   ],
   controllers: [PortalController],
   providers: [PortalService, PortalAiService],

@@ -284,6 +284,10 @@ Se preferir rodar os serviços individualmente:
     ```
 
 
+## 🔄 Changelog Recente (2026-06-19)
+* **Integração Portal ↔ Drive via Service (v1.2.0):** Acoplamento limpo do módulo de Portal ao módulo de Drive via injeção interna de dependência (`DriveService`). O salvamento físico no volume de páginas estáticas (`storage/portal/[slug].html`) agora chama síncronamente o Drive para criação ou versionamento centralizado do arquivo HTML correspondente. A desativação ou remoção física da página do Portal também sincroniza sua remoção no Drive (Soft Delete) de forma coordenada.
+* **Feedback de Visualização de Arquivo (i18n):** O visualizador de arquivos (Preview) do Drive foi aprimorado no frontend. Arquivos não suportados nativamente para exibição (como HTML e XLSX) agora apresentam a mensagem traduzida via `i18next` ("Não é possível visualizar este tipo de arquivo") em vez do termo de dados em branco genérico.
+
 ## 🔄 Changelog Recente (2026-06-11)
 * **Email (v2.0.0):** Migração completa para a API do Resend, com suporte a tratamento de Webhooks (Svix) para bloqueio automático de envios rejeitados (bounced/complained). Implementado processamento ativo de cotas (diárias, por minuto e nova cota mensal configurável) garantindo que e-mails que excedam o limite fiquem represados com status `WAITING` e sejam reenfileirados automaticamente.
 

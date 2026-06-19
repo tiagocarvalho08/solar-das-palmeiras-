@@ -2,6 +2,9 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
+### 🔄 Changelog Recente (2026-06-19)
+* **Visualização no Drive (Melhoria de UI/UX):** Refinamos a visualização (Preview) de arquivos do Drive no [DriveListPage.tsx](file:///c:/Ulisses/antigravity/Core2/frontend/src/modules/drive/ui/DriveListPage.tsx). Arquivos sem suporte nativo a preview em tela (como HTML) agora exibem uma instrução clara e traduzida via `i18next` ("Não é possível visualizar este tipo de arquivo"), eliminando a mensagem genérica "Nenhum dado encontrado".
+
 ### 🔄 Changelog Recente (2026-06-11)
 * **Email (v2.0.0):** Migração completa para a API do Resend, com suporte a tratamento de Webhooks (Svix) para bloqueio automático de envios rejeitados (bounced/complained). Implementado processamento ativo de cotas (diárias, por minuto e nova cota mensal configurável) garantindo que e-mails que excedam o limite fiquem represados com status `WAITING` e sejam reenfileirados automaticamente.
 

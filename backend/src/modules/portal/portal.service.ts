@@ -11,6 +11,8 @@ import { CreatePortalPageDto, UpdatePortalPageDto } from './dto/portal.dto';
 import { AuditService } from '../audit/audit.service';
 import { PaginationDto } from '../../common/dto/pagination.dto';
 import { PaginatedResult } from '../../common/interfaces/paginated-result.interface';
+import { DriveService } from '../drive/drive.service';
+import { AccessType } from '../drive/entities/drive-file.entity';
 
 @Injectable()
 export class PortalService {
@@ -25,6 +27,7 @@ export class PortalService {
         private historyRepo: Repository<PortalHistory>,
         private auditService: AuditService,
         private dataSource: DataSource,
+        private readonly driveService: DriveService,
     ) { }
 
     async findAll(pagination: PaginationDto): Promise<PaginatedResult<PortalPage>> {
@@ -197,7 +200,7 @@ export class PortalService {
 
             // Cache invalidation/generation for static pages
             if (oldSlug !== page.slug && oldSlug.startsWith('static-')) {
-                await this.deleteStaticHtmlFile(oldSlug);
+                await this.deleteStaticHtmlFile(oldSlug, user);
             }
             if (page.slug.startsWith('static-')) {
                 const updatedPage = await this.findBySlug(page.slug, true);
@@ -206,9 +209,9 @@ export class PortalService {
                 const htmlContent = htmlField?.text_value || '';
                 
                 if (htmlContent && page.status === PortalPageStatus.PUBLISHED) {
-                    await this.writeStaticHtmlFile(page.slug, htmlContent);
+                    await this.writeStaticHtmlFile(page.slug, htmlContent, user);
                 } else {
-                    await this.deleteStaticHtmlFile(page.slug);
+                    await this.deleteStaticHtmlFile(page.slug, user);
                 }
             }
 
@@ -231,7 +234,7 @@ export class PortalService {
     async remove(id: string, user: any): Promise<void> {
         const page = await this.findOne(id);
         if (page.slug.startsWith('static-')) {
-            await this.deleteStaticHtmlFile(page.slug);
+            await this.deleteStaticHtmlFile(page.slug, user);
         }
         await this.pageRepo.remove(page);
 
@@ -411,16 +414,28 @@ export class PortalService {
         return htmlContent;
     }
 
-    async deleteStaticHtmlFile(slug: string): Promise<void> {
+    async deleteStaticHtmlFile(slug: string, user?: any): Promise<void> {
         const filePath = this.getPortalStaticFilePath(slug);
         try {
             await fs.unlink(filePath);
         } catch (e) {
             // Ignora se não existir
         }
+
+        // Sincronizar com o Drive (Soft Delete)
+        try {
+            const fileName = `${slug}.html`;
+            const existingFile = await this.driveService.findByNameAndModule(fileName, 'portal');
+            if (existingFile) {
+                const author = user || { id: 'system', fullName: 'Sistema' };
+                await this.driveService.softDelete(existingFile.id, author);
+            }
+        } catch (err) {
+            console.error('Falha ao sincronizar deleção lógica com o Drive:', err);
+        }
     }
 
-    async writeStaticHtmlFile(slug: string, htmlContent: string): Promise<void> {
+    async writeStaticHtmlFile(slug: string, htmlContent: string, user?: any): Promise<void> {
         const filePath = this.getPortalStaticFilePath(slug);
         try {
             const dir = path.dirname(filePath);
@@ -428,6 +443,42 @@ export class PortalService {
             await fs.writeFile(filePath, htmlContent, 'utf-8');
         } catch (err) {
             console.error('Falha ao gravar arquivo estático no disco:', err);
+        }
+
+        // Sincronizar com o Drive
+        try {
+            const fileName = `${slug}.html`;
+            const fileMock = {
+                originalname: fileName,
+                mimetype: 'text/html',
+                buffer: Buffer.from(htmlContent, 'utf-8'),
+                size: Buffer.byteLength(htmlContent, 'utf-8'),
+            };
+
+            const existingFile = await this.driveService.findByNameAndModule(fileName, 'portal');
+            const author = user || { id: 'system', fullName: 'Sistema' };
+
+            if (existingFile) {
+                await this.driveService.uploadNewVersion(
+                    existingFile.id,
+                    { description: 'Atualização automática via Portal', adding_module: 'portal' },
+                    fileMock,
+                    author
+                );
+            } else {
+                await this.driveService.uploadFile(
+                    {
+                        name: fileName,
+                        description: 'Criado automaticamente via Portal',
+                        access_type: AccessType.PUBLIC,
+                        origin_module: 'portal'
+                    },
+                    fileMock,
+                    author
+                );
+            }
+        } catch (err) {
+            console.error('Falha ao sincronizar gravação de HTML com o Drive:', err);
         }
     }
 }

@@ -522,7 +522,7 @@ export const DriveListPage: React.FC = () => {
                         ) : (
                             <div className="flex flex-col items-center gap-4 text-gray-500">
                                 <ShieldAlert size={48} className="text-yellow-500" />
-                                <p>{t('common:noData')}</p>
+                                <p>{t('drive:modals.previewUnavailable')}</p>
                                 <Button
                                     onClick={() => handleDownload({ id: previewFile.id, name: previewFile.name } as any, previewFile.version)}
                                     className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:opacity-90 transition-opacity flex items-center gap-2"

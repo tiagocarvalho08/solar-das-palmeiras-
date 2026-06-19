@@ -54,7 +54,7 @@ export class DriveService implements OnModuleInit {
             ]
         });
 
-        this.storagePath = process.env.STORAGE_PATH || '/app/storage';
+        this.storagePath = process.env.STORAGE_PATH || path.resolve(__dirname, '../../../../storage');
         if (!fs.existsSync(this.storagePath)) {
             fs.mkdirSync(this.storagePath, { recursive: true });
         }
@@ -330,5 +330,12 @@ export class DriveService implements OnModuleInit {
             }
         }
         return count;
+    }
+
+    async findByNameAndModule(name: string, originModule: string): Promise<DriveFile | null> {
+        return this.fileRepo.findOne({
+            where: { name, origin_module: originModule, active: true },
+            relations: ['lastVersion']
+        });
     }
 }
