@@ -23,6 +23,7 @@
         "DumontModule": true,
         "SalesPilotModule": true,
         "LearningModule": true,
-        "MenuModule": true
+        "MenuModule": true,
+        "AiAgentsModule": true
     }
 }

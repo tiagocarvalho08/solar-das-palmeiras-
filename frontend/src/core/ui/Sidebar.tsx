@@ -10,6 +10,7 @@ import type { MenuItem } from '../theme/ThemeContext';
 
 const modulePathMap: Record<string, string> = {
     '/admin/salespilot': 'SalesPilotModule',
+    '/ai-agents': 'AiAgentsModule',
     '/kanban': 'KanbanModule',
     '/blog': 'BlogModule',
     '/portal': 'PortalModule',

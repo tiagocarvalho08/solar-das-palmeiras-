@@ -80,6 +80,15 @@ import { SftpImportFile } from './sftp-import/sftp-import-file.entity';
 import { MenuModule } from './menu/menu.module';
 import { MenuGroupItem } from './menu/entities/menu-group-item.entity';
 
+import { AiAgentsModule } from './ai-agents/ai-agents.module';
+import { Process } from './ai-agents/entities/process.entity';
+import { Step } from './ai-agents/entities/step.entity';
+import { ProcessExecution } from './ai-agents/entities/process-execution.entity';
+import { StepExecution } from './ai-agents/entities/step-execution.entity';
+import { EventLog } from './ai-agents/entities/event-log.entity';
+import { ApprovalQueue } from './ai-agents/entities/approval-queue.entity';
+import { QueueChat } from './ai-agents/entities/queue-chat.entity';
+
 
 // Lógica de Orquestração Dinâmica
 let modulesConfig: any = { modules: {} };
@@ -139,6 +148,7 @@ const ALL_CORE_MODULES: { name: string, module: any, entities: any[] }[] = [
     },
     { name: 'SftpImportModule', module: SftpImportModule, entities: [SftpImportFile] },
     { name: 'MenuModule', module: MenuModule, entities: [MenuGroupItem] },
+    { name: 'AiAgentsModule', module: AiAgentsModule, entities: [Process, Step, ProcessExecution, StepExecution, EventLog, ApprovalQueue, QueueChat] },
 ];
 
 

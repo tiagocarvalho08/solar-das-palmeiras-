@@ -1,0 +1,229 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import { apiClient } from '../../../core/api/apiClient';
+
+interface ChatMessage {
+    id: string;
+    sender: 'user' | 'ai';
+    message: string;
+    createdAt: string;
+}
+
+interface ChatSidebarProps {
+    isOpen: boolean;
+    onClose: () => void;
+    approvalItem: any;
+    onActionCompleted: (action: 'approved' | 'rejected') => void;
+    showToast?: (msg: string, type?: 'success' | 'error') => void;
+}
+
+export const ChatSidebar: React.FC<ChatSidebarProps> = ({
+    isOpen,
+    onClose,
+    approvalItem,
+    onActionCompleted,
+    showToast
+}) => {
+    const { t } = useTranslation('ai_agents');
+    const [messages, setMessages] = useState<ChatMessage[]>([]);
+    const [inputText, setInputText] = useState('');
+    const [loading, setLoading] = useState(false);
+    const messagesEndRef = useRef<HTMLDivElement>(null);
+    const isSendingRef = useRef(false);
+
+    const loadChatHistory = async () => {
+        if (!approvalItem) return;
+        try {
+            const res = await apiClient.get(`/ai-agents/approval-queue/${approvalItem.id}/chat`);
+            setMessages(res.data || []);
+        } catch (error) {
+            console.error('Erro ao ler mensagens do chat:', error);
+        }
+    };
+
+    useEffect(() => {
+        let interval: any;
+        if (isOpen && approvalItem?.id) {
+            loadChatHistory();
+            // Polling a cada 3 segundos para buscar novas mensagens em tempo real da IA
+            interval = setInterval(() => {
+                loadChatHistory();
+            }, 3000);
+        } else {
+            setMessages([]);
+        }
+        return () => {
+            if (interval) {
+                clearInterval(interval);
+            }
+        };
+    }, [isOpen, approvalItem?.id]);
+
+    // Efeito de scroll automático para o final do chat
+    useEffect(() => {
+        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }, [messages]);
+
+    if (!isOpen || !approvalItem) return null;
+
+    const handleSendMessage = async () => {
+        if (!inputText.trim() || loading || isSendingRef.current) return;
+        isSendingRef.current = true;
+        setLoading(true);
+
+        const messageToSend = inputText;
+        setInputText('');
+
+        const tempUserMsg: ChatMessage = {
+            id: 'temp-user',
+            sender: 'user',
+            message: messageToSend,
+            createdAt: new Date().toISOString()
+        };
+        setMessages((prev) => [...prev, tempUserMsg]);
+
+        try {
+            await apiClient.post(`/ai-agents/approval-queue/${approvalItem.id}/chat`, {
+                message: messageToSend
+            });
+            // Recarrega o chat após a resposta
+            setTimeout(() => {
+                loadChatHistory();
+                setLoading(false);
+                isSendingRef.current = false;
+            }, 1000);
+        } catch (error) {
+            console.error('Erro ao enviar mensagem:', error);
+            setLoading(false);
+            isSendingRef.current = false;
+        }
+    };
+
+    const handleKeyPress = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter') {
+            handleSendMessage();
+        }
+    };
+
+    const handleConfirm = async () => {
+        try {
+            await apiClient.post(`/ai-agents/approval-queue/${approvalItem.id}/respond`, {
+                action: 'approved'
+            });
+            onActionCompleted('approved');
+            onClose();
+        } catch (error: any) {
+            console.error('Erro ao aprovar:', error);
+            const errMsg = error.response?.data?.message || 'Erro ao executar a ação física.';
+            if (showToast) {
+                showToast(errMsg, 'error');
+            }
+        }
+    };
+
+    const handleReject = async () => {
+        try {
+            await apiClient.post(`/ai-agents/approval-queue/${approvalItem.id}/respond`, {
+                action: 'rejected',
+                comment: 'Rejeitado via Chat lateral'
+            });
+            onActionCompleted('rejected');
+            onClose();
+        } catch (error: any) {
+            console.error('Erro ao rejeitar:', error);
+            const errMsg = error.response?.data?.message || 'Erro ao rejeitar a ação.';
+            if (showToast) {
+                showToast(errMsg, 'error');
+            }
+        }
+    };
+
+    const getAgentIconClass = (agent: string) => {
+        const a = agent.toLowerCase();
+        if (a.includes('hubspot')) return 'hubspot';
+        if (a.includes('email')) return 'email';
+        return 'drive';
+    };
+
+    return (
+        <div className={`ai-agents-chat-panel ${isOpen ? 'open' : ''}`}>
+            <div className="ai-agents-chat-header-bar">
+                <div className="ai-agents-chat-agent-profile-area">
+                    <div className={`ai-agents-chat-agent-avatar-circle ${getAgentIconClass(approvalItem.agentName)}`}>
+                        {approvalItem.agentName.toLowerCase().includes('hubspot') && <i className="fa-brands fa-hubspot"></i>}
+                        {approvalItem.agentName.toLowerCase().includes('email') && <i className="fa-regular fa-envelope"></i>}
+                        {!approvalItem.agentName.toLowerCase().includes('hubspot') && !approvalItem.agentName.toLowerCase().includes('email') && <i className="fa-solid fa-hard-drive"></i>}
+                    </div>
+                    <div className="ai-agents-chat-agent-title-text">
+                        <h3>{approvalItem.agentName}</h3>
+                        <p><span className="ai-agents-status-dot-active"></span> Ativo · Evento <strong>{approvalItem.eventId}</strong></p>
+                    </div>
+                </div>
+                <button className="ai-agents-chat-panel-close-btn" onClick={onClose}>
+                    <i className="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div className="ai-agents-chat-context-banner">
+                {t('queue.context')}: <br />
+                <strong>{approvalItem.proposedAction}</strong>
+            </div>
+
+            <div className="ai-agents-chat-messages-area">
+                {/* Fallback de mensagem inicial do agente se o chat estiver vazio */}
+                {messages.length === 0 && (
+                    <div className="ai-agents-msg-bubble incoming">
+                        Olá, eu sou o agente cognitivo da etapa. O fluxo foi pausado porque a execução necessita de sua validação. Como deseja prosseguir?
+                        <div className="ai-agents-msg-time-stamp">
+                            {new Date(approvalItem.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        </div>
+                    </div>
+                )}
+
+                {messages.map((m, index) => (
+                    <div key={index} className={`ai-agents-msg-bubble ${m.sender === 'user' ? 'outgoing' : 'incoming'}`}>
+                        {m.message}
+                        <div className="ai-agents-msg-time-stamp">
+                            {new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        </div>
+                    </div>
+                ))}
+                <div ref={messagesEndRef} />
+            </div>
+
+            <div className="ai-agents-chat-input-controls">
+                <div className="ai-agents-chat-quick-suggestions">
+                    <div className="ai-agents-suggestion-chip" onClick={() => setInputText(t('queue.whyAction'))}>
+                        {t('queue.whyAction')}
+                    </div>
+                    <div className="ai-agents-suggestion-chip" onClick={() => setInputText(t('queue.tryOther'))}>
+                        {t('queue.tryOther')}
+                    </div>
+                </div>
+
+                <div className="ai-agents-input-row">
+                    <input
+                        type="text"
+                        value={inputText}
+                        onChange={(e) => setInputText(e.target.value)}
+                        placeholder={t('queue.ask')}
+                        onKeyPress={handleKeyPress}
+                        disabled={loading}
+                    />
+                    <button className="ai-agents-btn-chat-send" onClick={handleSendMessage} disabled={loading}>
+                        <i className="fa-regular fa-paper-plane"></i>
+                    </button>
+                </div>
+
+                <div className="ai-agents-chat-footer-actions">
+                    <button className="ai-agents-chat-btn-reject" onClick={handleReject}>
+                        {t('queue.reject')}
+                    </button>
+                    <button className="ai-agents-chat-btn-confirm" onClick={handleConfirm}>
+                        {t('queue.confirmExecution')}
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+};

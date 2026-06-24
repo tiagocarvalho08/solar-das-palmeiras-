@@ -15,6 +15,7 @@ import { coreRoutes } from './modules/CoreRoutes';
 import { clientRoutes } from './modules/ClientRoutes';
 import DumontPage from './modules/dumont/pages/DumontPage';
 import { SalesPilotModule } from './modules/salespilot/SalesPilotModule';
+import { AiAgentsModule } from './modules/ai-agents/AiAgentsModule';
 import modulesConfig from './modules.config.json';
 import { InterviewChat } from './modules/ai-assessment/components/InterviewChat';
 import { InterviewSummary } from './modules/ai-assessment/components/InterviewSummary';
@@ -88,6 +89,9 @@ function App() {
                       )}
                       {modulesConfig.modules.SalesPilotModule && (
                         <Route path="/admin/salespilot/*" element={<ProtectedRoute><SalesPilotModule /></ProtectedRoute>} />
+                      )}
+                      {modulesConfig.modules.AiAgentsModule && (
+                        <Route path="/ai-agents/*" element={<ProtectedRoute><AiAgentsModule /></ProtectedRoute>} />
                       )}
                       <Route path="*" element={<Navigate to="/" replace />} />
                     </>

@@ -28,6 +28,7 @@ import { dumontEn, dumontPt } from '../../modules/dumont/i18n/locales';
 import { salespilotEn, salespilotPt } from '../../modules/salespilot/i18n/locales';
 import { aiAssessmentEn, aiAssessmentPt } from '../../modules/ai-assessment/i18n/locales';
 import { sftpTranslations } from '../../modules/sftp-import/i18n/locales';
+import { aiAgentsEn, aiAgentsPt } from '../../modules/ai-agents/i18n/locales';
 
 // Module translations will be added here
 export const resources = {
@@ -58,6 +59,7 @@ export const resources = {
         salespilot: salespilotEn,
         ai_assessment: aiAssessmentEn,
         sftp: sftpTranslations.pt,
+        ai_agents: aiAgentsEn,
     },
     pt: {
         common: commonPt,
@@ -86,6 +88,7 @@ export const resources = {
         salespilot: salespilotPt,
         ai_assessment: aiAssessmentPt,
         sftp: sftpTranslations.pt,
+        ai_agents: aiAgentsPt,
     },
 } as const;
 
