@@ -42,6 +42,9 @@
 
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
+### 🔄 Changelog Recente (2026-06-24)
+* **Gestão de Execuções e Recuperação de Quedas (AI Agents) (v1.1.0):** Implementada a governança de execuções órfãs com a interface `OnModuleInit` no `AiAgentsService`. Ao inicializar o NestJS, o método `cleanupOrphanedExecutionsOnStartup()` busca execuções em `running` ou `paused_for_approval` órfãs e as marca como `failed` no banco de dados. Implementados endpoints e serviços para Cancelamento (`cancelProcessExecution`) e Retomada (`resumeProcessExecution`) de execuções de fluxos de IA, garantindo a auditoria de transições de status via persistência baseada em `.save()`.
+
 ### 🔄 Changelog Recente (2026-06-19)
 * **Integração Portal ↔ Drive via Service:** Implementada sincronização automática de arquivos HTML estáticos publicados no Portal com o Drive Central (utilizando o `DriveService`). Toda gravação física no volume estático (`storage/portal/[slug].html`) agora chama o Service do Drive para versionamento e criação coordenada de arquivos. De forma similar, exclusões e despublicações acionam a remoção síncrona nos dois módulos. Refinada a interface de preview do Drive para exibir aviso traduzido (i18n) em tipos de arquivo não suportados para visualização direta.
 

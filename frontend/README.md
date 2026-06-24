@@ -2,6 +2,9 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
+### 🔄 Changelog Recente (2026-06-24)
+* **Gestão de Execuções e Recuperação de Quedas (AI Agents) (v1.1.0):** Atualizado o painel [ProcessDetailPage.tsx](file:///c:/Ulisses/antigravity/Core2/frontend/src/modules/ai-agents/pages/ProcessDetailPage.tsx) para suportar a sincronização dinâmica do fluxo selecionado com a timeline da esquerda (corrigindo bug de visualização de timeline estática). Adicionados botões dedicados de controle no card de cada execução: "Logs" (abre logs detalhados), "Retomar" (disponível para execuções que falharam, para reprocessamento a partir da etapa atual) e "Cancelar" (permite interrupção limpa de execuções rodando/pausadas). Destaque visual da linha ativa implementado em consonância com as variáveis de cores do Design System.
+
 ### 🔄 Changelog Recente (2026-06-19)
 * **Visualização no Drive (Melhoria de UI/UX):** Refinamos a visualização (Preview) de arquivos do Drive no [DriveListPage.tsx](file:///c:/Ulisses/antigravity/Core2/frontend/src/modules/drive/ui/DriveListPage.tsx). Arquivos sem suporte nativo a preview em tela (como HTML) agora exibem uma instrução clara e traduzida via `i18next` ("Não é possível visualizar este tipo de arquivo"), eliminando a mensagem genérica "Nenhum dado encontrado".
 

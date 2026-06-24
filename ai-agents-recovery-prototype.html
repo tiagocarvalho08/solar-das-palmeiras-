@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mitfokus - Protótipo de Recuperação de Execuções</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome para ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-body: #f4f5f8;
+            --bg-card: #ffffff;
+            --primary: #5850ec; /* Roxo Mitfokus */
+            --primary-hover: #4f46e5;
+            --primary-light: #f0f5ff;
+            --text-dark: #1f2937;
+            --text-gray: #4b5563;
+            --text-light: #9ca3af;
+            --border-color: #e5e7eb;
+            --success-bg: #d1fae5;
+            --success-text: #065f46;
+            --success-dot: #10b981;
+            --warning-bg: #fef3c7;
+            --warning-text: #b45309;
+            --warning-dot: #f59e0b;
+            --danger-bg: #fee2e2;
+            --danger-text: #991b1b;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.04), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-dark);
+            padding: 24px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        header {
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-title h2 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .header-title p {
+            font-size: 0.85rem;
+            color: var(--text-gray);
+            margin-top: 2px;
+        }
+
+        .server-simulator-panel {
+            background-color: white;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .server-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .server-status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #10b981;
+            box-shadow: 0 0 8px #10b981;
+        }
+
+        .server-status-dot.offline {
+            background-color: #ef4444;
+            box-shadow: 0 0 8px #ef4444;
+        }
+
+        .server-status-dot.cleaning {
+            background-color: #f59e0b;
+            box-shadow: 0 0 8px #f59e0b;
+            animation: pulse 1s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { opacity: 0.5; }
+            to { opacity: 1; }
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            border: 1px solid var(--border-color);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            outline: none;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-danger {
+            background-color: #ef4444;
+            color: white;
+            border-color: #ef4444;
+        }
+
+        .btn-danger:hover {
+            background-color: #dc2626;
+        }
+
+        .btn-warning {
+            background-color: #f59e0b;
+            color: white;
+            border-color: #f59e0b;
+        }
+
+        .btn-warning:hover {
+            background-color: #d97706;
+        }
+
+        .btn-outline {
+            background-color: white;
+            color: var(--text-gray);
+        }
+
+        .btn-outline:hover {
+            background-color: #f9fafb;
+        }
+
+        /* Timeline Grid Layout */
+        .timeline-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .timeline-card-main {
+            background-color: white;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .timeline-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 16px;
+            margin-bottom: 20px;
+        }
+
+        .timeline-card-header-left h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .timeline-metadata {
+            display: flex;
+            gap: 16px;
+            font-size: 0.75rem;
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+
+        .timeline-metadata span strong {
+            color: var(--text-gray);
+        }
+
+        .timeline-intro {
+            font-size: 0.8rem;
+            color: var(--text-gray);
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        .timeline-list {
+            position: relative;
+            padding-left: 28px;
+        }
+
+        .timeline-list::before {
+            content: '';
+            position: absolute;
+            left: 9px;
+            top: 8px;
+            bottom: 8px;
+            width: 2px;
+            background-color: var(--border-color);
+        }
+
+        .timeline-step-item {
+            position: relative;
+            margin-bottom: 24px;
+        }
+
+        .timeline-step-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .timeline-step-bullet {
+            position: absolute;
+            left: -28px;
+            top: 2px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: white;
+            border: 2px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 600;
+            z-index: 2;
+            color: var(--text-light);
+        }
+
+        .timeline-step-item.step-done .timeline-step-bullet {
+            background-color: #5850ec;
+            border-color: #5850ec;
+            color: white;
+        }
+
+        .timeline-step-item.step-waiting .timeline-step-bullet {
+            border-color: #f59e0b;
+            background-color: white;
+            color: #f59e0b;
+        }
+
+        .timeline-step-item.step-failed .timeline-step-bullet {
+            border-color: #ef4444;
+            background-color: #ef4444;
+            color: white;
+        }
+
+        .timeline-step-item.step-running .timeline-step-bullet {
+            border-color: #3b82f6;
+            background-color: white;
+            color: #3b82f6;
+        }
+
+        .timeline-step-card {
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 14px 16px;
+            background-color: #f9fafb;
+            transition: all 0.2s;
+        }
+
+        .timeline-step-item.step-waiting .timeline-step-card {
+            border-color: #fde68a;
+            background-color: #fffbeb;
+        }
+
+        .timeline-step-item.step-failed .timeline-step-card {
+            border-color: #fca5a5;
+            background-color: #fef2f2;
+        }
+
+        .timeline-step-item.step-running .timeline-step-card {
+            border-color: #93c5fd;
+            background-color: #eff6ff;
+        }
+
+        .timeline-step-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .timeline-step-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #111827;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .timeline-step-type-pill {
+            font-size: 0.65rem;
+            font-weight: 600;
+            padding: 1px 6px;
+            border-radius: 4px;
+            background-color: #e5e7eb;
+            color: var(--text-gray);
+        }
+
+        .timeline-step-card-desc {
+            font-size: 0.775rem;
+            color: var(--text-gray);
+            margin-bottom: 10px;
+        }
+
+        .timeline-step-card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-top: 1px dashed var(--border-color);
+            padding-top: 8px;
+            font-size: 0.725rem;
+            color: var(--text-light);
+        }
+
+        /* Lado Direito: Execuções */
+        .timeline-card-sidebar {
+            background-color: white;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .sidebar-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+        }
+
+        .sidebar-header-row h4 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .count-badge {
+            background-color: #f3f4f6;
+            color: var(--text-gray);
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 9999px;
+        }
+
+        .client-cards-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .client-card-item {
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 12px;
+            background-color: white;
+            transition: all 0.2s;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .client-card-item:hover {
+            border-color: #cbd5e1;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .client-card-item.selected {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(88, 80, 236, 0.15);
+            background-color: #fafaff;
+        }
+
+        .client-card-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .client-card-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .client-card-step-badge {
+            font-size: 0.65rem;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .badge-completed { background-color: var(--success-bg); color: var(--success-text); }
+        .badge-running { background-color: #eff6ff; color: #1d4ed8; }
+        .badge-paused { background-color: var(--warning-bg); color: var(--warning-text); }
+        .badge-failed { background-color: var(--danger-bg); color: var(--danger-text); }
+
+        .client-card-desc {
+            font-size: 0.725rem;
+            color: var(--text-gray);
+            line-height: 1.4;
+            margin-bottom: 10px;
+        }
+
+        .client-card-actions-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 8px;
+        }
+
+        .btn-card-action {
+            padding: 4px 8px;
+            font-size: 0.7rem;
+            border-radius: 4px;
+            cursor: pointer;
+            border: 1px solid var(--border-color);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-weight: 500;
+            transition: all 0.15s;
+        }
+
+        .btn-card-confirm { background-color: var(--primary); color: white; border-color: var(--primary); }
+        .btn-card-confirm:hover { background-color: var(--primary-hover); }
+        .btn-card-resume { background-color: #10b981; color: white; border-color: #10b981; }
+        .btn-card-resume:hover { background-color: #059669; }
+        .btn-card-cancel { background-color: #ef4444; color: white; border-color: #ef4444; }
+        .btn-card-cancel:hover { background-color: #dc2626; }
+
+        /* Logs console styling */
+        .logs-section {
+            margin-top: 24px;
+            background-color: #1e293b;
+            border-radius: 8px;
+            padding: 16px;
+            color: #f8fafc;
+            font-family: monospace;
+            font-size: 0.75rem;
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #334155;
+            box-shadow: var(--shadow-md);
+        }
+
+        .logs-title {
+            font-weight: 600;
+            color: #94a3b8;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .log-entry {
+            margin-bottom: 4px;
+            line-height: 1.4;
+        }
+        
+        .log-time { color: #38bdf8; }
+        .log-warn { color: #f59e0b; }
+        .log-error { color: #f87171; }
+        .log-info { color: #34d399; }
+
+        .banner-warning {
+            background-color: #fffbeb;
+            border: 1px solid #fef3c7;
+            border-left: 4px solid #f59e0b;
+            color: #b45309;
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-title">
+            <h2>Gestão de Execuções e Recuperação de Falhas</h2>
+            <p>Protótipo Interativo - Aderente ao Design System Mitfokus</p>
+        </div>
+        <div>
+            <button class="btn btn-outline" onclick="window.history.back()">
+                <i class="fa-solid fa-arrow-left"></i> Voltar aos Processos
+            </button>
+        </div>
+    </header>
+
+    <!-- Simulador de Queda de Servidor -->
+    <div class="server-simulator-panel">
+        <div>
+            <h4 style="font-size: 0.9rem; font-weight: 600; margin-bottom: 4px;">Painel de Simulação de Infraestrutura</h4>
+            <p style="font-size: 0.75rem; color: var(--text-gray);">Simule uma queda inesperada do servidor NestJS e veja a governança de execuções órfãs em ação.</p>
+        </div>
+        <div style="display: flex; gap: 12px; align-items: center;">
+            <div class="server-status">
+                Status do Servidor: <span id="server-status-text">Online</span>
+                <span id="server-status-dot" class="server-status-dot"></span>
+            </div>
+            <button id="btn-crash-server" class="btn btn-danger" onclick="crashServer()">
+                <i class="fa-solid fa-power-off"></i> Derrubar Servidor
+            </button>
+            <button id="btn-restart-server" class="btn btn-warning" onclick="restartServer()" style="display: none;">
+                <i class="fa-solid fa-rotate-right"></i> Reiniciar e Rodar Cleanup
+            </button>
+        </div>
+    </div>
+
+    <div id="banner-inconsistency" class="banner-warning" style="display: none;">
+        <i class="fa-solid fa-circle-exclamation" style="font-size: 1.2rem;"></i>
+        <div>
+            <strong>Inconsistência de Integridade Detectada:</strong> Uma execução de fluxo estava "Rodando" no momento da queda e ficou sem processo ativo. Reinicie o servidor para rodar a auto-correção de inicialização.
+        </div>
+    </div>
+
+    <!-- Timeline Grid -->
+    <div class="timeline-grid">
+        <!-- Timeline principal da Execução Selecionada -->
+        <div class="timeline-card-main">
+            <div class="timeline-card-header">
+                <div class="timeline-card-header-left">
+                    <h3 id="flow-title">Buscar certificados vencidos</h3>
+                    <div class="timeline-metadata">
+                        <span>Visualizando Execução: <strong id="meta-exec-id">#1d2b5d30</strong></span>
+                        <span>Status da Execução: <strong id="meta-exec-status" style="color: #059669;">Finalizado</strong></span>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 8px;" id="exec-actions-container">
+                    <!-- Dinâmico baseando-se no status da execução selecionada -->
+                </div>
+            </div>
+
+            <div class="timeline-intro">
+                Fluxo Cognitivo automatizado. O operador intervém conforme as regras do MCP Gateway configuradas para as ferramentas da etapa.
+            </div>
+
+            <div class="timeline-list" id="timeline-steps">
+                <!-- Etapas renderizadas dinamicamente -->
+            </div>
+        </div>
+
+        <!-- Painel Lateral de Execuções -->
+        <div class="timeline-card-sidebar">
+            <div class="sidebar-header-row">
+                <h4>Execuções do Fluxo</h4>
+                <span class="count-badge" id="exec-count">3</span>
+            </div>
+
+            <div class="client-cards-list" id="executions-list">
+                <!-- Execuções renderizadas dinamicamente -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Seção de Logs do Console -->
+    <div class="logs-section">
+        <div class="logs-title">
+            <span>Terminal de Auditoria do Servidor (Audit Log)</span>
+            <span style="font-size: 0.65rem; color: #64748b;">Módulo: Audit & AI-Agents</span>
+        </div>
+        <div id="console-logs">
+            <div class="log-entry"><span class="log-time">[14:00:00]</span> <span class="log-info">INFO</span> Serviço AI-Agents carregado com sucesso.</div>
+            <div class="log-entry"><span class="log-time">[14:09:39]</span> <span class="log-info">INFO</span> [Audit] Registro INSERIDO em 'ai_agents_process_executions' com ID '639b61cc' por 'system'</div>
+            <div class="log-entry"><span class="log-time">[14:09:39]</span> <span class="log-info">INFO</span> Execução #639b61cc do fluxo iniciada. Etapa: Buscar certificados vencidos (Automático).</div>
+            <div class="log-entry"><span class="log-time">[14:09:45]</span> <span class="log-info">INFO</span> [Audit] Registro ATUALIZADO em 'ai_agents_step_executions' (id: step-1, status: completed)</div>
+        </div>
+    </div>
+
+    <script>
+        // Dados de Simulação
+        const flowSteps = [
+            { id: 'step-1', name: 'Buscar certificados vencidos', description: 'Executa regras via prompt estruturado.', type: 'Automático', agent: 'AI Agent' },
+            { id: 'step-2', name: 'Enviar emails', description: 'Executa regras via prompt estruturado.', type: 'Automático', agent: 'AI Agent' },
+            { id: 'step-3', name: 'Mover arquivos', description: 'Executa regras via prompt estruturado.', type: 'Automático', agent: 'AI Agent' },
+            { id: 'step-4', name: 'confirmação final', description: 'Executa regras via prompt estruturado.', type: 'Manual', agent: 'Operador' }
+        ];
+
+        let executions = [
+            { id: '1d2b5d30', createdAt: '24/06/2026, 14:12:19', status: 'completed', currentStepId: 'step-4' },
+            { id: '639b61cc', createdAt: '24/06/2026, 14:09:39', status: 'running', currentStepId: 'step-4' }, // caiu aqui
+            { id: '68157d24', createdAt: '24/06/2026, 13:14:16', status: 'completed', currentStepId: 'step-4' },
+            { id: '64d4893e', createdAt: '24/06/2026, 12:39:59', status: 'failed', currentStepId: 'step-3', error: 'Falha na conexão com o drive temporário.' }
+        ];
+
+        let selectedExecId = '1d2b5d30';
+        let serverOnline = true;
+
+        function addConsoleLog(text, type = 'info') {
+            const consoleBox = document.getElementById('console-logs');
+            const now = new Date();
+            const timeStr = now.toTimeString().substring(0, 8);
+            
+            let typeSpan = `<span class="log-info">INFO</span>`;
+            if (type === 'warn') typeSpan = `<span class="log-warn">WARN</span>`;
+            if (type === 'error') typeSpan = `<span class="log-error">ERROR</span>`;
+
+            consoleBox.innerHTML += `<div class="log-entry"><span class="log-time">[${timeStr}]</span> ${typeSpan} ${text}</div>`;
+            consoleBox.scrollTop = consoleBox.scrollHeight;
+        }
+
+        function renderExecutions() {
+            const listContainer = document.getElementById('executions-list');
+            listContainer.innerHTML = '';
+            document.getElementById('exec-count').innerText = executions.length;
+
+            executions.forEach(exec => {
+                const isSelected = exec.id === selectedExecId;
+                let statusLabel = 'Rodando';
+                let badgeClass = 'badge-running';
+
+                if (exec.status === 'completed') { statusLabel = 'Finalizado'; badgeClass = 'badge-completed'; }
+                if (exec.status === 'failed') { statusLabel = 'Falhado'; badgeClass = 'badge-failed'; }
+                if (exec.status === 'paused_for_approval') { statusLabel = 'Pausado'; badgeClass = 'badge-paused'; }
+
+                let desc = `Iniciada em ${exec.createdAt}`;
+                if (exec.status === 'failed') {
+                    desc = `Erro: ${exec.error || 'Interrompido inesperadamente.'}`;
+                }
+
+                let actionsHtml = '';
+                if (serverOnline) {
+                    if (exec.status === 'running') {
+                        actionsHtml = `
+                            <div class="client-card-actions-row" onclick="event.stopPropagation()">
+                                <button class="btn-card-action btn-card-cancel" onclick="cancelExecution('${exec.id}')">
+                                    <i class="fa-solid fa-xmark"></i> Cancelar
+                                </button>
+                            </div>
+                        `;
+                    } else if (exec.status === 'failed') {
+                        actionsHtml = `
+                            <div class="client-card-actions-row" onclick="event.stopPropagation()">
+                                <button class="btn-card-action btn-card-resume" onclick="resumeExecution('${exec.id}')">
+                                    <i class="fa-solid fa-rotate-right"></i> Retomar
+                                </button>
+                            </div>
+                        `;
+                    }
+                }
+
+                listContainer.innerHTML += `
+                    <div class="client-card-item ${isSelected ? 'selected' : ''}" onclick="selectExecution('${exec.id}')">
+                        <div class="client-card-header-row">
+                            <span class="client-card-title">Execução #${exec.id}</span>
+                            <span class="client-card-step-badge ${badgeClass}">${statusLabel}</span>
+                        </div>
+                        <p class="client-card-desc">${desc}</p>
+                        ${actionsHtml}
+                    </div>
+                `;
+            });
+        }
+
+        function getStepStatus(stepId, exec) {
+            if (exec.status === 'completed') return 'done';
+            
+            const stepsList = flowSteps;
+            const stepIndex = stepsList.findIndex(s => s.id === stepId);
+            const currentIndex = stepsList.findIndex(s => s.id === exec.currentStepId);
+
+            if (stepIndex === -1 || currentIndex === -1) return 'idle';
+
+            if (stepIndex < currentIndex) return 'done';
+            
+            if (stepIndex === currentIndex) {
+                if (exec.status === 'paused_for_approval') return 'waiting';
+                if (exec.status === 'failed') return 'failed';
+                if (exec.status === 'running') return 'running';
+            }
+
+            return 'idle';
+        }
+
+        function renderTimeline() {
+            const exec = executions.find(e => e.id === selectedExecId);
+            if (!exec) return;
+
+            document.getElementById('meta-exec-id').innerText = '#' + exec.id;
+            const statusLabel = document.getElementById('meta-exec-status');
+            
+            if (exec.status === 'completed') {
+                statusLabel.innerText = 'Finalizado';
+                statusLabel.style.color = '#059669';
+            } else if (exec.status === 'running') {
+                statusLabel.innerText = 'Rodando';
+                statusLabel.style.color = '#1d4ed8';
+            } else if (exec.status === 'failed') {
+                statusLabel.innerText = 'Falhado';
+                statusLabel.style.color = '#ef4444';
+            } else {
+                statusLabel.innerText = 'Pausado';
+                statusLabel.style.color = '#b45309';
+            }
+
+            // Ações contextuais no topo
+            const actionsContainer = document.getElementById('exec-actions-container');
+            actionsContainer.innerHTML = '';
+            if (serverOnline) {
+                if (exec.status === 'running') {
+                    actionsContainer.innerHTML = `
+                        <button class="btn btn-danger" onclick="cancelExecution('${exec.id}')">
+                            <i class="fa-solid fa-xmark"></i> Cancelar Execução
+                        </button>
+                    `;
+                } else if (exec.status === 'failed') {
+                    actionsContainer.innerHTML = `
+                        <button class="btn btn-primary" onclick="resumeExecution('${exec.id}')" style="background-color: #10b981; border-color: #10b981;">
+                            <i class="fa-solid fa-rotate-right"></i> Retomar a partir desta etapa
+                        </button>
+                    `;
+                }
+            }
+
+            const stepsContainer = document.getElementById('timeline-steps');
+            stepsContainer.innerHTML = '';
+
+            flowSteps.forEach((step, index) => {
+                const stepStatus = getStepStatus(step.id, exec);
+                let statusBadgeText = '';
+                let statusBadgeIcon = '';
+                let itemClass = '';
+
+                if (stepStatus === 'done') {
+                    statusBadgeText = 'Concluído';
+                    statusBadgeIcon = '<i class="fa-solid fa-circle-check"></i>';
+                    itemClass = 'step-done';
+                } else if (stepStatus === 'failed') {
+                    statusBadgeText = 'Falhou';
+                    statusBadgeIcon = '<i class="fa-solid fa-circle-xmark"></i>';
+                    itemClass = 'step-failed';
+                } else if (stepStatus === 'running') {
+                    statusBadgeText = 'Executando';
+                    statusBadgeIcon = '<i class="fa-solid fa-circle-notch fa-spin"></i>';
+                    itemClass = 'step-running';
+                } else if (stepStatus === 'waiting') {
+                    statusBadgeText = 'Aguardando Operador';
+                    statusBadgeIcon = '<i class="fa-regular fa-clock"></i>';
+                    itemClass = 'step-waiting';
+                }
+
+                stepsContainer.innerHTML += `
+                    <div class="timeline-step-item ${itemClass}">
+                        <div class="timeline-step-bullet">
+                            ${stepStatus === 'done' ? '<i class="fa-solid fa-check"></i>' : 
+                              stepStatus === 'failed' ? '<i class="fa-solid fa-xmark"></i>' :
+                              stepStatus === 'running' ? '<i class="fa-solid fa-spinner fa-spin"></i>' : 
+                              index + 1}
+                        </div>
+                        <div class="timeline-step-card">
+                            <div class="timeline-step-card-header">
+                                <span class="timeline-step-title">
+                                    ${step.name} 
+                                    <span class="timeline-step-type-pill">${step.type}</span>
+                                </span>
+                                ${statusBadgeText ? `
+                                    <span style="color: ${stepStatus === 'done' ? '#10b981' : stepStatus === 'failed' ? '#ef4444' : stepStatus === 'running' ? '#3b82f6' : '#b45309'}; fontSize: 0.725rem; fontWeight: 500;">
+                                        ${statusBadgeIcon} ${statusBadgeText}
+                                    </span>
+                                ` : ''}
+                            </div>
+                            <p class="timeline-step-card-desc">${step.description}</p>
+                            <div class="timeline-step-card-footer">
+                                <span>Agente: <strong>${step.agent}</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function selectExecution(id) {
+            selectedExecId = id;
+            renderTimeline();
+            renderExecutions();
+            addConsoleLog(`Execução selecionada: #${id}. Timeline atualizada.`);
+        }
+
+        // Ações de Simulação
+        function crashServer() {
+            serverOnline = false;
+            document.getElementById('server-status-text').innerText = 'Offline (Caiu!)';
+            document.getElementById('server-status-text').style.color = '#ef4444';
+            
+            const dot = document.getElementById('server-status-dot');
+            dot.className = 'server-status-dot offline';
+
+            document.getElementById('btn-crash-server').style.display = 'none';
+            document.getElementById('btn-restart-server').style.display = 'inline-flex';
+            
+            document.getElementById('banner-inconsistency').style.display = 'flex';
+
+            addConsoleLog('PERIGO: Conexão perdida com o servidor. Servidor NestJS parou de responder!', 'error');
+            addConsoleLog('Aviso: Execuções no estado [Rodando] ficarão presas na memória perdida.', 'warn');
+            
+            renderTimeline();
+            renderExecutions();
+        }
+
+        function restartServer() {
+            const dot = document.getElementById('server-status-dot');
+            dot.className = 'server-status-dot cleaning';
+            document.getElementById('server-status-text').innerText = 'Iniciando (Rodando Cleanup...)';
+            document.getElementById('server-status-text').style.color = '#f59e0b';
+            
+            addConsoleLog('Reiniciando servidor NestJS...');
+            addConsoleLog('[Bootstrap] OnModuleInit executado. Rodando: cleanupOrphanedExecutionsOnStartup()');
+
+            setTimeout(() => {
+                serverOnline = true;
+                document.getElementById('server-status-text').innerText = 'Online';
+                document.getElementById('server-status-text').style.color = '#10b981';
+                dot.className = 'server-status-dot';
+                
+                document.getElementById('btn-crash-server').style.display = 'inline-flex';
+                document.getElementById('btn-restart-server').style.display = 'none';
+                document.getElementById('banner-inconsistency').style.display = 'none';
+
+                // Aplica correção no banco simulado: muda 'running' órfão para 'failed'
+                executions.forEach(exec => {
+                    if (exec.status === 'running') {
+                        exec.status = 'failed';
+                        exec.error = 'Execução interrompida devido à queda/reinicialização inesperada do servidor.';
+                        
+                        addConsoleLog(`[Audit UPDATE] Execução #${exec.id} auto-corrigida de 'running' para 'failed'.`, 'warn');
+                        addConsoleLog(`[Audit UPDATE] Etapa '${exec.currentStepId}' da execução #${exec.id} auto-corrigida para 'failed'.`, 'warn');
+                    }
+                });
+
+                renderTimeline();
+                renderExecutions();
+                addConsoleLog('Servidor online e banco de dados higienizado com sucesso. Nenhuma execução órfã pendente.', 'info');
+            }, 1500);
+        }
+
+        function cancelExecution(id) {
+            const exec = executions.find(e => e.id === id);
+            if (!exec) return;
+
+            exec.status = 'failed';
+            exec.error = 'Cancelado manualmente pelo operador.';
+            
+            addConsoleLog(`[Audit UPDATE] Execução #${id} cancelada manualmente. Status atualizado para 'failed'.`, 'warn');
+            addConsoleLog(`[Audit UPDATE] Etapa '${exec.currentStepId}' atualizada para 'failed' (Cancelado).`, 'warn');
+
+            renderTimeline();
+            renderExecutions();
+            showToast('Execução cancelada com sucesso!');
+        }
+
+        function resumeExecution(id) {
+            const exec = executions.find(e => e.id === id);
+            if (!exec) return;
+
+            exec.status = 'running';
+            exec.error = undefined;
+            
+            addConsoleLog(`[Audit UPDATE] Execução #${id} retomada a partir da etapa '${exec.currentStepId}'. Status para 'running'.`, 'info');
+            
+            renderTimeline();
+            renderExecutions();
+            showToast('Execução retomada! IA processando...');
+
+            // Simula conclusão bem sucedida da etapa após 3 segundos
+            setTimeout(() => {
+                if (exec.status === 'running') {
+                    exec.status = 'completed';
+                    addConsoleLog(`[Audit UPDATE] Execução #${id} finalizada com sucesso!`, 'info');
+                    renderTimeline();
+                    renderExecutions();
+                    showToast('Execução finalizada com sucesso!');
+                }
+            }, 3000);
+        }
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.style.position = 'fixed';
+            toast.style.bottom = '24px';
+            toast.style.right = '24px';
+            toast.style.backgroundColor = '#1f2937';
+            toast.style.color = '#ffffff';
+            toast.style.padding = '12px 24px';
+            toast.style.borderRadius = '6px';
+            toast.style.boxShadow = 'var(--shadow-lg)';
+            toast.style.zIndex = '9999';
+            toast.style.fontSize = '0.85rem';
+            toast.style.display = 'flex';
+            toast.style.alignItems = 'center';
+            toast.style.gap = '8px';
+            toast.innerHTML = `<i class="fa-solid fa-circle-check" style="color: #10b981;"></i> ${message}`;
+            
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.5s';
+                setTimeout(() => toast.remove(), 500);
+            }, 3000);
+        }
+
+        // Renderização Inicial
+        renderTimeline();
+        renderExecutions();
+    </script>
+</body>
+</html>

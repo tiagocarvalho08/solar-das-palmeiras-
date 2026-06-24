@@ -1,4 +1,4 @@
-import { Injectable, Logger, BadRequestException, NotFoundException } from "@nestjs/common";
+import { Injectable, Logger, BadRequestException, NotFoundException, OnModuleInit } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import * as fs from "fs";
@@ -15,7 +15,7 @@ import { McpGatewayService } from "./mcp-gateway.service";
 import OpenAI from "openai";
 
 @Injectable()
-export class AiAgentsService {
+export class AiAgentsService implements OnModuleInit {
     private readonly logger = new Logger(AiAgentsService.name);
 
     constructor(
@@ -36,6 +36,15 @@ export class AiAgentsService {
         private readonly configService: AiAgentsConfigService,
         private readonly mcpGateway: McpGatewayService
     ) {}
+
+    async onModuleInit() {
+        this.logger.log("Inicializando AiAgentsService - Verificando e corrigindo execuções órfãs...");
+        try {
+            await this.cleanupOrphanedExecutionsOnStartup();
+        } catch (err) {
+            this.logger.error(`Falha ao rodar o cleanup de startup: ${err.message}`);
+        }
+    }
 
     /**
      * Inicia a execução de um processo
@@ -715,10 +724,14 @@ export class AiAgentsService {
                 exec.updatedAt = new Date();
                 await this.processExecRepo.save(exec);
 
-                await this.stepExecRepo.update(
-                    { processExecutionId: exec.id, status: "waiting_approval" },
-                    { status: "failed", responseOutput: "Execução suspensa devido a inconsistência de integridade no fluxo (órfã)." }
-                );
+                const stepExecs = await this.stepExecRepo.find({
+                    where: { processExecutionId: exec.id, status: "waiting_approval" }
+                });
+                for (const stepExec of stepExecs) {
+                    stepExec.status = "failed";
+                    stepExec.responseOutput = "Execução suspensa devido a inconsistência de integridade no fluxo (órfã).";
+                    await this.stepExecRepo.save(stepExec);
+                }
             }
         }
 
@@ -732,20 +745,234 @@ export class AiAgentsService {
                 exec.updatedAt = new Date();
                 await this.processExecRepo.save(exec);
 
-                await this.stepExecRepo.update(
-                    { processExecutionId: exec.id, status: "running" },
-                    { status: "failed", responseOutput: "Execução interrompida por inatividade/tempo limite excedido (estolada)." }
-                );
+                const stepExecs = await this.stepExecRepo.find({
+                    where: { processExecutionId: exec.id, status: "running" }
+                });
+                for (const stepExec of stepExecs) {
+                    stepExec.status = "failed";
+                    stepExec.responseOutput = "Execução interrompida por inatividade/tempo limite excedido (estolada).";
+                    await this.stepExecRepo.save(stepExec);
+                }
             }
         }
 
         return executions;
     }
 
-    private async updateExecutionStatusToFailed(executionId: string, errorMsg: string) {
-        await this.processExecRepo.update(executionId, {
-            status: "failed",
-            updatedAt: new Date()
+    /**
+     * Executa a higienização de execuções órfãs que ficaram presas na inicialização do servidor.
+     */
+    async cleanupOrphanedExecutionsOnStartup(): Promise<void> {
+        this.logger.log("Higienizando execuções órfãs no startup...");
+        
+        // 1. Limpar execuções em 'running'
+        const runningExecutions = await this.processExecRepo.find({
+            where: { status: "running" }
         });
+
+        for (const exec of runningExecutions) {
+            this.logger.warn(`Execução ${exec.id} órfã em 'running' detectada no startup. Corrigindo para 'failed'.`);
+            exec.status = "failed";
+            exec.updatedAt = new Date();
+            await this.processExecRepo.save(exec);
+
+            // Gravar log no EventLog
+            const logId = `EV-${Math.floor(1000 + Math.random() * 9000)}`;
+            await this.eventLogRepo.save(
+                this.eventLogRepo.create({
+                    eventId: logId,
+                    agent: "ERP",
+                    eventDescription: `Execução interrompida devido ao reinício inesperado do servidor.`,
+                    client: "Sistema Principal",
+                    origin: "Auto-correção",
+                    status: "Erro",
+                    processExecutionId: exec.id
+                })
+            );
+
+            // Atualizar etapas que estavam rodando
+            const runningSteps = await this.stepExecRepo.find({
+                where: { processExecutionId: exec.id, status: "running" }
+            });
+
+            for (const stepExec of runningSteps) {
+                stepExec.status = "failed";
+                stepExec.responseOutput = "Execução interrompida devido ao reinício inesperado do servidor.";
+                await this.stepExecRepo.save(stepExec);
+            }
+        }
+
+        // 2. Limpar execuções em 'paused_for_approval' sem cards pendentes
+        const pausedExecutions = await this.processExecRepo.find({
+            where: { status: "paused_for_approval" }
+        });
+
+        for (const exec of pausedExecutions) {
+            const pendingApproval = await this.approvalRepo.findOne({
+                where: { processExecutionId: exec.id, status: "pending" }
+            });
+
+            if (!pendingApproval) {
+                this.logger.warn(`Execução ${exec.id} órfã em 'paused_for_approval' detectada no startup (sem pendência). Corrigindo para 'failed'.`);
+                exec.status = "failed";
+                exec.updatedAt = new Date();
+                await this.processExecRepo.save(exec);
+
+                const logId = `EV-${Math.floor(1000 + Math.random() * 9000)}`;
+                await this.eventLogRepo.save(
+                    this.eventLogRepo.create({
+                        eventId: logId,
+                        agent: "ERP",
+                        eventDescription: `Execução suspensa por inconsistência de estado no startup (sem pendência).`,
+                        client: "Sistema Principal",
+                        origin: "Auto-correção",
+                        status: "Erro",
+                        processExecutionId: exec.id
+                    })
+                );
+
+                const waitingSteps = await this.stepExecRepo.find({
+                    where: { processExecutionId: exec.id, status: "waiting_approval" }
+                });
+
+                for (const stepExec of waitingSteps) {
+                    stepExec.status = "failed";
+                    stepExec.responseOutput = "Execução suspensa devido a inconsistência de integridade no fluxo (órfã).";
+                    await this.stepExecRepo.save(stepExec);
+                }
+            }
+        }
+    }
+
+    /**
+     * Retoma uma execução que falhou a partir de sua etapa atual.
+     */
+    async resumeProcessExecution(executionId: string): Promise<ProcessExecution> {
+        const execution = await this.processExecRepo.findOne({
+            where: { id: executionId },
+            relations: ["process"]
+        });
+
+        if (!execution) {
+            throw new NotFoundException("Execução não encontrada.");
+        }
+        if (execution.status !== "failed") {
+            throw new BadRequestException("Apenas execuções falhadas podem ser retomadas.");
+        }
+
+        const stepId = execution.currentStepId;
+        if (!stepId) {
+            throw new BadRequestException("Não há etapa atual definida para esta execução.");
+        }
+
+        // Resetar StepExecution se houver
+        const stepExec = await this.stepExecRepo.findOne({
+            where: { processExecutionId: execution.id, stepId }
+        });
+
+        if (stepExec) {
+            stepExec.status = "running";
+            await this.stepExecRepo.save(stepExec);
+        }
+
+        // Reverter status da execução do processo para running
+        execution.status = "running";
+        execution.updatedAt = new Date();
+        const savedExec = await this.processExecRepo.save(execution);
+
+        // Registrar log de evento
+        const logId = `EV-${Math.floor(1000 + Math.random() * 9000)}`;
+        await this.eventLogRepo.save(
+            this.eventLogRepo.create({
+                eventId: logId,
+                agent: "ERP",
+                eventDescription: `Retomando execução do processo '${execution.process?.name || ""}' a partir da etapa atual.`,
+                client: "Sistema Principal",
+                origin: "Retomada Manual",
+                status: "Executado",
+                processExecutionId: savedExec.id
+            })
+        );
+
+        // Executar a etapa de forma assíncrona
+        this.runStepExecution(savedExec.id, stepId).catch((err) => {
+            this.logger.error(`Falha ao retomar etapa ${stepId}: ${err.message}`);
+        });
+
+        return savedExec;
+    }
+
+    /**
+     * Cancela uma execução ativa (running ou paused_for_approval).
+     */
+    async cancelProcessExecution(executionId: string): Promise<ProcessExecution> {
+        const execution = await this.processExecRepo.findOne({
+            where: { id: executionId },
+            relations: ["process"]
+        });
+
+        if (!execution) {
+            throw new NotFoundException("Execução não encontrada.");
+        }
+        if (execution.status !== "running" && execution.status !== "paused_for_approval") {
+            throw new BadRequestException("Apenas execuções ativas ou pausadas podem ser canceladas.");
+        }
+
+        // Cancelar etapa atual
+        if (execution.currentStepId) {
+            const runningSteps = await this.stepExecRepo.find({
+                where: { 
+                    processExecutionId: execution.id, 
+                    stepId: execution.currentStepId 
+                }
+            });
+
+            for (const stepExec of runningSteps) {
+                if (stepExec.status === "running" || stepExec.status === "waiting_approval") {
+                    stepExec.status = "failed";
+                    stepExec.responseOutput = "Cancelado manualmente pelo operador.";
+                    await this.stepExecRepo.save(stepExec);
+                }
+            }
+        }
+
+        // Rejeitar cards de aprovação pendentes
+        const pendingApprovals = await this.approvalRepo.find({
+            where: { processExecutionId: execution.id, status: "pending" }
+        });
+        for (const approval of pendingApprovals) {
+            approval.status = "rejected";
+            await this.approvalRepo.save(approval);
+        }
+
+        // Marcar processo como falhado
+        execution.status = "failed";
+        execution.updatedAt = new Date();
+        const savedExec = await this.processExecRepo.save(execution);
+
+        // Registrar log
+        const logId = `EV-${Math.floor(1000 + Math.random() * 9000)}`;
+        await this.eventLogRepo.save(
+            this.eventLogRepo.create({
+                eventId: logId,
+                agent: "ERP",
+                eventDescription: `Execução cancelada manualmente pelo operador.`,
+                client: "Sistema Principal",
+                origin: "Cancelamento Manual",
+                status: "Erro",
+                processExecutionId: savedExec.id
+            })
+        );
+
+        return savedExec;
+    }
+
+    private async updateExecutionStatusToFailed(executionId: string, errorMsg: string) {
+        const exec = await this.processExecRepo.findOneBy({ id: executionId });
+        if (exec) {
+            exec.status = "failed";
+            exec.updatedAt = new Date();
+            await this.processExecRepo.save(exec);
+        }
     }
 }

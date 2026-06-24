@@ -138,6 +138,16 @@ export class AiAgentsController {
         return this.aiAgentsService.getExecutionsWithCleanup();
     }
 
+    @Post("executions/:id/resume")
+    async resumeExecution(@Param("id") id: string) {
+        return this.aiAgentsService.resumeProcessExecution(id);
+    }
+
+    @Post("executions/:id/cancel")
+    async cancelExecution(@Param("id") id: string) {
+        return this.aiAgentsService.cancelProcessExecution(id);
+    }
+
     // --- FILA DE APROVAÇÃO ---
 
     @Get("approval-queue")

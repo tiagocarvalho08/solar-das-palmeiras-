@@ -12,6 +12,7 @@ export const ProcessDetailPage: React.FC<ProcessDetailPageProps> = ({ processId,
     const { t } = useTranslation('ai_agents');
     const [process, setProcess] = useState<any | null>(null);
     const [executions, setExecutions] = useState<any[]>([]);
+    const [selectedExec, setSelectedExec] = useState<any | null>(null);
     const [approvalItems, setApprovalItems] = useState<any[]>([]);
     const [confirmingExecs, setConfirmingExecs] = useState<Record<string, boolean>>({});
     const [selectedExecForLogs, setSelectedExecForLogs] = useState<any | null>(null);
@@ -30,6 +31,16 @@ export const ProcessDetailPage: React.FC<ProcessDetailPageProps> = ({ processId,
             const filteredExec = (execRes.data || []).filter((e: any) => e.processId === processId);
             setExecutions(filteredExec);
             setApprovalItems(queueRes.data || []);
+
+            if (filteredExec.length > 0) {
+                setSelectedExec((prev: any) => {
+                    if (!prev) return filteredExec[0];
+                    const found = filteredExec.find((e: any) => e.id === prev.id);
+                    return found || filteredExec[0];
+                });
+            } else {
+                setSelectedExec(null);
+            }
         } catch (error) {
             console.error('Erro ao carregar detalhes do processo:', error);
         }
@@ -99,6 +110,28 @@ export const ProcessDetailPage: React.FC<ProcessDetailPageProps> = ({ processId,
         }
     };
 
+    const handleResumeExecution = async (execId: string) => {
+        try {
+            await apiClient.post(`/ai-agents/executions/${execId}/resume`);
+            showToast('Execução retomada com sucesso!');
+            await loadData();
+        } catch (error) {
+            console.error('Erro ao retomar execução:', error);
+            showToast('Erro ao retomar execução.', 'error');
+        }
+    };
+
+    const handleCancelExecution = async (execId: string) => {
+        try {
+            await apiClient.post(`/ai-agents/executions/${execId}/cancel`);
+            showToast('Execução cancelada com sucesso!');
+            await loadData();
+        } catch (error) {
+            console.error('Erro ao cancelar execução:', error);
+            showToast('Erro ao cancelar execução.', 'error');
+        }
+    };
+
     const getAgentDotClass = (agent: string) => {
         const a = agent.toLowerCase();
         if (a.includes('hubspot')) return 'dot-hubspot';
@@ -119,17 +152,15 @@ export const ProcessDetailPage: React.FC<ProcessDetailPageProps> = ({ processId,
 
     // Helper de status da etapa no processo
     const getStepStatus = (stepId: string) => {
-        if (executions.length === 0) return 'idle';
+        const targetExec = selectedExec || executions[0];
+        if (!targetExec) return 'idle';
 
-        // A primeira execução é a mais recente
-        const latestExec = executions[0];
-
-        if (latestExec.status === 'completed') {
+        if (targetExec.status === 'completed') {
             return 'done';
         }
 
         const stepIndex = steps.findIndex((s: any) => s.id === stepId);
-        const currentIndex = steps.findIndex((s: any) => s.id === latestExec.currentStepId);
+        const currentIndex = steps.findIndex((s: any) => s.id === targetExec.currentStepId);
 
         if (stepIndex === -1) return 'idle';
 
@@ -142,8 +173,8 @@ export const ProcessDetailPage: React.FC<ProcessDetailPageProps> = ({ processId,
         }
 
         if (stepIndex === currentIndex) {
-            if (latestExec.status === 'paused_for_approval') return 'waiting';
-            if (latestExec.status === 'failed') return 'failed';
+            if (targetExec.status === 'paused_for_approval') return 'waiting';
+            if (targetExec.status === 'failed') return 'failed';
             return 'running';
         }
 
@@ -163,11 +194,22 @@ export const ProcessDetailPage: React.FC<ProcessDetailPageProps> = ({ processId,
                 <div className="ai-agents-timeline-card-main">
                     <div className="ai-agents-timeline-card-header">
                         <div className="ai-agents-timeline-card-header-left">
-                            <h3>{process.name}</h3>
+                            <h3>
+                                {process.name}
+                                {selectedExec && (
+                                    <span style={{ fontWeight: 400, color: 'var(--text-light)', fontSize: '0.9rem', marginLeft: '8px' }}>
+                                        · Execução #{selectedExec.id.substring(0, 8)}
+                                    </span>
+                                )}
+                            </h3>
                             <div className="ai-agents-timeline-metadata">
-                                <span>Status: <strong style={{ color: process.status === 'Ativo' ? '#059669' : '#6b7280' }}>{process.status}</strong></span>
+                                <span>Status do Fluxo: <strong style={{ color: process.status === 'Ativo' ? '#059669' : '#6b7280' }}>{process.status}</strong></span>
+                                {selectedExec && (
+                                    <span>Status Execução: <strong style={{ color: selectedExec.status === 'completed' ? '#059669' : selectedExec.status === 'failed' ? '#ef4444' : '#3b82f6' }}>
+                                        {selectedExec.status === 'completed' ? 'Finalizado' : selectedExec.status === 'failed' ? 'Falhado' : selectedExec.status === 'paused_for_approval' ? 'Pausado' : 'Rodando'}
+                                    </strong></span>
+                                )}
                                 <span>Início: <strong>{new Date(process.startDate).toLocaleDateString()}</strong></span>
-                                <span>Término: <strong>{process.endDate ? new Date(process.endDate).toLocaleDateString() : 'Não definido'}</strong></span>
                             </div>
                         </div>
                         <button className="ai-agents-btn-action ai-agents-btn-action-primary" style={{ backgroundColor: '#5850ec' }} onClick={handleRunFlow}>
@@ -255,8 +297,13 @@ export const ProcessDetailPage: React.FC<ProcessDetailPageProps> = ({ processId,
                             <div 
                                 key={exec.id} 
                                 className="ai-agents-client-card-item"
-                                style={{ cursor: 'pointer' }}
-                                onClick={() => handleViewLogs(exec)}
+                                style={{ 
+                                    cursor: 'pointer',
+                                    border: selectedExec?.id === exec.id ? '2px solid var(--primary)' : undefined,
+                                    backgroundColor: selectedExec?.id === exec.id ? '#fafaff' : undefined,
+                                    boxShadow: selectedExec?.id === exec.id ? 'var(--shadow-md)' : undefined
+                                }}
+                                onClick={() => setSelectedExec(exec)}
                             >
                                 <div className="ai-agents-client-card-header-row">
                                     <span className="ai-agents-client-card-title">Execução #{exec.id.substring(0, 8)}</span>
@@ -306,6 +353,33 @@ export const ProcessDetailPage: React.FC<ProcessDetailPageProps> = ({ processId,
                                         </div>
                                     );
                                 })()}
+                                <div style={{ display: 'flex', gap: '8px', marginTop: '10px', borderTop: '1px solid var(--border-color)', paddingTop: '8px' }} onClick={(e) => e.stopPropagation()}>
+                                    <button 
+                                        className="ai-agents-btn-action ai-agents-btn-action-outline"
+                                        style={{ padding: '2px 8px', fontSize: '0.675rem', height: '24px', minHeight: '24px' }}
+                                        onClick={() => handleViewLogs(exec)}
+                                    >
+                                        <i className="fa-regular fa-eye"></i> Logs
+                                    </button>
+                                    {exec.status === 'failed' && (
+                                        <button 
+                                            className="ai-agents-btn-action ai-agents-btn-action-primary"
+                                            style={{ padding: '2px 8px', fontSize: '0.675rem', backgroundColor: '#10b981', borderColor: '#10b981', height: '24px', minHeight: '24px' }}
+                                            onClick={() => handleResumeExecution(exec.id)}
+                                        >
+                                            <i className="fa-solid fa-rotate-right"></i> Retomar
+                                        </button>
+                                    )}
+                                    {(exec.status === 'running' || exec.status === 'paused_for_approval') && (
+                                        <button 
+                                            className="ai-agents-btn-action"
+                                            style={{ padding: '2px 8px', fontSize: '0.675rem', backgroundColor: '#ef4444', color: 'white', border: '1px solid #ef4444', height: '24px', minHeight: '24px' }}
+                                            onClick={() => handleCancelExecution(exec.id)}
+                                        >
+                                            <i className="fa-solid fa-xmark"></i> Cancelar
+                                        </button>
+                                    )}
+                                </div>
                             </div>
                         ))}
 

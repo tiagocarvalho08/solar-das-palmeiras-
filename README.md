@@ -284,6 +284,9 @@ Se preferir rodar os serviços individualmente:
     ```
 
 
+## 🔄 Changelog Recente (2026-06-24)
+* **Gestão de Execuções e Recuperação de Quedas (AI Agents) (v1.1.0):** Implementada governança de execuções órfãs com auto-correção na inicialização do NestJS (`onModuleInit`) para higienizar execuções em `running` ou `paused_for_approval` inconsistentes decorrentes de desligamento inesperado do servidor. Desenvolvidos novos endpoints e lógica de negócios para Cancelamento e Retomada de execuções no backend com persistência auditada via `.save()`. No frontend, adicionada sincronização dinâmica da timeline por execução selecionada (corrigindo bug de visualização estática), além de novos botões contextuais no card de cada execução para interagir com Logs, Retomar e Cancelar.
+
 ## 🔄 Changelog Recente (2026-06-19)
 * **Integração Portal ↔ Drive via Service (v1.2.0):** Acoplamento limpo do módulo de Portal ao módulo de Drive via injeção interna de dependência (`DriveService`). O salvamento físico no volume de páginas estáticas (`storage/portal/[slug].html`) agora chama síncronamente o Drive para criação ou versionamento centralizado do arquivo HTML correspondente. A desativação ou remoção física da página do Portal também sincroniza sua remoção no Drive (Soft Delete) de forma coordenada.
 * **Feedback de Visualização de Arquivo (i18n):** O visualizador de arquivos (Preview) do Drive foi aprimorado no frontend. Arquivos não suportados nativamente para exibição (como HTML e XLSX) agora apresentam a mensagem traduzida via `i18next` ("Não é possível visualizar este tipo de arquivo") em vez do termo de dados em branco genérico.
