@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { apiClient } from '../../../core/api/apiClient';
+import ReactMarkdown from 'react-markdown';
 
 interface ChatMessage {
     id: string;
@@ -182,7 +183,7 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
 
                 {messages.map((m, index) => (
                     <div key={index} className={`ai-agents-msg-bubble ${m.sender === 'user' ? 'outgoing' : 'incoming'}`}>
-                        {m.message}
+                        <ReactMarkdown>{m.message}</ReactMarkdown>
                         <div className="ai-agents-msg-time-stamp">
                             {new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </div>

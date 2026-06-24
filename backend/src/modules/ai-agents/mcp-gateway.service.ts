@@ -3,10 +3,12 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { EventLog } from "./entities/event-log.entity";
 import { ApprovalQueue } from "./entities/approval-queue.entity";
+import { QueueChat } from "./entities/queue-chat.entity";
 import { GoogleDriveService } from "./google-drive.service";
 import { AiAgentsConfigService } from "./ai-agents-config.service";
 import { ProcessExecution } from "./entities/process-execution.entity";
 import { StepExecution } from "./entities/step-execution.entity";
+import { EmailService } from "../email/email.service";
 
 @Injectable()
 export class McpGatewayService {
@@ -21,8 +23,11 @@ export class McpGatewayService {
         private readonly processExecRepo: Repository<ProcessExecution>,
         @InjectRepository(StepExecution)
         private readonly stepExecRepo: Repository<StepExecution>,
+        @InjectRepository(QueueChat)
+        private readonly chatRepo: Repository<QueueChat>,
         private readonly driveService: GoogleDriveService,
-        private readonly configService: AiAgentsConfigService
+        private readonly configService: AiAgentsConfigService,
+        private readonly emailService: EmailService
     ) {}
 
     /**
@@ -54,6 +59,20 @@ export class McpGatewayService {
                 }
             },
             {
+                name: "drive_read_pdf",
+                description: "Baixa um arquivo PDF do Google Drive a partir de seu ID exclusivo e extrai todo o seu conteúdo em texto plano. Use esta ferramenta APENAS para arquivos PDF.",
+                parameters: {
+                    type: "object",
+                    properties: {
+                        fileId: {
+                            type: "string",
+                            description: "O identificador exclusivo (ID) do arquivo PDF no Google Drive."
+                        }
+                    },
+                    required: ["fileId"]
+                }
+            },
+            {
                 name: "drive_write_file",
                 description: "Cria e escreve conteúdo textual em um novo arquivo dentro de uma pasta do Google Drive.",
                 parameters: {
@@ -69,6 +88,28 @@ export class McpGatewayService {
                         }
                     },
                     required: ["fileName", "content"]
+                }
+            },
+            {
+                name: "system_send_email",
+                description: "Envia um e-mail de notificação para um destinatário específico.",
+                parameters: {
+                    type: "object",
+                    properties: {
+                        to: {
+                            type: "string",
+                            description: "O endereço de e-mail do destinatário."
+                        },
+                        subject: {
+                            type: "string",
+                            description: "O assunto do e-mail."
+                        },
+                        body: {
+                            type: "string",
+                            description: "O corpo/conteúdo da mensagem (suporta texto simples ou HTML)."
+                        }
+                    },
+                    required: ["to", "subject", "body"]
                 }
             }
         ];
@@ -93,8 +134,8 @@ export class McpGatewayService {
         const credentials = await this.configService.getGoogleDriveCredentials();
 
         // 2. Determinar se a ação requer aprovação humana
-        // Por padrão de segurança/auditoria corporativa, escritas (gravações de arquivo) requerem aprovação
-        const requiresApproval = toolName === "drive_write_file";
+        // Por padrão de segurança/auditoria corporativa, escritas (gravações de arquivo) e envios de email requerem aprovação
+        const requiresApproval = toolName === "drive_write_file" || toolName === "system_send_email";
 
         // Registrar o log de eventos inicial
         const eventLog = this.eventLogRepo.create({
@@ -111,7 +152,14 @@ export class McpGatewayService {
 
         if (requiresApproval) {
             // Suspender a execução e gravar na fila de aprovação humana
-            const proposedAction = `Criar arquivo '${args.fileName}' no Google Drive contendo dados resumidos.`;
+            let proposedAction = "";
+            if (toolName === "drive_write_file") {
+                proposedAction = `Criar arquivo '${args.fileName}' no Google Drive contendo dados resumidos.`;
+            } else if (toolName === "system_send_email") {
+                proposedAction = `Enviar e-mail para ${args.to} com o assunto: "${args.subject}".`;
+            } else {
+                proposedAction = `Executar ferramenta '${toolName}' com parâmetros: ${JSON.stringify(args)}`;
+            }
             
             // Verificar se já existe um item pendente para este stepExecutionId
             let approvalItem: ApprovalQueue | null = null;
@@ -139,7 +187,15 @@ export class McpGatewayService {
                     actionType: "confirmar_rejeitar",
                     suggestedPayload: JSON.stringify({ toolName, args }) // Guardado como texto
                 });
-                await this.approvalRepo.save(approvalItem);
+                const savedApproval = await this.approvalRepo.save(approvalItem);
+
+                // Criar mensagem inicial no chat de refinamento vinda do Agente
+                const initialChatMsg = this.chatRepo.create({
+                    approvalQueueId: savedApproval.id,
+                    sender: "ai",
+                    message: savedApproval.proposedAction
+                });
+                await this.chatRepo.save(initialChatMsg);
             }
 
             // Atualizar status da execução do processo para aguardando aprovação
@@ -176,6 +232,8 @@ export class McpGatewayService {
                 output = JSON.stringify(files);
             } else if (toolName === "drive_read_file") {
                 output = await this.driveService.readFile(args.fileId, credentials);
+            } else if (toolName === "drive_read_pdf") {
+                output = await this.driveService.readPdf(args.fileId, credentials);
             } else {
                 throw new BadRequestException(`Ferramenta desconhecida: ${toolName}`);
             }
@@ -219,13 +277,22 @@ export class McpGatewayService {
         const credentials = await this.configService.getGoogleDriveCredentials();
 
         try {
-            if (!credentials) {
-                throw new BadRequestException("Credenciais do Google Drive não configuradas.");
-            }
-
             let output = "";
             if (toolName === "drive_write_file") {
+                if (!credentials) {
+                    throw new BadRequestException("Credenciais do Google Drive não configuradas.");
+                }
                 output = await this.driveService.writeFile(args.fileName, args.content, folderId, credentials);
+            } else if (toolName === "system_send_email") {
+                // Enviar e-mail usando o EmailService do Eixo
+                const emailLog = await this.emailService.sendEmail(
+                    args.to,
+                    args.subject,
+                    undefined,
+                    { body: args.body },
+                    "AI_AGENTS"
+                );
+                output = `E-mail enviado com sucesso. ID do Log: ${emailLog.id}`;
             } else {
                 throw new BadRequestException(`Ferramenta não suportada para execução pós-aprovação: ${toolName}`);
             }
@@ -236,7 +303,9 @@ export class McpGatewayService {
                 await this.eventLogRepo.update(log.id, {
                     status: "Executado",
                     humanAction: "Aprovado",
-                    eventDescription: `Ferramenta '${toolName}' executada com sucesso após aprovação humana. ID do arquivo criado: ${output}`
+                    eventDescription: toolName === "system_send_email"
+                        ? `E-mail enviado para ${args.to} com sucesso após aprovação humana.`
+                        : `Ferramenta '${toolName}' executada com sucesso após aprovação humana. ID do arquivo criado: ${output}`
                 });
             }
 
@@ -244,7 +313,9 @@ export class McpGatewayService {
             if (approval.stepExecutionId) {
                 await this.stepExecRepo.update(approval.stepExecutionId, {
                     status: "completed",
-                    responseOutput: `Arquivo gravado com sucesso no Google Drive. ID: ${output}`
+                    responseOutput: toolName === "system_send_email"
+                        ? `E-mail enviado para ${args.to} com sucesso.`
+                        : `Arquivo gravado com sucesso no Google Drive. ID: ${output}`
                 });
             }
 
@@ -273,6 +344,7 @@ export class McpGatewayService {
 
     private getAgentNameByTool(toolName: string): string {
         if (toolName.startsWith("drive_")) return "Drive";
+        if (toolName === "system_send_email") return "Email";
         return "System Agent";
     }
 }

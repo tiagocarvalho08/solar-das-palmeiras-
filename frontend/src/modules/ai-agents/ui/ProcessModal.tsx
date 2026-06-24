@@ -200,7 +200,7 @@ export const ProcessModal: React.FC<ProcessModalProps> = ({
                             <div
                                 key={index}
                                 className="ai-agents-drag-drop-item"
-                                draggable
+                                draggable={editingStepIndex !== index}
                                 onDragStart={(e) => handleDragStart(e, index)}
                                 onDragOver={(e) => e.preventDefault()}
                                 onDrop={(e) => handleDrop(e, index)}

@@ -73,7 +73,8 @@ export class GoogleDriveService {
                 file.mimeType === "application/x-javascript" ||
                 file.mimeType === "application/xml" ||
                 file.mimeType === "text/csv" ||
-                file.mimeType === "application/vnd.google-apps.document"; // Documento nativo Google Doc
+                file.mimeType === "application/vnd.google-apps.document" || // Documento nativo Google Doc
+                file.mimeType === "application/vnd.google-apps.spreadsheet"; // Planilha nativa Google Sheets
 
             if (!isTextOrDoc) {
                 return `[Aviso do MCP]: O arquivo '${file.name}' é um documento binário (${file.mimeType}) e não pode ser lido como texto plano. Metadados do arquivo: Nome: '${file.name}', Tamanho: ${file.size || "desconhecido"} bytes.`;
@@ -85,6 +86,12 @@ export class GoogleDriveService {
                 const exportResponse = await drive.files.export({
                     fileId: fileId,
                     mimeType: "text/plain"
+                }, { responseType: "text" });
+                content = exportResponse.data as string;
+            } else if (file.mimeType === "application/vnd.google-apps.spreadsheet") {
+                const exportResponse = await drive.files.export({
+                    fileId: fileId,
+                    mimeType: "text/csv"
                 }, { responseType: "text" });
                 content = exportResponse.data as string;
             } else {
@@ -106,6 +113,51 @@ export class GoogleDriveService {
         } catch (error) {
             this.logger.error(`Erro ao ler arquivo ${fileId} do Google Drive:`, error);
             throw new BadRequestException(`Erro ao ler arquivo do Google Drive: ${error.message}`);
+        }
+    }
+
+    /**
+     * Extrai o texto plano de um PDF do Google Drive
+     */
+    async readPdf(fileId: string, credentialsJson: string): Promise<string> {
+        if (!credentialsJson) {
+            throw new BadRequestException("Configuração de credenciais do Google Drive ausente.");
+        }
+        const drive = this.getDriveClient(credentialsJson);
+
+        try {
+            const response = await drive.files.get({
+                fileId: fileId,
+                alt: "media",
+                supportsAllDrives: true
+            }, { responseType: "arraybuffer" });
+
+            const buffer = Buffer.from(response.data as ArrayBuffer);
+            return await new Promise((resolve, reject) => {
+                // eslint-disable-next-line @typescript-eslint/no-var-requires
+                const PDFParser = require("pdf2json");
+                const pdfParser = new PDFParser(this, 1);
+                
+                pdfParser.on("pdfParser_dataError", (errData: any) => {
+                    this.logger.error("Erro interno do parser PDF:", errData.parserError);
+                    reject(new Error("Falha na leitura do PDF: " + errData.parserError));
+                });
+                
+                pdfParser.on("pdfParser_dataReady", () => {
+                    let content = pdfParser.getRawTextContent();
+                    
+                    const maxChars = 20000;
+                    if (content && content.length > maxChars) {
+                        content = content.substring(0, maxChars) + `\n\n... [AVISO DO MCP: O texto do PDF excedeu ${maxChars} caracteres e foi truncado]`;
+                    }
+                    resolve(content || "Nenhum texto encontrado no PDF.");
+                });
+                
+                pdfParser.parseBuffer(buffer);
+            });
+        } catch (error) {
+            this.logger.error(`Erro ao ler PDF ${fileId} do Google Drive:`, error);
+            throw new BadRequestException(`Erro ao ler e processar PDF do Google Drive: ${error.message}`);
         }
     }
 

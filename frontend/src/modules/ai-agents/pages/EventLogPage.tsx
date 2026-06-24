@@ -212,6 +212,24 @@ export const EventLogPage: React.FC<EventLogPageProps> = ({ showToast }) => {
                                 </div>
                             </div>
 
+                            {selectedLogForModal.stepExecution && (
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                                    <hr style={{ border: '0', borderTop: '1px solid var(--border-color)', margin: '4px 0' }} />
+                                    <div>
+                                        <strong style={{ color: 'var(--text-light)', display: 'block', marginBottom: '2px', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Enviado para a IA</strong>
+                                        <div style={{ background: '#f8fafc', padding: '8px 12px', borderRadius: '4px', border: '1px solid #e2e8f0', fontSize: '0.75rem', fontFamily: 'monospace', maxHeight: '100px', overflowY: 'auto' }}>
+                                            {selectedLogForModal.stepExecution.promptInput || 'N/A'}
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <strong style={{ color: 'var(--text-light)', display: 'block', marginBottom: '2px', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Recebido da IA</strong>
+                                        <div style={{ background: '#f8fafc', padding: '8px 12px', borderRadius: '4px', border: '1px solid #e2e8f0', fontSize: '0.75rem', fontFamily: 'monospace', maxHeight: '150px', overflowY: 'auto', whiteSpace: 'pre-wrap' }}>
+                                            {selectedLogForModal.stepExecution.responseOutput || 'Ainda sem resposta'}
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
                             {selectedLogForModal.humanAction && (
                                 <div style={{ background: '#f0f0ff', padding: '10px 12px', borderRadius: '6px', border: '1px solid #c7d2fe' }}>
                                     <strong style={{ color: '#4338ca', display: 'block', marginBottom: '2px', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Ação Humana</strong>

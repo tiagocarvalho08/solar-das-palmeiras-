@@ -14,6 +14,7 @@ import { AiAgentsService } from "./ai-agents.service";
 import { AiAgentsController } from "./ai-agents.controller";
 import { ConfigurationModule } from "../configuration/configuration.module";
 import { AuditModule } from "../audit/audit.module";
+import { EmailModule } from "../email/email.module";
 
 @Module({
     imports: [
@@ -27,7 +28,8 @@ import { AuditModule } from "../audit/audit.module";
             QueueChat
         ]),
         ConfigurationModule,
-        AuditModule
+        AuditModule,
+        EmailModule
     ],
     providers: [
         AiAgentsConfigService,

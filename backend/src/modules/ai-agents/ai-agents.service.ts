@@ -284,8 +284,12 @@ Responda APENAS o JSON puro. Não utilize blocos markdown (\`\`\`json).`;
             parsed = JSON.parse(cleanContent);
         } catch (e) {
             // Fallback caso a IA não devolva JSON estruturado
+            // Assumimos que se a IA falou em texto livre, ela está relatando algo ao usuário ou falhou no formato.
+            // Para não passar direto por etapas que não foram cumpridas, forçamos aprovação humana.
             parsed = {
-                status: "prosseguir",
+                status: "waiting_approval",
+                action_type: "conversar",
+                proposed_action: content,
                 output: content
             };
         }
@@ -323,7 +327,15 @@ Responda APENAS o JSON puro. Não utilize blocos markdown (\`\`\`json).`;
                     actionType: parsed.action_type || "confirmar_rejeitar",
                     suggestedPayload: JSON.stringify(parsed.suggested_payload || {})
                 });
-                await this.approvalRepo.save(approvalItem);
+                const savedApproval = await this.approvalRepo.save(approvalItem);
+
+                // Criar mensagem inicial no chat de refinamento vinda do Agente Cognitivo
+                const initialChatMsg = this.chatRepo.create({
+                    approvalQueueId: savedApproval.id,
+                    sender: "ai",
+                    message: savedApproval.proposedAction
+                });
+                await this.chatRepo.save(initialChatMsg);
 
                 // Registra Log do Evento apenas se for novo card
                 await this.eventLogRepo.save(
@@ -549,7 +561,7 @@ Responda APENAS o JSON puro. Não utilize blocos markdown (\`\`\`json).`;
                         const aiMsg = this.chatRepo.create({
                             approvalQueueId: approvalId,
                             sender: "ai",
-                            message: `Proposta recalculada: ${updatedApproval?.proposedAction || "Pendente de sua aprovação."}`
+                            message: updatedApproval?.proposedAction || "Pendente de sua aprovação."
                         });
                         await this.chatRepo.save(aiMsg);
                     }

@@ -643,6 +643,18 @@
     color: #f59e0b;
 }
 
+.ai-agents-timeline-step-item.step-failed .ai-agents-timeline-step-bullet {
+    border-color: #ef4444;
+    background-color: #ef4444;
+    color: white;
+}
+
+.ai-agents-timeline-step-item.step-running .ai-agents-timeline-step-bullet {
+    border-color: #3b82f6;
+    background-color: white;
+    color: #3b82f6;
+}
+
 .ai-agents-timeline-step-card {
     border: 1px solid var(--border-color);
     border-radius: 6px;
@@ -653,6 +665,16 @@
 .ai-agents-timeline-step-item.step-waiting .ai-agents-timeline-step-card {
     border-color: #fde68a;
     background-color: #fffbeb;
+}
+
+.ai-agents-timeline-step-item.step-failed .ai-agents-timeline-step-card {
+    border-color: #fecaca;
+    background-color: #fef2f2;
+}
+
+.ai-agents-timeline-step-item.step-running .ai-agents-timeline-step-card {
+    border-color: #bfdbfe;
+    background-color: #eff6ff;
 }
 
 .ai-agents-timeline-step-card-header {
@@ -1365,6 +1387,27 @@
     align-self: flex-end;
     border: 1px solid #c7d2fe;
     border-top-right-radius: 0;
+}
+
+.ai-agents-msg-bubble p {
+    margin: 0 0 8px 0;
+}
+
+.ai-agents-msg-bubble p:last-child {
+    margin-bottom: 0;
+}
+
+.ai-agents-msg-bubble ul, .ai-agents-msg-bubble ol {
+    margin: 8px 0;
+    padding-left: 20px;
+}
+
+.ai-agents-msg-bubble li {
+    margin-bottom: 4px;
+}
+
+.ai-agents-msg-bubble strong {
+    font-weight: 700;
 }
 
 .ai-agents-msg-time-stamp {

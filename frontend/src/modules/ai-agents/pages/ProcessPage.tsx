@@ -67,15 +67,8 @@ export const ProcessPage: React.FC<ProcessPageProps> = ({ onSelectProcess, showT
         return executions.filter(e => e.processId === processId && (e.status === 'running' || e.status === 'paused_for_approval')).length;
     };
 
-    const getCompletedTodayCount = (processId: string) => {
-        const today = new Date();
-        const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-        
-        return executions.filter(e => {
-            if (e.processId !== processId || e.status !== 'completed') return false;
-            const date = new Date(e.updatedAt);
-            return date >= startOfToday;
-        }).length;
+    const getCompletedCount = (processId: string) => {
+        return executions.filter(e => e.processId === processId && e.status === 'completed').length;
     };
 
     const getAwaitingUserCount = (processId: string) => {
@@ -121,7 +114,7 @@ export const ProcessPage: React.FC<ProcessPageProps> = ({ onSelectProcess, showT
             <div className="ai-agents-grid-layout">
                 {processes.map((proc) => {
                     const running = getRunningCount(proc.id);
-                    const completedToday = getCompletedTodayCount(proc.id);
+                    const completedCount = getCompletedCount(proc.id);
                     const awaiting = getAwaitingUserCount(proc.id);
 
                     return (
@@ -144,9 +137,6 @@ export const ProcessPage: React.FC<ProcessPageProps> = ({ onSelectProcess, showT
                                     <span className={`ai-agents-status-pill ${proc.status === 'Ativo' ? 'ai-agents-status-pill-running' : 'ai-agents-status-pill-paused'}`}>
                                         {proc.status === 'Ativo' ? 'Rodando' : 'Pausado'}
                                     </span>
-                                    <button className="ai-agents-edit-process-btn" onClick={(e) => handleOpenEdit(e, proc)}>
-                                        <i className="fa-regular fa-pen-to-square"></i>
-                                    </button>
                                 </div>
                             </div>
 
@@ -158,8 +148,8 @@ export const ProcessPage: React.FC<ProcessPageProps> = ({ onSelectProcess, showT
                                     <div className="ai-agents-metric-label">Em execução</div>
                                 </div>
                                 <div className="ai-agents-metric-block">
-                                    <div className="ai-agents-metric-val">{completedToday}</div>
-                                    <div className="ai-agents-metric-label">Executados hoje</div>
+                                    <div className="ai-agents-metric-val">{completedCount}</div>
+                                    <div className="ai-agents-metric-label">Execuções realizadas</div>
                                 </div>
                             </div>
 
@@ -184,7 +174,9 @@ export const ProcessPage: React.FC<ProcessPageProps> = ({ onSelectProcess, showT
                             </div>
 
                             {/* Botão de editar movido para o topo de forma alinhada */}
-                            <i className="fa-solid fa-chevron-right ai-agents-process-arrow-btn"></i>
+                            <button className="ai-agents-edit-process-btn ai-agents-process-arrow-btn" onClick={(e) => { e.stopPropagation(); handleOpenEdit(e, proc); }} title="Editar Processo" style={{ zIndex: 10 }}>
+                                <i className="fa-regular fa-pen-to-square"></i>
+                            </button>
                         </div>
                     );
                 })}

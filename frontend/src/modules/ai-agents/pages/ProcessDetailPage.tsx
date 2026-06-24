@@ -55,7 +55,7 @@ export const ProcessDetailPage: React.FC<ProcessDetailPageProps> = ({ processId,
         // Encontrar a aprovação pendente desta execução para aprovar
         try {
             const queueRes = await apiClient.get('/ai-agents/approval-queue');
-            const pendingItem = (queueRes.data || []).find((q: any) => q.processExecutionId === execId);
+            const pendingItem = (queueRes.data || []).find((q: any) => q.processExecutionId === execId && q.status === 'pending');
             if (pendingItem) {
                 await apiClient.post(`/ai-agents/approval-queue/${pendingItem.id}/respond`, {
                     action: 'approved'
@@ -74,12 +74,33 @@ export const ProcessDetailPage: React.FC<ProcessDetailPageProps> = ({ processId,
 
     // Helper de status da etapa no processo
     const getStepStatus = (stepId: string) => {
-        // Verifica se há alguma execução ativa travada nessa etapa
-        const activeExec = executions.find(e => e.status === 'paused_for_approval' && e.currentStepId === stepId);
-        if (activeExec) return 'waiting';
+        if (executions.length === 0) return 'idle';
 
-        const completedExec = executions.find(e => e.status === 'completed');
-        if (completedExec) return 'done';
+        // A primeira execução é a mais recente
+        const latestExec = executions[0];
+
+        if (latestExec.status === 'completed') {
+            return 'done';
+        }
+
+        const stepIndex = steps.findIndex((s: any) => s.id === stepId);
+        const currentIndex = steps.findIndex((s: any) => s.id === latestExec.currentStepId);
+
+        if (stepIndex === -1) return 'idle';
+
+        if (currentIndex === -1) {
+            return 'idle';
+        }
+
+        if (stepIndex < currentIndex) {
+            return 'done';
+        }
+
+        if (stepIndex === currentIndex) {
+            if (latestExec.status === 'paused_for_approval') return 'waiting';
+            if (latestExec.status === 'failed') return 'failed';
+            return 'running';
+        }
 
         return 'idle';
     };
@@ -117,9 +138,17 @@ export const ProcessDetailPage: React.FC<ProcessDetailPageProps> = ({ processId,
                         {steps.map((step: any, index: number) => {
                             const stepStatus = getStepStatus(step.id);
                             return (
-                                <div key={step.id} className={`ai-agents-timeline-step-item ${stepStatus === 'done' ? 'step-done' : stepStatus === 'waiting' ? 'step-waiting' : ''}`}>
+                                <div key={step.id} className={`ai-agents-timeline-step-item ${
+                                    stepStatus === 'done' ? 'step-done' : 
+                                    stepStatus === 'waiting' ? 'step-waiting' : 
+                                    stepStatus === 'failed' ? 'step-failed' :
+                                    stepStatus === 'running' ? 'step-running' : ''
+                                }`}>
                                     <div className="ai-agents-timeline-step-bullet">
-                                        {stepStatus === 'done' ? <i className="fa-solid fa-check"></i> : index + 1}
+                                        {stepStatus === 'done' ? <i className="fa-solid fa-check"></i> : 
+                                         stepStatus === 'failed' ? <i className="fa-solid fa-xmark"></i> :
+                                         stepStatus === 'running' ? <i className="fa-solid fa-spinner fa-spin"></i> : 
+                                         index + 1}
                                     </div>
                                     <div className="ai-agents-timeline-step-card">
                                         <div className="ai-agents-timeline-step-card-header">
@@ -132,6 +161,16 @@ export const ProcessDetailPage: React.FC<ProcessDetailPageProps> = ({ processId,
                                             {stepStatus === 'done' && (
                                                 <span style={{ color: '#10b981', fontSize: '0.725rem', fontWeight: 500 }}>
                                                     <i className="fa-solid fa-circle-check"></i> Concluído
+                                                </span>
+                                            )}
+                                            {stepStatus === 'failed' && (
+                                                <span style={{ color: '#ef4444', fontSize: '0.725rem', fontWeight: 500 }}>
+                                                    <i className="fa-solid fa-circle-xmark"></i> Falhou
+                                                </span>
+                                            )}
+                                            {stepStatus === 'running' && (
+                                                <span style={{ color: '#3b82f6', fontSize: '0.725rem', fontWeight: 500 }}>
+                                                    <i className="fa-solid fa-circle-notch fa-spin"></i> Executando
                                                 </span>
                                             )}
                                             {stepStatus === 'waiting' && (
