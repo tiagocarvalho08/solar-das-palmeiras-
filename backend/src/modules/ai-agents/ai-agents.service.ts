@@ -144,6 +144,24 @@ export class AiAgentsService {
         }
 
         try {
+            // Buscar histórico de etapas anteriores concluídas deste processo
+            const previousExecutions = await this.stepExecRepo.find({
+                where: { processExecutionId: processExecId, status: "completed" },
+                relations: ["step"],
+                order: { createdAt: "ASC" }
+            });
+
+            let contextHistory = "";
+            if (previousExecutions.length > 0) {
+                contextHistory = "\n\n## HISTÓRICO DE ETAPAS ANTERIORES CONCLUÍDAS DESTE PROCESSO:\n";
+                previousExecutions.forEach((prev, idx) => {
+                    contextHistory += `${idx + 1}. **Etapa: ${prev.step?.name || "Sem Nome"}**\n`;
+                    contextHistory += `   - Instrução Original: "${prev.promptInput}"\n`;
+                    contextHistory += `   - Resultado/Output Final: ${prev.responseOutput}\n`;
+                });
+                contextHistory += "\nUtilize as informações e outputs das etapas anteriores descritas acima para contextualizar a sua execução atual. Não execute novamente ações que já foram concluídas.\n";
+            }
+
             // Instruções System para forçar comportamento do agente de responder JSON conforme o contrato
             let systemPrompt = "";
             if (step.prompt === "MANUAL") {
@@ -156,6 +174,10 @@ export class AiAgentsService {
                 const promptPath = path.join(__dirname, "prompts", "prompt.md");
                 const template = fs.readFileSync(promptPath, "utf8");
                 systemPrompt = template.replace("{stepName}", step.name);
+            }
+
+            if (contextHistory) {
+                systemPrompt += contextHistory;
             }
 
             const messages: any[] = [
@@ -201,33 +223,48 @@ export class AiAgentsService {
             while (active && iterations < maxIterations) {
                 iterations++;
                 if (currentMessage.tool_calls && currentMessage.tool_calls.length > 0) {
-                    const toolCalls = currentMessage.tool_calls;
+                    // Separar tools de leitura (execução direta) e tools de escrita/email (requer aprovação)
+                    const directTools: { tc: any; toolName: string; args: any }[] = [];
+                    const approvalTools: { tc: any; toolName: string; args: any }[] = [];
                     const toolResults: any[] = [];
                     let hasPaused = false;
 
-                    // Executar cada chamada de ferramenta solicitada pela OpenAI
-                    for (const tc of toolCalls) {
+                    for (const tc of currentMessage.tool_calls) {
                         const toolCallFunc = (tc as any).function;
                         const toolName = toolCallFunc.name;
                         const args = JSON.parse(toolCallFunc.arguments || "{}");
+                        const requiresApproval = this.mcpGateway.requiresApproval(toolName);
 
-                        // Invocar ferramenta no MCP Gateway
-                        const toolResult = await this.mcpGateway.callTool(toolName, args, processExecId, stepExec.id);
-
-                        if (toolResult.status === "waiting_approval") {
-                            this.logger.log(`Execução da tool '${toolName}' pausada para aprovação humana.`);
-                            hasPaused = true;
-                            break; // Se uma das tools pausa, interrompemos o fluxo síncrono da etapa
+                        if (requiresApproval) {
+                            approvalTools.push({ tc, toolName, args });
+                        } else {
+                            directTools.push({ tc, toolName, args });
                         }
+                    }
 
+                    // 1. Executar todas as ferramentas de leitura diretamente
+                    for (const dt of directTools) {
+                        const toolResult = await this.mcpGateway.callTool(
+                            dt.toolName, dt.args, processExecId, stepExec.id
+                        );
                         if (toolResult.status === "success") {
-                            toolResults.push({
-                                id: tc.id,
-                                output: toolResult.output
-                            });
+                            toolResults.push({ id: dt.tc.id, output: toolResult.output });
                         } else {
                             throw new Error(`Falha na chamada de ferramenta do MCP: ${toolResult.message}`);
                         }
+                    }
+
+                    // 2. Se houver ferramentas que requerem aprovação, enviar TODAS em lote
+                    if (approvalTools.length > 0) {
+                        const batchItems = approvalTools.map(at => ({ toolName: at.toolName, args: at.args }));
+                        await this.mcpGateway.callToolBatch(
+                            batchItems,
+                            processExecId,
+                            stepExec.id,
+                            currentMessage.content || undefined
+                        );
+                        this.logger.log(`${approvalTools.length} ferramenta(s) física(s) enviadas em lote para aprovação humana.`);
+                        hasPaused = true;
                     }
 
                     if (hasPaused) {
@@ -309,9 +346,17 @@ export class AiAgentsService {
                 eventId = approvalItem.eventId;
                 approvalItem.proposedAction = parsed.proposed_action || "Operador precisa validar a ação sugerida pela IA.";
                 approvalItem.confidence = parsed.confidence || 80;
-                approvalItem.actionType = parsed.action_type || "confirmar_rejeitar";
+                approvalItem.actionType = parsed.action_type || "conversar";
                 approvalItem.suggestedPayload = JSON.stringify(parsed.suggested_payload || {});
                 await this.approvalRepo.save(approvalItem);
+
+                // Gravar nova mensagem da IA no chat de refinamento
+                const chatMsg = this.chatRepo.create({
+                    approvalQueueId: approvalItem.id,
+                    sender: "ai",
+                    message: parsed.proposed_action || content
+                });
+                await this.chatRepo.save(chatMsg);
             } else {
                 const eventNum = Math.floor(1000 + Math.random() * 9000);
                 eventId = `EV-${eventNum}`;
@@ -324,7 +369,7 @@ export class AiAgentsService {
                     confidence: parsed.confidence || 80,
                     agentName: "AI Cognitive Agent",
                     status: "pending",
-                    actionType: parsed.action_type || "confirmar_rejeitar",
+                    actionType: parsed.action_type || "conversar",
                     suggestedPayload: JSON.stringify(parsed.suggested_payload || {})
                 });
                 const savedApproval = await this.approvalRepo.save(approvalItem);
@@ -528,6 +573,77 @@ export class AiAgentsService {
         });
         await this.chatRepo.save(userMsg);
 
+        // Verificar se a mensagem é uma aprovação textual e se o item de aprovação está em estado 'confirmar_rejeitar'
+        const hasSuggestedPayload = approval.suggestedPayload && approval.suggestedPayload.includes("toolName");
+        const isWaitingConfirmReject = approval.actionType === "confirmar_rejeitar";
+
+        const clean = message
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()?]/g, "")
+            .trim();
+
+        const isNegation = clean.includes("nao") || clean.includes("nunca") || clean.includes("cancelar") || clean.includes("rejeitar") || clean.includes("recusar") || clean.includes("nem");
+        
+        let isApproval = false;
+        if (!isNegation) {
+            const approvalPhrases = [
+                "pode enviar",
+                "pode mandar",
+                "pode executar",
+                "pode ir",
+                "ok",
+                "enviar",
+                "mandar",
+                "aprovar",
+                "aprovado",
+                "confirmar",
+                "confirmado",
+                "autorizado",
+                "executar",
+                "vai",
+                "sim",
+                "pode",
+                "fechado",
+                "de acordo"
+            ];
+            if (approvalPhrases.includes(clean)) {
+                isApproval = true;
+            } else if ((clean.startsWith("pode ") || clean.startsWith("ok ")) && 
+                (clean.includes("enviar") || clean.includes("mandar") || clean.includes("executar") || clean.includes("aprovar") || clean.includes("ir"))) {
+                isApproval = true;
+            }
+        }
+
+        if (isWaitingConfirmReject && isApproval) {
+            const aiMsg = this.chatRepo.create({
+                approvalQueueId: approvalId,
+                sender: "ai",
+                message: hasSuggestedPayload 
+                    ? "Entendido! Processando e executando as ferramentas aprovadas..." 
+                    : "Entendido! Confirmando a ação e prosseguindo..."
+            });
+            await this.chatRepo.save(aiMsg);
+
+            // Executar em background para retornar rápido
+            setTimeout(async () => {
+                try {
+                    await this.handleApprovalResponse(approvalId, "approved");
+                    aiMsg.message = hasSuggestedPayload
+                        ? "Ferramentas executadas com sucesso! O processo avançou para a próxima etapa."
+                        : "Ação confirmada com sucesso! O processo avançou para a próxima etapa.";
+                    await this.chatRepo.save(aiMsg);
+                } catch (err: any) {
+                    this.logger.error(`Erro ao aprovar via chat: ${err.message}`);
+                    aiMsg.message = `Erro ao executar a ação física: ${err.message}`;
+                    await this.chatRepo.save(aiMsg);
+                }
+            }, 50);
+
+            return userMsg;
+        }
+
         // 2. Reexecutar a etapa de IA com a mensagem como contexto extra
         // Pega todo o histórico de conversas deste card para montar o contexto
         const chats = await this.chatRepo.find({
@@ -557,13 +673,9 @@ export class AiAgentsService {
                         await this.chatRepo.save(aiMsg);
                         await this.approvalRepo.update(approvalId, { status: "approved" });
                     } else {
-                        // IA gerou nova proposta de aprovação
-                        const aiMsg = this.chatRepo.create({
-                            approvalQueueId: approvalId,
-                            sender: "ai",
-                            message: updatedApproval?.proposedAction || "Pendente de sua aprovação."
-                        });
-                        await this.chatRepo.save(aiMsg);
+                         // A nova mensagem explicativa já foi gerada no chat de refinamento
+                         // durante a execução de runStepExecution (por callTool ou processAiResponse).
+                         // Portanto, não inserimos mensagem extra redundante aqui.
                     }
                 })
                 .catch(async (err) => {
@@ -581,7 +693,8 @@ export class AiAgentsService {
 
     /**
      * Retorna todas as execuções de processos, realizando uma auto-correção
-     * nas execuções que ficaram presas em 'paused_for_approval' sem aprovações pendentes.
+     * nas execuções que ficaram presas em 'paused_for_approval' sem aprovações pendentes,
+     * ou travadas em 'running' há mais de 10 minutos (ex: devido a reinício do servidor).
      */
     async getExecutionsWithCleanup(): Promise<ProcessExecution[]> {
         const executions = await this.processExecRepo.find({
@@ -605,6 +718,23 @@ export class AiAgentsService {
                 await this.stepExecRepo.update(
                     { processExecutionId: exec.id, status: "waiting_approval" },
                     { status: "failed", responseOutput: "Execução suspensa devido a inconsistência de integridade no fluxo (órfã)." }
+                );
+            }
+        }
+
+        const runningExecs = executions.filter(e => e.status === "running");
+        const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000);
+
+        for (const exec of runningExecs) {
+            if (exec.updatedAt < tenMinutesAgo) {
+                this.logger.warn(`Execução ${exec.id} presa em 'running' há mais de 10 minutos. Auto-corrigindo para 'failed'.`);
+                exec.status = "failed";
+                exec.updatedAt = new Date();
+                await this.processExecRepo.save(exec);
+
+                await this.stepExecRepo.update(
+                    { processExecutionId: exec.id, status: "running" },
+                    { status: "failed", responseOutput: "Execução interrompida por inatividade/tempo limite excedido (estolada)." }
                 );
             }
         }

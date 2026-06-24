@@ -270,13 +270,24 @@ export const ProcessDetailPage: React.FC<ProcessDetailPageProps> = ({ processId,
                                          exec.status === 'failed' ? 'Falhado' : 'Rodando'}
                                     </span>
                                 </div>
-                                <p className="ai-agents-client-card-desc">
-                                    Iniciada em {new Date(exec.createdAt).toLocaleString()}.
-                                    {exec.status === 'paused_for_approval' && ' Requer aprovação da ação sugerida pela IA.'}
-                                </p>
+                                {(() => {
+                                    const pendingItem = approvalItems.find((q: any) => q.processExecutionId === exec.id && q.status === 'pending');
+                                    if (pendingItem) {
+                                        return (
+                                            <p className="ai-agents-client-card-desc" style={{ fontWeight: 500, color: 'var(--text-dark)', whiteSpace: 'pre-line' }}>
+                                                <strong>Ação proposta:</strong> {pendingItem.proposedAction}
+                                            </p>
+                                        );
+                                    }
+                                    return (
+                                        <p className="ai-agents-client-card-desc">
+                                            Iniciada em {new Date(exec.createdAt).toLocaleString()}.
+                                        </p>
+                                    );
+                                })()}
                                 {exec.status === 'paused_for_approval' && (() => {
                                     const pendingItem = approvalItems.find((q: any) => q.processExecutionId === exec.id && q.status === 'pending');
-                                    if (pendingItem && pendingItem.actionType === 'conversar') {
+                                    if (pendingItem && (pendingItem.actionType === 'conversar' || pendingItem.action_type === 'conversar')) {
                                         return null;
                                     }
                                     return (

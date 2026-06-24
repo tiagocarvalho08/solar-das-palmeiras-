@@ -102,16 +102,32 @@ export const ProcessPage: React.FC<ProcessPageProps> = ({ onSelectProcess, showT
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
+    const checkHasEnded = (proc: any) => {
+        if (!proc.endDate) return false;
+        const endD = new Date(proc.endDate);
+        if (isNaN(endD.getTime())) return false;
+        const endDateStr = endD.toISOString().substring(0, 10);
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, '0');
+        const day = String(today.getDate()).padStart(2, '0');
+        const todayStr = `${year}-${month}-${day}`;
+        return endDateStr < todayStr;
+    };
+
+    const isProcessInactive = (proc: any) => {
+        return proc.status === 'Pausado' || checkHasEnded(proc);
+    };
+
     const filteredProcesses = processes.filter((proc) => {
-        const hasEnded = proc.endDate && new Date(proc.endDate) < today;
+        const isInactive = isProcessInactive(proc);
         if (filterStatus === 'ativos') {
-            return !hasEnded;
+            return !isInactive;
         } else {
-            return hasEnded;
+            return isInactive;
         }
     });
 
-    const activeProcessesCount = processes.filter(p => !p.endDate || new Date(p.endDate) >= today).length;
+    const activeProcessesCount = processes.filter(p => !isProcessInactive(p)).length;
 
     return (
         <div className="ai-agents-view-pane">
@@ -145,6 +161,9 @@ export const ProcessPage: React.FC<ProcessPageProps> = ({ onSelectProcess, showT
                     const running = getRunningCount(proc.id);
                     const completedCount = getCompletedCount(proc.id);
                     const awaiting = getAwaitingUserCount(proc.id);
+                    const hasEnded = checkHasEnded(proc);
+                    const displayStatus = hasEnded ? 'Inativo' : (proc.status === 'Ativo' ? 'Ativo' : 'Pausado');
+                    const pillClass = displayStatus === 'Ativo' ? 'ai-agents-status-pill-running' : 'ai-agents-status-pill-paused';
 
                     return (
                         <div
@@ -163,8 +182,8 @@ export const ProcessPage: React.FC<ProcessPageProps> = ({ onSelectProcess, showT
                                     </div>
                                 </div>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }} onClick={(e) => e.stopPropagation()}>
-                                    <span className={`ai-agents-status-pill ${proc.status === 'Ativo' ? 'ai-agents-status-pill-running' : 'ai-agents-status-pill-paused'}`}>
-                                        {proc.status === 'Ativo' ? 'Rodando' : 'Pausado'}
+                                    <span className={`ai-agents-status-pill ${pillClass}`}>
+                                        {displayStatus}
                                     </span>
                                 </div>
                             </div>
@@ -197,7 +216,7 @@ export const ProcessPage: React.FC<ProcessPageProps> = ({ onSelectProcess, showT
                                     </div>
                                 ) : (
                                     <span style={{ fontSize: '0.7rem', color: 'var(--text-light)' }}>
-                                        {proc.status === 'Ativo' ? 'Rodando sozinho' : 'Pausado'}
+                                        {displayStatus}
                                     </span>
                                 )}
                             </div>

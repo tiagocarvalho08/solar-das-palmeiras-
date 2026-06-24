@@ -131,7 +131,7 @@ export const ApprovalQueuePage: React.FC<ApprovalQueuePageProps> = ({ showToast,
                                 <i className="fa-solid fa-arrow-right ai-agents-proposal-arrow"></i>
                                 <div className="ai-agents-proposal-text-block">
                                     <h5>{t('queue.proposedAction')}</h5>
-                                    <p>{item.proposedAction}</p>
+                                    <p style={{ whiteSpace: 'pre-line' }}>{item.proposedAction}</p>
                                 </div>
                             </div>
                         </div>
@@ -157,7 +157,7 @@ export const ApprovalQueuePage: React.FC<ApprovalQueuePageProps> = ({ showToast,
                                         <><i className="fa-solid fa-xmark"></i> {t('queue.reject')}</>
                                     )}
                                 </button>
-                                {item.actionType !== 'conversar' && (
+                                {item.actionType !== 'conversar' && item.action_type !== 'conversar' && (
                                     <button 
                                         className="ai-agents-btn-queue ai-agents-btn-queue-confirm" 
                                         onClick={() => handleConfirm(item)}

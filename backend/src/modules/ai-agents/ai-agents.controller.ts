@@ -144,8 +144,21 @@ export class AiAgentsController {
     async getApprovalQueue() {
         return this.approvalRepo.find({
             where: { status: "pending" },
+            relations: ["processExecution", "processExecution.process", "stepExecution", "stepExecution.step"],
             order: { createdAt: "DESC" }
         });
+    }
+
+    @Get("approval-queue/:id")
+    async getApprovalItem(@Param("id") id: string) {
+        const item = await this.approvalRepo.findOne({
+            where: { id },
+            relations: ["processExecution", "processExecution.process", "stepExecution", "stepExecution.step"]
+        });
+        if (!item) {
+            throw new BadRequestException("Item da fila de aprovação não encontrado.");
+        }
+        return item;
     }
 
     @Post("approval-queue/:id/respond")
@@ -193,7 +206,7 @@ export class AiAgentsController {
 
         return this.eventLogRepo.find({
             where: filter,
-            relations: ["processExecution", "processExecution.process", "stepExecution"],
+            relations: ["processExecution", "processExecution.process", "stepExecution", "stepExecution.step"],
             order: { createdAt: "DESC" },
             take: 100
         });

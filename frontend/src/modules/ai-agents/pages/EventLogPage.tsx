@@ -112,15 +112,19 @@ export const EventLogPage: React.FC<EventLogPageProps> = () => {
                             <th>{t('logs.id')}</th>
                             <th>{t('logs.when')}</th>
                             <th>Processo</th>
+                            <th>Etapa</th>
                             <th>{t('logs.event')}</th>
                             <th>{t('logs.client')}</th>
-                            <th>{t('logs.status')}</th>
-                            <th style={{ width: '60px' }}>{t('logs.actions')}</th>
                         </tr>
                     </thead>
                     <tbody>
                         {filteredLogs.map((log) => (
-                            <tr key={log.id}>
+                            <tr
+                                key={log.id}
+                                onClick={() => setSelectedLogForModal(log)}
+                                style={{ cursor: 'pointer' }}
+                                className="ai-agents-log-row-clickable"
+                            >
                                 <td className="ai-agents-log-id-code">{log.eventId}</td>
                                 <td>{new Date(log.createdAt).toLocaleDateString()} {new Date(log.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</td>
                                 <td>
@@ -129,28 +133,17 @@ export const EventLogPage: React.FC<EventLogPageProps> = () => {
                                         <span>{log.processExecution?.process?.name || log.agent}</span>
                                     </div>
                                 </td>
+                                <td style={{ color: 'var(--text-gray)', fontSize: '0.78rem' }}>
+                                    {log.stepExecution?.step?.name || '—'}
+                                </td>
                                 <td>{log.eventDescription}</td>
                                 <td>{log.client || 'Não se aplica'}</td>
-                                <td>
-                                    <span className={`ai-agents-log-status-badge ${getStatusBadgeClass(log.status)}`}>
-                                        {log.status === 'Aguardando' ? t('logs.waiting') : log.status === 'Erro' ? t('logs.error') : t('logs.done')}
-                                    </span>
-                                </td>
-                                <td>
-                                    <button
-                                        className="ai-agents-btn-log-action"
-                                        onClick={() => setSelectedLogForModal(log)}
-                                        title="Ver Detalhes de Auditoria"
-                                    >
-                                        <i className="fa-regular fa-eye"></i>
-                                    </button>
-                                </td>
                             </tr>
                         ))}
 
                         {filteredLogs.length === 0 && (
                             <tr>
-                                <td colSpan={9} style={{ textAlign: 'center', padding: '24px', color: 'var(--text-light)' }}>
+                                <td colSpan={6} style={{ textAlign: 'center', padding: '24px', color: 'var(--text-light)' }}>
                                     Nenhum log de evento encontrado para os critérios selecionados.
                                 </td>
                             </tr>
@@ -183,9 +176,15 @@ export const EventLogPage: React.FC<EventLogPageProps> = () => {
                             
                             <hr style={{ border: '0', borderTop: '1px solid var(--border-color)', margin: '4px 0' }} />
                             
-                            <div>
-                                <strong style={{ color: 'var(--text-light)', display: 'block', marginBottom: '2px', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Processo</strong>
-                                <span style={{ fontWeight: 600, color: 'var(--text-dark)' }}>{selectedLogForModal.processExecution?.process?.name || selectedLogForModal.agent}</span>
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                                <div>
+                                    <strong style={{ color: 'var(--text-light)', display: 'block', marginBottom: '2px', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Processo</strong>
+                                    <span style={{ fontWeight: 600, color: 'var(--text-dark)' }}>{selectedLogForModal.processExecution?.process?.name || selectedLogForModal.agent}</span>
+                                </div>
+                                <div>
+                                    <strong style={{ color: 'var(--text-light)', display: 'block', marginBottom: '2px', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Etapa</strong>
+                                    <span style={{ fontWeight: 500, color: 'var(--text-gray)' }}>{selectedLogForModal.stepExecution?.step?.name || '—'}</span>
+                                </div>
                             </div>
                             <div>
                                 <strong style={{ color: 'var(--text-light)', display: 'block', marginBottom: '2px', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Descrição do Evento</strong>

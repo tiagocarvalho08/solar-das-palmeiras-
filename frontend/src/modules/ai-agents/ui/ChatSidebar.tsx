@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { apiClient } from '../../../core/api/apiClient';
-import ReactMarkdown from 'react-markdown';
+import { MarkdownViewer } from '../../../core/ui/MarkdownViewer';
 
 interface ChatMessage {
     id: string;
@@ -31,18 +31,29 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
     const [loading, setLoading] = useState(false);
     const [confirming, setConfirming] = useState(false);
     const [rejecting, setRejecting] = useState(false);
+    const [currentApprovalItem, setCurrentApprovalItem] = useState<any>(approvalItem);
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const isSendingRef = useRef(false);
 
     const loadChatHistory = async () => {
         if (!approvalItem) return;
         try {
-            const res = await apiClient.get(`/ai-agents/approval-queue/${approvalItem.id}/chat`);
-            setMessages(res.data || []);
+            const [chatRes, approvalRes] = await Promise.all([
+                apiClient.get(`/ai-agents/approval-queue/${approvalItem.id}/chat`),
+                apiClient.get(`/ai-agents/approval-queue/${approvalItem.id}`)
+            ]);
+            setMessages(chatRes.data || []);
+            if (approvalRes.data) {
+                setCurrentApprovalItem(approvalRes.data);
+            }
         } catch (error) {
             console.error('Erro ao ler mensagens do chat:', error);
         }
     };
+
+    useEffect(() => {
+        setCurrentApprovalItem(approvalItem);
+    }, [approvalItem]);
 
     useEffect(() => {
         let interval: any;
@@ -67,7 +78,7 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }, [messages]);
 
-    if (!isOpen || !approvalItem) return null;
+    if (!isOpen || !currentApprovalItem) return null;
 
     const handleSendMessage = async () => {
         if (!inputText.trim() || loading || isSendingRef.current) return;
@@ -86,7 +97,7 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
         setMessages((prev) => [...prev, tempUserMsg]);
 
         try {
-            await apiClient.post(`/ai-agents/approval-queue/${approvalItem.id}/chat`, {
+            await apiClient.post(`/ai-agents/approval-queue/${currentApprovalItem.id}/chat`, {
                 message: messageToSend
             });
             // Recarrega o chat após a resposta
@@ -102,8 +113,12 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
         }
     };
 
-    const handleKeyPress = (e: React.KeyboardEvent) => {
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
         if (e.key === 'Enter') {
+            if (e.altKey || e.shiftKey) {
+                return; // permite quebra de linha
+            }
+            e.preventDefault();
             handleSendMessage();
         }
     };
@@ -112,7 +127,7 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
         if (confirming || rejecting) return;
         setConfirming(true);
         try {
-            await apiClient.post(`/ai-agents/approval-queue/${approvalItem.id}/respond`, {
+            await apiClient.post(`/ai-agents/approval-queue/${currentApprovalItem.id}/respond`, {
                 action: 'approved'
             });
             if (showToast) {
@@ -135,7 +150,7 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
         if (confirming || rejecting) return;
         setRejecting(true);
         try {
-            await apiClient.post(`/ai-agents/approval-queue/${approvalItem.id}/respond`, {
+            await apiClient.post(`/ai-agents/approval-queue/${currentApprovalItem.id}/respond`, {
                 action: 'rejected',
                 comment: 'Rejeitado via Chat lateral'
             });
@@ -166,14 +181,14 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
         <div className={`ai-agents-chat-panel ${isOpen ? 'open' : ''}`}>
             <div className="ai-agents-chat-header-bar">
                 <div className="ai-agents-chat-agent-profile-area">
-                    <div className={`ai-agents-chat-agent-avatar-circle ${getAgentIconClass(approvalItem.agentName)}`}>
-                        {approvalItem.agentName.toLowerCase().includes('hubspot') && <i className="fa-brands fa-hubspot"></i>}
-                        {approvalItem.agentName.toLowerCase().includes('email') && <i className="fa-regular fa-envelope"></i>}
-                        {!approvalItem.agentName.toLowerCase().includes('hubspot') && !approvalItem.agentName.toLowerCase().includes('email') && <i className="fa-solid fa-hard-drive"></i>}
+                    <div className={`ai-agents-chat-agent-avatar-circle ${getAgentIconClass(currentApprovalItem.agentName)}`}>
+                        {currentApprovalItem.agentName.toLowerCase().includes('hubspot') && <i className="fa-brands fa-hubspot"></i>}
+                        {currentApprovalItem.agentName.toLowerCase().includes('email') && <i className="fa-regular fa-envelope"></i>}
+                        {!currentApprovalItem.agentName.toLowerCase().includes('hubspot') && !currentApprovalItem.agentName.toLowerCase().includes('email') && <i className="fa-solid fa-hard-drive"></i>}
                     </div>
                     <div className="ai-agents-chat-agent-title-text">
-                        <h3>{approvalItem.agentName}</h3>
-                        <p><span className="ai-agents-status-dot-active"></span> Ativo · Evento <strong>{approvalItem.eventId}</strong></p>
+                        <h3>{currentApprovalItem.agentName}</h3>
+                        <p><span className="ai-agents-status-dot-active"></span> Ativo · Evento <strong>{currentApprovalItem.eventId}</strong></p>
                     </div>
                 </div>
                 <button className="ai-agents-chat-panel-close-btn" onClick={onClose}>
@@ -182,8 +197,32 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
             </div>
 
             <div className="ai-agents-chat-context-banner">
-                {t('queue.context')}: <br />
-                <strong>{approvalItem.proposedAction}</strong>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px 16px' }}>
+                    <div>
+                        <span style={{ color: 'var(--text-light)', display: 'block', fontSize: '0.625rem', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '2px' }}>Processo</span>
+                        <strong style={{ fontSize: '0.725rem', color: '#111827' }}>
+                            {currentApprovalItem.processExecution?.process?.name || 'Carregando...'}
+                        </strong>
+                    </div>
+                    <div>
+                        <span style={{ color: 'var(--text-light)', display: 'block', fontSize: '0.625rem', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '2px' }}>Etapa</span>
+                        <strong style={{ fontSize: '0.725rem', color: '#111827' }}>
+                            {currentApprovalItem.stepExecution?.step?.name || 'Carregando...'}
+                        </strong>
+                    </div>
+                    <div>
+                        <span style={{ color: 'var(--text-light)', display: 'block', fontSize: '0.625rem', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '2px' }}>Data / Hora</span>
+                        <strong style={{ fontSize: '0.725rem', color: '#111827' }}>
+                            {new Date(currentApprovalItem.createdAt).toLocaleDateString()} às {new Date(currentApprovalItem.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        </strong>
+                    </div>
+                    <div>
+                        <span style={{ color: 'var(--text-light)', display: 'block', fontSize: '0.625rem', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '2px' }}>Código do Evento</span>
+                        <strong style={{ fontSize: '0.725rem', color: '#111827' }}>
+                            {currentApprovalItem.eventId}
+                        </strong>
+                    </div>
+                </div>
             </div>
 
             <div className="ai-agents-chat-messages-area">
@@ -192,14 +231,14 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
                     <div className="ai-agents-msg-bubble incoming">
                         Olá, eu sou o agente cognitivo da etapa. O fluxo foi pausado porque a execução necessita de sua validação. Como deseja prosseguir?
                         <div className="ai-agents-msg-time-stamp">
-                            {new Date(approvalItem.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                            {new Date(currentApprovalItem.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </div>
                     </div>
                 )}
 
                 {messages.map((m, index) => (
                     <div key={index} className={`ai-agents-msg-bubble ${m.sender === 'user' ? 'outgoing' : 'incoming'}`}>
-                        <ReactMarkdown>{m.message}</ReactMarkdown>
+                        <MarkdownViewer content={m.message} />
                         <div className="ai-agents-msg-time-stamp">
                             {new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </div>
@@ -219,13 +258,13 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
                 </div>
 
                 <div className="ai-agents-input-row">
-                    <input
-                        type="text"
+                    <textarea
                         value={inputText}
                         onChange={(e) => setInputText(e.target.value)}
                         placeholder={t('queue.ask')}
-                        onKeyPress={handleKeyPress}
+                        onKeyDown={handleKeyDown}
                         disabled={loading}
+                        rows={1}
                     />
                     <button className="ai-agents-btn-chat-send" onClick={handleSendMessage} disabled={loading}>
                         <i className="fa-regular fa-paper-plane"></i>
@@ -244,7 +283,7 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
                             t('queue.reject')
                         )}
                     </button>
-                    {approvalItem.actionType !== 'conversar' && (
+                    {currentApprovalItem.actionType !== 'conversar' && currentApprovalItem.action_type !== 'conversar' && (
                         <button 
                             className="ai-agents-chat-btn-confirm" 
                             onClick={handleConfirm}

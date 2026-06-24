@@ -202,4 +202,86 @@ export class GoogleDriveService {
             throw new BadRequestException(`Erro ao gravar arquivo no Google Drive: ${error.message}`);
         }
     }
+
+    /**
+     * Move um arquivo no Google Drive para outra pasta de destino.
+     * Se targetFolderName for informado e a pasta não existir no diretório raiz, ela será criada.
+     */
+    async moveFile(
+        fileId: string,
+        targetFolderName: string | undefined,
+        targetFolderId: string | undefined,
+        rootFolderId: string | undefined,
+        credentialsJson: string
+    ): Promise<string> {
+        if (!credentialsJson) {
+            throw new BadRequestException("Configuração de credenciais do Google Drive ausente.");
+        }
+        const drive = this.getDriveClient(credentialsJson);
+
+        try {
+            let finalTargetFolderId = targetFolderId || "";
+
+            // Buscar ou criar pasta por nome se ID direto não foi fornecido
+            if (!finalTargetFolderId && targetFolderName) {
+                if (!rootFolderId) {
+                    throw new BadRequestException("Pasta compartilhada raiz não configurada para criar a pasta por nome.");
+                }
+                const folderQuery = `'${rootFolderId}' in parents and name = '${targetFolderName}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false`;
+                const folderResponse = await drive.files.list({
+                    q: folderQuery,
+                    fields: "files(id, name)",
+                    spaces: "drive",
+                    supportsAllDrives: true,
+                    includeItemsFromAllDrives: true
+                });
+                
+                const folders = folderResponse.data.files || [];
+                if (folders.length > 0) {
+                    finalTargetFolderId = folders[0].id || "";
+                } else {
+                    const folderMetadata = {
+                        name: targetFolderName,
+                        mimeType: "application/vnd.google-apps.folder",
+                        parents: [rootFolderId]
+                    };
+                    const createdFolder = await drive.files.create({
+                        requestBody: folderMetadata,
+                        fields: "id",
+                        supportsAllDrives: true
+                    });
+                    finalTargetFolderId = createdFolder.data.id || "";
+                    this.logger.log(`Pasta de destino '${targetFolderName}' criada com ID: ${finalTargetFolderId}`);
+                }
+            }
+
+            if (!finalTargetFolderId) {
+                throw new BadRequestException("É necessário fornecer targetFolderName ou targetFolderId.");
+            }
+
+            // Obter os pais (parents) atuais do arquivo para removê-los
+            const fileInfo = await drive.files.get({
+                fileId: fileId,
+                fields: "parents",
+                supportsAllDrives: true
+            });
+            const previousParents = (fileInfo.data.parents || []).join(",");
+
+            // Mover o arquivo atualizando os parents
+            await drive.files.update({
+                fileId: fileId,
+                addParents: finalTargetFolderId,
+                removeParents: previousParents,
+                fields: "id, name, parents",
+                supportsAllDrives: true
+            });
+
+            const folderLabel = targetFolderName ? `'${targetFolderName}'` : `ID: ${finalTargetFolderId}`;
+            this.logger.log(`Arquivo ${fileId} movido para a pasta ${folderLabel}`);
+            return `Arquivo movido com sucesso para a pasta ${folderLabel}.`;
+        } catch (error) {
+            this.logger.error(`Erro ao mover arquivo ${fileId} no Google Drive:`, error);
+            throw new BadRequestException(`Erro ao mover arquivo no Google Drive: ${error.message}`);
+        }
+    }
 }
