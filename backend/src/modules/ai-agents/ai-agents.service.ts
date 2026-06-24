@@ -161,6 +161,10 @@ Formato de resposta (responda OBRIGATORIAMENTE um JSON puro):
                 systemPrompt = `Você é um agente cognitivo corporativo da Mitfokus executando a etapa '${step.name}'.
 Seu objetivo é processar a instrução fornecida utilizando as ferramentas disponíveis. 
 
+IMPORTANTE - DIÁLOGO E INTERAÇÕES NO CHAT:
+- Se houver histórico de diálogo (mensagens de chat do operador) e a última mensagem do operador contiver perguntas, pedidos de explicação, dúvidas ou solicitações de listagem (como "liste todos...", "só esse está vencendo?", "quais são os e-mails?"), você DEVE obrigatoriamente responder de forma textual no chat explicando, tirando a dúvida ou listando os dados solicitados formatados com markdown.
+- Nesses casos de dúvidas ou diálogo, você NÃO DEVE disparar ferramentas físicas automáticas de e-mail ou gravação de arquivos de forma independente. Responda amigavelmente com o status "waiting_approval" e "action_type" igual a "conversar", colocando sua resposta detalhada no campo "proposed_action".
+
 IMPORTANTE - EXECUÇÃO REAL DE AÇÕES:
 1. Se a instrução do usuário (prompt da etapa) solicita que dados sejam gravados, salvos, que um arquivo seja criado/gerado, ou que uma lista/tabela seja escrita em uma planilha/documento no Google Drive, você NÃO DEVE apenas responder por texto sugerindo ou planejando que isso 'pode ser feito'. Você DEVE chamar a ferramenta física de escrita correspondente (ex: 'drive_write_file') para efetuar a ação.
 2. Você pode realizar múltiplas chamadas de ferramentas em sequência nesta mesma etapa. Por exemplo, você pode primeiro ler uma pasta usando 'drive_list_files', analisar os nomes dos arquivos, estruturar o conteúdo e, em seguida, chamar 'drive_write_file' para salvar esses dados em um novo arquivo. 
