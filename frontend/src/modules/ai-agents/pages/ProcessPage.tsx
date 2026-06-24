@@ -14,6 +14,7 @@ export const ProcessPage: React.FC<ProcessPageProps> = ({ onSelectProcess, showT
     const [executions, setExecutions] = useState<any[]>([]);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [processToEdit, setProcessToEdit] = useState<any | undefined>(undefined);
+    const [filterStatus, setFilterStatus] = useState<'ativos' | 'inativos'>('ativos');
 
     const loadData = async () => {
         try {
@@ -30,6 +31,10 @@ export const ProcessPage: React.FC<ProcessPageProps> = ({ onSelectProcess, showT
 
     useEffect(() => {
         loadData();
+        const interval = setInterval(() => {
+            loadData();
+        }, 4000);
+        return () => clearInterval(interval);
     }, []);
 
     const handleSaveProcess = async (formData: any) => {
@@ -94,16 +99,40 @@ export const ProcessPage: React.FC<ProcessPageProps> = ({ onSelectProcess, showT
         return <i className="fa-solid fa-calculator"></i>;
     };
 
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const filteredProcesses = processes.filter((proc) => {
+        const hasEnded = proc.endDate && new Date(proc.endDate) < today;
+        if (filterStatus === 'ativos') {
+            return !hasEnded;
+        } else {
+            return hasEnded;
+        }
+    });
+
+    const activeProcessesCount = processes.filter(p => !p.endDate || new Date(p.endDate) >= today).length;
+
     return (
         <div className="ai-agents-view-pane">
             <div className="ai-agents-summary-bar">
                 <div className="ai-agents-summary-info">
-                    <span className="bold-val">{processes.length}</span> {t('processes.active')} · <span className="green-val">{executions.filter(e => e.status === 'running' || e.status === 'paused_for_approval').length}</span> {t('processes.running')}
+                    <span className="bold-val">{activeProcessesCount}</span> {t('processes.active')} · <span className="green-val">{executions.filter(e => e.status === 'running' || e.status === 'paused_for_approval').length}</span> {t('processes.running')}
                 </div>
                 <div className="ai-agents-summary-bar-right">
                     <div className="ai-agents-toggle-group">
-                        <button className="ai-agents-btn-toggle-tab active">Hoje</button>
-                        <button className="ai-agents-btn-toggle-tab">Este mês</button>
+                        <button 
+                            className={`ai-agents-btn-toggle-tab ${filterStatus === 'ativos' ? 'active' : ''}`}
+                            onClick={() => setFilterStatus('ativos')}
+                        >
+                            Ativos
+                        </button>
+                        <button 
+                            className={`ai-agents-btn-toggle-tab ${filterStatus === 'inativos' ? 'active' : ''}`}
+                            onClick={() => setFilterStatus('inativos')}
+                        >
+                            Inativos
+                        </button>
                     </div>
                     <button className="ai-agents-btn-action ai-agents-btn-action-primary" onClick={handleOpenNew}>
                         <i className="fa-solid fa-plus"></i> {t('processes.newProcess')}
@@ -112,7 +141,7 @@ export const ProcessPage: React.FC<ProcessPageProps> = ({ onSelectProcess, showT
             </div>
 
             <div className="ai-agents-grid-layout">
-                {processes.map((proc) => {
+                {filteredProcesses.map((proc) => {
                     const running = getRunningCount(proc.id);
                     const completedCount = getCompletedCount(proc.id);
                     const awaiting = getAwaitingUserCount(proc.id);

@@ -13,6 +13,7 @@ export const ApprovalQueuePage: React.FC<ApprovalQueuePageProps> = ({ showToast,
     const [queueItems, setQueueItems] = useState<any[]>([]);
     const [selectedItem, setSelectedItem] = useState<any | null>(null);
     const [isChatOpen, setIsChatOpen] = useState(false);
+    const [processingItems, setProcessingItems] = useState<Record<string, 'confirming' | 'rejecting'>>({});
 
     const loadQueue = async () => {
         try {
@@ -30,29 +31,45 @@ export const ApprovalQueuePage: React.FC<ApprovalQueuePageProps> = ({ showToast,
     }, []);
 
     const handleConfirm = async (item: any) => {
+        if (processingItems[item.id]) return;
+        setProcessingItems(prev => ({ ...prev, [item.id]: 'confirming' }));
         try {
             await apiClient.post(`/ai-agents/approval-queue/${item.id}/respond`, {
                 action: 'approved'
             });
             showToast('Ação do agente confirmada com sucesso!');
-            loadQueue();
+            await loadQueue();
         } catch (error) {
             console.error('Erro ao aprovar:', error);
             showToast('Erro ao confirmar ação.', 'error');
+        } finally {
+            setProcessingItems(prev => {
+                const copy = { ...prev };
+                delete copy[item.id];
+                return copy;
+            });
         }
     };
 
     const handleReject = async (item: any) => {
+        if (processingItems[item.id]) return;
+        setProcessingItems(prev => ({ ...prev, [item.id]: 'rejecting' }));
         try {
             await apiClient.post(`/ai-agents/approval-queue/${item.id}/respond`, {
                 action: 'rejected',
                 comment: 'Rejeitado via Painel do Operador'
             });
             showToast('Ação do agente rejeitada!');
-            loadQueue();
+            await loadQueue();
         } catch (error) {
             console.error('Erro ao rejeitar:', error);
             showToast('Erro ao rejeitar ação.', 'error');
+        } finally {
+            setProcessingItems(prev => {
+                const copy = { ...prev };
+                delete copy[item.id];
+                return copy;
+            });
         }
     };
 
@@ -129,12 +146,30 @@ export const ApprovalQueuePage: React.FC<ApprovalQueuePageProps> = ({ showToast,
                                 <button className="ai-agents-btn-queue ai-agents-btn-queue-chat" onClick={() => handleOpenChat(item)}>
                                     <i className="fa-regular fa-comment-dots"></i> {t('queue.talk')}
                                 </button>
-                                <button className="ai-agents-btn-queue ai-agents-btn-queue-reject" onClick={() => handleReject(item)}>
-                                    <i className="fa-solid fa-xmark"></i> {t('queue.reject')}
+                                <button 
+                                    className="ai-agents-btn-queue ai-agents-btn-queue-reject" 
+                                    onClick={() => handleReject(item)}
+                                    disabled={!!processingItems[item.id]}
+                                >
+                                    {processingItems[item.id] === 'rejecting' ? (
+                                        <><i className="fa-solid fa-spinner fa-spin"></i> Rejeitando...</>
+                                    ) : (
+                                        <><i className="fa-solid fa-xmark"></i> {t('queue.reject')}</>
+                                    )}
                                 </button>
-                                <button className="ai-agents-btn-queue ai-agents-btn-queue-confirm" onClick={() => handleConfirm(item)}>
-                                    <i className="fa-solid fa-check"></i> {t('queue.approve')}
-                                </button>
+                                {item.actionType !== 'conversar' && (
+                                    <button 
+                                        className="ai-agents-btn-queue ai-agents-btn-queue-confirm" 
+                                        onClick={() => handleConfirm(item)}
+                                        disabled={!!processingItems[item.id]}
+                                    >
+                                        {processingItems[item.id] === 'confirming' ? (
+                                            <><i className="fa-solid fa-spinner fa-spin"></i> Confirmando...</>
+                                        ) : (
+                                            <><i className="fa-solid fa-check"></i> {t('queue.approve')}</>
+                                        )}
+                                    </button>
+                                )}
                             </div>
                         </div>
                     </div>

@@ -125,18 +125,7 @@ export const AiAgentsModule: React.FC = () => {
                             <p>{getViewSubtitle()}</p>
                         </div>
                     </div>
-                    <div className="ai-agents-topbar-right">
-                        <div className="ai-agents-search-container">
-                            <i className="fa-solid fa-magnifying-glass"></i>
-                            <input type="text" placeholder="Buscar cliente, evento, CNPJ..." />
-                        </div>
-                        <button className="ai-agents-btn-topbar" onClick={() => showToast('Configurações de notificações em breve.')}>
-                            <i className="fa-regular fa-bell"></i>
-                        </button>
-                        <button className="ai-agents-btn-topbar" onClick={() => showToast('Abrindo definições globais da IA...')}>
-                            <i className="fa-solid fa-sliders"></i>
-                        </button>
-                    </div>
+
                 </div>
 
                 {/* Alternância de Abas/Páginas */}

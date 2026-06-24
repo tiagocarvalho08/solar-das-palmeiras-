@@ -181,11 +181,15 @@ export class AiAgentsController {
     @Get("event-logs")
     async getEventLogs(
         @Query("agent") agent?: string,
-        @Query("status") status?: string
+        @Query("status") status?: string,
+        @Query("processExecutionId") processExecutionId?: string
     ) {
         const filter: any = {};
         if (agent) filter.agent = agent;
         if (status) filter.status = status;
+        if (processExecutionId) {
+            filter.processExecution = { id: processExecutionId };
+        }
 
         return this.eventLogRepo.find({
             where: filter,

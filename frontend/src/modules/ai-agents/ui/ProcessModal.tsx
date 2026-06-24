@@ -35,6 +35,7 @@ export const ProcessModal: React.FC<ProcessModalProps> = ({
     const [stepName, setStepName] = useState('');
     const [stepDesc, setStepDesc] = useState('');
     const [stepPrompt, setStepPrompt] = useState('');
+    const [stepIsManual, setStepIsManual] = useState(false);
 
     useEffect(() => {
         if (processToEdit) {
@@ -64,20 +65,21 @@ export const ProcessModal: React.FC<ProcessModalProps> = ({
     if (!isOpen) return null;
 
     const handleAddStep = () => {
-        if (!stepName || !stepPrompt) {
+        if (!stepName || (!stepIsManual && !stepPrompt)) {
             alert('Nome da etapa e Prompt são obrigatórios.');
             return;
         }
         const newStep: StepData = {
             name: stepName,
             description: stepDesc,
-            prompt: stepPrompt,
+            prompt: stepIsManual ? 'MANUAL' : stepPrompt,
             order: steps.length
         };
         setSteps([...steps, newStep]);
         setStepName('');
         setStepDesc('');
         setStepPrompt('');
+        setStepIsManual(false);
     };
 
     const handleRemoveStep = (index: number) => {
@@ -254,15 +256,29 @@ export const ProcessModal: React.FC<ProcessModalProps> = ({
                                                 style={{ width: '100%', padding: '6px 10px', fontSize: '0.775rem', border: '1px solid #d1d5db', borderRadius: '4px', outline: 'none' }}
                                             />
                                         </div>
-                                        <div className="ai-agents-form-input-group" style={{ marginBottom: '8px' }}>
-                                            <label style={{ fontSize: '0.7rem', fontWeight: 500, color: 'var(--text-gray)' }}>Instruções do Prompt *</label>
-                                            <textarea
-                                                rows={3}
-                                                value={step.prompt}
-                                                onChange={(e) => handleUpdateStepField(index, 'prompt', e.target.value)}
-                                                style={{ width: '100%', padding: '6px 10px', fontSize: '0.775rem', border: '1px solid #d1d5db', borderRadius: '4px', outline: 'none', fontFamily: 'monospace' }}
-                                            />
-                                        </div>
+                                         <div className="ai-agents-form-input-group" style={{ marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                             <input
+                                                 type="checkbox"
+                                                 id={`edit-step-manual-${index}`}
+                                                 checked={step.prompt === 'MANUAL'}
+                                                 onChange={(e) => {
+                                                     handleUpdateStepField(index, 'prompt', e.target.checked ? 'MANUAL' : '');
+                                                 }}
+                                                 style={{ width: '16px', height: '16px', cursor: 'pointer' }}
+                                             />
+                                             <label htmlFor={`edit-step-manual-${index}`} style={{ fontSize: '0.725rem', fontWeight: 600, color: 'var(--text-gray)', margin: 0, cursor: 'pointer' }}>Etapa 100% Manual</label>
+                                         </div>
+                                         {step.prompt !== 'MANUAL' && (
+                                             <div className="ai-agents-form-input-group" style={{ marginBottom: '8px' }}>
+                                                 <label style={{ fontSize: '0.7rem', fontWeight: 500, color: 'var(--text-gray)' }}>Instruções do Prompt *</label>
+                                                 <textarea
+                                                     rows={3}
+                                                     value={step.prompt}
+                                                     onChange={(e) => handleUpdateStepField(index, 'prompt', e.target.value)}
+                                                     style={{ width: '100%', padding: '6px 10px', fontSize: '0.775rem', border: '1px solid #d1d5db', borderRadius: '4px', outline: 'none', fontFamily: 'monospace' }}
+                                                 />
+                                             </div>
+                                         )}
                                         <button 
                                             type="button" 
                                             className="ai-agents-btn-action ai-agents-btn-action-primary" 
@@ -298,15 +314,27 @@ export const ProcessModal: React.FC<ProcessModalProps> = ({
                                 placeholder="Opcional"
                             />
                         </div>
-                        <div className="ai-agents-form-input-group">
-                            <label>{t('processes.prompt')} (Instruções para o Agente de IA) *</label>
-                            <textarea
-                                rows={2}
-                                value={stepPrompt}
-                                onChange={(e) => setStepPrompt(e.target.value)}
-                                placeholder="Instrua a IA sobre o que fazer e quais ferramentas chamar..."
-                            />
-                        </div>
+                        <div className="ai-agents-form-input-group" style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+                                             <input
+                                                 type="checkbox"
+                                                 id="new-step-manual"
+                                                 checked={stepIsManual}
+                                                 onChange={(e) => setStepIsManual(e.target.checked)}
+                                                 style={{ width: '16px', height: '16px', cursor: 'pointer' }}
+                                             />
+                                             <label htmlFor="new-step-manual" style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-gray)', margin: 0, cursor: 'pointer' }}>Etapa 100% Manual</label>
+                                         </div>
+                                         {!stepIsManual && (
+                                             <div className="ai-agents-form-input-group">
+                                                 <label>{t('processes.prompt')} (Instruções para o Agente de IA) *</label>
+                                                 <textarea
+                                                     rows={2}
+                                                     value={stepPrompt}
+                                                     onChange={(e) => setStepPrompt(e.target.value)}
+                                                     placeholder="Instrua a IA sobre o que fazer e quais ferramentas chamar..."
+                                                 />
+                                             </div>
+                                         )}
                         <button
                             type="button"
                             className="ai-agents-btn-action ai-agents-btn-action-primary"

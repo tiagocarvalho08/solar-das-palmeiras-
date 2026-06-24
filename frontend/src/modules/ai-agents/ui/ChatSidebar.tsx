@@ -29,6 +29,8 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
     const [messages, setMessages] = useState<ChatMessage[]>([]);
     const [inputText, setInputText] = useState('');
     const [loading, setLoading] = useState(false);
+    const [confirming, setConfirming] = useState(false);
+    const [rejecting, setRejecting] = useState(false);
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const isSendingRef = useRef(false);
 
@@ -107,10 +109,15 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
     };
 
     const handleConfirm = async () => {
+        if (confirming || rejecting) return;
+        setConfirming(true);
         try {
             await apiClient.post(`/ai-agents/approval-queue/${approvalItem.id}/respond`, {
                 action: 'approved'
             });
+            if (showToast) {
+                showToast('Ação do agente confirmada com sucesso!');
+            }
             onActionCompleted('approved');
             onClose();
         } catch (error: any) {
@@ -119,15 +126,22 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
             if (showToast) {
                 showToast(errMsg, 'error');
             }
+        } finally {
+            setConfirming(false);
         }
     };
 
     const handleReject = async () => {
+        if (confirming || rejecting) return;
+        setRejecting(true);
         try {
             await apiClient.post(`/ai-agents/approval-queue/${approvalItem.id}/respond`, {
                 action: 'rejected',
                 comment: 'Rejeitado via Chat lateral'
             });
+            if (showToast) {
+                showToast('Ação do agente rejeitada!');
+            }
             onActionCompleted('rejected');
             onClose();
         } catch (error: any) {
@@ -136,6 +150,8 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
             if (showToast) {
                 showToast(errMsg, 'error');
             }
+        } finally {
+            setRejecting(false);
         }
     };
 
@@ -217,12 +233,30 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
                 </div>
 
                 <div className="ai-agents-chat-footer-actions">
-                    <button className="ai-agents-chat-btn-reject" onClick={handleReject}>
-                        {t('queue.reject')}
+                    <button 
+                        className="ai-agents-chat-btn-reject" 
+                        onClick={handleReject}
+                        disabled={loading || confirming || rejecting}
+                    >
+                        {rejecting ? (
+                            <><i className="fa-solid fa-spinner fa-spin"></i> Rejeitando...</>
+                        ) : (
+                            t('queue.reject')
+                        )}
                     </button>
-                    <button className="ai-agents-chat-btn-confirm" onClick={handleConfirm}>
-                        {t('queue.confirmExecution')}
-                    </button>
+                    {approvalItem.actionType !== 'conversar' && (
+                        <button 
+                            className="ai-agents-chat-btn-confirm" 
+                            onClick={handleConfirm}
+                            disabled={loading || confirming || rejecting}
+                        >
+                            {confirming ? (
+                                <><i className="fa-solid fa-spinner fa-spin"></i> Confirmando...</>
+                            ) : (
+                                t('queue.confirmExecution')
+                            )}
+                        </button>
+                    )}
                 </div>
             </div>
         </div>

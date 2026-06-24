@@ -6,7 +6,7 @@ interface EventLogPageProps {
     showToast: (msg: string, type?: 'success' | 'error') => void;
 }
 
-export const EventLogPage: React.FC<EventLogPageProps> = ({ showToast }) => {
+export const EventLogPage: React.FC<EventLogPageProps> = () => {
     const { t } = useTranslation('ai_agents');
     const [logs, setLogs] = useState<any[]>([]);
     const [searchTerm, setSearchTerm] = useState('');
@@ -103,13 +103,6 @@ export const EventLogPage: React.FC<EventLogPageProps> = ({ showToast }) => {
                     </form>
                     <div className="ai-agents-logs-count-info">
                         <strong>{filteredLogs.length}</strong> {t('logs.eventsFound')}
-                        <button
-                            className="ai-agents-btn-action ai-agents-btn-action-outline"
-                            style={{ display: 'inline-flex', padding: '4px 10px', marginLeft: '12px' }}
-                            onClick={() => showToast('Exportando log de auditoria para CSV...')}
-                        >
-                            <i className="fa-solid fa-file-export"></i> {t('logs.export')}
-                        </button>
                     </div>
                 </div>
 

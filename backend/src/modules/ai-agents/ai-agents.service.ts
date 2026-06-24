@@ -124,16 +124,47 @@ export class AiAgentsService {
             stepExec = await this.stepExecRepo.save(stepExec);
         }
 
+        // Se for etapa manual
+        if (step.prompt === "MANUAL") {
+            if (!chatHistory || chatHistory.length === 0) {
+                // Primeira execução: pausar imediatamente e criar pendência
+                const cleanDesc = step.description || "Por favor, conclua a tarefa manual correspondente.";
+                const mockResponse = {
+                    status: "waiting_approval",
+                    proposed_action: `Etapa Manual Pendente: ${cleanDesc}`,
+                    confidence: 100,
+                    action_type: "confirmar_rejeitar",
+                    suggested_payload: {}
+                };
+                await this.processAiResponse(JSON.stringify(mockResponse), processExecId, stepExec.id);
+                return;
+            }
+        }
+
         try {
             // Instruções System para forçar comportamento do agente de responder JSON conforme o contrato
-            const systemPrompt = `Você é um agente cognitivo corporativo da Mitfokus executando a etapa '${step.name}'.
+            let systemPrompt = "";
+            if (step.prompt === "MANUAL") {
+                systemPrompt = `Você é um agente cognitivo de suporte Mitfokus auxiliando o operador humano na execução da etapa manual '${step.name}'.
+A descrição da tarefa manual é: "${step.description || "Nenhuma descrição fornecida"}".
+O operador humano está interagindo com você pelo chat de refinamento para tirar dúvidas ou pedir ajuda nas tarefas.
+Você deve instruir, tirar dúvidas e usar suas ferramentas (como drive, email, etc) sob comando dele.
+
+Formato de resposta (responda OBRIGATORIAMENTE um JSON puro):
+{
+  "status": "waiting_approval",
+  "proposed_action": "Sua resposta com as explicações ou confirmação da ferramenta executada para o operador no chat.",
+  "confidence": 100,
+  "action_type": "conversar"
+}`;
+            } else {
+                systemPrompt = `Você é um agente cognitivo corporativo da Mitfokus executando a etapa '${step.name}'.
 Seu objetivo é processar a instrução fornecida utilizando as ferramentas disponíveis. 
 
 IMPORTANTE - EXECUÇÃO REAL DE AÇÕES:
 1. Se a instrução do usuário (prompt da etapa) solicita que dados sejam gravados, salvos, que um arquivo seja criado/gerado, ou que uma lista/tabela seja escrita em uma planilha/documento no Google Drive, você NÃO DEVE apenas responder por texto sugerindo ou planejando que isso 'pode ser feito'. Você DEVE chamar a ferramenta física de escrita correspondente (ex: 'drive_write_file') para efetuar a ação.
 2. Você pode realizar múltiplas chamadas de ferramentas em sequência nesta mesma etapa. Por exemplo, você pode primeiro ler uma pasta usando 'drive_list_files', analisar os nomes dos arquivos, estruturar o conteúdo e, em seguida, chamar 'drive_write_file' para salvar esses dados em um novo arquivo. 
 3. Sempre execute todas as ações físicas necessárias para concluir o objetivo da etapa de ponta a ponta antes de retornar a resposta JSON final.
-4. Ao usar a ferramenta 'drive_write_file', crie o arquivo com um formato legível estruturado (como Markdown ou CSV) contendo a tabela ou dados solicitados.
 
 IMPORTANTE - DÚVIDAS, INCONSISTÊNCIAS OU INSTRUÇÕES INCOMPLETAS:
 5. Se a instrução do usuário não estiver totalmente clara, se você tiver dúvidas sobre qual arquivo ou ação executar, ou se encontrar alguma inconsistência ou impedimento (ex: a instrução pede arquivos de texto, mas na pasta do Google Drive só existem arquivos PDF), você NÃO DEVE marcar a etapa como concluída ('prosseguir') nem responder em texto livre. Você DEVE obrigatoriamente retornar um JSON com status 'waiting_approval', definindo o campo 'action_type' como 'conversar' e descrevendo detalhadamente sua dúvida ou impedimento no campo 'proposed_action' para que o operador interaja com você no chat e forneça as orientações corretas.
@@ -157,10 +188,11 @@ Se você precisa de uma decisão/orientação do operador, encontrou uma dúvida
   }
 }
 Responda APENAS o JSON puro. Não utilize blocos markdown (\`\`\`json).`;
+            }
 
             const messages: any[] = [
                 { role: "system", content: systemPrompt },
-                { role: "user", content: step.prompt }
+                { role: "user", content: step.prompt === "MANUAL" ? `O operador solicitou suporte na etapa manual '${step.name}'.` : step.prompt }
             ];
 
             if (chatHistory && chatHistory.length > 0) {
