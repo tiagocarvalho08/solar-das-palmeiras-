@@ -828,6 +828,11 @@
     background-color: #fee2e2;
 }
 
+.ai-agents-client-card-step-badge.badge-cancelled {
+    color: #4b5563;
+    background-color: #f3f4f6;
+}
+
 .ai-agents-client-card-desc {
     font-size: 0.725rem;
     color: var(--text-gray);

@@ -205,8 +205,8 @@ export const ProcessDetailPage: React.FC<ProcessDetailPageProps> = ({ processId,
                             <div className="ai-agents-timeline-metadata">
                                 <span>Status do Fluxo: <strong style={{ color: process.status === 'Ativo' ? '#059669' : '#6b7280' }}>{process.status}</strong></span>
                                 {selectedExec && (
-                                    <span>Status Execução: <strong style={{ color: selectedExec.status === 'completed' ? '#059669' : selectedExec.status === 'failed' ? '#ef4444' : '#3b82f6' }}>
-                                        {selectedExec.status === 'completed' ? 'Finalizado' : selectedExec.status === 'failed' ? 'Falhado' : selectedExec.status === 'paused_for_approval' ? 'Pausado' : 'Rodando'}
+                                    <span>Status Execução: <strong style={{ color: selectedExec.status === 'completed' ? '#059669' : selectedExec.status === 'failed' ? '#ef4444' : selectedExec.status === 'cancelled' ? '#6b7280' : '#3b82f6' }}>
+                                        {selectedExec.status === 'completed' ? 'Finalizado' : selectedExec.status === 'failed' ? 'Falhado' : selectedExec.status === 'cancelled' ? 'Cancelado' : selectedExec.status === 'paused_for_approval' ? 'Pausado' : 'Rodando'}
                                     </strong></span>
                                 )}
                                 <span>Início: <strong>{new Date(process.startDate).toLocaleDateString()}</strong></span>
@@ -218,7 +218,7 @@ export const ProcessDetailPage: React.FC<ProcessDetailPageProps> = ({ processId,
                     </div>
 
                     <div className="ai-agents-timeline-intro">
-                        {process.description || 'Fluxo Cognitivo automatizado'}. O operador intervém conforme as regras do MCP Gateway configuradas para as ferramentas da etapa.
+                        {process.description || 'Fluxo de IA automatizado'}. O operador intervém conforme as regras do MCP Gateway configuradas para as ferramentas da etapa.
                     </div>
 
                     <div className="ai-agents-timeline-list">
@@ -310,11 +310,13 @@ export const ProcessDetailPage: React.FC<ProcessDetailPageProps> = ({ processId,
                                     <span className={`ai-agents-client-card-step-badge ${
                                         exec.status === 'completed' ? 'badge-completed' : 
                                         exec.status === 'paused_for_approval' ? 'badge-paused' : 
-                                        exec.status === 'failed' ? 'badge-failed' : 'badge-running'
+                                        exec.status === 'failed' ? 'badge-failed' : 
+                                        exec.status === 'cancelled' ? 'badge-cancelled' : 'badge-running'
                                     }`}>
                                         {exec.status === 'completed' ? 'Finalizado' : 
                                          exec.status === 'paused_for_approval' ? 'Pausado' : 
-                                         exec.status === 'failed' ? 'Falhado' : 'Rodando'}
+                                         exec.status === 'failed' ? 'Falhado' : 
+                                         exec.status === 'cancelled' ? 'Cancelado' : 'Rodando'}
                                     </span>
                                 </div>
                                 {(() => {
@@ -370,7 +372,7 @@ export const ProcessDetailPage: React.FC<ProcessDetailPageProps> = ({ processId,
                                             <i className="fa-solid fa-rotate-right"></i> Retomar
                                         </button>
                                     )}
-                                    {(exec.status === 'running' || exec.status === 'paused_for_approval') && (
+                                    {(exec.status === 'running' || exec.status === 'paused_for_approval' || exec.status === 'failed') && (
                                         <button 
                                             className="ai-agents-btn-action"
                                             style={{ padding: '2px 8px', fontSize: '0.675rem', backgroundColor: '#ef4444', color: 'white', border: '1px solid #ef4444', height: '24px', minHeight: '24px' }}
@@ -407,8 +409,9 @@ export const ProcessDetailPage: React.FC<ProcessDetailPageProps> = ({ processId,
                                 Iniciada em: <strong>{new Date(selectedExecForLogs.createdAt).toLocaleString()}</strong> · Status: <span className={`ai-agents-client-card-step-badge ${
                                     selectedExecForLogs.status === 'completed' ? 'badge-completed' : 
                                     selectedExecForLogs.status === 'paused_for_approval' ? 'badge-paused' : 
-                                    selectedExecForLogs.status === 'failed' ? 'badge-failed' : 'badge-running'
-                                }`}>{selectedExecForLogs.status}</span>
+                                    selectedExecForLogs.status === 'failed' ? 'badge-failed' : 
+                                    selectedExecForLogs.status === 'cancelled' ? 'badge-cancelled' : 'badge-running'
+                                }`}>{selectedExecForLogs.status === 'cancelled' ? 'Cancelado' : selectedExecForLogs.status}</span>
                             </div>
 
                             {loadingLogs ? (

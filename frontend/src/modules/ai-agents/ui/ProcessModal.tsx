@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Toggle } from '../../../core/ui/Toggle';
 
 interface StepData {
     id?: string;
@@ -14,13 +15,15 @@ interface ProcessModalProps {
     onClose: () => void;
     onSave: (processData: any) => void;
     processToEdit?: any;
+    showToast?: (msg: string, type?: 'success' | 'error') => void;
 }
 
 export const ProcessModal: React.FC<ProcessModalProps> = ({
     isOpen,
     onClose,
     onSave,
-    processToEdit
+    processToEdit,
+    showToast
 }) => {
     const { t } = useTranslation('ai_agents');
     const [name, setName] = useState('');
@@ -66,7 +69,11 @@ export const ProcessModal: React.FC<ProcessModalProps> = ({
 
     const handleAddStep = () => {
         if (!stepName || (!stepIsManual && !stepPrompt)) {
-            alert('Nome da etapa e Prompt são obrigatórios.');
+            if (showToast) {
+                showToast('Nome da etapa e Prompt são obrigatórios.', 'error');
+            } else {
+                alert('Nome da etapa e Prompt são obrigatórios.');
+            }
             return;
         }
         const newStep: StepData = {
@@ -121,7 +128,11 @@ export const ProcessModal: React.FC<ProcessModalProps> = ({
 
     const handleSave = () => {
         if (!name || !startDate) {
-            alert('Nome do processo e Data de Início são obrigatórios.');
+            if (showToast) {
+                showToast('Nome do processo e Data de Início são obrigatórios.', 'error');
+            } else {
+                alert('Nome do processo e Data de Início são obrigatórios.');
+            }
             return;
         }
         onSave({
@@ -256,17 +267,14 @@ export const ProcessModal: React.FC<ProcessModalProps> = ({
                                                 style={{ width: '100%', padding: '6px 10px', fontSize: '0.775rem', border: '1px solid #d1d5db', borderRadius: '4px', outline: 'none' }}
                                             />
                                         </div>
-                                         <div className="ai-agents-form-input-group" style={{ marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                             <input
-                                                 type="checkbox"
-                                                 id={`edit-step-manual-${index}`}
+                                         <div className="ai-agents-form-input-group" style={{ marginBottom: '12px' }}>
+                                             <Toggle
+                                                 label="Etapa 100% Manual"
                                                  checked={step.prompt === 'MANUAL'}
-                                                 onChange={(e) => {
-                                                     handleUpdateStepField(index, 'prompt', e.target.checked ? 'MANUAL' : '');
+                                                 onChange={(checked: boolean) => {
+                                                     handleUpdateStepField(index, 'prompt', checked ? 'MANUAL' : '');
                                                  }}
-                                                 style={{ width: '16px', height: '16px', cursor: 'pointer' }}
                                              />
-                                             <label htmlFor={`edit-step-manual-${index}`} style={{ fontSize: '0.725rem', fontWeight: 600, color: 'var(--text-gray)', margin: 0, cursor: 'pointer' }}>Etapa 100% Manual</label>
                                          </div>
                                          {step.prompt !== 'MANUAL' && (
                                              <div className="ai-agents-form-input-group" style={{ marginBottom: '8px' }}>
@@ -314,15 +322,12 @@ export const ProcessModal: React.FC<ProcessModalProps> = ({
                                 placeholder="Opcional"
                             />
                         </div>
-                        <div className="ai-agents-form-input-group" style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-                                             <input
-                                                 type="checkbox"
-                                                 id="new-step-manual"
+                        <div className="ai-agents-form-input-group" style={{ marginBottom: '12px' }}>
+                                             <Toggle
+                                                 label="Etapa 100% Manual"
                                                  checked={stepIsManual}
-                                                 onChange={(e) => setStepIsManual(e.target.checked)}
-                                                 style={{ width: '16px', height: '16px', cursor: 'pointer' }}
+                                                 onChange={(checked: boolean) => setStepIsManual(checked)}
                                              />
-                                             <label htmlFor="new-step-manual" style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-gray)', margin: 0, cursor: 'pointer' }}>Etapa 100% Manual</label>
                                          </div>
                                          {!stepIsManual && (
                                              <div className="ai-agents-form-input-group">

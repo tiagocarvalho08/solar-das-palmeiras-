@@ -2,8 +2,8 @@
     "id": "c002245b-e48f-4cb1-807e-b7d6b38c232f",
     "key": "ai-agents",
     "version": "1.0.0",
-    "name": "Agentes Cognitivos",
-    "description": "Orquestração de agentes de inteligência artificial baseados em processos cognitivos estruturados, com verificação de segurança, auditoria e gateway MCP.",
+    "name": "Agentes de IA",
+    "description": "Orquestração de agentes de inteligência artificial baseados em processos de IA estruturados, com verificação de segurança, auditoria e gateway MCP.",
     "category": "system",
     "icon": "Cpu",
     "menuItems": [
@@ -12,12 +12,12 @@
             "labelI18nKey": "ai_agents:menu.processes",
             "path": "/ai-agents",
             "icon": "Cpu",
-            "description": "Visualizar e gerenciar processos cognitivos e aprovações dos agentes.",
+            "description": "Visualizar e gerenciar processos de IA e aprovações dos agentes.",
             "permissions": {
                 "ALL": "ai_agents_view",
                 "description": "Permite visualizar painel de processos e filas de aprovação de agentes."
             },
-            "title": "Agentes Cognitivos"
+            "title": "Agentes de IA"
         }
     ],
     "dependencies": [
@@ -54,7 +54,7 @@
         {
             "version": "1.0.0",
             "notes": [
-                "Lançamento do módulo de Agentes Cognitivos de IA.",
+                "Lançamento do módulo de Agentes de IA.",
                 "Suporte a processos sequenciais com etapas definidas por prompts.",
                 "Execução via OpenAI API e gateway MCP para chamadas seguras de ferramentas.",
                 "Fila de aprovação humana para controle de segurança e tomada de decisão manual."

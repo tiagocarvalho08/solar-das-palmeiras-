@@ -1,10 +1,10 @@
 export const aiAgentsEn = {
     config: {
-        title: "AI Cognitive Agents",
+        title: "AI Agents",
         openai_api_key: "OpenAI API Key",
         openai_api_key_desc: "The secret API key to communicate with OpenAI Services",
         openai_model: "OpenAI Model",
-        openai_model_desc: "The model that the cognitive agents will run (e.g. gpt-4o)",
+        openai_model_desc: "The model that the AI agents will run (e.g. gpt-4o)",
         google_drive_folder_id: "Default Google Drive Folder ID",
         google_drive_folder_id_desc: "Identifier of the default folder in Google Drive where files will be read/written",
         google_drive_credentials: "Google Cloud Service Account Credentials (JSON)",
@@ -17,7 +17,8 @@ export const aiAgentsEn = {
         logs: "Event Log",
         agents: "Agents",
         manual: "Run Manual",
-        audit: "Audit"
+        audit: "Audit",
+        capabilities: "Capabilities"
     },
     processes: {
         active: "active processes",
@@ -62,7 +63,7 @@ export const aiAgentsEn = {
         talk: "Talk",
         reject: "Reject",
         approve: "Approve",
-        chatTitle: "Cognitive Agent",
+        chatTitle: "AI Agent",
         context: "Event Context",
         ask: "Ask agent...",
         confirmExecution: "Confirm Execution",
@@ -93,7 +94,7 @@ export const aiAgentsEn = {
 
 export const aiAgentsPt = {
     config: {
-        title: "Agentes Cognitivos de IA",
+        title: "Agentes de IA",
         openai_api_key: "Chave da API da OpenAI",
         openai_api_key_desc: "A chave secreta da API para comunicação com os serviços da OpenAI",
         openai_model: "Modelo da OpenAI",
@@ -110,7 +111,8 @@ export const aiAgentsPt = {
         logs: "Log de eventos",
         agents: "Agentes",
         manual: "Executar manual",
-        audit: "Auditoria"
+        audit: "Auditoria",
+        capabilities: "Capacidades"
     },
     processes: {
         active: "processos ativos",
@@ -155,7 +157,7 @@ export const aiAgentsPt = {
         talk: "Conversar",
         reject: "Rejeitar",
         approve: "Confirmar",
-        chatTitle: "Agente Cognitivo",
+        chatTitle: "Agente de IA",
         context: "Contexto do evento",
         ask: "Pergunte ao agente...",
         confirmExecution: "Confirmar execução",

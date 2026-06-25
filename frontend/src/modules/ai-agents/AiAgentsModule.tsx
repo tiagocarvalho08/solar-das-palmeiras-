@@ -4,14 +4,15 @@ import { ProcessPage } from './pages/ProcessPage';
 import { ProcessDetailPage } from './pages/ProcessDetailPage';
 import { ApprovalQueuePage } from './pages/ApprovalQueuePage';
 import { EventLogPage } from './pages/EventLogPage';
+import { McpCapabilitiesPage } from './pages/McpCapabilitiesPage';
 import { apiClient } from '../../core/api/apiClient';
 
-// CSS do Módulo de Agentes Cognitivos
+// CSS do Módulo de Agentes de IA
 import './styles/ai-agents.css';
 
 export const AiAgentsModule: React.FC = () => {
     const { t } = useTranslation('ai_agents');
-    const [activeTab, setActiveTab] = useState<'processos' | 'detalhe-processo' | 'fila' | 'logs'>('processos');
+    const [activeTab, setActiveTab] = useState<'processos' | 'detalhe-processo' | 'fila' | 'logs' | 'capacidades'>('processos');
     const [selectedProcess, setSelectedProcess] = useState<{ name: string; id: string } | null>(null);
     const [queueCount, setQueueCount] = useState(0);
 
@@ -63,6 +64,8 @@ export const AiAgentsModule: React.FC = () => {
                 return 'Fila de aprovação';
             case 'logs':
                 return 'Log de eventos';
+            case 'capacidades':
+                return 'Capacidades';
             default:
                 return 'Processos';
         }
@@ -77,7 +80,9 @@ export const AiAgentsModule: React.FC = () => {
             case 'fila':
                 return 'Tarefas que exigem aprovação humana para continuar';
             case 'logs':
-                return 'Histórico completo de ações dos agentes cognitivos';
+                return 'Histórico completo de ações dos agentes de IA';
+            case 'capacidades':
+                return 'Gerencie quais ferramentas os agentes de IA podem acionar';
             default:
                 return 'Fluxos automatizados';
         }
@@ -109,6 +114,12 @@ export const AiAgentsModule: React.FC = () => {
                             <div className={`ai-agents-menu-item ${activeTab === 'logs' ? 'active' : ''}`} id="nav-logs" onClick={() => setActiveTab('logs')}>
                                 <i className="fa-solid fa-list-ul"></i>
                                 <span>{t('menu.logs')}</span>
+                            </div>
+                        </li>
+                        <li>
+                            <div className={`ai-agents-menu-item ${activeTab === 'capacidades' ? 'active' : ''}`} id="nav-capabilities" onClick={() => setActiveTab('capacidades')}>
+                                <i className="fa-solid fa-gears"></i>
+                                <span>{t('menu.capabilities')}</span>
                             </div>
                         </li>
                     </ul>
@@ -150,6 +161,10 @@ export const AiAgentsModule: React.FC = () => {
 
                 {activeTab === 'logs' && (
                     <EventLogPage showToast={showToast} />
+                )}
+
+                {activeTab === 'capacidades' && (
+                    <McpCapabilitiesPage showToast={showToast} />
                 )}
             </div>
 

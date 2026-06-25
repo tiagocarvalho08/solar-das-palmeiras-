@@ -8,6 +8,8 @@ import { EventLog } from "./entities/event-log.entity";
 import { ApprovalQueue } from "./entities/approval-queue.entity";
 import { QueueChat } from "./entities/queue-chat.entity";
 import { ProcessExecution } from "./entities/process-execution.entity";
+import { McpCapability } from "./entities/mcp-capability.entity";
+import { AuditService } from "../audit/audit.service";
 
 @Controller("ai-agents")
 export class AiAgentsController {
@@ -24,7 +26,10 @@ export class AiAgentsController {
         @InjectRepository(QueueChat)
         private readonly chatRepo: Repository<QueueChat>,
         @InjectRepository(ProcessExecution)
-        private readonly processExecRepo: Repository<ProcessExecution>
+        private readonly processExecRepo: Repository<ProcessExecution>,
+        @InjectRepository(McpCapability)
+        private readonly capabilityRepo: Repository<McpCapability>,
+        private readonly auditService: AuditService
     ) {}
 
     // --- PROCESSOS ---
@@ -220,5 +225,48 @@ export class AiAgentsController {
             order: { createdAt: "DESC" },
             take: 100
         });
+    }
+
+    // --- MCP CAPABILITIES ---
+
+    @Get("mcp/capabilities")
+    async getMcpCapabilities() {
+        return this.capabilityRepo.find({
+            order: { name: "ASC" }
+        });
+    }
+
+    @Put("mcp/capabilities/:id/toggle")
+    async toggleMcpCapability(
+        @Param("id") id: string,
+        @Body() body: { active: boolean }
+    ) {
+        if (body.active === undefined) {
+            throw new BadRequestException("O estado de ativação (active) é obrigatório.");
+        }
+
+        const capability = await this.capabilityRepo.findOneBy({ id });
+        if (!capability) {
+            throw new BadRequestException("Capacidade do MCP não encontrada.");
+        }
+
+        const oldActive = capability.active;
+        capability.active = body.active;
+        capability.updatedAt = new Date();
+        const saved = await this.capabilityRepo.save(capability);
+
+        // Registrar no log de auditoria
+        await this.auditService.registerEvent({
+            operation: "MCP_CAPABILITY_TOGGLED",
+            moduleName: "ai-agents",
+            detail: {
+                capabilityId: id,
+                capabilityName: capability.name,
+                oldActive,
+                newActive: capability.active
+            }
+        });
+
+        return saved;
     }
 }

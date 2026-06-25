@@ -204,7 +204,8 @@ export class AiAgentsService implements OnModuleInit {
             }
 
             // Mapear tools do MCP Gateway
-            const tools = this.mcpGateway.listTools().map((t) => ({
+            const activeMcpTools = await this.mcpGateway.listTools();
+            const tools = activeMcpTools.map((t) => ({
                 type: "function" as const,
                 function: {
                     name: t.name,
@@ -376,14 +377,14 @@ export class AiAgentsService implements OnModuleInit {
                     stepExecutionId: stepExecId,
                     proposedAction: parsed.proposed_action || "Operador precisa validar a ação sugerida pela IA.",
                     confidence: parsed.confidence || 80,
-                    agentName: "AI Cognitive Agent",
+                    agentName: "AI Agent",
                     status: "pending",
                     actionType: parsed.action_type || "conversar",
                     suggestedPayload: JSON.stringify(parsed.suggested_payload || {})
                 });
                 const savedApproval = await this.approvalRepo.save(approvalItem);
 
-                // Criar mensagem inicial no chat de refinamento vinda do Agente Cognitivo
+                // Criar mensagem inicial no chat de refinamento vinda do Agente de IA
                 const initialChatMsg = this.chatRepo.create({
                     approvalQueueId: savedApproval.id,
                     sender: "ai",
@@ -397,7 +398,7 @@ export class AiAgentsService implements OnModuleInit {
                         eventId,
                         agent: "AI Agent",
                         eventDescription: `IA solicitou validação humana para a ação proposta: '${parsed.proposed_action}'`,
-                        client: "Operação Cognitiva",
+                        client: "Operação de IA",
                         origin: "Processo",
                         status: "Aguardando",
                         processExecutionId: processExecId,
@@ -914,8 +915,8 @@ export class AiAgentsService implements OnModuleInit {
         if (!execution) {
             throw new NotFoundException("Execução não encontrada.");
         }
-        if (execution.status !== "running" && execution.status !== "paused_for_approval") {
-            throw new BadRequestException("Apenas execuções ativas ou pausadas podem ser canceladas.");
+        if (execution.status !== "running" && execution.status !== "paused_for_approval" && execution.status !== "failed") {
+            throw new BadRequestException("Apenas execuções ativas, pausadas ou falhadas podem ser canceladas.");
         }
 
         // Cancelar etapa atual
@@ -945,8 +946,8 @@ export class AiAgentsService implements OnModuleInit {
             await this.approvalRepo.save(approval);
         }
 
-        // Marcar processo como falhado
-        execution.status = "failed";
+        // Marcar processo como cancelado
+        execution.status = "cancelled";
         execution.updatedAt = new Date();
         const savedExec = await this.processExecRepo.save(execution);
 

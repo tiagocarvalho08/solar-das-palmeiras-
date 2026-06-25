@@ -1,9 +1,10 @@
-import { Injectable, Logger, BadRequestException } from "@nestjs/common";
+import { Injectable, Logger, BadRequestException, OnModuleInit } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { EventLog } from "./entities/event-log.entity";
 import { ApprovalQueue } from "./entities/approval-queue.entity";
 import { QueueChat } from "./entities/queue-chat.entity";
+import { McpCapability } from "./entities/mcp-capability.entity";
 import { GoogleDriveService } from "./google-drive.service";
 import { AiAgentsConfigService } from "./ai-agents-config.service";
 import { ProcessExecution } from "./entities/process-execution.entity";
@@ -11,7 +12,7 @@ import { StepExecution } from "./entities/step-execution.entity";
 import { EmailService } from "../email/email.service";
 
 @Injectable()
-export class McpGatewayService {
+export class McpGatewayService implements OnModuleInit {
     private readonly logger = new Logger(McpGatewayService.name);
 
     constructor(
@@ -25,16 +26,53 @@ export class McpGatewayService {
         private readonly stepExecRepo: Repository<StepExecution>,
         @InjectRepository(QueueChat)
         private readonly chatRepo: Repository<QueueChat>,
+        @InjectRepository(McpCapability)
+        private readonly capabilityRepo: Repository<McpCapability>,
         private readonly driveService: GoogleDriveService,
         private readonly configService: AiAgentsConfigService,
         private readonly emailService: EmailService
     ) {}
 
+    async onModuleInit() {
+        this.logger.log("McpGatewayService inicializado. Verificando capacidades do MCP...");
+        try {
+            await this.seedCapabilities();
+        } catch (error) {
+            this.logger.error(`Erro ao rodar seed de capacidades do MCP: ${error.message}`);
+        }
+    }
+
+    private async seedCapabilities() {
+        const defaultCapabilities = [
+            { name: 'drive_list_files', description: 'Lista os arquivos de texto e documentos disponíveis em uma pasta do Google Drive.' },
+            { name: 'drive_read_file', description: 'Lê o conteúdo em texto plano de um arquivo do Google Drive a partir de seu ID exclusivo.' },
+            { name: 'drive_read_pdf', description: 'Baixa um arquivo PDF do Google Drive e extrai todo o seu conteúdo em texto plano.' },
+            { name: 'drive_write_file', description: 'Cria e escreve conteúdo textual em um novo arquivo dentro de uma pasta do Google Drive (Requer aprovação).' },
+            { name: 'drive_move_file', description: 'Move um arquivo do Google Drive para outra pasta de destino dentro do diretório compartilhado (Requer aprovação).' },
+            { name: 'system_send_email', description: 'Envia um e-mail de notificação para um destinatário específico (Requer aprovação).' }
+        ];
+
+        for (const cap of defaultCapabilities) {
+            const exists = await this.capabilityRepo.findOneBy({ name: cap.name });
+            if (!exists) {
+                this.logger.log(`Registrando capacidade default no banco de dados: ${cap.name}`);
+                await this.capabilityRepo.save(this.capabilityRepo.create({
+                    name: cap.name,
+                    description: cap.description,
+                    active: true
+                }));
+            }
+        }
+    }
+
     /**
      * Declara as ferramentas (Tools) do MCP Gateway para a OpenAI
      */
-    listTools() {
-        return [
+    async listTools() {
+        const dbTools = await this.capabilityRepo.find();
+        const activeNames = new Set(dbTools.filter(t => t.active).map(t => t.name));
+
+        const allTools = [
             {
                 name: "drive_list_files",
                 description: "Lista os arquivos de texto e documentos disponíveis em uma pasta do Google Drive.",
@@ -135,6 +173,8 @@ export class McpGatewayService {
                 }
             }
         ];
+
+        return allTools.filter(t => activeNames.has(t.name));
     }
 
     /**
@@ -157,6 +197,13 @@ export class McpGatewayService {
         aiExplanation?: string
     ): Promise<any> {
         this.logger.log(`MCP Gateway interceptou a chamada da tool: ${toolName}`);
+
+        // Validar se a capacidade está ativa no banco de dados
+        const dbTool = await this.capabilityRepo.findOneBy({ name: toolName });
+        if (dbTool && !dbTool.active) {
+            this.logger.warn(`Chamada bloqueada: a capacidade '${toolName}' está desativada no MCP.`);
+            throw new BadRequestException(`A capacidade '${toolName}' está temporariamente desativada pelo administrador.`);
+        }
 
         // 1. Gerar ID de Evento Único (formato EV-XXXX)
         const eventNum = Math.floor(1000 + Math.random() * 9000);
@@ -310,6 +357,15 @@ export class McpGatewayService {
         aiExplanation?: string
     ): Promise<any> {
         this.logger.log(`MCP Gateway recebeu lote de ${tools.length} ferramenta(s) para aprovação.`);
+
+        // Validar se as capacidades estão ativas
+        for (const t of tools) {
+            const dbTool = await this.capabilityRepo.findOneBy({ name: t.toolName });
+            if (dbTool && !dbTool.active) {
+                this.logger.warn(`Chamada em lote bloqueada: a capacidade '${t.toolName}' está desativada no MCP.`);
+                throw new BadRequestException(`A capacidade '${t.toolName}' está temporariamente desativada pelo administrador.`);
+            }
+        }
 
         // Gerar ID de Evento Único
         const eventNum = Math.floor(1000 + Math.random() * 9000);

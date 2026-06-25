@@ -123,7 +123,7 @@ export const ApprovalQueuePage: React.FC<ApprovalQueuePageProps> = ({ showToast,
                         <div className="ai-agents-queue-card-body">
                             <div className="ai-agents-queue-card-event-title">Validação de Ação Proposta pelo Agente</div>
                             <p className="ai-agents-queue-card-event-desc">
-                                O agente cognitivo de IA executou o prompt da etapa do processo e propõe a execução de uma ferramenta (tool) que requer aprovação de integridade antes da conclusão física.
+                                O agente de IA executou o prompt da etapa do processo e propõe a execução de uma ferramenta (tool) que requer aprovação de integridade antes da conclusão física.
                             </p>
                             
                             {/* Box de Ação Proposta */}

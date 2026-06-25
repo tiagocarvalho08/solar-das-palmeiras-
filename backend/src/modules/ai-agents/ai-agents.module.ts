@@ -7,6 +7,7 @@ import { StepExecution } from "./entities/step-execution.entity";
 import { EventLog } from "./entities/event-log.entity";
 import { ApprovalQueue } from "./entities/approval-queue.entity";
 import { QueueChat } from "./entities/queue-chat.entity";
+import { McpCapability } from "./entities/mcp-capability.entity";
 import { AiAgentsConfigService } from "./ai-agents-config.service";
 import { GoogleDriveService } from "./google-drive.service";
 import { McpGatewayService } from "./mcp-gateway.service";
@@ -25,7 +26,8 @@ import { EmailModule } from "../email/email.module";
             StepExecution,
             EventLog,
             ApprovalQueue,
-            QueueChat
+            QueueChat,
+            McpCapability
         ]),
         ConfigurationModule,
         AuditModule,
@@ -41,3 +43,4 @@ import { EmailModule } from "../email/email.module";
     exports: [AiAgentsService, McpGatewayService]
 })
 export class AiAgentsModule {}
+

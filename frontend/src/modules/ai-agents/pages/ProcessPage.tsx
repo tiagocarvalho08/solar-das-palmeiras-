@@ -178,7 +178,7 @@ export const ProcessPage: React.FC<ProcessPageProps> = ({ onSelectProcess, showT
                                     </div>
                                     <div>
                                         <h3>{proc.name}</h3>
-                                        <p>{proc.description || 'Fluxo Cognitivo automatizado'} · {proc.steps?.length || 0} etapas</p>
+                                        <p>{proc.description || 'Fluxo de IA automatizado'} · {proc.steps?.length || 0} etapas</p>
                                     </div>
                                 </div>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }} onClick={(e) => e.stopPropagation()}>
@@ -235,6 +235,7 @@ export const ProcessPage: React.FC<ProcessPageProps> = ({ onSelectProcess, showT
                 onClose={() => setIsModalOpen(false)}
                 onSave={handleSaveProcess}
                 processToEdit={processToEdit}
+                showToast={showToast}
             />
         </div>
     );
