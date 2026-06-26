@@ -24,6 +24,7 @@
         "SalesPilotModule": true,
         "LearningModule": true,
         "MenuModule": true,
-        "AiAgentsModule": true
+        "AiAgentsModule": true,
+        "FlvModule": true
     }
 }

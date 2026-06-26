@@ -1,0 +1,170 @@
+{
+    "id": "94c6328a-784f-4d69-a1b7-a3f295b9c020",
+    "key": "flv",
+    "version": "1.0.0",
+    "name": "Abastecimento FLV",
+    "description": "Módulo de controle centralizado de abastecimento de Frutas, Legumes e Verduras.",
+    "menuItems": [
+        {
+            "id": "e0e29bbf-92b0-466d-8869-d41a4a4b1c70",
+            "title": "Abastecimento FLV (Gestão Central)",
+            "icon": "LayoutDashboard",
+            "route": "/flv/dashboard",
+            "permissions": {
+                "ALL": "flv_view",
+                "description": "Permite acessar o dashboard e gerenciar ciclos de abastecimento FLV."
+            },
+            "key": "flv-dashboard"
+        },
+        {
+            "id": "6d5ff57a-e455-468e-ae19-b5ab58ff7e42",
+            "title": "Pedido do Dia (Visão Gestor)",
+            "icon": "ClipboardList",
+            "route": "/flv/gestor",
+            "permissions": {
+                "ALL": "flv_view",
+                "description": "Permite ao gestor realizar o pedido do dia de sua loja baseado em projeções."
+            },
+            "key": "flv-gestor"
+        },
+        {
+            "id": "f5647c0b-117c-4ab4-8fb9-5c3a4f6be599",
+            "title": "Cadastro de Lojas FLV",
+            "icon": "Store",
+            "route": "/flv/lojas",
+            "permissions": {
+                "ALL": "flv_manage",
+                "description": "Permite cadastrar e gerenciar lojas participantes do abastecimento FLV."
+            },
+            "key": "flv-lojas"
+        },
+        {
+            "id": "c2c11874-5df6-48be-bc6d-a192bc58de20",
+            "title": "Cadastro de Produtos FLV",
+            "icon": "Apple",
+            "route": "/flv/produtos",
+            "permissions": {
+                "ALL": "flv_manage",
+                "description": "Permite cadastrar e gerenciar produtos, pesos de caixas e múltiplos mínimos."
+            },
+            "key": "flv-produtos"
+        },
+        {
+            "id": "a7d853e0-6395-46aa-bf30-802ff673f4bb",
+            "title": "Gestão de Fornecedores FLV",
+            "icon": "Users",
+            "route": "/flv/fornecedores",
+            "permissions": {
+                "ALL": "flv_manage",
+                "description": "Permite gerenciar fornecedores, realizar importação/exportação JSON."
+            },
+            "key": "flv-fornecedores"
+        }
+    ],
+    "dependencies": [],
+    "releaseNotes": [
+        {
+            "version": "1.0.0",
+            "notes": [
+                "Implementação inicial do protótipo FLV offline para produção",
+                "Dashboard central de ciclo de compras",
+                "Pedido diário do gestor com projeção de consumo em gráfico SVG",
+                "Consolidação de pedidos e agrupamento por fornecedor",
+                "Portal do fornecedor externo acessível via token público",
+                "Cadastro de lojas e produtos, e importação/exportação de fornecedores por JSON"
+            ]
+        }
+    ],
+    "apis": [
+        {
+            "name": "FLV Stores API",
+            "description": "API para cadastro, gerenciamento, exportação e importação JSON de lojas do FLV.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/flv/stores",
+            "status": "ativa",
+            "permissions": {
+                "GET": "flv_view",
+                "POST": "flv_manage",
+                "PUT": "flv_manage",
+                "DELETE": "flv_manage",
+                "description": "Permite listar e gerenciar as lojas cadastradas."
+            }
+        },
+        {
+            "name": "FLV Products API",
+            "description": "API para cadastro, gerenciamento, exportação e importação JSON de produtos e upload de fotos do FLV.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/flv/products",
+            "status": "ativa",
+            "permissions": {
+                "GET": "flv_view",
+                "POST": "flv_manage",
+                "PUT": "flv_manage",
+                "DELETE": "flv_manage",
+                "description": "Permite listar e gerenciar produtos, categorias e fazer upload de fotos."
+            }
+        },
+        {
+            "name": "FLV Suppliers API",
+            "description": "API para gestão e importação/exportação JSON de fornecedores do FLV.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/flv/suppliers",
+            "status": "ativa",
+            "permissions": {
+                "GET": "flv_view",
+                "POST": "flv_manage",
+                "description": "Permite listar, buscar, exportar e importar fornecedores e tabelas de preços."
+            }
+        },
+        {
+            "name": "FLV Cycles API",
+            "description": "API para controle de ciclos de compra e progresso de preenchimento.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/flv/cycles",
+            "status": "ativa",
+            "permissions": {
+                "GET": "flv_view",
+                "POST": "flv_manage",
+                "description": "Permite gerenciar a criação de ciclo diário, dashboards de progresso e encerramento de ciclo."
+            }
+        },
+        {
+            "name": "FLV Store Orders API",
+            "description": "API para pedidos de lojas do gestor e projeções de estoque.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/flv/store-orders",
+            "status": "ativa",
+            "permissions": {
+                "GET": "flv_view",
+                "POST": "flv_view",
+                "PUT": "flv_view",
+                "description": "Permite aos gestores ler, editar e fechar seus pedidos de loja diários."
+            }
+        },
+        {
+            "name": "FLV Purchase Orders API",
+            "description": "API para consolidação e pedidos direcionados aos fornecedores com acesso ao portal.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/flv/purchase-orders",
+            "status": "ativa",
+            "permissions": {
+                "GET": "flv_view",
+                "POST": "flv_manage",
+                "PUT": "flv_manage",
+                "description": "Permite consolidar compras por produto, gerar ordens de compra e ler/atualizar o portal de fornecedor público."
+            }
+        }
+    ]
+}

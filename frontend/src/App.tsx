@@ -22,6 +22,8 @@ import { InterviewSummary } from './modules/ai-assessment/components/InterviewSu
 import { AiAssessmentDashboard } from './modules/ai-assessment/components/AiAssessmentDashboard';
 import { AiAssessmentAdmin } from './modules/ai-assessment/components/admin/AiAssessmentAdmin';
 import LearningPage from './modules/learning/pages/LearningPage';
+import FlvModule from './modules/flv/FlvModule';
+import FlvSupplierPortalPage from './modules/flv/pages/FlvSupplierPortalPage';
 
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -72,6 +74,7 @@ function App() {
                 <Route path="/assessment/interview" element={<InterviewChat />} />
                 <Route path="/assessment/summary/:id" element={<InterviewSummary />} />
                 <Route path="/learning" element={<LearningPage />} />
+                <Route path="/flv/fornecedor/:token" element={<FlvSupplierPortalPage />} />
 
 
                 {/* 3. Dashboard Protegido (Só aparece se NÃO for domínio de Landing Page) */}
@@ -92,6 +95,9 @@ function App() {
                       )}
                       {modulesConfig.modules.AiAgentsModule && (
                         <Route path="/ai-agents/*" element={<ProtectedRoute><AiAgentsModule /></ProtectedRoute>} />
+                      )}
+                      {modulesConfig.modules.FlvModule && (
+                        <Route path="/flv/*" element={<ProtectedRoute><FlvModule /></ProtectedRoute>} />
                       )}
                       <Route path="*" element={<Navigate to="/" replace />} />
                     </>

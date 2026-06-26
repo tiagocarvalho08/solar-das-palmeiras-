@@ -2,6 +2,9 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
+### 🔄 Changelog Recente (2026-06-25)
+* **FLV (v1.0.0):** Incluída interface do módulo FLV com dashboard de coordenação, pedido do gestor de loja, checkout por fornecedor, portal de fornecedor, CRUDs operacionais e fluxos de importação/exportação JSON. A tela de loja agora exibe histórico de consumo, manutenção de estoque atual com import/export/modelo e relatório CSV, além de recálculo de sugestões. A visão do gestor exibe projeção de estoque com compras confirmadas futuras no gráfico.
+
 ### 🔄 Changelog Recente (2026-06-24)
 * **Gestão de Execuções e Recuperação de Quedas (AI Agents) (v1.1.0):** Atualizado o painel [ProcessDetailPage.tsx](file:///c:/Ulisses/antigravity/Core2/frontend/src/modules/ai-agents/pages/ProcessDetailPage.tsx) para suportar a sincronização dinâmica do fluxo selecionado com a timeline da esquerda (corrigindo bug de visualização de timeline estática). Adicionados botões dedicados de controle no card de cada execução: "Logs" (abre logs detalhados), "Retomar" (disponível para execuções que falharam, para reprocessamento a partir da etapa atual) e "Cancelar" (permite interrupção limpa de execuções rodando/pausadas). Destaque visual da linha ativa implementado em consonância com as variáveis de cores do Design System.
 

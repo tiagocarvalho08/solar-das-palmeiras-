@@ -29,6 +29,7 @@ import { salespilotEn, salespilotPt } from '../../modules/salespilot/i18n/locale
 import { aiAssessmentEn, aiAssessmentPt } from '../../modules/ai-assessment/i18n/locales';
 import { sftpTranslations } from '../../modules/sftp-import/i18n/locales';
 import { aiAgentsEn, aiAgentsPt } from '../../modules/ai-agents/i18n/locales';
+import { flvEn, flvPt } from '../../modules/flv/i18n/locales';
 
 // Module translations will be added here
 export const resources = {
@@ -60,6 +61,7 @@ export const resources = {
         ai_assessment: aiAssessmentEn,
         sftp: sftpTranslations.pt,
         ai_agents: aiAgentsEn,
+        flv: flvEn,
     },
     pt: {
         common: commonPt,
@@ -89,6 +91,7 @@ export const resources = {
         ai_assessment: aiAssessmentPt,
         sftp: sftpTranslations.pt,
         ai_agents: aiAgentsPt,
+        flv: flvPt,
     },
 } as const;
 

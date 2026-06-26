@@ -89,6 +89,20 @@ import { EventLog } from './ai-agents/entities/event-log.entity';
 import { ApprovalQueue } from './ai-agents/entities/approval-queue.entity';
 import { QueueChat } from './ai-agents/entities/queue-chat.entity';
 
+import { FlvModule } from './flv/flv.module';
+import { Store } from './flv/entities/store.entity';
+import { ProductCategory } from './flv/entities/product-category.entity';
+import { Product } from './flv/entities/product.entity';
+import { Supplier } from './flv/entities/supplier.entity';
+import { ProductSupplier } from './flv/entities/product-supplier.entity';
+import { Cycle } from './flv/entities/cycle.entity';
+import { CycleItem } from './flv/entities/cycle-item.entity';
+import { StoreOrder } from './flv/entities/store-order.entity';
+import { StoreOrderItem } from './flv/entities/store-order-item.entity';
+import { PurchaseOrder } from './flv/entities/purchase-order.entity';
+import { PurchaseOrderItem } from './flv/entities/purchase-order-item.entity';
+import { StockHistory } from './flv/entities/stock-history.entity';
+
 
 // Lógica de Orquestração Dinâmica
 let modulesConfig: any = { modules: {} };
@@ -149,6 +163,24 @@ const ALL_CORE_MODULES: { name: string, module: any, entities: any[] }[] = [
     { name: 'SftpImportModule', module: SftpImportModule, entities: [SftpImportFile] },
     { name: 'MenuModule', module: MenuModule, entities: [MenuGroupItem] },
     { name: 'AiAgentsModule', module: AiAgentsModule, entities: [Process, Step, ProcessExecution, StepExecution, EventLog, ApprovalQueue, QueueChat] },
+    {
+        name: 'FlvModule',
+        module: FlvModule,
+        entities: [
+            Store,
+            ProductCategory,
+            Product,
+            Supplier,
+            ProductSupplier,
+            Cycle,
+            CycleItem,
+            StoreOrder,
+            StoreOrderItem,
+            PurchaseOrder,
+            PurchaseOrderItem,
+            StockHistory
+        ]
+    },
 ];
 
 

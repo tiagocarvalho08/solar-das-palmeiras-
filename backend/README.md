@@ -42,6 +42,9 @@
 
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
+### 🔄 Changelog Recente (2026-06-25)
+* **FLV (v1.0.0):** Implementado backend do módulo FLV com entidades `flv_*`, migration inicial, serviços e controllers para ciclos, pedidos de loja, fornecedores, produtos, consolidação de compras, portal público por token, importação/exportação JSON e sincronização por ID. Adicionados endpoints de histórico de consumo e estoque atual por loja, geração de relatórios de importação, recálculo de sugestões pendentes e projeção de estoque considerando compras confirmadas em ciclos com entrega futura.
+
 ### 🔄 Changelog Recente (2026-06-24)
 * **Gestão de Execuções e Recuperação de Quedas (AI Agents) (v1.1.0):** Implementada a governança de execuções órfãs com a interface `OnModuleInit` no `AiAgentsService`. Ao inicializar o NestJS, o método `cleanupOrphanedExecutionsOnStartup()` busca execuções em `running` ou `paused_for_approval` órfãs e as marca como `failed` no banco de dados. Implementados endpoints e serviços para Cancelamento (`cancelProcessExecution`) e Retomada (`resumeProcessExecution`) de execuções de fluxos de IA, garantindo a auditoria de transições de status via persistência baseada em `.save()`.
 

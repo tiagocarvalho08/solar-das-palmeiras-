@@ -2,6 +2,9 @@
 
 A scalable, modular web platform built with **React (Vite)** and **NestJS**.
 
+### 🔄 Changelog Recente (2026-06-25)
+* **FLV (v1.0.0):** Adicionado módulo operacional de Frutas, Legumes e Verduras com gestão central de ciclos, pedidos por loja, consolidação por fornecedor, portal público de fornecedor e importação/exportação JSON para lojas, produtos e fornecedores. Incluídos histórico de consumo, manutenção de estoque atual por loja, recálculo de sugestões, relatório CSV de importação e projeção de estoque com entradas futuras confirmadas por data de entrega.
+
 ## 🚀 Getting Started
 
 O projeto está configurado para rodar preferencialmente via **Docker**, garantindo que todas as dependências (Banco de Dados, Backend e Frontend) subam corretamente com uma única linha de comando.
