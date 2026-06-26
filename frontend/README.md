@@ -2,6 +2,9 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
+### 🔄 Changelog Recente (2026-06-26)
+* **Dumont AI (v2.2.0):** Atualização das diretrizes e estrutura do prompt de refinamento do Dumont (`V1.3.0`) no frontend de suporte à IA, estabelecendo a saída de múltiplas HUs expandidas individualmente, com tabelas de créditos por HU e tabela consolidada final, além de seções de fatiamento dedicadas para HUs que excedam 20 créditos.
+
 ### 🔄 Changelog Recente (2026-06-25)
 * **FLV (v1.0.0):** Incluída interface do módulo FLV com dashboard de coordenação, pedido do gestor de loja, checkout por fornecedor, portal de fornecedor, CRUDs operacionais e fluxos de importação/exportação JSON. A tela de loja agora exibe histórico de consumo, manutenção de estoque atual com import/export/modelo e relatório CSV, além de recálculo de sugestões. A visão do gestor exibe projeção de estoque com compras confirmadas futuras no gráfico.
 

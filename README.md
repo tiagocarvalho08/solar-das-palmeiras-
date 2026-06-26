@@ -2,6 +2,9 @@
 
 A scalable, modular web platform built with **React (Vite)** and **NestJS**.
 
+### 🔄 Changelog Recente (2026-06-26)
+* **Dumont AI (v2.2.0):** Atualização do prompt de refinamento (`entendendo_demanda.md`) para a versão `V1.3.0`. Implementada decomposição automática de demandas compostas em histórias de usuário (HUs) atômicas, estruturação de estimativas de créditos individualizadas por HU, e adição das seções obrigatórias "Inferências Adotadas" e "Pontos em Aberto" em caso de prosseguimento com lacunas.
+
 ### 🔄 Changelog Recente (2026-06-25)
 * **FLV (v1.0.0):** Adicionado módulo operacional de Frutas, Legumes e Verduras com gestão central de ciclos, pedidos por loja, consolidação por fornecedor, portal público de fornecedor e importação/exportação JSON para lojas, produtos e fornecedores. Incluídos histórico de consumo, manutenção de estoque atual por loja, recálculo de sugestões, relatório CSV de importação e projeção de estoque com entradas futuras confirmadas por data de entrega.
 
