@@ -27,4 +27,8 @@ export class CycleItem extends BaseEntity {
     @ManyToOne(() => Supplier, { onDelete: 'SET NULL', nullable: true })
     @JoinColumn({ name: 'default_supplier_id' })
     defaultSupplier: Supplier | null;
+
+    @Column({ type: 'integer', name: 'adjusted_qty', nullable: true })
+    adjustedQty: number | null;
 }
+

@@ -7,6 +7,7 @@ import { StockHistory } from '../entities/stock-history.entity';
 import { Store } from '../entities/store.entity';
 import { Product } from '../entities/product.entity';
 import { UpdateStoreOrderItemDto } from '../dto/order.dto';
+import { Cycle, CycleStatus } from '../entities/cycle.entity';
 
 @Injectable()
 export class FlvStoreOrdersService implements OnModuleInit {
@@ -16,7 +17,9 @@ export class FlvStoreOrdersService implements OnModuleInit {
         @InjectRepository(StoreOrderItem)
         private readonly storeOrderItemRepository: Repository<StoreOrderItem>,
         @InjectRepository(StockHistory)
-        private readonly stockHistoryRepository: Repository<StockHistory>
+        private readonly stockHistoryRepository: Repository<StockHistory>,
+        @InjectRepository(Cycle)
+        private readonly cycleRepository: Repository<Cycle>
     ) {}
 
     async onModuleInit() {
@@ -34,6 +37,10 @@ export class FlvStoreOrdersService implements OnModuleInit {
             where: { cycleId, storeId },
             relations: ['items', 'items.product', 'items.product.category', 'store']
         });
+
+        if (order && !order.store) {
+            throw new NotFoundException(`Loja com ID ${storeId} não encontrada ou inativa.`);
+        }
 
         if (!order) {
             const store = await this.storeOrderRepository.manager.findOne(Store, { where: { id: storeId } });
@@ -59,6 +66,10 @@ export class FlvStoreOrdersService implements OnModuleInit {
                 where: { cycleId, storeId },
                 relations: ['items', 'store']
             }) as StoreOrder;
+
+            if (order && !order.store) {
+                throw new NotFoundException(`Loja com ID ${storeId} não encontrada ou inativa.`);
+            }
         }
 
         // Garantir que todos os produtos estejam na ordem (ON CONFLICT DO NOTHING)
@@ -87,11 +98,15 @@ export class FlvStoreOrdersService implements OnModuleInit {
                 .orIgnore()
                 .execute();
 
-            // Recarregar a ordem com todos os itens e categorias atualizados
+            // Recarregar os dados da ordem atualizados
             order = await this.storeOrderRepository.findOne({
                 where: { id: order.id },
                 relations: ['items', 'items.product', 'items.product.category', 'store']
             }) as StoreOrder;
+
+            if (order && !order.store) {
+                throw new NotFoundException(`Loja associada não encontrada ou inativa.`);
+            }
         }
 
         // Buscar todo o histórico de estoque para esta loja de uma vez para calcular projeções em lote
@@ -181,6 +196,11 @@ export class FlvStoreOrdersService implements OnModuleInit {
             throw new NotFoundException(`Item do pedido com ID ${itemId} não encontrado.`);
         }
 
+        const cycle = await this.cycleRepository.findOne({ where: { id: item.storeOrder.cycleId } });
+        if (cycle && cycle.status === CycleStatus.CONCLUIDO) {
+            throw new BadRequestException('Este ciclo já foi concluído e não permite alterações.');
+        }
+
         if (item.storeOrder.status === StoreOrderStatus.CONCLUIDO) {
             throw new BadRequestException('Não é possível modificar itens de um pedido de loja já finalizado.');
         }
@@ -224,6 +244,11 @@ export class FlvStoreOrdersService implements OnModuleInit {
             throw new NotFoundException(`Pedido com ID ${orderId} não encontrado.`);
         }
 
+        const cycle = await this.cycleRepository.findOne({ where: { id: order.cycleId } });
+        if (cycle && cycle.status === CycleStatus.CONCLUIDO) {
+            throw new BadRequestException('Este ciclo já foi concluído e não permite alterações.');
+        }
+
         // Validar se todos os itens foram respondidos
         const pendingItems = order.items.filter(item => item.status === StoreOrderItemStatus.PENDENTE);
         if (pendingItems.length > 0) {
@@ -239,8 +264,14 @@ export class FlvStoreOrdersService implements OnModuleInit {
             where: { id: orderId },
             relations: ['items', 'items.product', 'items.product.category', 'store']
         });
-        if (!order) {
-            throw new NotFoundException(`Pedido com ID ${orderId} não encontrado.`);
+
+        if (!order || !order.store) {
+            throw new NotFoundException(`Pedido ou loja associada não encontrados.`);
+        }
+
+        const cycle = await this.cycleRepository.findOne({ where: { id: order.cycleId } });
+        if (cycle && cycle.status === CycleStatus.CONCLUIDO) {
+            throw new BadRequestException('Este ciclo já foi concluído e não permite alterações.');
         }
 
         if (order.status === StoreOrderStatus.CONCLUIDO) {

@@ -1,4 +1,4 @@
-import { Entity, Column } from 'typeorm';
+import { Entity, Column, DeleteDateColumn } from 'typeorm';
 import { BaseEntity } from '../../../shared/base.entity';
 
 @Entity('flv_suppliers')
@@ -14,4 +14,7 @@ export class Supplier extends BaseEntity {
 
     @Column({ type: 'varchar', length: 20, nullable: true })
     cnpj: string | null;
+
+    @DeleteDateColumn({ name: 'deleted_at', nullable: true })
+    deletedAt: Date | null;
 }

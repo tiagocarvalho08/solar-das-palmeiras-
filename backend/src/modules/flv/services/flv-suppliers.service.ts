@@ -1,13 +1,11 @@
-import { Injectable, BadRequestException } from '@nestjs/common';
+import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository, Like } from 'typeorm';
 import { Supplier } from '../entities/supplier.entity';
 import { ProductSupplier } from '../entities/product-supplier.entity';
 import { Product } from '../entities/product.entity';
-import { CycleItem } from '../entities/cycle-item.entity';
-import { PurchaseOrder } from '../entities/purchase-order.entity';
-import { PurchaseOrderItem } from '../entities/purchase-order-item.entity';
 import { isValidUuid } from '../utils/json-import-sync.utils';
+import { AuditService } from '../../audit/audit.service';
 
 @Injectable()
 export class FlvSuppliersService {
@@ -18,7 +16,8 @@ export class FlvSuppliersService {
         private readonly productSupplierRepository: Repository<ProductSupplier>,
         @InjectRepository(Product)
         private readonly productRepository: Repository<Product>,
-        private readonly dataSource: DataSource
+        private readonly dataSource: DataSource,
+        private readonly auditService: AuditService
     ) {}
 
     async findAll(q?: string): Promise<Supplier[]> {
@@ -32,6 +31,24 @@ export class FlvSuppliersService {
             });
         }
         return this.supplierRepository.find({ order: { name: 'ASC' } });
+    }
+
+    async findOne(id: string): Promise<Supplier> {
+        const supplier = await this.supplierRepository.findOne({ where: { id } });
+        if (!supplier) {
+            throw new NotFoundException(`Fornecedor com ID ${id} não encontrado`);
+        }
+        return supplier;
+    }
+
+    async remove(id: string): Promise<void> {
+        const supplier = await this.findOne(id);
+        await this.supplierRepository.softRemove(supplier);
+        await this.auditService.registerEvent({
+            operation: 'FLV_SUPPLIER_SOFT_DELETE',
+            moduleName: 'flv',
+            detail: { table: 'flv_suppliers', recordId: id, name: supplier.name, cnpj: supplier.cnpj }
+        });
     }
 
     async getTemplateJson() {
@@ -125,7 +142,7 @@ export class FlvSuppliersService {
                     continue;
                 }
 
-                let supplier = item.id ? await supplierRepository.findOne({ where: { id: item.id } }) : null;
+                let supplier = item.id ? await supplierRepository.findOne({ where: { id: item.id }, withDeleted: true }) : null;
 
                 if (!supplier) {
                     supplier = supplierRepository.create({
@@ -137,6 +154,9 @@ export class FlvSuppliersService {
                     });
                     createdCount++;
                 } else {
+                    if (supplier.deletedAt) {
+                        supplier.deletedAt = null;
+                    }
                     supplier.name = item.name;
                     supplier.email = item.email !== undefined ? item.email : supplier.email;
                     supplier.phone = item.phone !== undefined ? item.phone : supplier.phone;
@@ -201,21 +221,14 @@ export class FlvSuppliersService {
             const suppliersToDelete = existingSuppliers.filter(supplier => !keptIds.has(supplier.id));
 
             if (suppliersToDelete.length > 0) {
+                await supplierRepository.softRemove(suppliersToDelete);
                 for (const supplier of suppliersToDelete) {
-                    const cycleItems = await manager.find(CycleItem, { where: { defaultSupplierId: supplier.id } });
-                    for (const cycleItem of cycleItems) {
-                        cycleItem.defaultSupplierId = null;
-                    }
-                    if (cycleItems.length > 0) await manager.save(cycleItems);
-
-                    const purchaseOrders = await manager.find(PurchaseOrder, { where: { supplierId: supplier.id } });
-                    for (const purchaseOrder of purchaseOrders) {
-                        const purchaseOrderItems = await manager.find(PurchaseOrderItem, { where: { purchaseOrderId: purchaseOrder.id } });
-                        if (purchaseOrderItems.length > 0) await manager.remove(purchaseOrderItems);
-                    }
-                    if (purchaseOrders.length > 0) await manager.remove(purchaseOrders);
+                    await this.auditService.registerEvent({
+                        operation: 'FLV_SUPPLIER_IMPORT_SOFT_DELETE',
+                        moduleName: 'flv',
+                        detail: { table: 'flv_suppliers', recordId: supplier.id, name: supplier.name, cnpj: supplier.cnpj }
+                    });
                 }
-                await supplierRepository.remove(suppliersToDelete);
             }
 
             return {

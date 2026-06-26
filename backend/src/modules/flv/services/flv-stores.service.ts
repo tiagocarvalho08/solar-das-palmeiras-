@@ -2,17 +2,17 @@ import { Injectable, NotFoundException, ConflictException, BadRequestException }
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { Store } from '../entities/store.entity';
-import { StoreOrder } from '../entities/store-order.entity';
-import { StockHistory } from '../entities/stock-history.entity';
 import { CreateStoreDto, UpdateStoreDto } from '../dto/store.dto';
 import { isValidUuid } from '../utils/json-import-sync.utils';
+import { AuditService } from '../../audit/audit.service';
 
 @Injectable()
 export class FlvStoresService {
     constructor(
         @InjectRepository(Store)
         private readonly storeRepository: Repository<Store>,
-        private readonly dataSource: DataSource
+        private readonly dataSource: DataSource,
+        private readonly auditService: AuditService
     ) {}
 
     async findAll(): Promise<Store[]> {
@@ -44,7 +44,12 @@ export class FlvStoresService {
 
     async remove(id: string): Promise<void> {
         const store = await this.findOne(id);
-        await this.storeRepository.remove(store);
+        await this.storeRepository.softRemove(store);
+        await this.auditService.registerEvent({
+            operation: 'FLV_STORE_SOFT_DELETE',
+            moduleName: 'flv',
+            detail: { table: 'flv_stores', recordId: id, code: store.code, name: store.name }
+        });
     }
 
     async getTemplateJson() {
@@ -107,7 +112,7 @@ export class FlvStoresService {
                     continue;
                 }
 
-                let store = item.id ? await storeRepository.findOne({ where: { id: item.id } }) : null;
+                let store = item.id ? await storeRepository.findOne({ where: { id: item.id }, withDeleted: true }) : null;
                 if (!store) {
                     store = storeRepository.create({
                         id: item.id || undefined,
@@ -119,6 +124,9 @@ export class FlvStoresService {
                     });
                     createdCount++;
                 } else {
+                    if (store.deletedAt) {
+                        store.deletedAt = null;
+                    }
                     store.code = item.code;
                     store.name = item.name;
                     store.region = item.region !== undefined ? item.region : store.region;
@@ -135,14 +143,14 @@ export class FlvStoresService {
             const storesToDelete = existingStores.filter(store => !keptIds.has(store.id));
 
             if (storesToDelete.length > 0) {
+                await storeRepository.softRemove(storesToDelete);
                 for (const store of storesToDelete) {
-                    const storeOrders = await manager.find(StoreOrder, { where: { storeId: store.id } });
-                    if (storeOrders.length > 0) await manager.remove(storeOrders);
-
-                    const stockHistory = await manager.find(StockHistory, { where: { storeId: store.id } });
-                    if (stockHistory.length > 0) await manager.remove(stockHistory);
+                    await this.auditService.registerEvent({
+                        operation: 'FLV_STORE_IMPORT_SOFT_DELETE',
+                        moduleName: 'flv',
+                        detail: { table: 'flv_stores', recordId: store.id, code: store.code, name: store.name }
+                    });
                 }
-                await storeRepository.remove(storesToDelete);
             }
 
             return {

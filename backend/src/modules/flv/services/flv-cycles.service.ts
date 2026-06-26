@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, In } from 'typeorm';
 import { Cycle, CycleStatus } from '../entities/cycle.entity';
 import { CycleItem } from '../entities/cycle-item.entity';
 import { Store } from '../entities/store.entity';
@@ -226,6 +226,8 @@ export class FlvCyclesService {
             where: { cycleId },
             relations: ['store', 'items']
         });
+        // Filtrar ordens de lojas que foram deletadas (soft-delete)
+        storeOrders = storeOrders.filter(order => order.store !== null);
 
         // 4. Garantir que cada ordem de loja tenha todos os produtos sincronizados (ON CONFLICT DO NOTHING)
         const itemsToInsert: any[] = [];
@@ -261,6 +263,7 @@ export class FlvCyclesService {
                 where: { cycleId },
                 relations: ['store', 'items']
             });
+            storeOrders = storeOrders.filter(order => order.store !== null);
         }
 
         const storesList = storeOrders.map(order => {
@@ -316,10 +319,26 @@ export class FlvCyclesService {
             stores: storesList
         };
     }
-
     async concludeCycle(cycleId: string): Promise<Cycle> {
         const cycle = await this.findOne(cycleId);
         cycle.status = CycleStatus.CONCLUIDO;
         return this.cycleRepository.save(cycle);
     }
+
+    async reopenCycle(cycleId: string): Promise<Cycle> {
+        const cycle = await this.findOne(cycleId);
+
+        // Regra: só pode ter 1 ciclo EM_ANDAMENTO por vez.
+        // Se houver outro ciclo ativo (EM_ANDAMENTO), lança erro.
+        const activeCycle = await this.cycleRepository.findOne({
+            where: { status: CycleStatus.EM_ANDAMENTO }
+        });
+        if (activeCycle && activeCycle.id !== cycleId) {
+            throw new ConflictException(`Já existe outro ciclo em andamento (Ciclo do dia ${activeCycle.orderDate.toISOString().split('T')[0]}). Conclua o ciclo atual antes de reabrir este.`);
+        }
+
+        cycle.status = CycleStatus.EM_ANDAMENTO;
+        return this.cycleRepository.save(cycle);
+    }
 }
+

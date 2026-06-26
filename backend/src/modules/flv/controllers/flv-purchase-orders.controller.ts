@@ -1,8 +1,10 @@
-import { Controller, Get, Post, Put, Body, Param, Query } from '@nestjs/common';
+import { Controller, Get, Post, Put, Body, Param, Query, UseInterceptors, UploadedFile, Res, HttpStatus } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { FlvPurchaseOrdersService } from '../services/flv-purchase-orders.service';
 import { UpdatePurchaseOrderStatusDto } from '../dto/order.dto';
-import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiConsumes } from '@nestjs/swagger';
 import { Public } from '../../auth/public.decorator';
+import type { Response } from 'express';
 
 @ApiTags('FLV - Pedidos de Compra (Fornecedores / Consolidação)')
 @Controller('flv/purchase-orders')
@@ -13,6 +15,29 @@ export class FlvPurchaseOrdersController {
     @ApiOperation({ summary: 'Obter consolidação de demandas por produto no ciclo' })
     async getConsolidation(@Query('cycleId') cycleId: string) {
         return this.flvPurchaseOrdersService.getConsolidation(cycleId);
+    }
+
+    @Get('consolidation/export')
+    @ApiOperation({ summary: 'Exportar consolidação de demandas em formato Excel' })
+    async exportConsolidation(
+        @Query('cycleId') cycleId: string,
+        @Res() res: Response
+    ) {
+        const buffer = await this.flvPurchaseOrdersService.exportConsolidationExcel(cycleId);
+        res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        res.setHeader('Content-Disposition', `attachment; filename="consolidacao_ciclo_${cycleId}.xlsx"`);
+        return res.status(HttpStatus.OK).send(buffer);
+    }
+
+    @Post('consolidation/import')
+    @UseInterceptors(FileInterceptor('file'))
+    @ApiConsumes('multipart/form-data')
+    @ApiOperation({ summary: 'Importar consolidação e fornecedores via planilha Excel' })
+    async importConsolidation(
+        @Query('cycleId') cycleId: string,
+        @UploadedFile() file: any
+    ) {
+        return this.flvPurchaseOrdersService.importConsolidationExcel(cycleId, file.buffer);
     }
 
     @Put('consolidation/supplier')
@@ -54,3 +79,4 @@ export class FlvPurchaseOrdersController {
         return this.flvPurchaseOrdersService.updateStatus(id, dto.status);
     }
 }
+

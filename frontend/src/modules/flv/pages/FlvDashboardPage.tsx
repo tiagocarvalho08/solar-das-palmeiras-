@@ -51,14 +51,39 @@ export const FlvDashboardPage: React.FC = () => {
     const loadDashboard = async () => {
         setIsLoading(true);
         try {
-            // 1. Tentar pegar o ciclo ativo
-            const activeRes = await apiClient.get('/flv/cycles/active');
-            if (activeRes.data) {
-                // 2. Pegar os dados do dashboard do ciclo ativo
-                const dashRes = await apiClient.get(`/flv/cycles/${activeRes.data.id}/dashboard`);
+            // Buscar todos os ciclos
+            const cyclesRes = await apiClient.get('/flv/cycles');
+            const cycles = cyclesRes.data || [];
+
+            if (cycles.length === 0) {
+                // Não há nenhum ciclo: exibe tela de "criar novo"
+                setData(null);
+                setIsLoading(false);
+                return;
+            }
+
+            // 1. Verificar se existe algum ciclo ativo em andamento
+            const activeCycle = cycles.find((c: any) => c.status === 'EM_ANDAMENTO');
+
+            if (activeCycle) {
+                // Existe ciclo em andamento! Abre ele logo (mesmo que seja de outro dia)
+                const dashRes = await apiClient.get(`/flv/cycles/${activeCycle.id}/dashboard`);
+                setData(dashRes.data);
+                return;
+            }
+
+            // 2. Se não houver ativo, verificar se existe algum ciclo com a data de hoje (mesmo concluído)
+            const todayStr = new Date().toLocaleDateString('pt-BR');
+            const cycleOfToday = cycles.find((c: any) => formatLocalDate(c.orderDate) === todayStr);
+
+            if (cycleOfToday) {
+                // Existe ciclo de hoje! Abre ele logo
+                const dashRes = await apiClient.get(`/flv/cycles/${cycleOfToday.id}/dashboard`);
                 setData(dashRes.data);
             } else {
-                setData(null);
+                // Não há ciclo ativo nem ciclo de hoje, mas existem ciclos anteriores -> redireciona para a lista
+                navigate('/flv/ciclos');
+                return;
             }
         } catch (err) {
             console.error('Erro ao carregar dashboard:', err);
@@ -67,9 +92,11 @@ export const FlvDashboardPage: React.FC = () => {
         }
     };
 
+
     useEffect(() => {
         loadDashboard();
     }, []);
+
 
     const handleCreateCycle = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -88,6 +115,10 @@ export const FlvDashboardPage: React.FC = () => {
 
     const handleConcludeCycle = async () => {
         if (!data) return;
+        if (data.cycle.status === 'CONCLUIDO') {
+            navigate(`/flv/checkout?cycleId=${data.cycle.id}`);
+            return;
+        }
         if (data.summary.completedStores < data.summary.totalStores) {
             if (!window.confirm('Atenção: Nem todas as lojas finalizaram seus pedidos. Deseja prosseguir com a consolidação mesmo assim?')) {
                 return;
@@ -95,6 +126,7 @@ export const FlvDashboardPage: React.FC = () => {
         }
         navigate('/flv/checkout');
     };
+
 
     // Formatar data abreviada
     const formatLocalDate = (dateStr: string) => {
@@ -208,7 +240,14 @@ export const FlvDashboardPage: React.FC = () => {
                     <Link to="/flv/lojas" style={{ fontSize: '14px', fontWeight: '700', color: 'var(--flv-primary)', textDecoration: 'none' }}>⚙ Gerenciar Lojas</Link>
                     <Link to="/flv/produtos" style={{ fontSize: '14px', fontWeight: '700', color: 'var(--flv-primary)', textDecoration: 'none' }}>📦 Gerenciar Produtos</Link>
                     <Link to="/flv/fornecedores" style={{ fontSize: '14px', fontWeight: '700', color: 'var(--flv-primary)', textDecoration: 'none' }}>🤝 Gerenciar Fornecedores</Link>
+                    <Link to="/flv/ciclos" style={{ fontSize: '14px', fontWeight: '700', color: 'var(--flv-primary)', textDecoration: 'none' }}>🕒 Histórico de Ciclos</Link>
                 </div>
+
+                {data.cycle.status === 'CONCLUIDO' && (
+                    <div style={{ backgroundColor: 'rgba(224, 160, 32, 0.08)', border: '1px solid var(--flv-warning)', color: 'var(--flv-warning)', padding: '16px', borderRadius: '8px', marginBottom: '24px', fontWeight: '700', fontSize: '15px' }}>
+                        ⚠ Ciclo Concluído: Este ciclo está encerrado e em modo somente leitura. Para realizar novos pedidos ou alterar status, acesse o Histórico de Ciclos para reabri-lo.
+                    </div>
+                )}
 
                 {/* Bloco de Progresso do Ciclo */}
                 <div className="flv-card-detail" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '40px', flexWrap: 'wrap' }}>
@@ -222,9 +261,9 @@ export const FlvDashboardPage: React.FC = () => {
                     <button 
                         className="flv-btn flv-btn-success" 
                         onClick={handleConcludeCycle}
-                        style={{ height: '48px', padding: '0 32px' }}
+                        style={{ height: '48px', padding: '0 32px', backgroundColor: data.cycle.status === 'CONCLUIDO' ? 'var(--flv-primary)' : 'var(--flv-success)' }}
                     >
-                        Concluir compras
+                        {data.cycle.status === 'CONCLUIDO' ? 'Visualizar consolidação' : 'Concluir compras'}
                     </button>
                 </div>
 
@@ -244,6 +283,7 @@ export const FlvDashboardPage: React.FC = () => {
                             Concluídos ({data.summary.completedStores})
                         </button>
                     </div>
+
 
                     <input 
                         className="flv-search-input" 

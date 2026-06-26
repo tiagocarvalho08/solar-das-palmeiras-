@@ -43,4 +43,11 @@ export class FlvCyclesController {
     async conclude(@Param('id') id: string) {
         return this.flvCyclesService.concludeCycle(id);
     }
+
+    @Post(':id/reopen')
+    @ApiOperation({ summary: 'Reabrir ciclo de compra concluído' })
+    async reopen(@Param('id') id: string) {
+        return this.flvCyclesService.reopenCycle(id);
+    }
 }
+

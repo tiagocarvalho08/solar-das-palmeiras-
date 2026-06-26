@@ -153,26 +153,27 @@ export const FlvSupplierPortalPage: React.FC = () => {
                             </tr>
                         </thead>
                         <tbody>
-                            {po.items.map(item => (
+                             {po.items.map(item => (
                                 <tr key={item.id}>
                                     <td style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
                                         <img 
                                             className="flv-thumbnail" 
-                                            src={item.product.photoUrl ? item.product.photoUrl : 'https://placehold.co/100x100?text=FLV'} 
-                                            alt={item.product.name} 
+                                            src={item.product?.photoUrl ? item.product.photoUrl : 'https://placehold.co/100x100?text=FLV'} 
+                                            alt={item.product?.name || 'Produto Removido'} 
                                             onError={(e) => {
                                                 (e.target as HTMLImageElement).src = 'https://placehold.co/100x100?text=FLV';
                                             }}
                                         />
                                         <div>
-                                            <span className="flv-item-desc">{item.product.name}</span>
-                                            <span className="flv-item-sub">{item.product.category.name}</span>
+                                            <span className="flv-item-desc">{item.product?.name || 'Produto Removido'}</span>
+                                            <span className="flv-item-sub">{item.product?.category?.name || 'Sem Categoria'}</span>
                                         </div>
                                     </td>
                                     <td>{item.unit}</td>
                                     <td style={{ fontWeight: '800', fontSize: '16px' }}>{item.quantity}</td>
                                 </tr>
                             ))}
+
                         </tbody>
                     </table>
 

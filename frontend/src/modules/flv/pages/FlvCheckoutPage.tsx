@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { apiClient } from '../../../core/api/apiClient';
 import FlvHeader from '../ui/FlvHeader';
 
@@ -18,6 +18,8 @@ interface ConsolidatedItem {
     boxWeight: number;
     photoUrl: string | null;
     totalDemand: number;
+    originalDemand?: number;
+    wasAdjusted?: boolean;
     defaultSupplierId: string | null;
     defaultSupplierName: string | null;
     demands: DemandItem[];
@@ -51,9 +53,14 @@ interface Cycle {
     id: string;
     orderDate: string;
     deliveryDate: string;
+    status: string;
 }
 
 export const FlvCheckoutPage: React.FC = () => {
+    const [searchParams] = useSearchParams();
+    const navigate = useNavigate();
+    const cycleIdParam = searchParams.get('cycleId');
+
     const [cycle, setCycle] = useState<Cycle | null>(null);
     const [step, setStep] = useState<'CONSOLIDACAO' | 'FORNECEDOR'>('CONSOLIDACAO');
     const [consolidatedItems, setConsolidatedItems] = useState<ConsolidatedItem[]>([]);
@@ -61,15 +68,25 @@ export const FlvCheckoutPage: React.FC = () => {
     const [allSuppliers, setAllSuppliers] = useState<{ id: string; name: string }[]>([]);
     const [expandedItem, setExpandedItem] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(true);
+    const [isExporting, setIsExporting] = useState(false);
+    const [isImporting, setIsImporting] = useState(false);
+
+    const isReadOnly = cycle ? cycle.status === 'CONCLUIDO' : false;
 
     const loadCheckoutData = async () => {
         setIsLoading(true);
         try {
-            // Obter ciclo ativo
-            const activeCycleRes = await apiClient.get('/flv/cycles/active');
-            if (activeCycleRes.data) {
-                setCycle(activeCycleRes.data);
-                const cycleId = activeCycleRes.data.id;
+            // Obter ciclo por ID ou ciclo ativo
+            let cycleRes;
+            if (cycleIdParam) {
+                cycleRes = await apiClient.get(`/flv/cycles/${cycleIdParam}`);
+            } else {
+                cycleRes = await apiClient.get('/flv/cycles/active');
+            }
+
+            if (cycleRes.data) {
+                setCycle(cycleRes.data);
+                const cycleId = cycleRes.data.id;
 
                 // Carregar fornecedores para dropdown
                 const suppliersRes = await apiClient.get('/flv/suppliers');
@@ -82,6 +99,8 @@ export const FlvCheckoutPage: React.FC = () => {
                 // Carregar resumo por fornecedor (Tela 4)
                 const sumRes = await apiClient.get(`/flv/purchase-orders/suppliers-summary?cycleId=${cycleId}`);
                 setSuppliersSummary(sumRes.data || []);
+            } else {
+                setCycle(null);
             }
         } catch (err) {
             console.error('Erro ao carregar dados de checkout:', err);
@@ -92,7 +111,7 @@ export const FlvCheckoutPage: React.FC = () => {
 
     useEffect(() => {
         loadCheckoutData();
-    }, []);
+    }, [cycleIdParam]);
 
     const handleSupplierChange = async (productId: string, supplierId: string) => {
         if (!cycle) return;
@@ -134,6 +153,70 @@ export const FlvCheckoutPage: React.FC = () => {
         const url = `${window.location.origin}/flv/fornecedor/${token}`;
         navigator.clipboard.writeText(url);
         alert('Link copiado com sucesso!');
+    };
+
+    const handleExportExcel = async () => {
+        if (!cycle) return;
+        setIsExporting(true);
+        try {
+            const res = await apiClient.get(`/flv/purchase-orders/consolidation/export?cycleId=${cycle.id}`, {
+                responseType: 'blob'
+            });
+            const url = window.URL.createObjectURL(new Blob([res.data]));
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `consolidacao_ciclo_${new Date(cycle.orderDate).toISOString().split('T')[0]}.xlsx`);
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+        } catch (err) {
+            console.error('Erro ao exportar excel:', err);
+            alert('Não foi possível exportar a consolidação.');
+        } finally {
+            setIsExporting(false);
+        }
+    };
+
+    const handleImportExcel = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (!cycle) return;
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        const formData = new FormData();
+        formData.append('file', file);
+
+        setIsImporting(true);
+        try {
+            await apiClient.post(`/flv/purchase-orders/consolidation/import?cycleId=${cycle.id}`, formData, {
+                headers: {
+                    'Content-Type': 'multipart/form-data'
+                }
+            });
+            alert('Planilha importada com sucesso!');
+            await loadCheckoutData();
+        } catch (err) {
+            console.error('Erro ao importar excel:', err);
+            alert('Não foi possível importar a planilha. Verifique o formato do arquivo.');
+        } finally {
+            setIsImporting(false);
+            e.target.value = '';
+        }
+    };
+
+    const handleConcludeCycle = async () => {
+        if (!cycle) return;
+        if (!window.confirm('Tem certeza de que deseja concluir este ciclo? Isso encerrará a captação de pedidos de todas as lojas.')) {
+            return;
+        }
+
+        try {
+            await apiClient.post(`/flv/cycles/${cycle.id}/conclude`);
+            alert('Ciclo concluído com sucesso!');
+            navigate('/flv/ciclos');
+        } catch (err) {
+            console.error('Erro ao concluir ciclo:', err);
+            alert('Não foi possível concluir o ciclo.');
+        }
     };
 
     const handleSendWhatsApp = (sup: SupplierSummary) => {
@@ -190,10 +273,15 @@ export const FlvCheckoutPage: React.FC = () => {
 
             <div className="flv-content">
                 <div style={{ marginBottom: '24px' }}>
-                    <Link to="/flv/dashboard" className="flv-btn flv-btn-outline" style={{ padding: '8px 16px', borderRadius: '20px' }}>
-                        ← Voltar ao ciclo
+                    <Link 
+                        to={isReadOnly ? "/flv/ciclos" : "/flv/dashboard"} 
+                        className="flv-btn flv-btn-outline" 
+                        style={{ padding: '8px 16px', borderRadius: '20px' }}
+                    >
+                        {isReadOnly ? "← Voltar aos Ciclos" : "← Voltar ao ciclo"}
                     </Link>
                 </div>
+
 
                 {/* Tabs de etapas de checkout */}
                 <div className="flv-nav-bar" style={{ borderBottom: '1px solid var(--flv-gray-light)', paddingBottom: '12px' }}>
@@ -231,7 +319,7 @@ export const FlvCheckoutPage: React.FC = () => {
                 {step === 'CONSOLIDACAO' && (
                     <div>
                         {/* Cards Resumo */}
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '20px', marginBottom: '32px', marginTop: '16px' }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '20px', marginBottom: '24px', marginTop: '16px' }}>
                             <div className="flv-card-detail" style={{ padding: '16px 24px', margin: 0 }}>
                                 <span style={{ fontSize: '28px', fontWeight: '800', display: 'block' }}>{totalItens}</span>
                                 <span style={{ fontSize: '13px', color: 'var(--flv-gray-medium)' }}>itens de compra</span>
@@ -248,6 +336,35 @@ export const FlvCheckoutPage: React.FC = () => {
                                 <span style={{ fontSize: '28px', fontWeight: '800', display: 'block' }}>{lojasAtendidas}</span>
                                 <span style={{ fontSize: '13px', color: 'var(--flv-gray-medium)' }}>lojas atendidas</span>
                             </div>
+                        </div>
+
+                        {/* Botões de Importação e Exportação Excel */}
+                        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginBottom: '16px' }}>
+                            {!isReadOnly && (
+                                <>
+                                    <input 
+                                        type="file" 
+                                        accept=".xlsx,.xls" 
+                                        id="import-excel-file" 
+                                        style={{ display: 'none' }} 
+                                        onChange={handleImportExcel} 
+                                    />
+                                    <button 
+                                        className="flv-btn flv-btn-outline" 
+                                        disabled={isImporting}
+                                        onClick={() => document.getElementById('import-excel-file')?.click()}
+                                    >
+                                        📥 {isImporting ? 'Importando...' : 'Importar Excel'}
+                                    </button>
+                                </>
+                            )}
+                            <button 
+                                className="flv-btn flv-btn-outline" 
+                                disabled={isExporting}
+                                onClick={handleExportExcel}
+                            >
+                                📤 {isExporting ? 'Exportando...' : 'Exportar Excel'}
+                            </button>
                         </div>
 
                         {/* Tabela de Consolidação */}
@@ -275,18 +392,20 @@ export const FlvCheckoutPage: React.FC = () => {
                                                             {isExpanded ? '▼' : '▶'}
                                                         </button>
                                                     </td>
-                                                    <td style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                                                        <img 
-                                                            className="flv-thumbnail" 
-                                                            src={item.photoUrl ? item.photoUrl : 'https://placehold.co/100x100?text=FLV'} 
-                                                            alt={item.productName} 
-                                                            onError={(e) => {
-                                                                (e.target as HTMLImageElement).src = 'https://placehold.co/100x100?text=FLV';
-                                                            }}
-                                                        />
-                                                        <div>
-                                                            <span className="flv-item-desc">{item.productName}</span>
-                                                            <span className="flv-item-sub">{item.categoryName} · cx ({Number(item.boxWeight)} kg)</span>
+                                                    <td>
+                                                        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                                                            <img 
+                                                                className="flv-thumbnail" 
+                                                                src={item.photoUrl ? item.photoUrl : 'https://placehold.co/100x100?text=FLV'} 
+                                                                alt={item.productName} 
+                                                                onError={(e) => {
+                                                                    (e.target as HTMLImageElement).src = 'https://placehold.co/100x100?text=FLV';
+                                                                }}
+                                                            />
+                                                            <div>
+                                                                <span className="flv-item-desc">{item.productName}</span>
+                                                                <span className="flv-item-sub">{item.categoryName} · cx ({Number(item.boxWeight)} kg)</span>
+                                                            </div>
                                                         </div>
                                                     </td>
                                                     <td>
@@ -295,6 +414,7 @@ export const FlvCheckoutPage: React.FC = () => {
                                                             style={{ width: '280px' }} 
                                                             value={item.defaultSupplierId || ''} 
                                                             onChange={e => handleSupplierChange(item.productId, e.target.value)}
+                                                            disabled={isReadOnly}
                                                         >
                                                             <option value="" disabled>Selecione um fornecedor</option>
                                                             {allSuppliers.map(sup => (
@@ -304,6 +424,11 @@ export const FlvCheckoutPage: React.FC = () => {
                                                     </td>
                                                     <td style={{ fontWeight: '800', fontSize: '16px' }}>
                                                         {item.totalDemand} {item.unit}
+                                                        {item.wasAdjusted && item.originalDemand !== undefined && (
+                                                            <div style={{ fontSize: '11px', fontWeight: 'normal', color: 'var(--flv-gray-medium)', marginTop: '2px' }}>
+                                                                Original: {item.originalDemand} {item.unit} (Ajustado)
+                                                            </div>
+                                                        )}
                                                     </td>
                                                 </tr>
 
@@ -395,8 +520,9 @@ export const FlvCheckoutPage: React.FC = () => {
                                                 className="flv-btn" 
                                                 style={{ width: '100%', justifyContent: 'center' }} 
                                                 onClick={() => handleGeneratePO(sup.supplierId)}
+                                                disabled={isReadOnly}
                                             >
-                                                ✓ Confirmar e gerar pedido
+                                                {isReadOnly ? 'Pedido não gerado' : '✓ Confirmar e gerar pedido'}
                                             </button>
                                         ) : (
                                             <div style={{ borderTop: '1px solid var(--flv-gray-light)', paddingTop: '12px' }}>
@@ -443,11 +569,18 @@ export const FlvCheckoutPage: React.FC = () => {
                         </div>
 
                         {/* Footer de Navegação */}
-                        <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '32px', borderTop: '1px solid var(--flv-gray-light)', paddingTop: '16px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '32px', borderTop: '1px solid var(--flv-gray-light)', paddingTop: '16px' }}>
                             <button className="flv-btn flv-btn-outline" onClick={() => setStep('CONSOLIDACAO')}>
                                 ← Revisar consolidação
                             </button>
-                            <span>Gere e envie cada pedido aos fornecedores</span>
+                            
+                            {!isReadOnly ? (
+                                <button className="flv-btn flv-btn-success" onClick={handleConcludeCycle}>
+                                    🏁 Concluir ciclo
+                                </button>
+                            ) : (
+                                <span style={{ color: 'var(--flv-success)', fontWeight: '700' }}>✓ Ciclo Concluído (Apenas Leitura)</span>
+                            )}
                         </div>
                     </div>
                 )}

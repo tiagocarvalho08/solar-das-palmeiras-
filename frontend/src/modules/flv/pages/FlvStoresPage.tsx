@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { Pencil, Power, ArrowLeft, Download, Upload, FolderUp, Plus } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { apiClient } from '../../../core/api/apiClient';
 import FlvHeader from '../ui/FlvHeader';
 
@@ -17,6 +19,7 @@ export const FlvStoresPage: React.FC = () => {
     const [isLoading, setIsLoading] = useState(true);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingStore, setEditingStore] = useState<Store | null>(null);
+    const [storeToInactivate, setStoreToInactivate] = useState<Store | null>(null);
     const [isImporting, setIsImporting] = useState(false);
     const [importLog, setImportLog] = useState<{ count: number; warnings: string[] } | null>(null);
 
@@ -26,6 +29,7 @@ export const FlvStoresPage: React.FC = () => {
     const [region, setRegion] = useState('');
     const [cd, setCd] = useState('');
     const [manager, setManager] = useState('');
+    const { t } = useTranslation('flv');
 
     const loadStores = async () => {
         setIsLoading(true);
@@ -34,6 +38,7 @@ export const FlvStoresPage: React.FC = () => {
             setStores(res.data || []);
         } catch (err) {
             console.error('Erro ao buscar lojas:', err);
+            alert(t('messages.loadStoresError'));
         } finally {
             setIsLoading(false);
         }
@@ -57,7 +62,7 @@ export const FlvStoresPage: React.FC = () => {
             window.URL.revokeObjectURL(downloadUrl);
         } catch (err) {
             console.error('Erro ao baixar o arquivo:', err);
-            alert('Erro ao baixar o arquivo.');
+            alert(t('messages.downloadError'));
         }
     };
 
@@ -88,9 +93,10 @@ export const FlvStoresPage: React.FC = () => {
                 });
                 
                 loadStores();
+                alert(t('messages.importSuccess'));
             } catch (err) {
                 console.error('Erro na importação do JSON:', err);
-                alert('Erro ao processar arquivo JSON. Verifique a formatação do arquivo.');
+                alert(t('messages.importJsonError'));
             } finally {
                 setIsImporting(false);
             }
@@ -130,20 +136,23 @@ export const FlvStoresPage: React.FC = () => {
             }
             setIsModalOpen(false);
             loadStores();
+            alert(editingStore ? t('messages.storeUpdated') : t('messages.storeCreated'));
         } catch (err) {
             console.error('Erro ao salvar loja:', err);
-            alert('Erro ao salvar. Verifique se o código é único.');
+            alert(t('messages.storeSaveError'));
         }
     };
 
-    const handleDelete = async (id: string) => {
-        if (!window.confirm('Tem certeza que deseja excluir esta loja?')) return;
+    const handleInactivate = async () => {
+        if (!storeToInactivate) return;
         try {
-            await apiClient.delete(`/flv/stores/${id}`);
+            await apiClient.delete(`/flv/stores/${storeToInactivate.id}`);
+            setStoreToInactivate(null);
             loadStores();
+            alert(t('messages.storeInactivated'));
         } catch (err) {
             console.error('Erro ao deletar loja:', err);
-            alert('Não foi possível excluir a loja.');
+            alert(t('messages.storeInactivateError'));
         }
     };
 
@@ -153,18 +162,24 @@ export const FlvStoresPage: React.FC = () => {
 
             <div className="flv-content">
                 <div style={{ marginBottom: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
-                    <Link to="/flv/dashboard" className="flv-btn flv-btn-outline" style={{ padding: '8px 16px', borderRadius: '20px' }}>
-                        ← Voltar ao dashboard
+                    <Link to="/flv/dashboard">
+                        <button className="flv-btn flv-btn-outline" style={{ padding: '8px 16px', borderRadius: '20px' }}>
+                            <ArrowLeft size={16} style={{ display: 'inline', marginRight: '6px' }} />
+                            {t('actions.backToDashboard')}
+                        </button>
                     </Link>
                     <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
                         <button className="flv-btn flv-btn-outline" onClick={handleDownloadTemplate}>
-                            ⬇ Baixar Template JSON
+                            <Download size={16} style={{ display: 'inline', marginRight: '6px' }} />
+                            {t('actions.downloadTemplate')}
                         </button>
                         <button className="flv-btn flv-btn-outline" onClick={handleExportJson}>
-                            ⬆ Exportar Lojas
+                            <Upload size={16} style={{ display: 'inline', marginRight: '6px' }} />
+                            {t('actions.exportStores')}
                         </button>
                         <label className="flv-btn flv-btn-outline" style={{ cursor: 'pointer' }}>
-                            {isImporting ? 'Importando...' : '📁 Importar JSON'}
+                            <FolderUp size={16} style={{ display: 'inline', marginRight: '6px' }} />
+                            {isImporting ? t('actions.importing') : t('actions.importJson')}
                             <input 
                                 type="file" 
                                 accept=".json" 
@@ -174,18 +189,19 @@ export const FlvStoresPage: React.FC = () => {
                             />
                         </label>
                         <button className="flv-btn" onClick={handleOpenCreate}>
-                            + Cadastrar Loja
+                            <Plus size={16} style={{ display: 'inline', marginRight: '6px' }} />
+                            {t('actions.createStore')}
                         </button>
                     </div>
                 </div>
 
                 {importLog && (
                     <div style={{ backgroundColor: 'rgba(46, 138, 78, 0.08)', border: '1px solid var(--flv-success)', padding: '16px', borderRadius: '8px', marginBottom: '24px' }}>
-                        <h4 style={{ color: 'var(--flv-success)', marginBottom: '8px' }}>✓ Importação concluída com sucesso!</h4>
-                        <p style={{ fontSize: '14px' }}>Total de lojas processadas: <strong>{importLog.count}</strong></p>
+                        <h4 style={{ color: 'var(--flv-success)', marginBottom: '8px' }}>{t('messages.importSuccess')}</h4>
+                        <p style={{ fontSize: '14px' }}>{t('labels.processedStores')}: <strong>{importLog.count}</strong></p>
                         {importLog.warnings.length > 0 && (
                             <div style={{ marginTop: '12px' }}>
-                                <span style={{ fontSize: '13px', fontWeight: '700', color: 'var(--flv-warning)' }}>Avisos importantes:</span>
+                                <span style={{ fontSize: '13px', fontWeight: '700', color: 'var(--flv-warning)' }}>{t('labels.warnings')}:</span>
                                 <ul style={{ fontSize: '12px', color: 'var(--flv-gray-medium)', paddingLeft: '20px', marginTop: '4px' }}>
                                     {importLog.warnings.map((w, idx) => <li key={idx}>{w}</li>)}
                                 </ul>
@@ -195,21 +211,21 @@ export const FlvStoresPage: React.FC = () => {
                 )}
 
                 {isLoading ? (
-                    <div style={{ textAlign: 'center', padding: '40px' }}>Carregando...</div>
+                    <div style={{ textAlign: 'center', padding: '40px' }}>{t('loading')}</div>
                 ) : (
                     <div className="flv-card-detail">
                         {stores.length === 0 ? (
-                            <p style={{ textAlign: 'center', color: 'var(--flv-gray-medium)' }}>Nenhuma loja cadastrada.</p>
+                            <p style={{ textAlign: 'center', color: 'var(--flv-gray-medium)' }}>{t('empty.noStores')}</p>
                         ) : (
                             <table className="flv-table">
                                 <thead>
                                     <tr>
-                                        <th>Código</th>
-                                        <th>Nome</th>
-                                        <th>Região</th>
+                                        <th>{t('code')}</th>
+                                        <th>{t('name')}</th>
+                                        <th>{t('region')}</th>
                                         <th>CD</th>
-                                        <th>Gestor</th>
-                                        <th>Ações</th>
+                                        <th>{t('manager')}</th>
+                                        <th>{t('actionsLabel')}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -222,8 +238,14 @@ export const FlvStoresPage: React.FC = () => {
                                             <td>{store.manager}</td>
                                             <td>
                                                 <div className="flv-crud-actions">
-                                                    <button className="flv-btn flv-btn-outline" style={{ padding: '6px 12px', fontSize: '12px' }} onClick={() => handleOpenEdit(store)}>Editar</button>
-                                                    <button className="flv-btn flv-btn-outline" style={{ padding: '6px 12px', fontSize: '12px', borderColor: 'var(--flv-danger)', color: 'var(--flv-danger)' }} onClick={() => handleDelete(store.id)}>Excluir</button>
+                                                    <button className="flv-btn flv-btn-outline" style={{ padding: '6px 12px', fontSize: '12px' }} onClick={() => handleOpenEdit(store)} title={t('edit')} aria-label={t('edit')}>
+                                                        <Pencil size={14} style={{ display: 'inline', marginRight: '6px' }} />
+                                                        {t('edit')}
+                                                    </button>
+                                                    <button className="flv-btn flv-btn-outline" style={{ padding: '6px 12px', fontSize: '12px', borderColor: 'var(--flv-danger)', color: 'var(--flv-danger)' }} onClick={() => setStoreToInactivate(store)} title={t('actions.inactivate')} aria-label={t('actions.inactivate')}>
+                                                        <Power size={14} style={{ display: 'inline', marginRight: '6px' }} />
+                                                        {t('actions.inactivate')}
+                                                    </button>
                                                 </div>
                                             </td>
                                         </tr>
@@ -239,10 +261,10 @@ export const FlvStoresPage: React.FC = () => {
             {isModalOpen && (
                 <div className="flv-modal">
                     <div className="flv-modal-content">
-                        <h2 style={{ marginBottom: '24px' }}>{editingStore ? 'Editar Loja' : 'Cadastrar Nova Loja'}</h2>
+                        <h2 style={{ marginBottom: '24px' }}>{editingStore ? t('titles.editStore') : t('titles.createStore')}</h2>
                         <form onSubmit={handleSave}>
                             <div className="flv-form-group">
-                                <label>Código da Loja</label>
+                                <label>{t('labels.storeCode')}</label>
                                 <input 
                                     className="flv-form-control" 
                                     type="text" 
@@ -254,7 +276,7 @@ export const FlvStoresPage: React.FC = () => {
                                 />
                             </div>
                             <div className="flv-form-group">
-                                <label>Nome da Loja</label>
+                                <label>{t('labels.storeName')}</label>
                                 <input 
                                     className="flv-form-control" 
                                     type="text" 
@@ -265,7 +287,7 @@ export const FlvStoresPage: React.FC = () => {
                                 />
                             </div>
                             <div className="flv-form-group">
-                                <label>Região</label>
+                                <label>{t('region')}</label>
                                 <input 
                                     className="flv-form-control" 
                                     type="text" 
@@ -276,7 +298,7 @@ export const FlvStoresPage: React.FC = () => {
                                 />
                             </div>
                             <div className="flv-form-group">
-                                <label>Centro de Distribuição (CD)</label>
+                                <label>{t('labels.distributionCenter')}</label>
                                 <input 
                                     className="flv-form-control" 
                                     type="text" 
@@ -287,7 +309,7 @@ export const FlvStoresPage: React.FC = () => {
                                 />
                             </div>
                             <div className="flv-form-group">
-                                <label>Gestor (Nome completo)</label>
+                                <label>{t('labels.managerFullName')}</label>
                                 <input 
                                     className="flv-form-control" 
                                     type="text" 
@@ -299,10 +321,39 @@ export const FlvStoresPage: React.FC = () => {
                             </div>
 
                             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '32px' }}>
-                                <button className="flv-btn flv-btn-outline" type="button" onClick={() => setIsModalOpen(false)}>Cancelar</button>
-                                <button className="flv-btn" type="submit">Salvar</button>
+                                <button className="flv-btn flv-btn-outline" type="button" onClick={() => setIsModalOpen(false)}>{t('cancel')}</button>
+                                <button className="flv-btn" type="submit">{t('save')}</button>
                             </div>
                         </form>
+                    </div>
+                </div>
+            )}
+
+            {/* Modal de confirmação de inativação */}
+            {storeToInactivate && (
+                <div className="flv-modal">
+                    <div className="flv-modal-content">
+                        <h2 style={{ marginBottom: '16px' }}>{t('confirm.inactivateStoreTitle')}</h2>
+                        <p style={{ color: 'var(--flv-gray-medium)', marginBottom: '24px' }}>
+                            {t('confirm.inactivateStoreDescription', { name: storeToInactivate?.name || '' })}
+                        </p>
+                        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
+                            <button 
+                                className="flv-btn flv-btn-outline" 
+                                type="button" 
+                                onClick={() => setStoreToInactivate(null)}
+                            >
+                                {t('cancel')}
+                            </button>
+                            <button 
+                                className="flv-btn" 
+                                style={{ backgroundColor: 'var(--flv-danger)' }} 
+                                type="button" 
+                                onClick={handleInactivate}
+                            >
+                                {t('actions.inactivate')}
+                            </button>
+                        </div>
                     </div>
                 </div>
             )}

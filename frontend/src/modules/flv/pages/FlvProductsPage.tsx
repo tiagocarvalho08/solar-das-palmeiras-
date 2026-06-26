@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowLeft, Download, FolderUp, Pencil, Plus, Power, Upload } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { apiClient } from '../../../core/api/apiClient';
 import FlvHeader from '../ui/FlvHeader';
 
@@ -27,6 +29,8 @@ export const FlvProductsPage: React.FC = () => {
     const [isProductModalOpen, setIsProductModalOpen] = useState(false);
     const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
     const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+    const [productToInactivate, setProductToInactivate] = useState<Product | null>(null);
+    const [categoryToRemove, setCategoryToRemove] = useState<Category | null>(null);
     const [isImporting, setIsImporting] = useState(false);
     const [importLog, setImportLog] = useState<{ count: number; warnings: string[] } | null>(null);
 
@@ -42,6 +46,7 @@ export const FlvProductsPage: React.FC = () => {
     // Category form states
     const [catName, setCatName] = useState('');
     const [catColor, setCatColor] = useState('#2c5aa0');
+    const { t } = useTranslation('flv');
 
     const loadData = async () => {
         setIsLoading(true);
@@ -54,6 +59,7 @@ export const FlvProductsPage: React.FC = () => {
             setCategories(catRes.data || []);
         } catch (err) {
             console.error('Erro ao buscar dados:', err);
+            alert(t('messages.loadProductsError'));
         } finally {
             setIsLoading(false);
         }
@@ -77,7 +83,7 @@ export const FlvProductsPage: React.FC = () => {
             window.URL.revokeObjectURL(downloadUrl);
         } catch (err) {
             console.error('Erro ao baixar o arquivo:', err);
-            alert('Erro ao baixar o arquivo.');
+            alert(t('messages.downloadError'));
         }
     };
 
@@ -108,9 +114,10 @@ export const FlvProductsPage: React.FC = () => {
                 });
                 
                 loadData();
+                alert(t('messages.importSuccess'));
             } catch (err) {
                 console.error('Erro na importação do JSON:', err);
-                alert('Erro ao processar arquivo JSON. Verifique a formatação do arquivo.');
+                alert(t('messages.importJsonError'));
             } finally {
                 setIsImporting(false);
             }
@@ -128,18 +135,19 @@ export const FlvProductsPage: React.FC = () => {
             loadData();
         } catch (err) {
             console.error('Erro ao salvar categoria:', err);
-            alert('Erro ao salvar categoria.');
+            alert(t('messages.categorySaveError'));
         }
     };
 
-    const handleDeleteCategory = async (id: string) => {
-        if (!window.confirm('Tem certeza que deseja excluir esta categoria? Os produtos a ela associados podem bloquear a exclusão.')) return;
+    const handleDeleteCategory = async () => {
+        if (!categoryToRemove) return;
         try {
-            await apiClient.delete(`/flv/products/categories/${id}`);
+            await apiClient.delete(`/flv/products/categories/${categoryToRemove.id}`);
+            setCategoryToRemove(null);
             loadData();
         } catch (err) {
             console.error('Erro ao deletar categoria:', err);
-            alert('Não foi possível excluir a categoria.');
+            alert(t('messages.categoryRemoveError'));
         }
     };
 
@@ -183,7 +191,7 @@ export const FlvProductsPage: React.FC = () => {
             setPhotoUrl(res.data.url);
         } catch (err) {
             console.error('Erro ao fazer upload da foto:', err);
-            alert('Erro ao fazer upload da imagem.');
+            alert(t('messages.uploadError'));
         } finally {
             setIsUploading(false);
         }
@@ -208,20 +216,23 @@ export const FlvProductsPage: React.FC = () => {
             }
             setIsProductModalOpen(false);
             loadData();
+            alert(editingProduct ? t('messages.productUpdated') : t('messages.productCreated'));
         } catch (err) {
             console.error('Erro ao salvar produto:', err);
-            alert('Erro ao salvar produto.');
+            alert(t('messages.productSaveError'));
         }
     };
 
-    const handleDeleteProduct = async (id: string) => {
-        if (!window.confirm('Tem certeza que deseja excluir este produto?')) return;
+    const handleInactivateProduct = async () => {
+        if (!productToInactivate) return;
         try {
-            await apiClient.delete(`/flv/products/${id}`);
+            await apiClient.delete(`/flv/products/${productToInactivate.id}`);
+            setProductToInactivate(null);
             loadData();
+            alert(t('messages.productInactivated'));
         } catch (err) {
             console.error('Erro ao deletar produto:', err);
-            alert('Não foi possível excluir o produto.');
+            alert(t('messages.productInactivateError'));
         }
     };
 
@@ -231,18 +242,24 @@ export const FlvProductsPage: React.FC = () => {
 
             <div className="flv-content">
                 <div style={{ marginBottom: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
-                    <Link to="/flv/dashboard" className="flv-btn flv-btn-outline" style={{ padding: '8px 16px', borderRadius: '20px' }}>
-                        ← Voltar ao dashboard
+                    <Link to="/flv/dashboard">
+                        <button className="flv-btn flv-btn-outline" style={{ padding: '8px 16px', borderRadius: '20px' }}>
+                            <ArrowLeft size={16} style={{ display: 'inline', marginRight: '6px' }} />
+                            {t('actions.backToDashboard')}
+                        </button>
                     </Link>
                     <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
                         <button className="flv-btn flv-btn-outline" onClick={handleDownloadTemplate}>
-                            ⬇ Baixar Template JSON
+                            <Download size={16} style={{ display: 'inline', marginRight: '6px' }} />
+                            {t('actions.downloadTemplate')}
                         </button>
                         <button className="flv-btn flv-btn-outline" onClick={handleExportJson}>
-                            ⬆ Exportar Produtos
+                            <Upload size={16} style={{ display: 'inline', marginRight: '6px' }} />
+                            {t('actions.exportProducts')}
                         </button>
                         <label className="flv-btn flv-btn-outline" style={{ cursor: 'pointer' }}>
-                            {isImporting ? 'Importando...' : '📁 Importar JSON'}
+                            <FolderUp size={16} style={{ display: 'inline', marginRight: '6px' }} />
+                            {isImporting ? t('actions.importing') : t('actions.importJson')}
                             <input 
                                 type="file" 
                                 accept=".json" 
@@ -252,21 +269,22 @@ export const FlvProductsPage: React.FC = () => {
                             />
                         </label>
                         <button className="flv-btn flv-btn-outline" onClick={() => setIsCategoryModalOpen(true)}>
-                            Gerenciar Categorias
+                            {t('actions.manageCategories')}
                         </button>
                         <button className="flv-btn" onClick={handleOpenCreateProduct} disabled={categories.length === 0}>
-                            + Cadastrar Produto
+                            <Plus size={16} style={{ display: 'inline', marginRight: '6px' }} />
+                            {t('actions.createProduct')}
                         </button>
                     </div>
                 </div>
 
                 {importLog && (
                     <div style={{ backgroundColor: 'rgba(46, 138, 78, 0.08)', border: '1px solid var(--flv-success)', padding: '16px', borderRadius: '8px', marginBottom: '24px' }}>
-                        <h4 style={{ color: 'var(--flv-success)', marginBottom: '8px' }}>✓ Importação concluída com sucesso!</h4>
-                        <p style={{ fontSize: '14px' }}>Total de produtos processados: <strong>{importLog.count}</strong></p>
+                        <h4 style={{ color: 'var(--flv-success)', marginBottom: '8px' }}>{t('messages.importSuccess')}</h4>
+                        <p style={{ fontSize: '14px' }}>{t('labels.processedProducts')}: <strong>{importLog.count}</strong></p>
                         {importLog.warnings.length > 0 && (
                             <div style={{ marginTop: '12px' }}>
-                                <span style={{ fontSize: '13px', fontWeight: '700', color: 'var(--flv-warning)' }}>Avisos importantes:</span>
+                                <span style={{ fontSize: '13px', fontWeight: '700', color: 'var(--flv-warning)' }}>{t('labels.warnings')}:</span>
                                 <ul style={{ fontSize: '12px', color: 'var(--flv-gray-medium)', paddingLeft: '20px', marginTop: '4px' }}>
                                     {importLog.warnings.map((w, idx) => <li key={idx}>{w}</li>)}
                                 </ul>
@@ -276,22 +294,22 @@ export const FlvProductsPage: React.FC = () => {
                 )}
 
                 {isLoading ? (
-                    <div style={{ textAlign: 'center', padding: '40px' }}>Carregando...</div>
+                    <div style={{ textAlign: 'center', padding: '40px' }}>{t('loading')}</div>
                 ) : (
                     <div className="flv-card-detail">
                         {products.length === 0 ? (
-                            <p style={{ textAlign: 'center', color: 'var(--flv-gray-medium)' }}>Nenhum produto cadastrado.</p>
+                            <p style={{ textAlign: 'center', color: 'var(--flv-gray-medium)' }}>{t('empty.noProducts')}</p>
                         ) : (
                             <table className="flv-table">
                                 <thead>
                                     <tr>
-                                        <th>Imagem</th>
-                                        <th>Produto</th>
-                                        <th>Categoria</th>
-                                        <th>Unidade</th>
-                                        <th>Peso por Caixa</th>
-                                        <th>Múltiplo Mín.</th>
-                                        <th>Ações</th>
+                                        <th>{t('labels.image')}</th>
+                                        <th>{t('labels.product')}</th>
+                                        <th>{t('labels.category')}</th>
+                                        <th>{t('labels.unit')}</th>
+                                        <th>{t('labels.boxWeight')}</th>
+                                        <th>{t('labels.minMultiple')}</th>
+                                        <th>{t('actionsLabel')}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -319,7 +337,7 @@ export const FlvProductsPage: React.FC = () => {
                                                         fontWeight: '700'
                                                     }}
                                                 >
-                                                    {prod.category?.name || 'Sem Categoria'}
+                                                    {prod.category?.name || t('labels.noCategory')}
                                                 </span>
                                             </td>
                                             <td>{prod.unit}</td>
@@ -327,8 +345,14 @@ export const FlvProductsPage: React.FC = () => {
                                             <td>{prod.minMultiple}</td>
                                             <td>
                                                 <div className="flv-crud-actions">
-                                                    <button className="flv-btn flv-btn-outline" style={{ padding: '6px 12px', fontSize: '12px' }} onClick={() => handleOpenEditProduct(prod)}>Editar</button>
-                                                    <button className="flv-btn flv-btn-outline" style={{ padding: '6px 12px', fontSize: '12px', borderColor: 'var(--flv-danger)', color: 'var(--flv-danger)' }} onClick={() => handleDeleteProduct(prod.id)}>Excluir</button>
+                                                    <button className="flv-btn flv-btn-outline" style={{ padding: '6px 12px', fontSize: '12px' }} onClick={() => handleOpenEditProduct(prod)} title={t('edit')} aria-label={t('edit')}>
+                                                        <Pencil size={14} style={{ display: 'inline', marginRight: '6px' }} />
+                                                        {t('edit')}
+                                                    </button>
+                                                    <button className="flv-btn flv-btn-outline" style={{ padding: '6px 12px', fontSize: '12px', borderColor: 'var(--flv-danger)', color: 'var(--flv-danger)' }} onClick={() => setProductToInactivate(prod)} title={t('actions.inactivate')} aria-label={t('actions.inactivate')}>
+                                                        <Power size={14} style={{ display: 'inline', marginRight: '6px' }} />
+                                                        {t('actions.inactivate')}
+                                                    </button>
                                                 </div>
                                             </td>
                                         </tr>
@@ -353,9 +377,9 @@ export const FlvProductsPage: React.FC = () => {
                                         <span style={{ fontWeight: '700', color: cat.color }}>● {cat.name}</span>
                                         <button 
                                             style={{ color: 'var(--flv-danger)', border: 'none', background: 'none', cursor: 'pointer', fontSize: '12px', fontWeight: '700' }}
-                                            onClick={() => handleDeleteCategory(cat.id)}
+                                            onClick={() => setCategoryToRemove(cat)}
                                         >
-                                            Remover
+                                            {t('actions.remove')}
                                         </button>
                                     </li>
                                 ))}
@@ -435,6 +459,64 @@ export const FlvProductsPage: React.FC = () => {
                                 <button className="flv-btn" type="submit">Salvar</button>
                             </div>
                         </form>
+                    </div>
+                </div>
+            )}
+
+            {/* Modal de confirmação de inativação de produto */}
+            {productToInactivate && (
+                <div className="flv-modal">
+                    <div className="flv-modal-content">
+                        <h2 style={{ marginBottom: '16px' }}>{t('confirm.inactivateProductTitle')}</h2>
+                        <p style={{ color: 'var(--flv-gray-medium)', marginBottom: '24px' }}>
+                            {t('confirm.inactivateProductDescription', { name: productToInactivate?.name || '' })}
+                        </p>
+                        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
+                            <button 
+                                className="flv-btn flv-btn-outline" 
+                                type="button" 
+                                onClick={() => setProductToInactivate(null)}
+                            >
+                                {t('cancel')}
+                            </button>
+                            <button 
+                                className="flv-btn" 
+                                style={{ backgroundColor: 'var(--flv-danger)' }} 
+                                type="button" 
+                                onClick={handleInactivateProduct}
+                            >
+                                {t('actions.inactivate')}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Modal de confirmação de remoção de categoria */}
+            {categoryToRemove && (
+                <div className="flv-modal">
+                    <div className="flv-modal-content">
+                        <h2 style={{ marginBottom: '16px' }}>{t('confirm.removeCategoryTitle')}</h2>
+                        <p style={{ color: 'var(--flv-gray-medium)', marginBottom: '24px' }}>
+                            {t('confirm.removeCategoryDescription', { name: categoryToRemove?.name || '' })}
+                        </p>
+                        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
+                            <button 
+                                className="flv-btn flv-btn-outline" 
+                                type="button" 
+                                onClick={() => setCategoryToRemove(null)}
+                            >
+                                {t('cancel')}
+                            </button>
+                            <button 
+                                className="flv-btn" 
+                                style={{ backgroundColor: 'var(--flv-danger)' }} 
+                                type="button" 
+                                onClick={handleDeleteCategory}
+                            >
+                                {t('actions.remove')}
+                            </button>
+                        </div>
                     </div>
                 </div>
             )}

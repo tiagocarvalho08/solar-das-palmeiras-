@@ -1,4 +1,4 @@
-import { Entity, Column, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, Column, DeleteDateColumn, ManyToOne, JoinColumn } from 'typeorm';
 import { BaseEntity } from '../../../shared/base.entity';
 import { ProductCategory } from './product-category.entity';
 
@@ -25,4 +25,7 @@ export class Product extends BaseEntity {
 
     @Column({ type: 'integer', name: 'min_multiple', default: 1 })
     minMultiple: number; // Múltiplo de pedido (aceita múltiplos de X)
+
+    @DeleteDateColumn({ name: 'deleted_at', nullable: true })
+    deletedAt: Date | null;
 }

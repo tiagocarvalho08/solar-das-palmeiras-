@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AuditModule } from '../audit/audit.module';
 
 // Entidades
 import { Store } from './entities/store.entity';
@@ -33,6 +34,7 @@ import { FlvPurchaseOrdersService } from './services/flv-purchase-orders.service
 
 @Module({
     imports: [
+        AuditModule,
         TypeOrmModule.forFeature([
             Store,
             ProductCategory,

@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Query, Res, HttpStatus } from '@nestjs/common';
+import { Controller, Get, Post, Delete, Body, Param, Query, Res, HttpStatus, HttpCode } from '@nestjs/common';
 import { FlvSuppliersService } from '../services/flv-suppliers.service';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import type { Response } from 'express';
@@ -36,5 +36,13 @@ export class FlvSuppliersController {
     @ApiOperation({ summary: 'Importar fornecedores a partir de um array JSON' })
     async import(@Body() data: any[]) {
         return this.flvSuppliersService.importJson(data);
+    }
+
+    @Delete(':id')
+    @HttpCode(HttpStatus.NO_CONTENT)
+    @ApiOperation({ summary: 'Inativar fornecedor FLV por ID' })
+    @ApiResponse({ status: 204, description: 'Fornecedor inativado com sucesso' })
+    async remove(@Param('id') id: string) {
+        return this.flvSuppliersService.remove(id);
     }
 }

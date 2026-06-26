@@ -3,12 +3,9 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { Product } from '../entities/product.entity';
 import { ProductCategory } from '../entities/product-category.entity';
-import { CycleItem } from '../entities/cycle-item.entity';
-import { StoreOrderItem } from '../entities/store-order-item.entity';
-import { PurchaseOrderItem } from '../entities/purchase-order-item.entity';
-import { StockHistory } from '../entities/stock-history.entity';
 import { CreateProductDto, UpdateProductDto, CreateCategoryDto } from '../dto/product.dto';
 import { isValidUuid } from '../utils/json-import-sync.utils';
+import { AuditService } from '../../audit/audit.service';
 
 @Injectable()
 export class FlvProductsService implements OnModuleInit {
@@ -17,7 +14,8 @@ export class FlvProductsService implements OnModuleInit {
         private readonly productRepository: Repository<Product>,
         @InjectRepository(ProductCategory)
         private readonly categoryRepository: Repository<ProductCategory>,
-        private readonly dataSource: DataSource
+        private readonly dataSource: DataSource,
+        private readonly auditService: AuditService
     ) {}
 
     // Seed automático de categorias se estiver vazio
@@ -92,7 +90,12 @@ export class FlvProductsService implements OnModuleInit {
 
     async remove(id: string): Promise<void> {
         const product = await this.findOne(id);
-        await this.productRepository.remove(product);
+        await this.productRepository.softRemove(product);
+        await this.auditService.registerEvent({
+            operation: 'FLV_PRODUCT_SOFT_DELETE',
+            moduleName: 'flv',
+            detail: { table: 'flv_products', recordId: id, name: product.name }
+        });
     }
 
     async getTemplateJson() {
@@ -172,7 +175,7 @@ export class FlvProductsService implements OnModuleInit {
                     categoryMap.set(item.categoryName.toLowerCase(), category);
                 }
 
-                let product = item.id ? await productRepository.findOne({ where: { id: item.id } }) : null;
+                let product = item.id ? await productRepository.findOne({ where: { id: item.id }, withDeleted: true }) : null;
                 if (!product) {
                     product = productRepository.create({
                         id: item.id || undefined,
@@ -185,6 +188,9 @@ export class FlvProductsService implements OnModuleInit {
                     });
                     createdCount++;
                 } else {
+                    if (product.deletedAt) {
+                        product.deletedAt = null;
+                    }
                     product.name = item.name;
                     product.categoryId = category.id;
                     product.unit = item.unit || product.unit;
@@ -202,20 +208,14 @@ export class FlvProductsService implements OnModuleInit {
             const productsToDelete = existingProducts.filter(product => !keptIds.has(product.id));
 
             if (productsToDelete.length > 0) {
+                await productRepository.softRemove(productsToDelete);
                 for (const product of productsToDelete) {
-                    const cycleItems = await manager.find(CycleItem, { where: { productId: product.id } });
-                    if (cycleItems.length > 0) await manager.remove(cycleItems);
-
-                    const storeOrderItems = await manager.find(StoreOrderItem, { where: { productId: product.id } });
-                    if (storeOrderItems.length > 0) await manager.remove(storeOrderItems);
-
-                    const purchaseOrderItems = await manager.find(PurchaseOrderItem, { where: { productId: product.id } });
-                    if (purchaseOrderItems.length > 0) await manager.remove(purchaseOrderItems);
-
-                    const stockHistory = await manager.find(StockHistory, { where: { productId: product.id } });
-                    if (stockHistory.length > 0) await manager.remove(stockHistory);
+                    await this.auditService.registerEvent({
+                        operation: 'FLV_PRODUCT_IMPORT_SOFT_DELETE',
+                        moduleName: 'flv',
+                        detail: { table: 'flv_products', recordId: product.id, name: product.name }
+                    });
                 }
-                await productRepository.remove(productsToDelete);
             }
 
             return {
