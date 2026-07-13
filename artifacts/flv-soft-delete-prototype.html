@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Protótipo FLV - Exclusão Lógica</title>
+  <style>
+    :root {
+      --primary-color: #2563eb;
+      --secondary-color: #ffffff;
+      --tertiary-color: #e5e7eb;
+      --text-main: #111827;
+      --text-secondary: #6b7280;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warning: #d97706;
+      --surface: #f9fafb;
+      --font-general: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-general);
+      background: var(--surface);
+      color: var(--text-main);
+    }
+
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 32px 24px;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      align-items: flex-start;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.2;
+      font-weight: 750;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin: 20px 0;
+    }
+
+    .tabs, .segmented {
+      display: inline-flex;
+      border: 1px solid var(--tertiary-color);
+      background: var(--secondary-color);
+      border-radius: var(--radius);
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .tab, .segment, .icon-btn, .btn {
+      border: 0;
+      border-radius: var(--radius);
+      font: inherit;
+      cursor: pointer;
+      transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease, color 160ms ease;
+    }
+
+    .tab, .segment {
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    .tab.active, .segment.active {
+      background: var(--primary-color);
+      color: #fff;
+      box-shadow: 0 1px 3px rgba(37, 99, 235, 0.24);
+    }
+
+    .search {
+      min-width: 260px;
+      height: 38px;
+      border: 1px solid var(--tertiary-color);
+      border-radius: var(--radius);
+      padding: 0 12px;
+      color: var(--text-main);
+      background: #fff;
+      outline: none;
+    }
+
+    .search:focus {
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+    }
+
+    .table-wrap {
+      background: var(--secondary-color);
+      border: 1px solid var(--tertiary-color);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 820px;
+    }
+
+    thead {
+      background: var(--primary-color);
+      color: #fff;
+    }
+
+    th {
+      padding: 13px 18px;
+      text-align: left;
+      font-size: 12px;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    td {
+      padding: 16px 18px;
+      border-top: 1px solid var(--tertiary-color);
+      font-size: 14px;
+      vertical-align: middle;
+      background: #fff;
+    }
+
+    tr.inactive td {
+      color: #8b95a1;
+      background: #f3f4f6;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .badge.active {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge.inactive {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      display: inline-grid;
+      place-items: center;
+      border: 1px solid var(--tertiary-color);
+      background: #fff;
+      color: var(--text-secondary);
+    }
+
+    .icon-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1);
+      color: var(--text-main);
+    }
+
+    .icon-btn.danger:hover {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fff5f5;
+    }
+
+    .icon-btn.restore:hover {
+      color: var(--success);
+      border-color: #bbf7d0;
+      background: #f0fdf4;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 14px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .btn.primary {
+      background: var(--primary-color);
+      color: #fff;
+    }
+
+    .btn.ghost {
+      background: transparent;
+      color: var(--text-secondary);
+    }
+
+    .btn.danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      transform: translateY(120px);
+      opacity: 0;
+      background: #111827;
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      font-size: 14px;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.28);
+      transition: all 220ms ease;
+      z-index: 30;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(3px);
+      z-index: 20;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fade 140ms ease;
+    }
+
+    .modal {
+      width: min(520px, 100%);
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 24px 50px rgba(15, 23, 42, 0.32);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 20px;
+      background: var(--primary-color);
+      color: #fff;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 750;
+    }
+
+    .modal-body {
+      padding: 20px;
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .modal-body strong {
+      color: var(--text-main);
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      padding: 14px 20px;
+      border-top: 1px solid var(--tertiary-color);
+      background: #f8fafc;
+    }
+
+    @keyframes fade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @media (max-width: 760px) {
+      .shell { padding: 20px 14px; }
+      .page-header { flex-direction: column; }
+      .toolbar { align-items: stretch; }
+      .tabs, .segmented, .search { width: 100%; }
+      .tab, .segment { flex: 1; }
+      .table-wrap { overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="page-header">
+      <div>
+        <h1>Governança FLV</h1>
+        <p class="subtitle">Protótipo navegável para exclusão lógica de lojas, produtos e fornecedores.</p>
+      </div>
+      <button class="btn primary" type="button" onclick="showToast('Exportação mantém somente registros ativos por padrão.')">↧ Exportar JSON</button>
+    </section>
+
+    <section class="toolbar" aria-label="Filtros">
+      <div class="tabs" role="tablist">
+        <button class="tab active" type="button" data-kind="store">Lojas</button>
+        <button class="tab" type="button" data-kind="product">Produtos</button>
+        <button class="tab" type="button" data-kind="supplier">Fornecedores</button>
+      </div>
+
+      <div class="segmented" aria-label="Status">
+        <button class="segment active" type="button" data-status="active">Ativos</button>
+        <button class="segment" type="button" data-status="inactive">Inativos</button>
+        <button class="segment" type="button" data-status="all">Todos</button>
+      </div>
+
+      <input class="search" id="search" placeholder="Pesquisar..." aria-label="Pesquisar" />
+    </section>
+
+    <section class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Cadastro</th>
+            <th>Identificador</th>
+            <th>Contexto</th>
+            <th>Status</th>
+            <th>Atualizado em</th>
+            <th style="text-align: right;">Ações</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">Confirmar exclusão lógica</h2>
+        <button class="icon-btn" type="button" onclick="closeModal()" aria-label="Fechar">×</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer">
+        <button class="btn ghost" type="button" onclick="closeModal()">Cancelar</button>
+        <button class="btn danger" type="button" onclick="confirmSoftDelete()">Excluir logicamente</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    const state = {
+      kind: 'store',
+      status: 'active',
+      pendingId: null,
+      records: [
+        { id: 'lj-001', kind: 'store', name: 'Jardim Botânico', identifier: 'LJ1', context: 'Brasília - CD', active: true, updatedAt: '25/06/2026 18:43' },
+        { id: 'lj-002', kind: 'store', name: 'Águas Claras', identifier: 'LJ2', context: 'Brasília - CD', active: false, updatedAt: '25/06/2026 22:10' },
+        { id: 'prd-001', kind: 'product', name: 'Banana Prata', identifier: 'Frutas', context: 'cx - 25 kg - múltiplo 10', active: true, updatedAt: '25/06/2026 19:20' },
+        { id: 'prd-002', kind: 'product', name: 'Couve Manteiga', identifier: 'Verduras', context: 'maço - múltiplo 1', active: false, updatedAt: '25/06/2026 21:58' },
+        { id: 'sup-001', kind: 'supplier', name: 'ATACADÃO DIA A DIA S.A', identifier: '00.000.000/0001-00', context: 'contato@atacadaodiaadia.com.br', active: true, updatedAt: '25/06/2026 18:49' },
+        { id: 'sup-002', kind: 'supplier', name: 'SO FOLHAS HORTIFRUTIGRANJEIROS LTDA', identifier: '11.111.111/0001-11', context: 'pedidos@sofolhas.com.br', active: true, updatedAt: '25/06/2026 18:52' }
+      ]
+    };
+
+    const labels = {
+      store: 'loja',
+      product: 'produto',
+      supplier: 'fornecedor'
+    };
+
+    function render() {
+      const q = document.getElementById('search').value.trim().toLowerCase();
+      const rows = state.records.filter(item => {
+        const matchesKind = item.kind === state.kind;
+        const matchesStatus = state.status === 'all' || (state.status === 'active' ? item.active : !item.active);
+        const haystack = [item.name, item.identifier, item.context].join(' ').toLowerCase();
+        return matchesKind && matchesStatus && haystack.includes(q);
+      });
+
+      document.getElementById('rows').innerHTML = rows.map(item => `
+        <tr class="${item.active ? '' : 'inactive'}">
+          <td><strong>${item.name}</strong></td>
+          <td>${item.identifier}</td>
+          <td>${item.context}</td>
+          <td><span class="badge ${item.active ? 'active' : 'inactive'}">${item.active ? 'Ativo' : 'Inativo'}</span></td>
+          <td>${item.updatedAt}</td>
+          <td>
+            <div class="actions">
+              <button class="icon-btn" type="button" title="Editar" onclick="showToast('Edição abre modal do Design System.')">✎</button>
+              ${item.active
+                ? `<button class="icon-btn danger" type="button" title="Excluir logicamente" onclick="openModal('${item.id}')">⌫</button>`
+                : `<button class="icon-btn restore" type="button" title="Restaurar" onclick="restoreRecord('${item.id}')">↺</button>`}
+            </div>
+          </td>
+        </tr>
+      `).join('') || `<tr><td colspan="6" style="text-align:center;color:var(--text-secondary);">Nenhum registro encontrado.</td></tr>`;
+    }
+
+    function openModal(id) {
+      const item = state.records.find(record => record.id === id);
+      state.pendingId = id;
+      document.getElementById('modalBody').innerHTML = `
+        <p>Esta ação vai marcar <strong>${item.name}</strong> como inativo, preencher <strong>deleted_at</strong> e registrar auditoria.</p>
+        <p>O registro deixa de aparecer nas consultas operacionais padrão, mas permanece disponível para histórico, rastreabilidade e restauração controlada.</p>
+      `;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    function closeModal() {
+      state.pendingId = null;
+      document.getElementById('modalBackdrop').classList.remove('open');
+    }
+
+    function confirmSoftDelete() {
+      const item = state.records.find(record => record.id === state.pendingId);
+      if (item) {
+        item.active = false;
+        item.updatedAt = '26/06/2026 09:00';
+        showToast(`${labels[item.kind]} marcado como inativo e auditado.`);
+      }
+      closeModal();
+      render();
+    }
+
+    function restoreRecord(id) {
+      const item = state.records.find(record => record.id === id);
+      item.active = true;
+      item.updatedAt = '26/06/2026 09:05';
+      showToast(`${labels[item.kind]} restaurado com auditoria.`);
+      render();
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      window.clearTimeout(window.toastTimer);
+      window.toastTimer = window.setTimeout(() => toast.classList.remove('show'), 2400);
+    }
+
+    document.querySelectorAll('.tab').forEach(button => {
+      button.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(item => item.classList.remove('active'));
+        button.classList.add('active');
+        state.kind = button.dataset.kind;
+        render();
+      });
+    });
+
+    document.querySelectorAll('.segment').forEach(button => {
+      button.addEventListener('click', () => {
+        document.querySelectorAll('.segment').forEach(item => item.classList.remove('active'));
+        button.classList.add('active');
+        state.status = button.dataset.status;
+        render();
+      });
+    });
+
+    document.getElementById('search').addEventListener('input', render);
+    document.getElementById('modalBackdrop').addEventListener('click', event => {
+      if (event.target.id === 'modalBackdrop') closeModal();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') closeModal();
+    });
+
+    render();
+  </script>
+</body>
+</html>

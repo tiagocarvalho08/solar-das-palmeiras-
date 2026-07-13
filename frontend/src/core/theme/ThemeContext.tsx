@@ -30,6 +30,7 @@ export interface SystemSettings {
     logoUrl?: string; // Optional
     menuItems: MenuItem[];
     loginPageVersion?: string;
+    topbarColor?: string;
 }
 
 interface ThemeContextType {
@@ -66,7 +67,8 @@ const defaultSettings: SystemSettings = {
         { label: 'Configurações', path: '/configuration', icon: 'Sliders' },
         { label: 'Settings', path: '/settings', icon: 'Settings' },
     ],
-    loginPageVersion: 'V1'
+    loginPageVersion: 'V1',
+    topbarColor: '#ffffff'
 };
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
@@ -149,6 +151,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         --background-color: ${settings.backgroundColor || '#1f2937'};
         --section-text-color: ${settings.sectionTextColor || '#ffffff'};
         --section-header-color: ${settings.sectionHeaderColor || 'var(--primary-color)'};
+        --topbar-color: ${settings.topbarColor || '#ffffff'};
         --font-title: ${quoteFont(settings.titleFontFamily || 'Inter')}, sans-serif;
         --size-title: ${settings.titleFontSize || '1.5rem'};
         --font-subtitle: ${quoteFont(settings.subtitleFontFamily || 'Inter')}, sans-serif;

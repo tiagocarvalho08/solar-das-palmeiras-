@@ -42,6 +42,14 @@
 
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
+### 🔄 Changelog Recente (2026-07-13)
+* **Gestão de Execuções e Concorrência (AI Agents) (v1.3.0):**
+  * Implementada proteção temporal contra condições de corrida no cleanup automático de execuções em `paused_for_approval` (tolerância de 30 segundos usando `updatedAt`).
+  * Ajustado status de aprovação de execução para `running` preventivamente antes de invocar o MCP Gateway, mitigando remoções concorrentes por rotinas de limpeza.
+* **Customização de Topbar (v1.0.0):**
+  * Adicionado campo `topbarColor` ao modelo, DTO e entidade `Settings` no backend para persistência da cor de cabeçalho.
+  * Criada a migration `AddTopbarColorToSettings` para atualização do schema no banco de dados.
+
 ### 🔄 Changelog Recente (2026-06-26)
 * **Dumont AI (v2.2.0):** Atualização do prompt de refinamento de demanda (`entendendo_demanda.md`) para a versão `V1.3.0` no backend, adicionando regras para decomposição atômica de demandas em HUs isoladas, tabelas de estimativas por HU e tratamento estruturado para inferências adotadas e lacunas remanescentes.
 

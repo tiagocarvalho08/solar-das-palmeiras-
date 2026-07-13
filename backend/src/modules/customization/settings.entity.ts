@@ -22,6 +22,9 @@ export class Settings {
     @Column({ default: '#ffffff', nullable: true })
     secondaryColor: string; // Used for Card, Modal, Table, Tabs backgrounds
 
+    @Column({ default: '#ffffff', nullable: true })
+    topbarColor: string;
+
     @Column({ default: 'Inter' })
     titleFontFamily: string;
 

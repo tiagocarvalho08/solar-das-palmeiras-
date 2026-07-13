@@ -20,6 +20,7 @@ export const SettingsPage: React.FC = () => {
         tertiaryColor: settings.tertiaryColor || '#10b981',
         inputBackgroundColor: settings.inputBackgroundColor || '#ffffff',
         secondaryColor: settings.secondaryColor || '#ffffff',
+        topbarColor: settings.topbarColor || '#ffffff',
         mainTextColor: settings.mainTextColor || '#111827',
         secondaryTextColor: settings.secondaryTextColor || '#6b7280',
         titleFontFamily: settings.titleFontFamily || 'Inter',
@@ -44,6 +45,7 @@ export const SettingsPage: React.FC = () => {
             tertiaryColor: settings.tertiaryColor || '#10b981',
             inputBackgroundColor: settings.inputBackgroundColor || '#ffffff',
             secondaryColor: settings.secondaryColor || '#ffffff',
+            topbarColor: settings.topbarColor || '#ffffff',
             mainTextColor: settings.mainTextColor || '#111827',
             secondaryTextColor: settings.secondaryTextColor || '#6b7280',
             titleFontFamily: settings.titleFontFamily || 'Inter',
@@ -192,6 +194,7 @@ export const SettingsPage: React.FC = () => {
                         <ColorPicker label={t('common:backgroundColor')} value={formData.backgroundColor} onChange={v => setFormData({ ...formData, backgroundColor: v })} />
                         <ColorPicker label={t('common:sectionTextColor')} value={formData.sectionTextColor} onChange={v => setFormData({ ...formData, sectionTextColor: v })} />
                         <ColorPicker label={t('common:sectionHeaderColor')} value={formData.sectionHeaderColor} onChange={v => setFormData({ ...formData, sectionHeaderColor: v })} />
+                        <ColorPicker label={t('common:topbarColor', { defaultValue: 'Cor da Topbar' })} value={formData.topbarColor} onChange={v => setFormData({ ...formData, topbarColor: v })} />
                     </div>
                 </Section>
 

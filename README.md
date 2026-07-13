@@ -2,6 +2,18 @@
 
 A scalable, modular web platform built with **React (Vite)** and **NestJS**.
 
+### 🔄 Changelog Recente (2026-07-13)
+* **Gestão de Execuções e Concorrência (AI Agents) (v1.3.0):**
+  * Implementada proteção temporal contra condições de corrida no cleanup automático de execuções em `paused_for_approval` (tolerância de 30 segundos usando `updatedAt`).
+  * Atualização de status para `running` executada preventivamente antes da chamada ao MCP Gateway para evitar remoção prematura em transições concorrentes.
+* **Customização de Topbar (v1.0.0):**
+  * Adicionado suporte a personalização dinâmica da cor de fundo da Topbar no painel de configurações do sistema (Customization).
+  * Incluídos novos campos e migration (`AddTopbarColorToSettings`) no backend, persistindo a propriedade `topbarColor`.
+  * Integrada a propriedade `--topbar-color` no `ThemeContext` e no componente `TopBar` da interface web.
+* **Ajustes de Design e Assets:**
+  * Removido overlay escurecido na tela de login `LoginPageV2` para melhorar legibilidade.
+  * Atualização dos assets de identidade visual (`logo.png`, `logo3.png` e imagens de fundo em `frontend/public/mitfokus`).
+
 ### 🔄 Changelog Recente (2026-06-26)
 * **Dumont AI (v2.2.0):** Atualização do prompt de refinamento (`entendendo_demanda.md`) para a versão `V1.3.0`. Implementada decomposição automática de demandas compostas em histórias de usuário (HUs) atômicas, estruturação de estimativas de créditos individualizadas por HU, e adição das seções obrigatórias "Inferências Adotadas" e "Pontos em Aberto" em caso de prosseguimento com lacunas.
 

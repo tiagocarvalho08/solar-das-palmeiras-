@@ -37,6 +37,8 @@ export class SystemSettings {
     tertiaryColor?: string;
     @ApiProperty({ description: 'Cor secundária' })
     secondaryColor?: string; // New field
+    @ApiProperty({ description: 'Cor da topbar' })
+    topbarColor?: string;
     @ApiProperty({ description: 'Fonte do título' })
     titleFontFamily?: string;
     @ApiProperty({ description: 'Tamanho da fonte do título' })
@@ -101,6 +103,11 @@ export class UpdateSettingsDto {
     @IsOptional()
     @IsString()
     secondaryColor?: string;
+
+    @ApiProperty({ description: 'Cor da topbar', required: false })
+    @IsOptional()
+    @IsString()
+    topbarColor?: string;
 
     @ApiProperty({ description: 'Fonte do título', required: false })
     @IsOptional()

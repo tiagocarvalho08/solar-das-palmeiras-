@@ -110,7 +110,6 @@ export const LoginPageV2: React.FC<LoginPageV2Props> = ({ config }) => {
                     alt="Background"
                     className="absolute inset-0 w-full h-full object-cover"
                 />
-                <div className="absolute inset-0 bg-black/30 backdrop-blur-[2px]"></div>
             </div>
 
             {/* Right Side: Login Form */}

@@ -2,6 +2,15 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
+### 🔄 Changelog Recente (2026-07-13)
+* **Customização de Topbar (v1.0.0):**
+  * Incluído ColorPicker para a propriedade `topbarColor` na tela de Customização (`SettingsPage.tsx`).
+  * Atualizado o `ThemeContext` para ler e injetar `--topbar-color` no CSS dinamicamente.
+  * Modificado o componente `TopBar` para consumir `--topbar-color` como background.
+* **Ajustes de Design e Assets:**
+  * Removido overlay escurecido na tela de login `LoginPageV2` para melhorar legibilidade.
+  * Atualização dos assets de identidade visual (`logo.png`, `logo3.png` e imagens de fundo em `frontend/public/mitfokus`).
+
 ### 🔄 Changelog Recente (2026-06-26)
 * **Dumont AI (v2.2.0):** Atualização das diretrizes e estrutura do prompt de refinamento do Dumont (`V1.3.0`) no frontend de suporte à IA, estabelecendo a saída de múltiplas HUs expandidas individualmente, com tabelas de créditos por HU e tabela consolidada final, além de seções de fatiamento dedicadas para HUs que excedam 20 créditos.
 

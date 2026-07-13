@@ -501,12 +501,19 @@ export class AiAgentsService implements OnModuleInit {
             // Se o item aprovado foi originado de uma chamada de tool suspensa
             if (approval.suggestedPayload && approval.suggestedPayload.includes("toolName")) {
                 try {
+                    // Voltar status do processo para rodando preventivamente para evitar a limpeza (cleanup) de concorrência
+                    if (approval.processExecutionId) {
+                        await this.processExecRepo.update(approval.processExecutionId, { 
+                            status: "running",
+                            updatedAt: new Date()
+                        });
+                    }
+
                     // Executar a tool aprovada
                     await this.mcpGateway.executeApprovedTool(approval.id);
 
-                    // Voltar status do processo para rodando e progredir
+                    // Progredir
                     if (approval.processExecutionId && approval.stepExecutionId) {
-                        await this.processExecRepo.update(approval.processExecutionId, { status: "running" });
                         await this.moveToNextStep(approval.processExecutionId, approval.stepExecution.stepId);
                     }
                 } catch (toolError: any) {
@@ -720,6 +727,14 @@ export class AiAgentsService implements OnModuleInit {
             });
 
             if (!pendingApproval) {
+                // Margem de tolerância temporal de 30 segundos contra condições de corrida:
+                // se a execução foi atualizada recentemente, ela pode estar no meio de um processamento de transição de status.
+                const toleranceTime = new Date(Date.now() - 30 * 1000);
+                if (exec.updatedAt > toleranceTime) {
+                    this.logger.log(`Execução ${exec.id} em 'paused_for_approval' sem pendência, mas atualizada recentemente. Ignorando cleanup temporariamente.`);
+                    continue;
+                }
+
                 this.logger.warn(`Execução ${exec.id} presa em 'paused_for_approval' sem aprovação pendente. Auto-corrigindo para 'failed'.`);
                 exec.status = "failed";
                 exec.updatedAt = new Date();
