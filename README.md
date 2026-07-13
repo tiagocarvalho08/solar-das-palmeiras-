@@ -3,6 +3,9 @@
 A scalable, modular web platform built with **React (Vite)** and **NestJS**.
 
 ### 🔄 Changelog Recente (2026-07-13)
+* **Automação de Banco de Dados Local (v1.4.0):**
+  * Desenvolvidos scripts utilitários em `/scripts/backup-db.ps1/.sh`, `/scripts/restore-db.ps1/.sh` e `/scripts/reset-db.ps1/.sh` para realizar backup, restauração e System Reset de bancos de dados locais.
+  * Corrigida de forma preventiva a codificação e lógica de inicialização de múltiplos bancos no script `init-multiple-dbs.sh` do repositório, integrando a limpeza automatizada `fix-lf.ps1`.
 * **Gestão de Execuções e Concorrência (AI Agents) (v1.3.0):**
   * Implementada proteção temporal contra condições de corrida no cleanup automático de execuções em `paused_for_approval` (tolerância de 30 segundos usando `updatedAt`).
   * Atualização de status para `running` executada preventivamente antes da chamada ao MCP Gateway para evitar remoção prematura em transições concorrentes.
@@ -120,11 +123,23 @@ Para adicionar um novo módulo de cliente, registre-o em **3 arquivos** do Core:
 
 O projeto migrou para uma estratégia de **Baseline Único (V0)**. Todas as migrations legadas foram consolidadas para garantir integridade.
 
-#### Resetar Ambiente do Zero
-Se precisar limpar tudo e recomeçar (Cuidado: perda de dados):
+#### Resetar Ambiente do Zero (System Reset)
+Se precisar limpar o banco de dados local de desenvolvimento e recomeçar, utilize a suite de scripts homologada (que gerará um backup preventivo automático antes de apagar):
+
+No Windows (PowerShell):
+```powershell
+# Executa o reset completo e inicia novos containers limpos do zero
+powershell -ExecutionPolicy Bypass -File scripts/reset-db.ps1
+```
+
+No Linux / macOS / Git Bash:
 ```bash
-docker-compose -f infra/docker/docker-compose.infra.yml -f infra/docker/docker-compose.yml -f infra/docker/docker-compose.override.yml down -v
-docker-compose -f infra/docker/docker-compose.infra.yml -f infra/docker/docker-compose.yml -f infra/docker/docker-compose.override.yml up -d --build
+# Executa o reset completo no shell
+bash scripts/reset-db.sh
+```
+
+> [!TIP]
+> Você pode gerar backups locais manuais a qualquer momento executando `scripts/backup-db.ps1` e restaurá-los usando `scripts/restore-db.ps1` (ou as respectivas versões `.sh` para Bash).
 ```
 
 ---

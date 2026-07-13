@@ -43,6 +43,9 @@
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
 ### 🔄 Changelog Recente (2026-07-13)
+* **Ferramentas de Governança de Banco de Dados Local (v1.4.0):**
+  * Criados scripts de backup comprimido (`backup-db`), restauração com encerramento automático de sessões (`restore-db`) e reinicialização limpa (`reset-db`) para otimizar testes locais de migrações.
+  * Corrigido bug de inicialização do PostgreSQL em containers com volumes recém-criados através da reestruturação do script `init-multiple-dbs.sh` com SQL padrão compatível.
 * **Gestão de Execuções e Concorrência (AI Agents) (v1.3.0):**
   * Implementada proteção temporal contra condições de corrida no cleanup automático de execuções em `paused_for_approval` (tolerância de 30 segundos usando `updatedAt`).
   * Ajustado status de aprovação de execução para `running` preventivamente antes de invocar o MCP Gateway, mitigando remoções concorrentes por rotinas de limpeza.

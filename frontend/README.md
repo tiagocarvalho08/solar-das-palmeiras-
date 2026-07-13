@@ -3,6 +3,8 @@
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 ### 🔄 Changelog Recente (2026-07-13)
+* **Documentação de Governança de Banco Local (v1.4.0):**
+  * Registrada a documentação e manual operacional para testes de implantação e reset de banco de dados local via CLI.
 * **Customização de Topbar (v1.0.0):**
   * Incluído ColorPicker para a propriedade `topbarColor` na tela de Customização (`SettingsPage.tsx`).
   * Atualizado o `ThemeContext` para ler e injetar `--topbar-color` no CSS dinamicamente.
