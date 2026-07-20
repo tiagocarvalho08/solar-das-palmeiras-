@@ -63,6 +63,12 @@ const DumontPage: React.FC = () => {
         loadAccount();
     }, [loadHistory, loadSteps, loadAccount, showDeleted]);
 
+    useEffect(() => {
+        if (accountId) {
+            localStorage.setItem('dumont_last_account_id', accountId);
+        }
+    }, [accountId]);
+
     // Atualizar preview quando o workflow selecionado muda
     useEffect(() => {
         if (selectedWorkflow && selectedWorkflow.status === 'COMPLETED') {

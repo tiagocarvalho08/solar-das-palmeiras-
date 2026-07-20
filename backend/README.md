@@ -42,6 +42,12 @@
 
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
+### 🔄 Changelog Recente (2026-07-20)
+* **Módulo FLV (v1.2.0):**
+  * Atualizada a lógica do serviço `getCycleDashboard` em `FlvCyclesService` para contar itens cancelados (`StoreOrderItemStatus.CANCELADO`) como respondidos no progresso do ciclo da loja.
+* **Módulo Dumont (v2.3.0):**
+  * Atualizado o enum `StatementEntryStatus` na entidade `DumontStatementEntry` com os novos status do extrato: `PENDING_APPROVAL`, `IN_PROGRESS` e `BACKLOG`.
+
 ### 🔄 Changelog Recente (2026-07-13)
 * **Ferramentas de Governança de Banco de Dados Local (v1.4.0):**
   * Criados scripts de backup comprimido (`backup-db`), restauração com encerramento automático de sessões (`restore-db`) e reinicialização limpa (`reset-db`) para otimizar testes locais de migrações.

@@ -2,6 +2,13 @@
 
 A scalable, modular web platform built with **React (Vite)** and **NestJS**.
 
+### 🔄 Changelog Recente (2026-07-20)
+* **Módulo FLV (v1.2.0):**
+  * Correção no cálculo de evolução de respostas das lojas no dashboard da coordenação. Agora, itens com status `CANCELADO` também são contabilizados como respondidos, permitindo que a evolução alcance 100%.
+* **Módulo Dumont (v2.3.0):**
+  * Implementação de persistência e seleção automática da última conta ativa acessada utilizando `localStorage` nas páginas de Home, Chat e Extrato do Dumont.
+  * Atualização dos status de entrega disponíveis no extrato de lançamentos para: `Entregue` (`DELIVERED`), `Aguardando aprovação` (`PENDING_APPROVAL`), `Em andamento` (`IN_PROGRESS`) e `Backlog` (`BACKLOG`). Mapeamento visual das Badges atualizado de acordo com o Design System.
+
 ### 🔄 Changelog Recente (2026-07-13)
 * **Automação de Banco de Dados Local (v1.4.0):**
   * Desenvolvidos scripts utilitários em `/scripts/backup-db.ps1/.sh`, `/scripts/restore-db.ps1/.sh` e `/scripts/reset-db.ps1/.sh` para realizar backup, restauração e System Reset de bancos de dados locais.

@@ -4,6 +4,9 @@ import { DumontAccount } from './dumont-account.entity';
 
 export enum StatementEntryStatus {
     DELIVERED = 'DELIVERED',
+    PENDING_APPROVAL = 'PENDING_APPROVAL',
+    IN_PROGRESS = 'IN_PROGRESS',
+    BACKLOG = 'BACKLOG',
     NOT_DELIVERED = 'NOT_DELIVERED',
 }
 

@@ -268,7 +268,7 @@ export class FlvCyclesService {
 
         const storesList = storeOrders.map(order => {
             const totalItems = order.items.length;
-            const answeredItems = order.items.filter(item => item.orderedQty !== null).length;
+            const answeredItems = order.items.filter(item => item.status !== StoreOrderItemStatus.PENDENTE).length;
             const progress = totalItems > 0 ? Math.round((answeredItems / totalItems) * 100) : 0;
 
             // Atualiza status do pedido se necessário

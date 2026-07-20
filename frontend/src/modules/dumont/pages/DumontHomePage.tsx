@@ -22,6 +22,7 @@ const DumontHomePage: React.FC = () => {
     useEffect(() => {
         if (activeAccountId) {
             loadCredits(activeAccountId);
+            localStorage.setItem('dumont_last_account_id', activeAccountId);
         }
     }, [activeAccountId]);
 
@@ -32,7 +33,13 @@ const DumontHomePage: React.FC = () => {
             const data = await DumontAccountService.findAccessible(userOuId);
             setAccounts(data);
             if (data.length > 0) {
-                setActiveAccountId(data[0].id);
+                const lastAccountId = localStorage.getItem('dumont_last_account_id');
+                const hasLastAccount = data.some(a => a.id === lastAccountId);
+                if (lastAccountId && hasLastAccount) {
+                    setActiveAccountId(lastAccountId);
+                } else {
+                    setActiveAccountId(data[0].id);
+                }
             }
         } catch (error) {
             console.error('Erro ao carregar contas:', error);

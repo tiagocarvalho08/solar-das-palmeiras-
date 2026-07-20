@@ -61,6 +61,7 @@ const DumontStatementPage: React.FC = () => {
         if (activeAccountId) {
             loadEntries();
             loadCredits();
+            localStorage.setItem('dumont_last_account_id', activeAccountId);
         }
     }, [activeAccountId, page]);
 
@@ -69,8 +70,11 @@ const DumontStatementPage: React.FC = () => {
             const userOuId = 'current'; // TODO: obter do contexto de auth
             const data = await DumontAccountService.findAccessible(userOuId);
             setAccounts(data);
-            if (!activeAccountId && data.length > 0) {
-                setActiveAccountId(data[0].id);
+            if (data.length > 0) {
+                const lastAccountId = localStorage.getItem('dumont_last_account_id');
+                const hasLastAccount = data.some(a => a.id === lastAccountId);
+                const initialActiveId = activeAccountId || (lastAccountId && hasLastAccount ? lastAccountId : data[0].id);
+                setActiveAccountId(initialActiveId);
             }
         } catch (error) {
             console.error('Erro ao carregar contas:', error);
@@ -293,11 +297,38 @@ const DumontStatementPage: React.FC = () => {
         },
         {
             header: t('statement.status'),
-            cell: (item) => (
-                <Badge variant={item.status === 'DELIVERED' ? 'success' : 'error'}>
-                    {item.status === 'DELIVERED' ? t('statement.status_delivered') : t('statement.status_not_delivered')}
-                </Badge>
-            ),
+            cell: (item) => {
+                let variant: 'success' | 'warning' | 'info' | 'neutral' | 'error' = 'neutral';
+                let label = '';
+                
+                switch (item.status) {
+                    case 'DELIVERED':
+                        variant = 'success';
+                        label = t('statement.status_delivered');
+                        break;
+                    case 'PENDING_APPROVAL':
+                        variant = 'warning';
+                        label = t('statement.status_pending_approval');
+                        break;
+                    case 'IN_PROGRESS':
+                        variant = 'info';
+                        label = t('statement.status_in_progress');
+                        break;
+                    case 'BACKLOG':
+                        variant = 'neutral';
+                        label = t('statement.status_backlog');
+                        break;
+                    default:
+                        variant = 'error';
+                        label = t('statement.status_not_delivered');
+                }
+                
+                return (
+                    <Badge variant={variant}>
+                        {label}
+                    </Badge>
+                );
+            },
         },
         {
             header: t('statement.credits'),
@@ -574,7 +605,9 @@ const DumontStatementPage: React.FC = () => {
                                 onChange={(e) => setFormStatus(e.target.value)}
                                 options={[
                                     { value: 'DELIVERED', label: t('statement.status_delivered') },
-                                    { value: 'NOT_DELIVERED', label: t('statement.status_not_delivered') }
+                                    { value: 'PENDING_APPROVAL', label: t('statement.status_pending_approval') },
+                                    { value: 'IN_PROGRESS', label: t('statement.status_in_progress') },
+                                    { value: 'BACKLOG', label: t('statement.status_backlog') }
                                 ]}
                             />
                         </div>
