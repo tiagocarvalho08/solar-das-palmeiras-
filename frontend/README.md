@@ -3,6 +3,9 @@
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 ### 🔄 Changelog Recente (2026-07-20)
+* **Módulo Nutep (v1.0.0):**
+  * Integração da interface de OCR inteligente com o backend para extração automática de exames.
+  * Tela de revisão de resultados da IA para edição e validação de resultados de exames antes da importação definitiva.
 * **Módulo Dumont (v2.3.0):**
   * Implementada a persistência e restauração automática do ID da última conta ativa selecionada no `localStorage` ao transitar ou carregar as telas `DumontHomePage`, `DumontStatementPage` e `DumontPage`.
   * Integrada a renderização das novas Badges de status do extrato (`Entregue` - success, `Aguardando aprovação` - warning, `Em andamento` - info, `Backlog` - neutral, `Não Entregue` - error) em `DumontStatementPage` e atualização do select de criação/edição.

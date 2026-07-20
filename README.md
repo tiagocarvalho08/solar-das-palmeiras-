@@ -3,6 +3,12 @@
 A scalable, modular web platform built with **React (Vite)** and **NestJS**.
 
 ### 🔄 Changelog Recente (2026-07-20)
+* **Módulo Nutep (v1.0.0):**
+  * Implementação do módulo de extração inteligente de exames via GPT OCR (`POST /nutep/exames/extract`).
+  * Suporte a envio de laudos evolutivos tanto via Multipart/form-data (`files`) quanto JSON Base64 (`images`).
+  * Retorno estruturado de dados bioquímicos com datas padronizadas (`DD/MM/AAAA`), valores decimais unificados e tratamento de múltiplas colunas de laudo evolutivo.
+  * Integração com o `ConfigurationService` para gerenciamento dinâmico de chave de API e modelo OpenAI via painel administrativo ("Configurações Nutep"), com herança automática e fallback para outras chaves do sistema.
+  * Auditoria de operações integrada com `AuditService` sob o escopo `nutep_exam_extraction`.
 * **Módulo FLV (v1.2.0):**
   * Correção no cálculo de evolução de respostas das lojas no dashboard da coordenação. Agora, itens com status `CANCELADO` também são contabilizados como respondidos, permitindo que a evolução alcance 100%.
 * **Módulo Dumont (v2.3.0):**

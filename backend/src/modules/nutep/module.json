@@ -1,0 +1,32 @@
+{
+    "id": "7c62bb1e-a4fe-48ee-a6a9-4673898126b8",
+    "key": "nutep",
+    "version": "1.0.0",
+    "name": "Nutep",
+    "description": "Módulo de Terapia Nutricional - Integração e extração de exames via GPT OCR.",
+    "menuItems": [],
+    "dependencies": [],
+    "releaseNotes": [
+        {
+            "version": "1.0.0",
+            "notes": [
+                "Implementação inicial da extração de exames bioquímicos via Vision GPT-4o-mini OCR."
+            ]
+        }
+    ],
+    "apis": [
+        {
+            "name": "Nutep API",
+            "description": "API de processamento de fotos de laudos e extração de parâmetros bioquímicos.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/nutep",
+            "status": "ativa",
+            "permissions": {
+                "POST": "extractNutepExams",
+                "description": "Permite fazer upload de fotos de exames laboratoriais e extrair parâmetros estruturados."
+            }
+        }
+    ]
+}

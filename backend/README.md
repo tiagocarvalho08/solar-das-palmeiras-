@@ -43,6 +43,11 @@
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
 ### 🔄 Changelog Recente (2026-07-20)
+* **Módulo Nutep (v1.0.0):**
+  * Criado o endpoint unificado `POST /nutep/exames/extract` para processamento inteligente via gpt-4o-mini (OpenAI Vision API).
+  * Desenvolvido suporte a upload multipart (`files`) ou payload JSON (`images` em Base64) via DTO estruturado.
+  * Integração com `ConfigurationService` para registro e leitura dinâmica da OpenAI API Key e modelo sob a chave `nutep` (com fallback em cascata para `kanban`, `ai_agents` e env).
+  * Registro de logs de auditoria no `AuditService` sob o tipo de evento/escopo `nutep_exam_extraction`.
 * **Módulo FLV (v1.2.0):**
   * Atualizada a lógica do serviço `getCycleDashboard` em `FlvCyclesService` para contar itens cancelados (`StoreOrderItemStatus.CANCELADO`) como respondidos no progresso do ciclo da loja.
 * **Módulo Dumont (v2.3.0):**

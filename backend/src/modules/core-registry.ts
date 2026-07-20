@@ -91,6 +91,7 @@ import { QueueChat } from './ai-agents/entities/queue-chat.entity';
 
 import { FlvModule } from './flv/flv.module';
 import { Store } from './flv/entities/store.entity';
+import { NutepModule } from './nutep/nutep.module';
 import { ProductCategory } from './flv/entities/product-category.entity';
 import { Product } from './flv/entities/product.entity';
 import { Supplier } from './flv/entities/supplier.entity';
@@ -180,6 +181,11 @@ const ALL_CORE_MODULES: { name: string, module: any, entities: any[] }[] = [
             PurchaseOrderItem,
             StockHistory
         ]
+    },
+    {
+        name: 'NutepModule',
+        module: NutepModule,
+        entities: []
     },
 ];
 
