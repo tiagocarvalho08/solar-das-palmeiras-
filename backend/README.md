@@ -42,6 +42,14 @@
 
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
+### 🔄 Changelog Recente (2026-07-29)
+* **Módulo Nutep (v1.1.0):**
+  * Evolução do endpoint `POST /nutep/exames/extract` com suporte a upload nativo de arquivos PDF (multipart e Base64) sem conversão intermediária para imagem.
+  * Suporte nativo a envio de PDFs via parâmetro `file` na mensagem da OpenAI Chat Completions API.
+  * Adicionada regra e extração automática do Nome do Paciente (`pacienteLaudo`) no cabeçalho do documento.
+  * Validação de tamanho máximo de arquivo (10 MB) por documento enviado.
+  * Atualização da documentação de integração mobile (`mobile_integration_guide.md`).
+
 ### 🔄 Changelog Recente (2026-07-20)
 * **Módulo Nutep (v1.0.0):**
   * Criado o endpoint unificado `POST /nutep/exames/extract` para processamento inteligente via gpt-4o-mini (OpenAI Vision API).

@@ -13,4 +13,16 @@ export class ExtractExamesDto {
     @IsString({ each: true })
     @IsNotEmpty({ each: true })
     images?: string[];
+
+    @ApiProperty({
+        description: 'Lista de PDFs dos laudos laboratoriais codificados em Base64 (alternativa ao envio multipart/form-data)',
+        type: [String],
+        example: ['data:application/pdf;base64,JVBERi0xLjQK...'],
+        required: false,
+    })
+    @IsOptional()
+    @IsArray()
+    @IsString({ each: true })
+    @IsNotEmpty({ each: true })
+    pdfs?: string[];
 }

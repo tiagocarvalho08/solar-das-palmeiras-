@@ -17,7 +17,13 @@ export interface ExtractedExamItem {
 export interface ExtractionResponse {
     success: boolean;
     extractedAt: string;
+    pacienteLaudo?: string;
     data: ExtractedExamItem[];
+}
+
+export interface PdfInput {
+    base64: string;
+    filename: string;
 }
 
 @Injectable()
@@ -30,14 +36,30 @@ export class NutepService {
     ) {}
 
     /**
-     * Extrai exames bioquímicos estruturados a partir de imagens em formato Base64.
+     * Alias de retrocompatibilidade — delega para extractExamesFromDocuments.
      */
     async extractExamesFromImages(
         base64Images: string[],
         user: { id: string; name?: string; email?: string }
     ): Promise<ExtractionResponse> {
-        if (!base64Images || base64Images.length === 0) {
-            throw new BadRequestException('Nenhuma imagem fornecida para extração.');
+        return this.extractExamesFromDocuments(base64Images, [], user);
+    }
+
+    /**
+     * Extrai exames bioquímicos estruturados a partir de imagens e/ou PDFs.
+     * 
+     * - Imagens são enviadas como `image_url` para a OpenAI Vision API.
+     * - PDFs são enviados como `input_file` (suporte nativo do GPT-4o).
+     */
+    async extractExamesFromDocuments(
+        base64Images: string[],
+        pdfInputs: PdfInput[],
+        user: { id: string; name?: string; email?: string }
+    ): Promise<ExtractionResponse> {
+        const totalDocuments = base64Images.length + pdfInputs.length;
+
+        if (totalDocuments === 0) {
+            throw new BadRequestException('Nenhum documento fornecido para extração.');
         }
 
         // 1. Obter API Key da OpenAI
@@ -72,13 +94,13 @@ export class NutepService {
         // 4. Instanciar cliente OpenAI
         const openai = new OpenAI({ apiKey });
 
-        // 5. Montar a mensagem do usuário contendo as imagens
+        // 5. Montar a mensagem do usuário contendo os documentos
         const userContent: any[] = [
-            { type: 'text', text: 'Analise as imagens anexadas do laudo laboratorial evolutivo e faça a extração estruturada de TODOS os exames bioquímicos presentes, de acordo com o system prompt.' }
+            { type: 'text', text: 'Analise os documentos anexados do laudo laboratorial evolutivo e faça a extração estruturada de TODOS os exames bioquímicos presentes, de acordo com o system prompt.' }
         ];
 
+        // 5a. Adicionar imagens (tipo image_url)
         for (const img of base64Images) {
-            // Garantir que a imagem está no formato data URI
             let formattedImg = img;
             if (!img.startsWith('data:')) {
                 // Se for base64 puro sem o cabeçalho data URI, assume jpeg como padrão
@@ -93,7 +115,21 @@ export class NutepService {
             });
         }
 
-        this.logger.log(`Iniciando extração OCR via OpenAI (Model: ${modelName}). Qtd Imagens: ${base64Images.length}`);
+        // 5b. Adicionar PDFs (tipo file — suporte nativo OpenAI Chat Completions API)
+        for (const pdf of pdfInputs) {
+            userContent.push({
+                type: 'file',
+                file: {
+                    file_data: `data:application/pdf;base64,${pdf.base64}`,
+                    filename: pdf.filename,
+                }
+            });
+        }
+
+        this.logger.log(
+            `Iniciando extração OCR via OpenAI (Model: ${modelName}). ` +
+            `Imagens: ${base64Images.length}, PDFs: ${pdfInputs.length}`
+        );
 
         let response: any;
         try {
@@ -127,7 +163,7 @@ export class NutepService {
         const rawExames = parsedResult.exames || parsedResult.data || [];
         if (!Array.isArray(rawExames)) {
             this.logger.warn(`Estrutura de exames retornada inválida ou vazia: ${JSON.stringify(parsedResult)}`);
-            throw new UnprocessableEntityException('O laudo laboratorial não pôde ser interpretado ou a imagem está ilegível.');
+            throw new UnprocessableEntityException('O laudo laboratorial não pôde ser interpretado ou o documento está ilegível.');
         }
 
         const mappedExames: ExtractedExamItem[] = rawExames.map((item: any) => ({
@@ -139,9 +175,12 @@ export class NutepService {
             referenciaMax: String(item.referenciaMax !== undefined ? item.referenciaMax : ''),
         }));
 
+        const pacienteLaudo = String(parsedResult.paciente || parsedResult.pacienteLaudo || parsedResult.nomePaciente || '');
+
         const resultResponse: ExtractionResponse = {
             success: true,
             extractedAt: new Date().toISOString(),
+            pacienteLaudo,
             data: mappedExames
         };
 
@@ -155,6 +194,7 @@ export class NutepService {
                 {
                     extractedCount: mappedExames.length,
                     processedImagesCount: base64Images.length,
+                    processedPdfsCount: pdfInputs.length,
                     modelUsed: modelName
                 },
                 user
@@ -166,3 +206,4 @@ export class NutepService {
         return resultResponse;
     }
 }
+
