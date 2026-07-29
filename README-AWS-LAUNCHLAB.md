@@ -1,18 +1,29 @@
 # 🚀 Guia de Implantação do Launchlab na AWS (Nova EC2)
 
-Este documento descreve o passo a passo completo para provisionar uma nova instância EC2 na AWS, configurar o repositório `https://github.com/ulissesmc/eixo-launchlab` e ativar a esteira de deploy contínuo (CI/CD) via GitHub Actions.
+Este documento descreve o passo a passo completo para provisionar uma nova instância EC2 na AWS, configurar o repositório [`eixo-launchlab`](https://github.com/ulissesmc/eixo-launchlab) e ativar a esteira de deploy contínuo (CI/CD) via [GitHub Actions](https://github.com/ulissesmc/eixo-launchlab/actions).
+
+---
+
+## 🔗 Links Rápidos e Recursos
+
+- 🖥️ **Console AWS EC2**: [AWS EC2 Dashboard](https://console.aws.amazon.com/ec2/v2/home)
+- 🔑 **Chaves SSH AWS**: [AWS Key Pairs](https://console.aws.amazon.com/ec2/v2/home#KeyPairs:)
+- 🛡️ **Grupos de Segurança**: [AWS Security Groups](https://console.aws.amazon.com/ec2/v2/home#SecurityGroups:)
+- 🔐 **GitHub Secrets**: [Configuração de Secrets do Repositório](https://github.com/ulissesmc/eixo-launchlab/settings/secrets/actions)
+- ⚡ **Pipelines CI/CD**: [Execuções do GitHub Actions](https://github.com/ulissesmc/eixo-launchlab/actions)
+- 📁 **Repositório GitHub**: [ulissesmc/eixo-launchlab](https://github.com/ulissesmc/eixo-launchlab)
 
 ---
 
 ## 📌 Etapa 1: Criar a Instância EC2 no Console AWS
 
-1. Acesse o **AWS Management Console** > **EC2**.
-2. Clique em **Launch Instance** (Executar Instância):
+1. Acesse o [AWS Management Console](https://console.aws.amazon.com/) > [EC2 Dashboard](https://console.aws.amazon.com/ec2/v2/home).
+2. Clique em [**Launch Instance** (Executar Instância)](https://console.aws.amazon.com/ec2/v2/home#LaunchInstances:):
    - **Name**: `Launchlab-Production`
    - **AMI**: Ubuntu Server 22.04 LTS ou 24.04 LTS (64-bit x86).
    - **Instance Type**: `t3.small` (mínimo recomendado: 2 vCPU, 2GiB RAM) ou `t3.medium`.
-   - **Key Pair**: Selecione um par de chaves SSH existente ou crie um novo (baixe o arquivo `.pem`).
-3. **Network Settings (Security Group)**:
+   - **Key Pair**: Selecione um par de chaves SSH em [AWS Key Pairs](https://console.aws.amazon.com/ec2/v2/home#KeyPairs:) ou crie um novo (baixe o arquivo `.pem`).
+3. **Network Settings ([Security Groups](https://console.aws.amazon.com/ec2/v2/home#SecurityGroups:))**:
    - Crie um novo Security Group com as seguintes regras de entrada (Inbound Rules):
      - **SSH** (`22`): `Meu IP` ou `0.0.0.0/0`.
      - **HTTP** (`80`): `0.0.0.0/0` (IPv4) e `::/0` (IPv6).
@@ -39,7 +50,7 @@ Este documento descreve o passo a passo completo para provisionar uma nova inst�
 
 ## 📌 Etapa 3: Configurar GitHub Secrets
 
-Acesse o repositório no GitHub: `https://github.com/ulissesmc/eixo-launchlab/settings/secrets/actions`
+Acesse a página de [GitHub Actions Secrets](https://github.com/ulissesmc/eixo-launchlab/settings/secrets/actions).
 
 Adicione as seguintes **Repository Secrets**:
 
@@ -59,12 +70,14 @@ Adicione as seguintes **Repository Secrets**:
 
 ## 📌 Etapa 4: Disparar o Deploy Automático
 
-Qualquer `push` na branch `setup/launchlab-init` ou `main`/`core` ativará o workflow do GitHub Actions (`deploy-launchlab-ec2.yml`), que executará:
+Qualquer `push` na branch `setup/launchlab-init` ou `main`/`core` ativará o workflow do GitHub Actions ([`deploy-launchlab-ec2.yml`](https://github.com/ulissesmc/eixo-launchlab/blob/setup/launchlab-init/.github/workflows/deploy-launchlab-ec2.yml)), que executará:
 
 1. Clone/pull do código em `/opt/eixo-launchlab`.
 2. Criação automática do arquivo `.env` com as Secrets.
 3. Build dos containers `launchlab_backend` e `launchlab_frontend`.
 4. Subida da stack com Nginx Proxy na porta 80.
+
+Acompanhe as execuções em tempo real na aba [GitHub Actions](https://github.com/ulissesmc/eixo-launchlab/actions).
 
 ---
 
@@ -72,11 +85,11 @@ Qualquer `push` na branch `setup/launchlab-init` ou `main`/`core` ativará o wor
 
 Quando o domínio oficial do Launchlab estiver pronto:
 
-1. No seu provedor DNS (Registro.br, Cloudflare, Route53), crie um registro **Tipo A**:
+1. No seu provedor DNS ([Registro.br](https://registro.br/), [Cloudflare](https://dash.cloudflare.com/), ou [AWS Route 53](https://console.aws.amazon.com/route53/v2/hostedzones)), crie um registro **Tipo A**:
    - **Nome**: `launchlab` (ou `@`)
    - **Valor**: `<IP_PUBLICO_EC2>`
 
-2. Conecte-se na EC2 e instale o Certbot para SSL gratuito via Let's Encrypt:
+2. Conecte-se na EC2 e instale o [Certbot](https://certbot.eff.org/) para SSL gratuito via [Let's Encrypt](https://letsencrypt.org/):
    ```bash
    sudo apt-get install -y certbot python3-certbot-nginx
    sudo certbot --nginx -d seu-dominio-launchlab.com
