@@ -1,0 +1,85 @@
+name: Deploy Launchlab (AWS EC2)
+
+on:
+  push:
+    branches:
+      - setup/launchlab-init
+      - core
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Deploy Launchlab Updates via SSH
+      uses: appleboy/ssh-action@v1.0.3
+      with:
+        host: ${{ secrets.HOST_DNS }}
+        username: ${{ secrets.USERNAME }}
+        key: ${{ secrets.EC2_SSH_KEY }}
+        script: |
+          set -e
+
+          # 0. CLEANUP (Disk Space Management)
+          echo "==== 0. CLEANING DISK SPACE BEFORE START ===="
+          docker system prune -f || true
+          docker builder prune -af --filter "until=2h" || true
+
+          # 1. SETUP DIRECTORY
+          sudo mkdir -p /opt/eixo-launchlab
+          sudo chown ${{ secrets.USERNAME }}:${{ secrets.USERNAME }} /opt/eixo-launchlab
+
+          if [ ! -d "/opt/eixo-launchlab/.git" ]; then
+            echo "Cloning Launchlab repository..."
+            git clone https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git /opt/eixo-launchlab
+            cd /opt/eixo-launchlab
+          else
+            echo "Updating Launchlab repository..."
+            cd /opt/eixo-launchlab
+            git remote set-url origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+            git fetch origin ${{ github.ref_name }}
+            git reset --hard origin/${{ github.ref_name }}
+            sudo git clean -fd
+          fi
+
+          # 2. AUTOMATED BACKUP
+          echo ""
+          echo "==== 2. RUNNING PRE-DEPLOY BACKUP ===="
+          sudo mkdir -p /opt/eixo-launchlab/backups
+          sudo chown ${{ secrets.USERNAME }}:${{ secrets.USERNAME }} /opt/eixo-launchlab/backups
+          BACKUP_NAME="backup_launchlab_$(date +'%Y%m%d_%H%M%S').sql"
+          docker exec -t launchlab_postgres pg_dump -U ${{ secrets.POSTGRES_USER || 'admin' }} launchlab_db > /opt/eixo-launchlab/backups/$BACKUP_NAME 2>/dev/null || echo "Database launchlab_db not found yet, skipping backup"
+          echo "Backup saved to /opt/eixo-launchlab/backups/$BACKUP_NAME"
+          
+          # Keep last 10 backups
+          (cd /opt/eixo-launchlab/backups && ls -t | tail -n +11 | xargs rm -f || true)
+
+          # 3. CREATE ENV FILE
+          cat <<EOF > infra/docker/.env
+          NODE_ENV=production
+          DB_HOST=launchlab_postgres
+          DB_PORT=5432
+          DB_USER=${{ secrets.POSTGRES_USER || 'admin' }}
+          DB_PASSWORD=${{ secrets.POSTGRES_PASSWORD || 'launchlab2026pass' }}
+          DB_NAME=launchlab_db
+          JWT_SECRET=${{ secrets.JWT_SECRET || 'supersecretlaunchlab2026' }}
+          ADMIN_EMAIL=${{ secrets.ADMIN_EMAIL || 'admin@launchlab.io' }}
+          ADMIN_PASSWORD=${{ secrets.ADMIN_PASSWORD || 'admin123' }}
+          FRONTEND_URL=${{ secrets.FRONTEND_URL || 'http://localhost' }}
+          EOF
+
+          # 4. REBUILD & DEPLOY
+          echo "==== 4a. BUILD BACKEND ===="
+          docker compose -p launchlab -f infra/docker/docker-compose.launchlab.yml build launchlab_backend
+          docker builder prune -af || true
+
+          echo "==== 4b. BUILD FRONTEND ===="
+          docker compose -p launchlab -f infra/docker/docker-compose.launchlab.yml build launchlab_frontend
+          docker builder prune -af || true
+
+          echo "==== 4c. START ALL CONTAINERS ===="
+          docker compose -p launchlab -f infra/docker/docker-compose.launchlab.yml up -d --build
+
+          echo "==== 4d. WAIT FOR STARTUP & CHECK LOGS ===="
+          sleep 10
+          docker logs --tail 100 launchlab_backend 2>&1 || echo "No logs available"

@@ -1,0 +1,82 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: launchlab_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: ${DB_USER:-admin}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-password}
+      POSTGRES_DB: ${DB_NAME:-launchlab_db}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - launchlab-network
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${DB_USER:-admin} -d ${DB_NAME:-launchlab_db}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  launchlab_backend:
+    build:
+      context: ../../
+      dockerfile: infra/docker/backend.Dockerfile.prod
+    container_name: launchlab_backend
+    restart: always
+    environment:
+      NODE_ENV: production
+      DB_HOST: launchlab_postgres
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-admin}
+      DB_PASSWORD: ${DB_PASSWORD:-password}
+      DB_NAME: ${DB_NAME:-launchlab_db}
+      JWT_SECRET: ${JWT_SECRET:-super-secret-key-launchlab}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost}
+      BACKEND_INTERNAL_URL: http://localhost:3000
+      PORT: 3000
+      STORAGE_PATH: /app/storage
+    volumes:
+      - storage_data:/app/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - launchlab-network
+    command: sh -c "node scripts/start.js && node dist/main"
+
+  launchlab_frontend:
+    build:
+      context: ../../
+      dockerfile: infra/docker/frontend.Dockerfile.prod
+      args:
+        VITE_API_URL: /api
+    container_name: launchlab_frontend
+    restart: always
+    networks:
+      - launchlab-network
+
+  nginx:
+    build:
+      context: ../../
+      dockerfile: infra/nginx/nginx-proxy.Dockerfile
+    container_name: launchlab_nginx
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      - launchlab_backend
+      - launchlab_frontend
+    networks:
+      - launchlab-network
+
+networks:
+  launchlab-network:
+    name: launchlab-network
+    driver: bridge
+
+volumes:
+  postgres_data:
+  storage_data:
