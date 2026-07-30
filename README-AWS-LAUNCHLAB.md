@@ -47,11 +47,25 @@ Este documento descreve o passo a passo completo para provisionar uma nova inst�
    > icacls "C:\Users\uliss\Downloads\launchlab.pem" /inheritance:r /grant:r "$($env:USERNAME):F"
    > ```
 
-2. Baixe e execute o script automatizado de provisionamento:
+2. Execute o comando abaixo no terminal da EC2 para provisionar a instância (Docker, Swap 2GB, Firewall e diretórios):
    ```bash
-   curl -fsSL https://raw.githubusercontent.com/ulissesmc/eixo-launchlab/setup/launchlab-init/scripts/setup-ec2-launchlab.sh | bash
+   sudo apt-get update -y && sudo apt-get upgrade -y
+   sudo apt-get install -y curl git ufw htop ca-certificates gnupg lsb-release
+
+   # Configurar SWAP de 2GB
+   sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile && echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+
+   # Instalar Docker
+   sudo mkdir -p /etc/apt/keyrings
+   curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg --yes
+   echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+   sudo apt-get update -y && sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
+   sudo usermod -aG docker $USER
+
+   # Configurar Firewall e Diretório
+   sudo ufw allow 22/tcp && sudo ufw allow 80/tcp && sudo ufw allow 443/tcp && sudo ufw --force enable
+   sudo mkdir -p /opt/eixo-launchlab && sudo chown -R $USER:$USER /opt/eixo-launchlab
    ```
-   *(Este script instala Docker, Docker Compose, cria arquivo Swap de 2GB e prepara o diretório `/opt/eixo-launchlab`)*.
 
 ---
 
