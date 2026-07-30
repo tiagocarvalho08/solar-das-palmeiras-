@@ -17,7 +17,7 @@ COPY client/frontend/public/ public/
 
 ARG VITE_API_URL
 ENV VITE_API_URL=$VITE_API_URL
-ENV NODE_OPTIONS="--max-old-space-size=2048"
+ENV NODE_OPTIONS="--max-old-space-size=1536"
 RUN npm run build
 
 # Production Stage

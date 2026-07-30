@@ -13,7 +13,7 @@ COPY backend/ .
 # Overlay client modules into the source tree (preserves original import paths)
 COPY client/backend/modules/ src/modules/client/
 
-ENV NODE_OPTIONS="--max-old-space-size=2048"
+ENV NODE_OPTIONS="--max-old-space-size=1536"
 RUN npm run build
 
 # Prune dev dependencies HERE (reduces folder size before copying to prod stage)
