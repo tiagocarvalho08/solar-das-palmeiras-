@@ -40,6 +40,13 @@ Este documento descreve o passo a passo completo para provisionar uma nova inst�
    ssh -i /caminho/sua-chave.pem ubuntu@<IP_PUBLICO_EC2>
    ```
 
+   > [!TIP]
+   > **No Windows (Erro `UNPROTECTED PRIVATE KEY FILE!`):**
+   > Se o SSH falhar informando permissões abertas na chave `.pem`, ajuste as permissões no PowerShell com:
+   > ```powershell
+   > icacls "C:\Users\uliss\Downloads\launchlab.pem" /inheritance:r /grant:r "$($env:USERNAME):F"
+   > ```
+
 2. Baixe e execute o script automatizado de provisionamento:
    ```bash
    curl -fsSL https://raw.githubusercontent.com/ulissesmc/eixo-launchlab/setup/launchlab-init/scripts/setup-ec2-launchlab.sh | bash
