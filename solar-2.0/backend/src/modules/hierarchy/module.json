@@ -1,0 +1,38 @@
+{
+    "id": "44556677-8899-0011-2233-ddeeff001122",
+    "key": "hierarchy",
+    "version": "1.0.1",
+    "name": "Gestão de Hierarquia",
+    "description": "Visualização e gestão da estrutura hierárquica.",
+    "menuItems": [],
+    "apis": [
+        {
+            "name": "Hierarchy API",
+            "description": "API para visualização de hierarquia.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/hierarchy",
+            "status": "ativa",
+            "permissions": {
+                "ALL": "hierarchy_view",
+                "description": "Permite visualizar a hierarquia da organização."
+            }
+        }
+    ],
+    "dependencies": [
+        {
+            "id": "33445566-7788-9900-1122-ccddeeff0011",
+            "key": "organizational-unit",
+            "name": "Unidades Organizacionais"
+        }
+    ],
+    "releaseNotes": [
+        {
+            "version": "1.0.1",
+            "notes": [
+                "Padronização da chave de permissão para hierarchy_view"
+            ]
+        }
+    ]
+}

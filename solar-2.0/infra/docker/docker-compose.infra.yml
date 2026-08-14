@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  nginx-proxy:
+    build:
+      context: ../../
+      dockerfile: infra/nginx/nginx-proxy.Dockerfile
+    container_name: nginx-proxy
+    ports:
+      - "80:80"
+      - "443:443"
+    networks:
+      - eixo-gateway
+    depends_on:
+      - postgres
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: eixo_postgres
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: platform_db
+      POSTGRES_MULTIPLE_DATABASES: sandbox_db,eixo_db,bravo_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data_local:/var/lib/postgresql/data
+      - ../../scripts/init-multiple-dbs.sh:/docker-entrypoint-initdb.d/init-multiple-dbs.sh
+    networks:
+      - eixo-gateway
+
+  sftp:
+    image: atmoz/sftp
+    container_name: eixo_sftp
+    ports:
+      - "2222:22"
+    volumes:
+      - sftp_data_local:/home/${SFTP_USER:-client_user}
+      - ./sftp/users.conf:/etc/sftp/users.conf:ro
+    restart: always
+    networks:
+      - eixo-gateway
+
+networks:
+  eixo-gateway:
+    name: eixo-gateway
+    external: true
+
+volumes:
+  postgres_data_local:
+  sftp_data_local:

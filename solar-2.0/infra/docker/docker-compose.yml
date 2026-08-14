@@ -1,0 +1,71 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: eixo_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: platform_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data_v2:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: ../../
+      dockerfile: infra/docker/backend.Dockerfile
+    container_name: eixo_backend
+    volumes:
+      - ../../backend:/app
+      - /app/node_modules
+      - drive_data:/app/storage
+    command: sh -c "npm install && npm run migration:run && npm run start:dev"
+    environment:
+      FRONTEND_URL: https://localhost:8443
+      BACKEND_INTERNAL_URL: http://localhost:3000
+      DB_HOST: postgres
+      DB_USER: admin
+      DB_PASSWORD: password
+      DB_NAME: platform_db
+      DB_SYNCHRONIZE: "false"
+      REQUEST_TIMEOUT_DAYS: "7"
+      STORAGE_PATH: /app/storage
+    ports:
+      - "3000:3000"
+    depends_on:
+      - postgres
+    restart: always
+
+  frontend:
+    build:
+      context: ../../
+      dockerfile: infra/docker/frontend.Dockerfile
+    container_name: eixo_frontend
+    ports:
+      - "8080:80"
+      - "8443:443"
+    volumes:
+      - ../../frontend/ssl:/etc/nginx/ssl
+    depends_on:
+      - backend
+    restart: always
+
+  sftp:
+    image: atmoz/sftp
+    container_name: eixo_sftp
+    ports:
+      - "2222:22"
+    volumes:
+      - sftp_data:/home/client_user
+    command: client_user:password:1001:100:upload,processed
+    restart: always
+
+volumes:
+  postgres_data:
+  postgres_data_v2:
+  drive_data:
+  sftp_data:

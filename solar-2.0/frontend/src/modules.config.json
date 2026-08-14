@@ -1,0 +1,31 @@
+{
+    "modules": {
+        "CustomizationModule": true,
+        "DbEditorModule": true,
+        "AuditModule": true,
+        "AddressModule": true,
+        "CostCenterModule": true,
+        "OrganizationalUnitModule": true,
+        "UsersModule": true,
+        "ConfigurationModule": true,
+        "NotificationsModule": true,
+        "ModulesModule": true,
+        "SearchModule": true,
+        "PositionsModule": true,
+        "PermissionsModule": true,
+        "AuthModule": true,
+        "EmailModule": true,
+        "DriveModule": true,
+        "KanbanModule": false,
+        "PortalModule": true,
+        "BackgroundJobsModule": true,
+        "BlogModule": false,
+        "DumontModule": true,
+        "SalesPilotModule": true,
+        "LearningModule": true,
+        "MenuModule": true,
+        "AiAgentsModule": true,
+        "FlvModule": true,
+        "CondominioModule": true
+    }
+}

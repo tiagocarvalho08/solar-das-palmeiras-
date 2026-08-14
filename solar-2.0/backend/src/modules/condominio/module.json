@@ -1,0 +1,84 @@
+{
+    "id": "7b8e1a2f-9c4d-4e5a-8f1b-3d2e6a7c9f80",
+    "key": "condominio",
+    "version": "1.0.0",
+    "name": "Módulo Solar das Palmeiras (Gestão de Hospedagem & Financeiro)",
+    "description": "Módulo corporativo para gestão de hospedagens, reservas de temporada, calendário de ocupação, DRE financeiro e regras da propriedade.",
+    "menuItems": [
+        {
+            "id": "c1f2e3d4-a5b6-4c7d-8e9f-0a1b2c3d4e5f",
+            "title": "Reservas",
+            "icon": "Bookmark",
+            "route": "/condominio/reservas",
+            "permissions": {
+                "ALL": "condominio_view",
+                "description": "Permite visualizar e gerenciar reservas de hospedagem."
+            },
+            "key": "condominio-reservas"
+        },
+        {
+            "id": "d2e3f4a5-b6c7-4d8e-9f0a-1b2c3d4e5f6a",
+            "title": "Agenda",
+            "icon": "Calendar",
+            "route": "/condominio/agenda",
+            "permissions": {
+                "ALL": "condominio_view",
+                "description": "Permite visualizar a disponibilidade da propriedade em calendário."
+            },
+            "key": "condominio-agenda"
+        },
+        {
+            "id": "e3f4a5b6-c7d8-4e9f-0a1b-2c3d4e5f6a7b",
+            "title": "Financeiro",
+            "icon": "DollarSign",
+            "route": "/condominio/financeiro",
+            "permissions": {
+                "ALL": "condominio_financial",
+                "description": "Permite visualizar o DRE, faturamento e despesas operacionais."
+            },
+            "key": "condominio-financeiro"
+        },
+        {
+            "id": "f4a5b6c7-d8e9-4f0a-1b2c-3d4e5f6a7b8c",
+            "title": "Regras & Casas",
+            "icon": "Home",
+            "route": "/condominio/regras",
+            "permissions": {
+                "ALL": "condominio_admin",
+                "description": "Permite gerenciar a propriedade, contratos em PDF, senhas de Wi-Fi e regras da casa."
+            },
+            "key": "condominio-regras"
+        }
+    ],
+    "dependencies": [],
+    "releaseNotes": [
+        {
+            "version": "1.0.0",
+            "notes": [
+                "Lançamento do Módulo Solar das Palmeiras v1.0.0",
+                "Gestão de reservas em Tabela Compacta e Modo Cards",
+                "Calendário de disponibilidade visual",
+                "Demonstrativo DRE e exportação CSV codificado em UTF-8 BOM",
+                "Automação de WhatsApp e vinculação de contrato PDF da propriedade"
+            ]
+        }
+    ],
+    "apis": [
+        {
+            "name": "Condomínio Reservas API",
+            "description": "API para gestão e cálculo automático de diárias e reservas.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/condominio/reservas",
+            "status": "ativa",
+            "permissions": {
+                "GET": "condominio_view",
+                "POST": "condominio_manage",
+                "PUT": "condominio_manage",
+                "DELETE": "condominio_manage",
+                "description": "Permite gerenciar reservas."
+            }
+        }
+    ]
+}

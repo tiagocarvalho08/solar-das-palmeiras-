@@ -1,0 +1,73 @@
+{
+    "id": "77777777-7777-7777-7777-777777777777",
+    "key": "example-module",
+    "name": "Módulo Exemplo",
+    "description": "Um módulo para demonstrar o Portal de APIs.",
+    "version": "1.0.0",
+    "apis": [
+        {
+            "name": "User API",
+            "description": "API para gerenciamento de usuários internos.",
+            "type": "interna",
+            "baseUrl": "http://backend:3000/api",
+            "swaggerUrl": "http://backend:3000/docs-json",
+            "version": "v1",
+            "system": "ERP - Core",
+            "businessDomain": "Gestão de Pessoas",
+            "environment": "Produção",
+            "status": "ativa",
+            "endpoints": [
+                {
+                    "method": "GET",
+                    "path": "/users",
+                    "description": "Lista todos os usuários ativos.",
+                    "parameters": [
+                        {
+                            "name": "limit",
+                            "source": "query",
+                            "description": "Limite de resultados",
+                            "required": false,
+                            "example": "10"
+                        }
+                    ],
+                    "responses": [
+                        {
+                            "statusCode": 200,
+                            "description": "Sucesso",
+                            "bodyExample": "[{\"id\": 1, \"name\": \"Admin\"}]"
+                        }
+                    ]
+                },
+                {
+                    "method": "POST",
+                    "path": "/users",
+                    "description": "Cria um novo usuário.",
+                    "requestPayloadSchema": "{\n  \"name\": \"string\",\n  \"email\": \"string\"\n}",
+                    "requestExample": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john@example.com\"\n}",
+                    "headers": [
+                        {
+                            "name": "Content-Type",
+                            "source": "request",
+                            "description": "Formato do corpo",
+                            "required": true,
+                            "example": "application/json"
+                        }
+                    ],
+                    "responses": [
+                        {
+                            "statusCode": 201,
+                            "description": "Criado com sucesso"
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "menuItems": [
+        {
+            "label": "Exemplo",
+            "path": "/example",
+            "icon": "Box"
+        }
+    ]
+}

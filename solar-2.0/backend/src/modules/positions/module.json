@@ -1,0 +1,63 @@
+{
+    "id": "e6a0d8f0-1234-4567-8901-234567890abc",
+    "key": "positions",
+    "version": "1.0.1",
+    "name": "Gestão de Cargos",
+    "description": "Administração de cargos, competências e estruturas de carreira.",
+    "menuItems": [
+        {
+            "id": "c5982845-f0d5-430c-99d9-693179294242",
+            "title": "Cargos",
+            "icon": "Briefcase",
+            "route": "/positions",
+            "permissions": {
+                "ALL": "positions_view",
+                "description": "Permite visualizar a árvore de cargos e competências da organização."
+            },
+            "key": "positions"
+        }
+    ],
+    "releaseNotes": [
+        {
+            "version": "1.0.0",
+            "notes": [
+                "Lançamento do módulo de gestão de cargos",
+                "Suporte a definição de competências e carreiras",
+                "Interface administrativa simplificada"
+            ]
+        },
+        {
+            "version": "1.0.1",
+            "notes": [
+                "Correção de inconsistência nas chaves de permissão",
+                "Padronização para formato de permissões por método HTTP"
+            ]
+        },
+        {
+            "version": "1.0.2",
+            "notes": [
+                "Migração Baseline do banco de dados",
+                "Renomeação de tabelas para positions_base e positions_items",
+                "Padronização de colunas para snake_case"
+            ]
+        }
+    ],
+    "apis": [
+        {
+            "name": "Positions API",
+            "description": "API para gestão de cargos e competências.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/positions",
+            "status": "ativa",
+            "permissions": {
+                "GET": "positions_view",
+                "POST": "positions_create",
+                "PATCH": "positions_edit",
+                "DELETE": "positions_delete",
+                "description": "Permite alterar a estrutura de cargos e requisitos de competência."
+            }
+        }
+    ]
+}

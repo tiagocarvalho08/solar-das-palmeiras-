@@ -1,0 +1,13 @@
+import { MigrationInterface, QueryRunner } from "typeorm";
+
+export class AddSoftDeleteToDumontSteps1713125200000 implements MigrationInterface {
+    name = 'AddSoftDeleteToDumontSteps1713125200000'
+
+    public async up(queryRunner: QueryRunner): Promise<void> {
+        await queryRunner.query(`ALTER TABLE "dumont_step" ADD "deleted_at" timestamptz`);
+    }
+
+    public async down(queryRunner: QueryRunner): Promise<void> {
+        await queryRunner.query(`ALTER TABLE "dumont_step" DROP COLUMN "deleted_at"`);
+    }
+}

@@ -1,0 +1,73 @@
+{
+    "id": "99887766-5544-3322-1100-aaabbbcccddd",
+    "key": "customization",
+    "version": "1.0.4",
+    "name": "Customização",
+    "description": "Ajuste de identidade visual, logos, cores e catálogo de módulos.",
+    "menuItems": [
+        {
+            "id": "c5982845-f0d5-430c-99d9-693179294248",
+            "title": "Visual",
+            "icon": "Palette",
+            "route": "/settings",
+            "permissions": {
+                "ALL": "customization_viewCustomization",
+                "description": "Permite visualizar as configurações de tema e identidade visual."
+            },
+            "key": "settings"
+        },
+        {
+            "id": "c5982845-f0d5-430c-99d9-693179294242",
+            "title": "Módulos",
+            "icon": "Box",
+            "route": "/modules",
+            "permissions": {
+                "ALL": "customization_viewModules",
+                "description": "Visualizar catálogo de módulos e documentação."
+            },
+            "key": "modules"
+        }
+    ],
+    "dependencies": [],
+    "apis": [
+        {
+            "name": "Customization API",
+            "description": "API para gestão de configurações visuais e logos.",
+            "type": "publica",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/settings",
+            "status": "ativa",
+            "permissions": {
+                "ALL": "customization_manageCustomization",
+                "description": "Permite alterar cores, logos e temas da plataforma."
+            }
+        }
+    ],
+    "releaseNotes": [
+        {
+            "version": "1.0.2",
+            "notes": [
+                "Base de customização visual (Themes)",
+                "Suporte a cores primárias, secundárias e terciárias",
+                "Configuração dinâmica de logos e favicons"
+            ]
+        },
+        {
+            "version": "1.0.3",
+            "notes": [
+                "Padronização das chaves de permissão para customization_...",
+                "API marcada como pública para permitir carregamento sem autenticação",
+                "Adição do menuItem 'Módulos' para catálogo de módulos"
+            ]
+        },
+        {
+            "version": "1.0.4",
+            "notes": [
+                "Adicionado campo backgroundColor para cor de fundo da plataforma",
+                "Adicionado campo sectionTextColor para cor do texto dos cabeçalhos de Section",
+                "Sidebar movido para o Design System (core/ui)"
+            ]
+        }
+    ]
+}

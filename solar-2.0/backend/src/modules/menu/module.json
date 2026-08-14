@@ -1,0 +1,40 @@
+{
+    "id": "e4d74c0b-40fa-4001-8b43-987766554432",
+    "key": "menu",
+    "version": "1.0.0",
+    "name": "Gestão de Menus",
+    "description": "Configuração de itens de menu personalizados por perfil/grupo de acesso.",
+    "menuItems": [],
+    "dependencies": [
+        {
+            "id": "a1f9e8d7-c6b5-4a43-9210-8f7e6d5c4b3a",
+            "key": "permissions",
+            "name": "Gestão de Permissões"
+        }
+    ],
+    "apis": [
+        {
+            "name": "Menu API",
+            "description": "API para controle de menu consolidado do usuário e customização de menus por perfil.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/menu",
+            "status": "ativa",
+            "permissions": {
+                "ALL": "EDIT_GROUP_PERMISSION",
+                "description": "Permite configurar itens de menu vinculados aos grupos de acesso."
+            }
+        }
+    ],
+    "releaseNotes": [
+        {
+            "version": "1.0.0",
+            "notes": [
+                "Implementação da governança de menu por grupo de acesso",
+                "Suporte a consolidação automática de menus de múltiplos perfis",
+                "Suporte a reordenação automática por arrasto (Drag & Drop)"
+            ]
+        }
+    ]
+}

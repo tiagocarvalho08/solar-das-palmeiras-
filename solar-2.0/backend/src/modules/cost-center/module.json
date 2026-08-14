@@ -1,0 +1,64 @@
+{
+    "id": "22334455-6677-8899-0011-bbccddeeff00",
+    "key": "cost-center",
+    "version": "1.0.2",
+    "name": "Centros de Custo",
+    "description": "Gestão financeira de centros de custo e alocação de recursos.",
+    "menuItems": [
+        {
+            "id": "c5982845-f0d5-430c-99d9-693179294249",
+            "title": "Centros de Custo",
+            "icon": "Wallet",
+            "route": "/cost-centers",
+            "permissions": {
+                "ALL": "costCenter_view",
+                "description": "Permite visualizar a lista e saldo dos centros de custo."
+            },
+            "key": "cost-centers"
+        }
+    ],
+    "dependencies": [],
+    "releaseNotes": [
+        {
+            "version": "1.0.1",
+            "notes": [
+                "Gestão de centros de custo para faturamento",
+                "Integração com módulos de RH",
+                "Relatórios de distribuição de custos"
+            ]
+        },
+        {
+            "version": "1.0.2",
+            "notes": [
+                "Correção de inconsistência nas chaves de permissão",
+                "Padronização para formato de permissões por método HTTP"
+            ]
+        },
+        {
+            "version": "1.0.3",
+            "notes": [
+                "Migração Baseline do banco de dados",
+                "Renomeação de tabela para cost_centers_base",
+                "Padronização de colunas para snake_case"
+            ]
+        }
+    ],
+    "apis": [
+        {
+            "name": "Cost Center API",
+            "description": "API para gerenciamento de centros de custo.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/cost-centers",
+            "status": "ativa",
+            "permissions": {
+                "GET": "costCenter_view",
+                "POST": "costCenter_create",
+                "PUT": "costCenter_edit",
+                "PATCH": "costCenter_edit",
+                "description": "Permite criar e gerenciar a estrutura financeira de centros de custo."
+            }
+        }
+    ]
+}

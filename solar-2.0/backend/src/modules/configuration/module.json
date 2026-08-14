@@ -1,0 +1,74 @@
+{
+    "id": "2e3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d",
+    "key": "configuration",
+    "version": "1.0.4",
+    "name": "Configuração",
+    "description": "Gestão de parâmetros globais, chaves de API e variáveis de ambiente.",
+    "menuItems": [
+        {
+            "id": "c5982845-f0d5-430c-99d9-69317929424a",
+            "title": "Configuração",
+            "icon": "Settings",
+            "route": "/configuration",
+            "permissions": {
+                "ALL": "configuration_manageConfiguration",
+                "description": "Permite alterar configurações globais do sistema."
+            },
+            "key": "configuration"
+        }
+    ],
+    "dependencies": [],
+    "apis": [
+        {
+            "name": "Configuration API",
+            "description": "API para gerenciamento de chaves de configuração.",
+            "type": "publica",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/configuration",
+            "status": "ativa",
+            "permissions": {
+                "ALL": "configuration_manageConfiguration",
+                "description": "Permite gerenciar chaves de configuração."
+            }
+        }
+    ],
+    "releaseNotes": [
+        {
+            "version": "1.0.0",
+            "notes": [
+                "Motor de configurações dinâmicas por módulo",
+                "Persistência em banco de dados centralizada",
+                "Suporte a tipos: STRING, NUMBER, BOOLEAN, MONEY"
+            ]
+        },
+        {
+            "version": "1.0.1",
+            "notes": [
+                "Correção de internacionalização (i18n) na listagem de módulos."
+            ]
+        },
+        {
+            "version": "1.0.2",
+            "notes": [
+                "Correção na atualização imediata do menu após salvar configurações."
+            ]
+        },
+        {
+            "version": "1.0.3",
+            "notes": [
+                "Padronização da chave de permissão para configuration_manageConfiguration",
+                "API marcada como pública para permitir carregamento sem autenticação"
+            ]
+        },
+        {
+            "version": "1.0.4",
+            "notes": [
+                "Migração Baseline do banco de dados",
+                "Renomeação de tabelas para o padrão configuration_...",
+                "Padronização de colunas para snake_case",
+                "Refatoração de entidades para usar BaseEntity"
+            ]
+        }
+    ]
+}

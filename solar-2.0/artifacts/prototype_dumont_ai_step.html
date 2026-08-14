@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Protótipo Dumont - AIStep Integration</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0d0e12;
+            color: #f1f3f9;
+        }
+        .glass-panel {
+            background: rgba(30, 32, 44, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 99px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(99, 102, 241, 0.4);
+        }
+        .badge-ai {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(139, 92, 246, 0.15) 100%);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            color: #a5b4fc;
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #a5b4fc 0%, #c084fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .step-line {
+            position: absolute;
+            left: 20px;
+            top: 24px;
+            bottom: -24px;
+            width: 2px;
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .step-line.completed {
+            background: linear-gradient(to bottom, #10b981, rgba(255, 255, 255, 0.05));
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 flex items-center justify-center">
+    <div class="w-full max-w-6xl space-y-8">
+        
+        <!-- HEADER -->
+        <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-white/10 pb-6">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded text-[10px] uppercase font-bold tracking-widest bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Módulo Dumont</span>
+                    <span class="px-2 py-0.5 rounded text-[10px] uppercase font-bold tracking-widest bg-purple-500/20 text-purple-300 border border-purple-500/30">v1.1.0</span>
+                </div>
+                <h1 class="text-3xl font-extrabold tracking-tight mt-2 flex items-center gap-2">
+                    <i data-lucide="cpu" class="text-indigo-400"></i> Orquestrador de Processos com <span class="gradient-text">AIStep</span>
+                </h1>
+                <p class="text-sm text-gray-400 mt-1">Protótipo interativo demonstrando a criação e execução dinâmica de steps inteligentes via OpenAI com listagem de prompts.</p>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="switchTab('admin')" id="btn-tab-admin" class="px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 bg-indigo-600 text-white shadow-lg shadow-indigo-600/20">
+                    <span class="flex items-center gap-2"><i data-lucide="settings" class="w-4 h-4"></i> Painel do Admin</span>
+                </button>
+                <button onclick="switchTab('client')" id="btn-tab-client" class="px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 bg-white/5 hover:bg-white/10 text-gray-300 border border-white/5">
+                    <span class="flex items-center gap-2"><i data-lucide="message-square" class="w-4 h-4"></i> Visão do Cliente</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- VIEW 1: ADMIN PANEL -->
+        <main id="tab-admin" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- LISTA DE DEFINIÇÕES DE STEPS -->
+            <section class="lg:col-span-2 glass-panel rounded-3xl p-6 space-y-6">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h2 class="text-lg font-bold text-white">Definições de Steps do Fluxo</h2>
+                        <p class="text-xs text-gray-400">Arraste para reordenar a sequência de execução.</p>
+                    </div>
+                    <button onclick="openModal()" class="px-3.5 py-1.5 bg-indigo-600 text-white rounded-xl text-xs font-semibold hover:bg-indigo-500 transition-colors flex items-center gap-1.5 shadow-md">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> Novo Passo
+                    </button>
+                </div>
+
+                <div class="space-y-3 custom-scrollbar overflow-y-auto max-h-[460px] pr-1" id="admin-steps-list">
+                    <!-- Step 1 -->
+                    <div class="glass-card rounded-2xl p-4 flex justify-between items-start cursor-grab">
+                        <div class="flex gap-3">
+                            <div class="mt-0.5 text-gray-500"><i data-lucide="grip-vertical" class="w-4 h-4"></i></div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-bold text-sm text-white">Aguardando Demanda</span>
+                                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-gray-500/10 text-gray-400 border border-gray-500/20 font-mono uppercase">GenericStep</span>
+                                </div>
+                                <div class="text-[10px] text-gray-500 font-mono mt-0.5">chave: aguardando_demanda | ordem: 0</div>
+                                <p class="text-xs text-gray-400 mt-2 italic border-l-2 border-white/10 pl-2">"Olá! Descreva sua demanda e eu vou orquestrar o atendimento completo."</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-1">
+                            <button onclick="editStep('aguardando_demanda')" class="p-1.5 text-gray-400 hover:text-white hover:bg-white/5 rounded-lg transition-all"><i data-lucide="edit-3" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2 (Novo AIStep!) -->
+                    <div class="glass-card rounded-2xl p-4 flex justify-between items-start border-l-4 border-indigo-500/50 cursor-grab bg-indigo-950/10">
+                        <div class="flex gap-3">
+                            <div class="mt-0.5 text-indigo-400"><i data-lucide="grip-vertical" class="w-4 h-4"></i></div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-bold text-sm text-white">Entendendo Demanda</span>
+                                    <span class="text-[10px] px-1.5 py-0.5 rounded badge-ai font-mono uppercase">AIStep</span>
+                                </div>
+                                <div class="text-[10px] text-indigo-400/70 font-mono mt-0.5">chave: entendendo_demanda | ordem: 10</div>
+                                <div class="mt-2 text-xs text-gray-400 bg-white/5 p-2 rounded-xl border border-white/5 flex items-center gap-2">
+                                    <i data-lucide="file-text" class="w-4 h-4 text-indigo-400"></i>
+                                    <div>
+                                        <span class="font-bold text-[10px] text-indigo-300 uppercase block">Prompt Selecionado (dumont/prompts/):</span>
+                                        <span class="text-gray-300 font-mono" id="display-step-prompt">entendendo_demanda.md</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex gap-1">
+                            <button onclick="editStep('entendendo_demanda')" class="p-1.5 text-gray-400 hover:text-white hover:bg-white/5 rounded-lg transition-all"><i data-lucide="edit-3" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="glass-card rounded-2xl p-4 flex justify-between items-start cursor-grab">
+                        <div class="flex gap-3">
+                            <div class="mt-0.5 text-gray-500"><i data-lucide="grip-vertical" class="w-4 h-4"></i></div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-bold text-sm text-white">Criando Plano de Atendimento</span>
+                                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-gray-500/10 text-gray-400 border border-gray-500/20 font-mono uppercase">GenericStep</span>
+                                </div>
+                                <div class="text-[10px] text-gray-500 font-mono mt-0.5">chave: criando_plano | ordem: 20</div>
+                                <p class="text-xs text-gray-400 mt-2 italic border-l-2 border-white/10 pl-2">"Instruções para o Arquiteto: Escreva um plano de ação completo com cronograma..."</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-1">
+                            <button onclick="editStep('criando_plano')" class="p-1.5 text-gray-400 hover:text-white hover:bg-white/5 rounded-lg transition-all"><i data-lucide="edit-3" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- GESTÃO DE EXECUÇÕES ATIVAS -->
+            <section class="glass-panel rounded-3xl p-6 flex flex-col gap-6">
+                <div>
+                    <h2 class="text-lg font-bold text-white">Execuções Ativas</h2>
+                    <p class="text-xs text-gray-400">Monitore e intervenha nos workflows rodando.</p>
+                </div>
+
+                <div class="space-y-4 flex-1">
+                    <div class="glass-card rounded-2xl p-4 border-l-4 border-amber-500/50 bg-amber-950/10 space-y-4">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="font-bold text-sm text-white">WF #488e-dumont</h3>
+                                <span class="text-[10px] text-gray-400">Criado há 5 minutos</span>
+                            </div>
+                            <span class="text-[10px] px-2 py-0.5 rounded font-black tracking-widest bg-amber-500/20 text-amber-400 border border-amber-500/30 uppercase animate-pulse">Running</span>
+                        </div>
+                        
+                        <div class="space-y-2 border-t border-white/5 pt-3">
+                            <div class="flex justify-between text-xs">
+                                <span class="text-gray-400">Passo Ativo:</span>
+                                <span class="font-bold text-indigo-300">Entendendo Demanda</span>
+                            </div>
+                            <div class="flex justify-between text-xs">
+                                <span class="text-gray-400">Tipo Executor:</span>
+                                <span class="font-mono px-1 py-0.2 rounded bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 uppercase text-[9px]">AIStep</span>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-2 pt-2">
+                            <button onclick="simulateAIStepRun()" class="flex-1 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center justify-center gap-1.5">
+                                <i data-lucide="play" class="w-3.5 h-3.5"></i> Disparar IA (OpenAI)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- VIEW 2: CLIENT CHAT SIMULATION -->
+        <main id="tab-client" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- STEPPER PROGRESS BAR -->
+            <section class="glass-panel rounded-3xl p-6 space-y-6">
+                <div>
+                    <h2 class="text-lg font-bold text-white">Orquestração Dumont</h2>
+                    <p class="text-xs text-gray-400">Progresso do seu atendimento em tempo real.</p>
+                </div>
+
+                <div class="space-y-6 relative pl-3" id="stepper-progress">
+                    <!-- Step 1: Concluído -->
+                    <div class="flex items-start gap-4 relative">
+                        <div class="step-line completed"></div>
+                        <div class="w-8 h-8 rounded-full flex items-center justify-center bg-emerald-500/20 border border-emerald-500 text-emerald-400 z-10 font-bold text-xs">
+                            <i data-lucide="check" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-sm text-emerald-400">Aguardando Demanda</h4>
+                            <p class="text-xs text-gray-400 mt-0.5">Demanda recebida e registrada no sistema.</p>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Executando -->
+                    <div class="flex items-start gap-4 relative">
+                        <div class="step-line" id="line-step-2"></div>
+                        <div id="badge-step-2" class="w-8 h-8 rounded-full flex items-center justify-center bg-amber-500/20 border border-amber-500 text-amber-400 z-10 font-bold text-xs animate-pulse">
+                            <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-sm text-white flex items-center gap-1.5">
+                                Entendendo Demanda
+                                <span class="text-[9px] px-1 py-0.2 rounded badge-ai uppercase font-mono">IA</span>
+                            </h4>
+                            <p class="text-xs text-gray-400 mt-0.5" id="desc-step-2">A inteligência artificial está analisando seus requisitos...</p>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Backlog -->
+                    <div class="flex items-start gap-4 relative">
+                        <div class="w-8 h-8 rounded-full flex items-center justify-center bg-white/5 border border-white/10 text-gray-500 z-10 font-bold text-xs" id="badge-step-3">
+                            3
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-sm text-gray-500" id="title-step-3">Criando Plano de Atendimento</h4>
+                            <p class="text-xs text-gray-500 mt-0.5">Estruturação do plano estratégico e cronograma.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CHAT INTERACTIVE PANEL -->
+            <section class="lg:col-span-2 glass-panel rounded-3xl p-6 flex flex-col h-[520px]">
+                <div class="border-b border-white/10 pb-4 mb-4 flex justify-between items-center">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-2xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400 font-bold">
+                            D
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-sm text-white">Dumont Copiloto</h3>
+                            <span class="text-xs text-emerald-400 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Online</span>
+                        </div>
+                    </div>
+                    <span class="text-[10px] text-gray-400 font-mono">Configuração: OpenAI GPT-4o</span>
+                </div>
+
+                <!-- CHAT MESSAGES CONTAINER -->
+                <div class="flex-1 overflow-y-auto space-y-4 pr-2 custom-scrollbar mb-4" id="chat-messages-container">
+                    <!-- Msg 1 (Dumont bot) -->
+                    <div class="flex items-start gap-3 max-w-[85%]">
+                        <div class="w-8 h-8 rounded-xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400 text-xs shrink-0 font-bold">D</div>
+                        <div class="bg-white/5 rounded-2xl rounded-tl-none p-3 border border-white/5 text-sm text-gray-300 leading-relaxed shadow-sm">
+                            Olá! Descreva sua demanda e eu vou orquestrar o atendimento completo.
+                        </div>
+                    </div>
+
+                    <!-- Msg 2 (User) -->
+                    <div class="flex items-start gap-3 max-w-[85%] ml-auto justify-end">
+                        <div class="bg-indigo-600/20 rounded-2xl rounded-tr-none p-3 border border-indigo-500/30 text-sm text-indigo-100 leading-relaxed shadow-sm">
+                            Preciso integrar o meu sistema ao gateway de pagamento Stripe e automatizar o envio de e-mails transacionais com recibos PDF.
+                        </div>
+                        <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-xs shrink-0 font-bold">U</div>
+                    </div>
+                </div>
+
+                <!-- INPUT AREA -->
+                <div class="flex gap-2">
+                    <input type="text" id="chat-input-text" placeholder="Envie sua mensagem para o Dumont..." class="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-indigo-500 text-white transition-colors">
+                    <button onclick="sendUserMessage()" class="px-4 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-sm font-bold shadow-lg shadow-indigo-600/25 transition-all"><i data-lucide="send" class="w-4 h-4"></i></button>
+                </div>
+            </section>
+        </main>
+
+        <!-- DEFINE STEP MODAL (DUMONT STYLE - WITH PROMPT SELECTION) -->
+        <div id="step-modal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-md flex items-center justify-center z-50 p-4">
+            <div class="w-full max-w-lg glass-panel rounded-3xl overflow-hidden border border-white/10 shadow-2xl flex flex-col">
+                <div class="bg-white/5 px-6 py-4 border-b border-white/10 flex justify-between items-center">
+                    <h3 class="font-bold text-white flex items-center gap-2"><i data-lucide="settings" class="text-indigo-400"></i> Definição de Step</h3>
+                    <button onclick="closeModal()" class="text-gray-400 hover:text-white transition-colors"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+
+                <div class="p-6 space-y-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="space-y-1">
+                            <label class="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">Título</label>
+                            <input type="text" id="modal-step-title" class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">Chave Única</label>
+                            <input type="text" id="modal-step-key" class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-4 items-end">
+                        <div class="col-span-2 space-y-1">
+                            <label class="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">executor_class</label>
+                            <select id="modal-step-executor" onchange="toggleExecutorFields()" class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                <option value="GenericStep" class="bg-[#1e202c]">GenericStep (Manual)</option>
+                                <option value="AIStep" class="bg-[#1e202c]">AIStep (OpenAI Integrado)</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center gap-2 pb-3 pl-2">
+                            <input type="checkbox" id="modal-step-active" checked class="w-4 h-4 rounded border-white/10 bg-white/5 text-indigo-600 focus:ring-0">
+                            <label for="modal-step-active" class="text-xs font-semibold text-gray-300">Ativo</label>
+                        </div>
+                    </div>
+
+                    <!-- CAMPO 1: SELECT DE PROMPTS (SÓ PARA AIStep) -->
+                    <div class="space-y-1 hidden" id="container-select-prompt">
+                        <label class="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">Selecionar Prompt (dumont/prompts/)</label>
+                        <select id="modal-step-prompt-select" class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                            <option value="entendendo_demanda.md" class="bg-[#1e202c]">entendendo_demanda.md</option>
+                            <option value="criando_plano.md" class="bg-[#1e202c]">criando_plano.md</option>
+                            <option value="criando_prototipos.md" class="bg-[#1e202c]">criando_prototipos.md</option>
+                        </select>
+                    </div>
+
+                    <!-- CAMPO 2: MANUAL MD TEXTAREA (SÓ PARA GenericStep) -->
+                    <div class="space-y-1" id="container-textarea-manual">
+                        <label class="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">Manual de Instruções (Markdown)</label>
+                        <textarea id="modal-step-manual" rows="5" placeholder="Instruções para o executor do step realizar manualmente..." class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500 font-mono"></textarea>
+                    </div>
+                </div>
+
+                <div class="bg-white/5 px-6 py-4 border-t border-white/10 flex justify-end gap-3">
+                    <button onclick="closeModal()" class="px-4 py-2 hover:bg-white/5 text-gray-400 hover:text-white rounded-xl text-xs font-bold transition-all">Cancelar</button>
+                    <button onclick="saveStep()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-indigo-600/20">Salvar Alterações</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // Dados estáticos simulados para o Protótipo
+        let stepsData = {
+            'aguardando_demanda': { title: 'Aguardando Demanda', key: 'aguardando_demanda', executor: 'GenericStep', active: true, manual: 'Descreva sua demanda e eu vou orquestrar o atendimento completo.' },
+            'entendendo_demanda': { title: 'Entendendo Demanda', key: 'entendendo_demanda', executor: 'AIStep', active: true, manual: 'entendendo_demanda.md' },
+            'criando_plano': { title: 'Criando Plano de Atendimento', key: 'criando_plano', executor: 'GenericStep', active: true, manual: 'Instruções para o Arquiteto: Escreva um plano de ação completo com cronograma...' }
+        };
+
+        let activeEditingKey = null;
+
+        function switchTab(tab) {
+            const adminTab = document.getElementById('tab-admin');
+            const clientTab = document.getElementById('tab-client');
+            const btnAdmin = document.getElementById('btn-tab-admin');
+            const btnClient = document.getElementById('btn-tab-client');
+
+            if (tab === 'admin') {
+                adminTab.classList.remove('hidden');
+                clientTab.classList.add('hidden');
+                btnAdmin.className = "px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 bg-indigo-600 text-white shadow-lg shadow-indigo-600/20";
+                btnClient.className = "px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 bg-white/5 hover:bg-white/10 text-gray-300 border border-white/5";
+            } else {
+                adminTab.classList.add('hidden');
+                clientTab.classList.remove('hidden');
+                btnAdmin.className = "px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 bg-white/5 hover:bg-white/10 text-gray-300 border border-white/5";
+                btnClient.className = "px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 bg-indigo-600 text-white shadow-lg shadow-indigo-600/20";
+            }
+        }
+
+        function openModal() {
+            activeEditingKey = null;
+            document.getElementById('modal-step-title').value = '';
+            document.getElementById('modal-step-key').value = '';
+            document.getElementById('modal-step-executor').value = 'GenericStep';
+            document.getElementById('modal-step-active').checked = true;
+            document.getElementById('modal-step-manual').value = '';
+            document.getElementById('modal-step-prompt-select').value = 'entendendo_demanda.md';
+            
+            toggleExecutorFields();
+            document.getElementById('step-modal').classList.remove('hidden');
+        }
+
+        function editStep(key) {
+            const step = stepsData[key];
+            if (!step) return;
+
+            activeEditingKey = key;
+            document.getElementById('modal-step-title').value = step.title;
+            document.getElementById('modal-step-key').value = step.key;
+            document.getElementById('modal-step-executor').value = step.executor;
+            document.getElementById('modal-step-active').checked = step.active;
+
+            if (step.executor === 'AIStep') {
+                document.getElementById('modal-step-prompt-select').value = step.manual;
+            } else {
+                document.getElementById('modal-step-manual').value = step.manual;
+            }
+
+            toggleExecutorFields();
+            document.getElementById('step-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('step-modal').classList.add('hidden');
+        }
+
+        function toggleExecutorFields() {
+            const exec = document.getElementById('modal-step-executor').value;
+            const containerSelect = document.getElementById('container-select-prompt');
+            const containerTextarea = document.getElementById('container-textarea-manual');
+            
+            if (exec === 'AIStep') {
+                containerSelect.classList.remove('hidden');
+                containerTextarea.classList.add('hidden');
+            } else {
+                containerSelect.classList.add('hidden');
+                containerTextarea.classList.remove('hidden');
+            }
+        }
+
+        function saveStep() {
+            const title = document.getElementById('modal-step-title').value;
+            const key = document.getElementById('modal-step-key').value;
+            const executor = document.getElementById('modal-step-executor').value;
+            const active = document.getElementById('modal-step-active').checked;
+            
+            let manual = '';
+            if (executor === 'AIStep') {
+                manual = document.getElementById('modal-step-prompt-select').value;
+            } else {
+                manual = document.getElementById('modal-step-manual').value;
+            }
+
+            if (!title || !key) return alert('Título e Chave são obrigatórios.');
+
+            const step = { title, key, executor, active, manual };
+            
+            if (activeEditingKey) {
+                delete stepsData[activeEditingKey];
+            }
+            stepsData[key] = step;
+            
+            if (key === 'entendendo_demanda') {
+                document.getElementById('display-step-prompt').innerText = manual;
+            }
+            
+            renderAdminSteps();
+            closeModal();
+        }
+
+        function renderAdminSteps() {
+            const container = document.getElementById('admin-steps-list');
+            container.innerHTML = '';
+
+            Object.values(stepsData).forEach(step => {
+                const isAI = step.executor === 'AIStep';
+                const card = document.createElement('div');
+                card.className = `glass-card rounded-2xl p-4 flex justify-between items-start cursor-grab ${isAI ? 'border-l-4 border-indigo-500/50 bg-indigo-950/10' : ''}`;
+                
+                card.innerHTML = `
+                    <div class="flex gap-3">
+                        <div class="mt-0.5 ${isAI ? 'text-indigo-400' : 'text-gray-500'}"><i data-lucide="grip-vertical" class="w-4 h-4"></i></div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-sm text-white">${step.title}</span>
+                                <span class="text-[10px] px-1.5 py-0.5 rounded ${isAI ? 'badge-ai' : 'bg-gray-500/10 text-gray-400 border border-gray-500/20'} font-mono uppercase">${step.executor}</span>
+                                ${!step.active ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-red-500/10 text-red-400 border border-red-500/20 font-mono uppercase">Inativo</span>' : ''}
+                            </div>
+                            <div class="text-[10px] ${isAI ? 'text-indigo-400/70' : 'text-gray-500'} font-mono mt-0.5">chave: ${step.key}</div>
+                            
+                            ${isAI ? `
+                                <div class="mt-2 text-xs text-gray-400 bg-white/5 p-2 rounded-xl border border-white/5 flex items-center gap-2">
+                                    <i data-lucide="file-text" class="w-4 h-4 text-indigo-400"></i>
+                                    <div>
+                                        <span class="font-bold text-[10px] text-indigo-300 uppercase block">Prompt Selecionado (dumont/prompts/):</span>
+                                        <span class="text-gray-300 font-mono">${step.manual}</span>
+                                    </div>
+                                </div>
+                            ` : `
+                                <p class="text-xs text-gray-400 mt-2 italic border-l-2 border-white/10 pl-2">"${step.manual || 'Sem instruções específicas.'}"</p>
+                            `}
+                        </div>
+                    </div>
+                    <div class="flex gap-1">
+                        <button onclick="editStep('${step.key}')" class="p-1.5 text-gray-400 hover:text-white hover:bg-white/5 rounded-lg transition-all"><i data-lucide="edit-3" class="w-3.5 h-3.5"></i></button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        // Simulações do Chat e execução de IA
+        function sendUserMessage() {
+            const input = document.getElementById('chat-input-text');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const chat = document.getElementById('chat-messages-container');
+            
+            // Mensagem do usuário
+            const userMsg = document.createElement('div');
+            userMsg.className = "flex items-start gap-3 max-w-[85%] ml-auto justify-end";
+            userMsg.innerHTML = `
+                <div class="bg-indigo-600/20 rounded-2xl rounded-tr-none p-3 border border-indigo-500/30 text-sm text-indigo-100 leading-relaxed shadow-sm">
+                    ${text}
+                </div>
+                <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-xs shrink-0 font-bold">U</div>
+            `;
+            chat.appendChild(userMsg);
+            input.value = '';
+            chat.scrollTop = chat.scrollHeight;
+
+            // Trigger visual progress na barra
+            setTimeout(() => {
+                simulateAIStepRun();
+            }, 1000);
+        }
+
+        function simulateAIStepRun() {
+            // Mudar para tela do cliente se estiver no admin para visualização
+            switchTab('client');
+
+            const badge2 = document.getElementById('badge-step-2');
+            const desc2 = document.getElementById('desc-step-2');
+            
+            badge2.className = "w-8 h-8 rounded-full flex items-center justify-center bg-indigo-600/20 border border-indigo-500 text-indigo-400 z-10 font-bold text-xs animate-pulse";
+            badge2.innerHTML = '<i data-lucide="cpu" class="w-4 h-4 animate-bounce"></i>';
+            desc2.innerHTML = "<span class='text-indigo-300 font-medium'>OpenAI está processando a etapa combinando o prompt base, o histórico do chat e o manual de regras...</span>";
+            lucide.createIcons();
+
+            setTimeout(() => {
+                // Concluir Step 2 e enviar mensagem do Bot
+                badge2.className = "w-8 h-8 rounded-full flex items-center justify-center bg-emerald-500/20 border border-emerald-500 text-emerald-400 z-10 font-bold text-xs";
+                badge2.innerHTML = '<i data-lucide="check" class="w-4 h-4"></i>';
+                desc2.innerHTML = "Análise e requisitos gerados com sucesso pela IA.";
+                
+                // Mudar linha para completa
+                document.getElementById('line-step-2').className = "step-line completed";
+
+                // Avançar para Step 3 (Executando)
+                const badge3 = document.getElementById('badge-step-3');
+                const title3 = document.getElementById('title-step-3');
+                badge3.className = "w-8 h-8 rounded-full flex items-center justify-center bg-amber-500/20 border border-amber-500 text-amber-400 z-10 font-bold text-xs animate-pulse";
+                badge3.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>';
+                title3.className = "font-bold text-sm text-white";
+
+                // Mensagem do Bot no Chat com o resultado gerado
+                const chat = document.getElementById('chat-messages-container');
+                const botMsg = document.createElement('div');
+                botMsg.className = "flex items-start gap-3 max-w-[85%]";
+                botMsg.innerHTML = `
+                    <div class="w-8 h-8 rounded-xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400 text-xs shrink-0 font-bold">D</div>
+                    <div class="bg-white/5 rounded-2xl rounded-tl-none p-4 border border-white/5 text-sm text-gray-300 leading-relaxed shadow-sm space-y-3">
+                        <p class="font-bold text-indigo-300 flex items-center gap-1.5"><i data-lucide="sparkles" class="w-4 h-4"></i> Entendimento da Demanda pela OpenAI:</p>
+                        <p>Identifiquei os seguintes objetivos e requisitos técnicos para a sua solicitação com base nas diretrizes do prompt selecionado:</p>
+                        <ul class="list-disc list-inside space-y-1 text-gray-400">
+                            <li><strong class="text-gray-300">Objetivo principal:</strong> Integrar meios de pagamento com Stripe e automatizar faturamento por e-mail com PDF.</li>
+                            <li><strong class="text-gray-300">Integração Externa:</strong> API do Stripe (Modos checkout e webhook para auditoria).</li>
+                            <li><strong class="text-gray-300">PDF Generator:</strong> Utilização de biblioteca segura para geração dinâmica de templates de recibos.</li>
+                            <li><strong class="text-gray-300">Módulo de E-mails:</strong> Integração com as filas de envio assíncrono do sistema do cliente.</li>
+                        </ul>
+                        <p class="text-xs text-amber-400 mt-2 flex items-center gap-1"><i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> Próxima etapa: O arquiteto foi notificado para elaborar o cronograma e escopo comercial.</p>
+                    </div>
+                `;
+                chat.appendChild(botMsg);
+                chat.scrollTop = chat.scrollHeight;
+                lucide.createIcons();
+
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

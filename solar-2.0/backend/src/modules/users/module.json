@@ -1,0 +1,57 @@
+{
+    "id": "c5982845-f0d5-430c-99d9-69317929424e",
+    "key": "users",
+    "version": "1.0.3",
+    "name": "Gestão de Usuários",
+    "description": "Gerenciamento completo de usuários, perfis e permissões de acesso.",
+    "menuItems": [
+        {
+            "id": "c5982845-f0d5-430c-99d9-693179294241",
+            "title": "Usuários",
+            "icon": "Users",
+            "route": "/admin/users",
+            "permissions": {
+                "GET": "users_view",
+                "description": "Permite visualizar a lista de usuários e detalhes básicos."
+            },
+            "key": "admin-users"
+        }
+    ],
+    "apis": [
+        {
+            "name": "Users Core API",
+            "description": "API interna para gestão de identidades.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/users",
+            "status": "ativa",
+            "permissions": {
+                "GET": "users_view",
+                "POST": "users_create",
+                "PUT": "users_edit",
+                "PATCH": "users_edit",
+                "DELETE": "users_delete",
+                "description": "Permissões para gestão completa de usuários."
+            }
+        }
+    ],
+    "dependencies": [],
+    "releaseNotes": [
+        {
+            "version": "1.0.3",
+            "notes": [
+                "Consolidação de migrações em baseline idempotente",
+                "Padronização de nomenclatura de tabelas (prefixo users_)",
+                "Inclusão de timestamps obrigatórios em todas as entidades"
+            ]
+        },
+        {
+            "version": "1.0.2",
+            "notes": [
+                "Integração com o sistema de auditoria global",
+                "Melhorias na performance de busca"
+            ]
+        }
+    ]
+}

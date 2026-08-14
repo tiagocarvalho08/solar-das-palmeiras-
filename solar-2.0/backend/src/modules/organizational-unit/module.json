@@ -1,0 +1,82 @@
+{
+    "id": "33445566-7788-9900-1122-ccddeeff0011",
+    "key": "organizational-unit",
+    "version": "1.0.4",
+    "name": "Unidades Organizacionais",
+    "description": "Estruturação hierárquica e gestão de departamentos e unidades de negócio.",
+    "menuItems": [
+        {
+            "id": "c5982845-f0d5-430c-99d9-693179294243",
+            "title": "Unidades Organizacionais",
+            "icon": "Building2",
+            "route": "/organizational-units",
+            "permissions": {
+                "ALL": "orgUnit_view",
+                "description": "Permite visualizar a árvore e detalhes das unidades organizacionais."
+            },
+            "key": "organizational-units"
+        },
+        {
+            "id": "c5982845-f0d5-430c-99d9-693179294244",
+            "title": "Hierarquia",
+            "icon": "GitMerge",
+            "route": "/hierarchy",
+            "permissions": {
+                "ALL": "orgUnit_viewHierarchy",
+                "description": "Permite visualizar o organograma completo da empresa."
+            },
+            "key": "hierarchy"
+        }
+    ],
+    "dependencies": [],
+    "releaseNotes": [
+        {
+            "version": "1.0.0",
+            "notes": [
+                "Gestão básica de unidades organizacionais"
+            ]
+        },
+        {
+            "version": "1.0.2",
+            "notes": [
+                "Gestão avançada de unidades organizacionais",
+                "Visualização de hierarquia em modo árvore",
+                "Correção de bugs na atribuição de gestores"
+            ]
+        },
+        {
+            "version": "1.0.3",
+            "notes": [
+                "Correção de inconsistência nas chaves de permissão",
+                "Padronização para formato de permissões por método HTTP"
+            ]
+        },
+        {
+            "version": "1.0.4",
+            "notes": [
+                "Migração Baseline do banco de dados",
+                "Renomeação de tabelas para o padrão organizational_units_...",
+                "Padronização de colunas para snake_case",
+                "Atualização de queries Raw SQL para compatibilidade"
+            ]
+        }
+    ],
+    "apis": [
+        {
+            "name": "Org Units API",
+            "description": "API para gestão da estrutura organizacional.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/organizational-units",
+            "status": "ativa",
+            "permissions": {
+                "GET": "orgUnit_view",
+                "POST": "orgUnit_create",
+                "PUT": "orgUnit_edit",
+                "DELETE": "orgUnit_delete",
+                "description": "Permite criar, editar e transferir colaboradores entre unidades."
+            }
+        }
+    ]
+}

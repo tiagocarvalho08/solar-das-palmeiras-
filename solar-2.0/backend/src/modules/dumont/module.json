@@ -1,0 +1,175 @@
+{
+    "id": "d0eebc99-9c0b-4ef8-bb6d-6bb9bd380d01",
+    "key": "dumont",
+    "version": "2.0.0",
+    "name": "Dumont AI",
+    "description": "Orquestrador inteligente de demandas e entregas de software com gestão de contas e extrato de créditos.",
+    "menuItems": [
+        {
+            "id": "d0eebc99-9c0b-4ef8-bb6d-6bb9bd380d10",
+            "title": "Página Inicial",
+            "icon": "Home",
+            "route": "/dumont",
+            "permissions": {
+                "GET": "dumont_view",
+                "description": "Acesso à página inicial do Dumont."
+            },
+            "key": "dumont-home"
+        },
+        {
+            "id": "d0eebc99-9c0b-4ef8-bb6d-6bb9bd380d02",
+            "title": "Chat (Conta)",
+            "icon": "MessageSquare",
+            "route": "/dumont/chat",
+            "permissions": {
+                "GET": "dumont_chat_view",
+                "POST": "dumont_chat_create",
+                "description": "Acesso ao chat do orquestrador de demandas."
+            },
+            "key": "dumont-chat"
+        },
+        {
+            "id": "d0eebc99-9c0b-4ef8-bb6d-6bb9bd380d11",
+            "title": "Extrato de Créditos",
+            "icon": "Receipt",
+            "route": "/dumont/statement",
+            "permissions": {
+                "GET": "dumont_statement_view",
+                "PUT": "dumont_statement_edit",
+                "description": "Acesso ao extrato de créditos da conta."
+            },
+            "key": "dumont-statement"
+        },
+        {
+            "id": "d0eebc99-9c0b-4ef8-bb6d-6bb9bd380d12",
+            "title": "Gestão de Contas",
+            "icon": "Building2",
+            "route": "/admin/dumont/accounts",
+            "permissions": {
+                "ALL": "dumont_admin",
+                "description": "Administração de contas corporativas do Dumont."
+            },
+            "key": "dumont-accounts-admin"
+        },
+        {
+            "id": "d0eebc99-9c0b-4ef8-bb6d-6bb9bd380d03",
+            "title": "Gestão de Steps",
+            "icon": "ListChecks",
+            "route": "/admin/dumont/steps",
+            "permissions": {
+                "ALL": "dumont_admin",
+                "description": "Painel administrativo de passos e roteamento."
+            },
+            "key": "dumont-admin"
+        },
+        {
+            "id": "d0eebc99-9c0b-4ef8-bb6d-6bb9bd380d04",
+            "title": "Configuração Git/Worker",
+            "icon": "Key",
+            "route": "/admin/dumont/config",
+            "permissions": {
+                "ALL": "dumont_admin",
+                "description": "Configuração de credenciais do GitHub para o Worker."
+            },
+            "key": "dumont-config"
+        }
+    ],
+    "apis": [
+        {
+            "name": "Dumont Orchestrator API",
+            "description": "API para gestão de workflows e steps do Dumont.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "contextPath": "/api/v1/dumont",
+            "status": "ativa",
+            "permissions": {
+                "GET": "dumont_view",
+                "POST": "dumont_view",
+                "description": "Permite interagir com o orquestrador."
+            }
+        },
+        {
+            "name": "Dumont Accounts API",
+            "description": "API para gestão de contas corporativas do Dumont.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "contextPath": "/api/v1/dumont/accounts",
+            "status": "ativa",
+            "permissions": {
+                "GET": "dumont_view",
+                "POST": "dumont_admin",
+                "PUT": "dumont_admin",
+                "description": "Gestão de contas corporativas."
+            }
+        },
+        {
+            "name": "Dumont Statement API",
+            "description": "API para gestão de lançamentos de extrato de créditos.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "contextPath": "/api/v1/dumont/statement",
+            "status": "ativa",
+            "permissions": {
+                "GET": "dumont_statement_view",
+                "POST": "dumont_statement_edit",
+                "PUT": "dumont_statement_edit",
+                "DELETE": "dumont_statement_edit",
+                "description": "Gestão do extrato de créditos."
+            }
+        },
+        {
+            "name": "Dumont Worker Config API",
+            "description": "API externa para fornecer credenciais ao Dumont Worker.",
+            "type": "externa",
+            "baseUrl": "http://localhost:3000/api",
+            "contextPath": "/api/v1/dumont/config/github",
+            "status": "ativa",
+            "permissions": {
+                "GET": "dumont_admin",
+                "description": "Acesso às credenciais do GitHub (Seguro/Criptografado)."
+            }
+        },
+        {
+            "name": "Dumont External Gateway API",
+            "description": "API externa para transição forçada de steps (Gateway).",
+            "type": "externa",
+            "baseUrl": "http://localhost:3000/api",
+            "contextPath": "/api/v2/external/dumont",
+            "status": "ativa",
+            "permissions": {
+                "ALL": "dumont_view",
+                "description": "Permite disparar transições de workflow via gateway v2."
+            }
+        }
+    ],
+    "releaseNotes": [
+        {
+            "version": "2.0.0",
+            "notes": [
+                "Implementação de Gestão de Contas vinculadas a Unidades Organizacionais",
+                "Isolamento de Chats por Conta",
+                "Extrato de Créditos com detalhamento em acordeão",
+                "API de lançamentos para integração futura",
+                "Permissões granulares para Chat e Extrato",
+                "Auditoria completa em operações de extrato",
+                "Página inicial do Dumont com seleção de serviço"
+            ]
+        },
+        {
+            "version": "1.1.0",
+            "notes": [
+                "Implementação da API Externa v2 para transição de steps",
+                "Adicionada camada de segurança e validação de UUID nas buscas de steps",
+                "Registro automático de auditoria em operações de gateway externo"
+            ]
+        },
+        {
+            "version": "1.0.0",
+            "notes": [
+                "Lançamento inicial do módulo Dumont AI",
+                "Orquestração de steps via engine backend",
+                "Interface Premium Full-Screen"
+            ]
+        }
+    ]
+}

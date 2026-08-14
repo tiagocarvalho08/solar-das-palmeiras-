@@ -1,0 +1,32 @@
+{
+    "id": "0192e21b-4d4b-70c8-89c5-84956346b9a8",
+    "key": "search",
+    "version": "1.0.1",
+    "name": "Busca Global",
+    "description": "Ferramenta de busca centralizada para localização de módulos e recursos.",
+    "menuItems": [],
+    "dependencies": [],
+    "apis": [
+        {
+            "name": "Search API",
+            "description": "API de busca global.",
+            "type": "interna",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/search",
+            "status": "ativa",
+            "permissions": {
+                "ALL": "search_view",
+                "description": "Permite realizar buscas globais no sistema."
+            }
+        }
+    ],
+    "releaseNotes": [
+        {
+            "version": "1.0.1",
+            "notes": [
+                "Padronização da chave de permissão para search_view"
+            ]
+        }
+    ]
+}

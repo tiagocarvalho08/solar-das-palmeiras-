@@ -1,0 +1,30 @@
+{
+    "condominio": {
+        "title": "Solar das Palmeiras",
+        "subtitle": "Gestão de Hospedagem & Financeiro",
+        "menu": {
+            "reservas": "Reservas",
+            "agenda": "Agenda",
+            "financeiro": "Financeiro",
+            "regras": "Regras & Casas"
+        },
+        "stats": {
+            "confirmadas": "CONFIRMADAS",
+            "hospedes": "HÓSPEDES",
+            "faturamento": "FATURAMENTO",
+            "propriedades": "PROPRIEDADES"
+        },
+        "status": {
+            "pendente": "Pendente",
+            "parcial": "Parcialmente Pago",
+            "quitado": "Quitado",
+            "cancelado": "Cancelado"
+        },
+        "financial": {
+            "entradas": "ENTRADAS (RESERVAS)",
+            "contasPagas": "CONTAS PAGAS",
+            "contasAPagar": "CONTAS A PAGAR",
+            "lucroLiquido": "LUCRO LÍQUIDO REAL"
+        }
+    }
+}

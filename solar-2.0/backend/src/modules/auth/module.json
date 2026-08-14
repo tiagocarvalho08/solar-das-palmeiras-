@@ -1,0 +1,50 @@
+{
+    "id": "7f8e9d0c-1b2a-43c5-86d9-0e1f2a3b4c5d",
+    "key": "auth",
+    "version": "1.1.0",
+    "name": "Autenticação e Segurança",
+    "description": "Gestão de identidade, login, MFA e políticas de senha.",
+    "menuItems": [],
+    "apis": [
+        {
+            "name": "Auth API",
+            "description": "API para autenticação, login e gestão de sessão.",
+            "type": "publica",
+            "baseUrl": "http://localhost:3000/api",
+            "swaggerUrl": "http://localhost:3000/docs-json",
+            "contextPath": "/api/v1/auth",
+            "status": "ativa",
+            "permissions": {
+                "description": "API pública para autenticação e gestão de sessão."
+            }
+        }
+    ],
+    "dependencies": [
+        {
+            "id": "c5982845-f0d5-430c-99d9-69317929424e",
+            "key": "users",
+            "name": "Gestão de Usuários"
+        },
+        {
+            "id": "2e3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d",
+            "key": "configuration",
+            "name": "Configuração"
+        }
+    ],
+    "releaseNotes": [
+        {
+            "version": "1.1.0",
+            "notes": [
+                "Adicionada nova tela de login (V2) com design split-screen",
+                "Implementada configuração global 'login_page_version' para alternar entre V1 e V2",
+                "Exposto endpoint público /auth/config para configurações de autenticação"
+            ]
+        },
+        {
+            "version": "1.0.3",
+            "notes": [
+                "Removida chave de permissão obrigatória para o endpoint de login para evitar loop de segurança"
+            ]
+        }
+    ]
+}

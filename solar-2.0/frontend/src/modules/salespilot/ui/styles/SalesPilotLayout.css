@@ -1,0 +1,99 @@
+/* SalesPilot Layout Styles - Deep Premium Aesthetics */
+@import './SalesPilotTheme.css';
+
+#salespilot-layout-root {
+    font-family: var(--salespilot-font-sans) !important;
+    background-color: #F8FAFC;
+    color: var(--salespilot-text-dark);
+}
+
+#salespilot-layout-root aside {
+    background: linear-gradient(165deg, #0F172A 0%, #1E1B4B 50%, #312E81 100%) !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.05) !important;
+    box-shadow: 20px 0 50px rgba(0, 0, 0, 0.15) !important;
+}
+
+#salespilot-layout-root .nav-item {
+    color: rgba(255, 255, 255, 0.9) !important;
+    transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+    margin: 0.25rem 1rem;
+    border-radius: 1rem !important;
+    position: relative;
+    border: 1px solid transparent !important;
+}
+
+#salespilot-layout-root .nav-item:hover {
+    color: white !important;
+    background-color: rgba(255, 255, 255, 0.05) !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+    transform: translateX(5px);
+}
+
+#salespilot-layout-root .nav-item.active {
+    background: linear-gradient(135deg, #3B82F6 0%, #6366F1 100%) !important;
+    color: white !important;
+    font-weight: 900 !important;
+    box-shadow: 0 15px 30px rgba(59, 130, 246, 0.3) !important;
+    border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+#salespilot-layout-root .nav-item.active::after {
+    content: '';
+    position: absolute;
+    right: 15px;
+    width: 6px;
+    height: 6px;
+    background-color: white;
+    border-radius: 50%;
+    box-shadow: 0 0 10px white;
+}
+
+#salespilot-layout-root .logo-text {
+    background: linear-gradient(to right, #FFFFFF 0%, #94A3B8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 900 !important;
+    font-size: 1.75rem !important;
+    letter-spacing: -0.05em !important;
+}
+
+#salespilot-layout-root .profile-role {
+    color: #818CF8 !important;
+    font-weight: 900 !important;
+    letter-spacing: 0.2em !important;
+    font-size: 0.6rem !important;
+    opacity: 0.8;
+}
+
+#salespilot-layout-root .dock-container {
+    background: rgba(255, 255, 255, 0.7) !important;
+    backdrop-filter: blur(30px) saturate(200%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.5) !important;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1) !important;
+}
+
+#salespilot-layout-root .dock-item {
+    color: #64748B !important;
+    font-weight: 900 !important;
+    transition: all 0.3s ease;
+}
+
+#salespilot-layout-root .dock-item:hover {
+    color: #0F172A !important;
+    background: rgba(0, 0, 0, 0.03) !important;
+}
+
+#salespilot-layout-root .dock-item.active {
+    background: #0F172A !important;
+    color: white !important;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2) !important;
+}
+
+@keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+
+.animate-shimmer {
+    animation: shimmer 2s infinite;
+}

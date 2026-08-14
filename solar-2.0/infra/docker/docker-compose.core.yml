@@ -1,0 +1,117 @@
+version: '3.8'
+
+name: eixo-core
+
+services:
+  # ---------------------------------------------------------------------------
+  # REVERSE PROXY (Core only)
+  # ---------------------------------------------------------------------------
+  nginx-proxy:
+    build:
+      context: ../../
+      dockerfile: infra/nginx/nginx-proxy.Dockerfile
+    container_name: nginx-proxy
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      - eixo_frontend
+      - eixo_backend
+    networks:
+      - eixo-gateway
+    env_file:
+      - ../../.env
+    volumes:
+      - ../../infra/nginx/nginx-proxy-v2.conf:/etc/nginx/conf.d/nginx-proxy.conf.template:ro
+      - ../../frontend/ssl:/etc/nginx/ssl
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - /var/www/certbot:/var/www/certbot:ro
+
+  # ---------------------------------------------------------------------------
+  # DATABASE (Shared or Core-specific)
+  # ---------------------------------------------------------------------------
+  eixo_postgres:
+    image: postgres:15-alpine
+    container_name: eixo_postgres
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_MULTIPLE_DATABASES: sandbox_db,bravo_db
+    volumes:
+      - ../../infra/postgres_data:/var/lib/postgresql/data
+      - ../../scripts/init-multiple-dbs.sh:/docker-entrypoint-initdb.d/init-multiple-dbs.sh
+    networks:
+      - eixo-gateway
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ---------------------------------------------------------------------------
+  # CORE SERVICES
+  # ---------------------------------------------------------------------------
+  eixo_backend:
+    build:
+      context: ../../
+      dockerfile: infra/docker/backend.Dockerfile.prod
+    container_name: eixo_backend
+    environment:
+      NODE_ENV: production
+      DB_HOST: eixo_postgres
+      DB_PORT: 5432
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
+      JWT_SECRET: ${JWT_SECRET}
+      FRONTEND_URL: ${FRONTEND_URL}
+      BACKEND_INTERNAL_URL: http://localhost:3000
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      PORT: 3000
+      STORAGE_PATH: /app/storage
+    volumes:
+      - drive_data:/app/storage
+    command: sh -c "node scripts/start.js && node dist/main"
+    depends_on:
+      eixo_postgres:
+        condition: service_healthy
+    networks:
+      - eixo-gateway
+
+  eixo_frontend:
+    build:
+      context: ../../
+      dockerfile: infra/docker/frontend.Dockerfile.prod
+      args:
+        VITE_API_URL: /api
+    container_name: eixo_frontend
+    depends_on:
+      - eixo_backend
+    networks:
+      - eixo-gateway
+
+  # ---------------------------------------------------------------------------
+  # INFRASTRUCTURE SERVICES
+  # ---------------------------------------------------------------------------
+  eixo_sftp:
+    image: atmoz/sftp
+    container_name: eixo_sftp
+    ports:
+      - "2222:22"
+    volumes:
+      - ../../infra/docker/sftp/users.conf:/etc/sftp/users.conf:ro
+      - sftp_data_local:/home/${SFTP_USER:-client_user}
+    restart: always
+    networks:
+      - eixo-gateway
+
+networks:
+  eixo-gateway:
+    name: eixo-gateway
+    external: true
+
+volumes:
+  drive_data:
+  sftp_data_local:

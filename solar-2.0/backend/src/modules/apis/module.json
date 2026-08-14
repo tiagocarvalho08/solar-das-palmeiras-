@@ -1,0 +1,34 @@
+{
+    "id": "11223344-5566-7788-9900-aabbccddeeff",
+    "key": "apis",
+    "version": "1.0.0",
+    "name": "Portal de APIs",
+    "description": "Catálogo unificado de documentação (Swagger) de todas as APIs dos módulos.",
+    "menuItems": [
+        {
+            "id": "11223344-5566-7788-9900-aabbccddee00",
+            "title": "Portal de APIs",
+            "icon": "Code2",
+            "route": "/apis",
+            "permissions": {
+                "ALL": "viewApis",
+                "description": "Permite visualizar a documentação das APIs."
+            },
+            "key": "apis"
+        }
+    ],
+    "dependencies": [
+        {
+            "id": "0192e21c-8b8a-7234-93e1-56781234a9b7",
+            "name": "Gestão de Módulos",
+            "key": "modules"
+        }
+    ],
+    "releaseNotes": [
+        {
+            "version": "1.0.0",
+            "notes": "Portal centralizado para documentação de APIs"
+        }
+    ],
+    "apis": []
+}
