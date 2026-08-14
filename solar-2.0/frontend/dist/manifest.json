@@ -1,0 +1,25 @@
+{
+  "short_name": "Solar Palmeiras",
+  "name": "Solar das Palmeiras - Gestão de Reservas",
+  "description": "SaaS de Gestão de Propriedades, Calendário de Locação e Controle Financeiro DRE",
+  "icons": [
+    {
+      "src": "/logo.svg",
+      "type": "image/svg+xml",
+      "sizes": "192x192 512x512",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "/condominio/reservas",
+  "background_color": "#FFFFFF",
+  "theme_color": "#1E293B",
+  "display": "standalone",
+  "orientation": "portrait",
+  "scope": "/"
+}
